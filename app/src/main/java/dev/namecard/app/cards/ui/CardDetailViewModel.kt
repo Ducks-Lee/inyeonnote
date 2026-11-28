@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import dev.namecard.app.cards.domain.Card
 import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.cards.domain.MergeCandidate
+import dev.namecard.app.cards.domain.MergeRecord
 import dev.namecard.app.cards.domain.Note
 import dev.namecard.app.cards.domain.NoteDraft
 import dev.namecard.app.cards.domain.RequestKeys
@@ -36,11 +38,25 @@ data class CardDetailState(
     val editor: NoteEditor? = null,
     /** 메모 작업 결과 안내(예: 다른 곳에서 먼저 고쳐 최신 내용을 다시 불러옴). */
     val noteMessage: String? = null,
+    /** 같은 사람으로 보이는 명함 후보. null이면 후보 창을 닫은 상태. */
+    val candidates: List<MergeCandidate>? = null,
+    val candidatesLoading: Boolean = false,
+    /** 이 명함으로 합친 기록 중 아직 되돌릴 수 있는 것. */
+    val mergeRecords: List<MergeRecord> = emptyList(),
+    /** 합치기·되돌리기 결과 안내. */
+    val mergeMessage: String? = null,
+    /** 합친 기록을 불러오지 못한 이유. 되돌리기 결과 안내를 덮지 않게 따로 둔다. */
+    val mergeRecordsError: String? = null,
 )
 
+/**
+ * askMerge: 새 명함을 저장한 직후 들어왔으면 true. 같은 사람으로 보이는 명함이 있을 때만 후보 창을 띄운다.
+ * 이 화면 상태가 살아 있는 동안 한 번만 묻는다(화면을 돌려도 다시 묻지 않는다).
+ */
 class CardDetailViewModel(
     private val id: String,
     private val repository: CardRepository,
+    askMerge: Boolean = false,
     newKey: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
     private val _state = MutableStateFlow(CardDetailState())
@@ -48,6 +64,12 @@ class CardDetailViewModel(
 
     // 메모 추가 요청 번호. 응답을 못 받아 다시 누르면 같은 번호로 보내 메모가 두 개 생기지 않게 한다.
     private val noteKeys = RequestKeys(newKey = newKey)
+    // 되돌리기 요청 번호. 같은 기록을 다시 되돌리면 같은 번호로 보낸다.
+    private val undoKeys = RequestKeys(newKey = newKey)
+
+    init {
+        if (askMerge) findCandidates(auto = true)
+    }
 
     /** 화면에 들어올 때마다 부른다(수정하고 돌아온 경우 포함). */
     fun refresh() {
@@ -58,7 +80,75 @@ class CardDetailViewModel(
                 _state.update { it.copy(loading = false, card = card) }
             } catch (e: CardError) {
                 _state.update { it.copy(loading = false, error = e.message) }
+                return@launch
             }
+            loadMergeRecords()
+        }
+    }
+
+    // 되돌리기 버튼에 쓸 기록. 불러오지 못하면 버튼만 숨기고 이유를 알린다(명함 내용은 그대로 보인다).
+    private suspend fun loadMergeRecords() {
+        try {
+            val records = repository.undoableMerges(id)
+            _state.update { it.copy(mergeRecords = records, mergeRecordsError = null) }
+        } catch (e: CardError) {
+            _state.update { it.copy(mergeRecords = emptyList(), mergeRecordsError = "합친 기록을 불러오지 못했습니다: ${e.message}") }
+        }
+    }
+
+    // --- 합치기 ---
+
+    /**
+     * 같은 사람으로 보이는 명함을 찾는다. auto(새 명함 저장 직후)면 후보가 없거나 찾지 못했을 때 조용히 넘어간다.
+     * 저장은 이미 끝났으므로 후보 찾기가 실패해도 방금 저장한 명함은 남는다.
+     */
+    fun findCandidates(auto: Boolean = false) {
+        if (_state.value.candidatesLoading) return
+        _state.update { it.copy(candidatesLoading = true, mergeMessage = null) }
+        viewModelScope.launch {
+            try {
+                val found = repository.mergeCandidates(id)
+                _state.update {
+                    when {
+                        found.isNotEmpty() -> it.copy(candidatesLoading = false, candidates = found)
+                        auto -> it.copy(candidatesLoading = false)
+                        else -> it.copy(candidatesLoading = false, mergeMessage = "같은 사람으로 보이는 명함이 없습니다.")
+                    }
+                }
+            } catch (e: CardError) {
+                _state.update {
+                    if (auto) it.copy(candidatesLoading = false)
+                    else it.copy(candidatesLoading = false, mergeMessage = "후보를 찾지 못했습니다: ${e.message}")
+                }
+            }
+        }
+    }
+
+    /** 후보 창을 닫는다("따로 두기"). */
+    fun dismissCandidates() = _state.update { it.copy(candidates = null) }
+
+    fun undoMerge(record: MergeRecord) {
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true, mergeMessage = null) }
+        viewModelScope.launch {
+            try {
+                val result = repository.undoMerge(record.mergeId, undoKeys.forAction(listOf("undo", record.mergeId)))
+                undoKeys.clear()
+                val restoredName = result.restored.fields.displayName.ifBlank { "이름 없는 명함" }
+                val message = buildString {
+                    append("합치기를 되돌렸습니다. \"$restoredName\" 명함을 다시 만들었습니다.")
+                    if (!result.targetFieldsRestored) append(" 합친 뒤 이 명함을 고친 적이 있어 이 명함의 칸 값은 그대로 두었습니다.")
+                }
+                _state.update { it.copy(busy = false, card = result.target, mergeMessage = message) }
+            } catch (e: CardError.MergeUndoUnavailable) {
+                _state.update { it.copy(busy = false, mergeMessage = e.message) }
+            } catch (e: CardError.NotFound) {
+                _state.update { it.copy(busy = false, mergeMessage = "합친 기록을 찾을 수 없습니다. 기한이 지나 정리됐을 수 있습니다.") }
+            } catch (e: CardError) {
+                _state.update { it.copy(busy = false, mergeMessage = e.message) }
+                return@launch
+            }
+            loadMergeRecords()
         }
     }
 

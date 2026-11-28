@@ -223,8 +223,8 @@ private const val KEY_TAG = "requestKeyTag"
 // 서버가 받는 최대 입력은 약 3,600자이므로 그보다 넉넉한 8,000자를 넘는 입력은 보관하지 않는다(메모리에만 둔다).
 private const val SAVED_FORM_MAX_CHARS = 8_000
 
-/** 등록 요청 번호와 내용 요약값을 SavedStateHandle에 기억한다. */
-private class SavedRequestKeyMemory(private val saved: SavedStateHandle) : RequestKeyMemory {
+/** 요청 번호와 내용 요약값을 SavedStateHandle에 기억한다. 명함 등록과 합치기 화면이 함께 쓴다. */
+internal class SavedRequestKeyMemory(private val saved: SavedStateHandle) : RequestKeyMemory {
     override var key: String?
         get() = saved[KEY]
         set(value) { saved[KEY] = value }

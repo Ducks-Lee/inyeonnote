@@ -6,6 +6,11 @@ import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.CardRepository
 import dev.namecard.app.cards.domain.FieldProblem
+import dev.namecard.app.cards.domain.MergeCandidate
+import dev.namecard.app.cards.domain.MergeRecord
+import dev.namecard.app.cards.domain.MergeRequest
+import dev.namecard.app.cards.domain.MergeResult
+import dev.namecard.app.cards.domain.UndoResult
 import dev.namecard.app.cards.domain.Note
 import dev.namecard.app.cards.domain.NoteDraft
 import dev.namecard.app.cards.domain.NoteSource
@@ -76,12 +81,67 @@ internal data class CardDto(
     val website: String = "",
     val notes: List<NoteDto> = emptyList(),
     val version: Int,
+    @SerialName("created_at") val createdAt: String? = null,
 ) {
     fun toDomain() = Card(
         id = id,
         fields = CardFields(name, company, department, title, phones, email, address, website),
         version = version,
         notes = notes.map { it.toDomain() },
+        createdAt = createdAt?.let { OffsetDateTime.parse(it).toInstant() },
+    )
+}
+
+@Serializable
+internal data class CandidateDto(val card: CardDto, val strength: String, val reasons: List<String> = emptyList()) {
+    fun toDomain() = MergeCandidate(card.toDomain(), strong = strength == "strong", reasons = reasons)
+}
+
+@Serializable
+internal data class MergeInDto(
+    @SerialName("first_id") val firstId: String,
+    @SerialName("first_version") val firstVersion: Int,
+    @SerialName("second_id") val secondId: String,
+    @SerialName("second_version") val secondVersion: Int,
+    val choices: Map<String, String>,
+    val phones: List<String>? = null,
+) {
+    companion object {
+        fun of(r: MergeRequest) = MergeInDto(
+            r.firstId, r.firstVersion, r.secondId, r.secondVersion,
+            r.choices.entries.associate { (field, side) -> field.key to side.key },
+            r.phones,
+        )
+    }
+}
+
+@Serializable
+internal data class MergeOutDto(
+    val card: CardDto,
+    @SerialName("merge_id") val mergeId: String,
+    @SerialName("undo_until") val undoUntil: String,
+) {
+    fun toDomain() = MergeResult(card.toDomain(), mergeId, OffsetDateTime.parse(undoUntil).toInstant())
+}
+
+@Serializable
+internal data class UndoOutDto(
+    val target: CardDto,
+    val restored: CardDto,
+    @SerialName("target_fields_restored") val targetFieldsRestored: Boolean,
+) {
+    fun toDomain() = UndoResult(target.toDomain(), restored.toDomain(), targetFieldsRestored)
+}
+
+@Serializable
+internal data class MergeRecordDto(
+    @SerialName("merge_id") val mergeId: String,
+    @SerialName("source_name") val sourceName: String = "",
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("undo_until") val undoUntil: String,
+) {
+    fun toDomain() = MergeRecord(
+        mergeId, sourceName, OffsetDateTime.parse(createdAt).toInstant(), OffsetDateTime.parse(undoUntil).toInstant(),
     )
 }
 
@@ -150,6 +210,23 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
         send { client.delete("cards/$cardId/notes/$noteId") }
     }
 
+    override suspend fun mergeCandidates(cardId: String): List<MergeCandidate> =
+        send { client.get("cards/$cardId/merge-candidates") }.read<List<CandidateDto>>().map { it.toDomain() }
+
+    override suspend fun merge(request: MergeRequest, requestKey: String): MergeResult = send {
+        client.post("cards/merges") {
+            header("Idempotency-Key", requestKey)
+            jsonBody(MergeInDto.of(request))
+        }
+    }.read<MergeOutDto>().toDomain()
+
+    override suspend fun undoMerge(mergeId: String, requestKey: String): UndoResult = send {
+        client.post("cards/merges/$mergeId/undo") { header("Idempotency-Key", requestKey) }
+    }.read<UndoOutDto>().toDomain()
+
+    override suspend fun undoableMerges(cardId: String): List<MergeRecord> =
+        send { client.get("cards/$cardId/merges") }.read<List<MergeRecordDto>>().map { it.toDomain() }
+
     private inline fun <reified T> HttpRequestBuilder.jsonBody(body: T) {
         contentType(ContentType.Application.Json)
         setBody(body)
@@ -190,6 +267,7 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
         return when {
             status == 422 -> CardError.Invalid(body?.fields.orEmpty().map { it.toProblem() }, message)
             status == 409 && body?.code in CHANGED_CODES -> CardError.ChangedElsewhere(message)
+            status == 409 && body?.code in UNDO_UNAVAILABLE_CODES -> CardError.MergeUndoUnavailable(message)
             status == 404 -> CardError.NotFound(message)
             else -> CardError.Server(status, message)
         }
@@ -198,6 +276,9 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
 
 // 판 번호가 달라 거절된 경우의 오류 코드(명함, 메모)
 private val CHANGED_CODES = setOf("card_changed", "note_changed")
+
+// 합치기를 되돌릴 수 없는 경우의 오류 코드(이미 되돌림, 기한이 지남)
+private val UNDO_UNAVAILABLE_CODES = setOf("merge_already_undone", "merge_undo_expired", "merge_not_undoable")
 
 // "phones[1]"(명함 검증)과 "phones.1"(요청 형식 검증) 두 모양을 모두 받는다
 private val PHONE_FIELD = Regex("""^phones(?:\[(\d+)]|\.(\d+))$""")

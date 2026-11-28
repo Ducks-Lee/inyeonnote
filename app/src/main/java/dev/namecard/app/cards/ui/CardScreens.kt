@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -49,13 +50,14 @@ import dev.namecard.app.cards.domain.NOTE_MAX_LENGTH
 import dev.namecard.app.cards.domain.Note
 import dev.namecard.app.cards.domain.NoteSource
 import dev.namecard.app.cards.domain.PHONES_KEY
+import dev.namecard.app.cards.domain.deleteUndoLossWarning
 import dev.namecard.app.cards.domain.noteLength
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 // 화면 계층: 명함 목록, 상세, 입력·수정 화면
 
-private val FIELD_LABELS = linkedMapOf(
+internal val FIELD_LABELS = linkedMapOf(
     CardField.NAME to "이름",
     CardField.COMPANY to "회사",
     CardField.DEPARTMENT to "부서",
@@ -68,7 +70,11 @@ private val FIELD_LABELS = linkedMapOf(
 private val NOTE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
 private fun Note.caption(): String {
-    val source = if (source == NoteSource.HANDWRITING) "펜 글씨" else "직접 입력"
+    val source = when (source) {
+        NoteSource.HANDWRITING -> "펜 글씨"
+        NoteSource.TYPED -> "직접 입력"
+        NoteSource.MERGED -> "예전 정보(명함 합칠 때 남김)"
+    }
     val time = NOTE_TIME.format(createdAt.atZone(ZoneId.systemDefault()))
     return if (updatedAt != createdAt) "$source · $time · 고침" else "$source · $time"
 }
@@ -80,6 +86,7 @@ fun CardListScreen(
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
     onCalendarExperiment: () -> Unit,
+    onAccount: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // 이 화면에 들어올 때마다 다시 불러온다
@@ -111,6 +118,7 @@ fun CardListScreen(
                 actions = {
                     TextButton(onClick = { showExport = true }) { Text("내보내기") }
                     TextButton(onClick = onCalendarExperiment) { Text("캘린더 실험") }
+                    TextButton(onClick = onAccount) { Text("계정") }
                 },
             )
         },
@@ -168,10 +176,12 @@ fun CardDetailScreen(
     viewModel: CardDetailViewModel,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    onMerge: (String) -> Unit, // 고른 후보 명함 번호로 비교 화면을 연다
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var noteToDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    var undoTarget by rememberSaveable { mutableStateOf<String?>(null) } // 되돌리기를 확인할 합친 기록 번호
     LaunchedEffect(Unit) { viewModel.refresh() }
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
 
@@ -205,6 +215,7 @@ fun CardDetailScreen(
                     }
                 }
                 NotesSection(card.notes, state.noteMessage, enabled = !state.busy, viewModel, onDelete = { noteToDelete = it })
+                MergeSection(state, viewModel, onUndo = { undoTarget = it })
             }
         }
     }
@@ -213,7 +224,11 @@ fun CardDetailScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("명함 삭제") },
-            text = { Text("이 명함을 지울까요? 되돌릴 수 없습니다.") },
+            text = {
+                // 이 명함으로 합친 기록도 함께 지워지므로, 되돌릴 수 있던 합치기가 있으면 함께 알린다
+                val loss = deleteUndoLossWarning(state.mergeRecords)
+                Text(if (loss == null) "이 명함을 지울까요? 되돌릴 수 없습니다." else "이 명함을 지울까요? 되돌릴 수 없습니다.\n\n$loss")
+            },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; viewModel.delete() }) { Text("삭제") }
             },
@@ -234,6 +249,59 @@ fun CardDetailScreen(
     }
 
     state.editor?.let { editor -> NoteEditorDialog(editor, viewModel) }
+
+    state.candidates?.let { candidates ->
+        MergeCandidatesDialog(
+            candidates = candidates,
+            onPick = { otherId -> viewModel.dismissCandidates(); onMerge(otherId) },
+            onDismiss = viewModel::dismissCandidates,
+        )
+    }
+
+    undoTarget?.let { mergeId ->
+        // 그사이 기록이 사라졌으면(기한이 지나 정리됨 등) 창을 띄우지 않는다
+        val record = state.mergeRecords.firstOrNull { it.mergeId == mergeId }
+        if (record != null) {
+            AlertDialog(
+                onDismissRequest = { undoTarget = null },
+                title = { Text("합치기 되돌리기") },
+                text = {
+                    Text(
+                        "\"${record.sourceName.ifBlank { "이름 없는 명함" }}\" 명함을 다시 따로 만들고, 그 명함에서 옮겨 온 메모를 돌려놓습니다.",
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { undoTarget = null; viewModel.undoMerge(record) }) { Text("되돌리기") }
+                },
+                dismissButton = { TextButton(onClick = { undoTarget = null }) { Text("취소") } },
+            )
+        }
+    }
+}
+
+private val MERGE_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+
+/** 다른 명함과 합치기 버튼과, 아직 되돌릴 수 있는 합친 기록. */
+@Composable
+private fun MergeSection(state: CardDetailState, viewModel: CardDetailViewModel, onUndo: (String) -> Unit) {
+    Text("같은 사람 명함 합치기", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    state.mergeMessage?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    state.mergeRecordsError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    state.mergeRecords.forEach { record ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val until = MERGE_DATE.format(record.undoUntil.atZone(ZoneId.systemDefault()))
+            Text(
+                "\"${record.sourceName.ifBlank { "이름 없는 명함" }}\" 명함을 합쳤습니다. ${until}까지 되돌릴 수 있습니다.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { onUndo(record.mergeId) }, enabled = !state.busy) { Text("되돌리기") }
+        }
+    }
+    OutlinedButton(
+        onClick = { viewModel.findCandidates() },
+        enabled = !state.busy && !state.candidatesLoading,
+    ) { Text(if (state.candidatesLoading) "찾는 중" else "다른 명함과 합치기") }
 }
 
 @Composable
@@ -248,7 +316,13 @@ private fun NotesSection(
     message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     if (notes.isEmpty()) Text("메모가 없습니다.", style = MaterialTheme.typography.bodyMedium)
     notes.forEach { note ->
-        Card(Modifier.fillMaxWidth()) {
+        // 합칠 때 서버가 남긴 "예전 정보" 메모는 색을 달리해 직접 쓴 메모와 구별한다
+        val colors = if (note.source == NoteSource.MERGED) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        } else {
+            CardDefaults.cardColors()
+        }
+        Card(Modifier.fillMaxWidth(), colors = colors) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(note.text, style = MaterialTheme.typography.bodyLarge)
                 Row(verticalAlignment = Alignment.CenterVertically) {

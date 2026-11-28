@@ -14,9 +14,9 @@
 | 볼 것 | 위치 |
 |---|---|
 | 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `cards/migrations/` |
-| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`). 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt` |
+| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`). 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt`. 같은 사람 명함 합치기: 도메인 `domain/CardMerge.kt`(칸 선택 규칙), 화면 `ui/CardMergeScreens.kt`, `ui/CardMergeViewModel.kt` |
 | DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨), [card_merges](database.md#card_merges-명함-합친-기록-구현됨) |
-| 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버만 구현됨)<br>③ [8. 파일 내보내기](flows.md#8-파일-내보내기)(앱 구현됨) |
+| 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버와 앱 구현됨)<br>③ [8. 파일 내보내기](flows.md#8-파일-내보내기)(앱 구현됨) |
 | 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md) |
 | 학습 문서 | [04 FastAPI](learning/04-fastapi.md), [05 PostgreSQL](learning/05-postgresql.md), [02 Compose](learning/02-compose.md) |
 | 테스트 | ① 서버 `test_card_rules.py`, `test_card_merge_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 앱 `app/src/test/.../cards/` |
@@ -116,3 +116,4 @@
 | [기술 결정](decisions/README.md) | 기술을 고른 이유 |
 | [학습 시작](learning/00-start.md) | 공부 순서와 개념 |
 | [기존 명함 앱 조사](research/remember.md) | 리멤버와 경쟁 앱을 우리 불편 네 가지 기준으로 비교, 참고할 점 |
+| [기능 가능성 조사](research/feasibility.md) | 구글 주소록, 구글 노트, 공지 기능, NFC 기본 교환의 조건과 위험 |

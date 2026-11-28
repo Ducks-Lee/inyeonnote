@@ -66,6 +66,7 @@ data class CardFields(
 enum class NoteSource(val key: String) {
     HANDWRITING("handwriting"), // 명함에 펜으로 적은 글씨(촬영 인식으로 읽음)
     TYPED("typed"), // 사용자가 직접 입력
+    MERGED("merged"), // 명함을 합칠 때 고르지 않은 예전 값을 남긴 "예전 정보" 메모(서버가 만든다)
     ;
 
     companion object {
@@ -107,6 +108,7 @@ data class Card(
     val fields: CardFields,
     val version: Int, // 서버가 명함 항목을 고칠 때마다 1씩 올린다
     val notes: List<Note> = emptyList(), // 만든 순서
+    val createdAt: Instant? = null, // 서버에 처음 저장한 시각. 합칠 때 어느 명함을 남길지 미리 보여 주는 데 쓴다
 )
 
 /** 수정할 때 바뀐 항목만 보낸다. 다른 곳에서 고친 항목을 덮어쓰지 않기 위해서다. */
@@ -186,6 +188,8 @@ sealed class CardError(message: String, cause: Throwable? = null) : Exception(me
     class NotFound(message: String) : CardError(message)
     class Network(cause: Throwable) : CardError("서버에 연결하지 못했습니다", cause)
     class Server(val status: Int, message: String) : CardError(message)
+    /** 합치기를 되돌릴 수 없다(기한이 지났거나 이미 되돌림). */
+    class MergeUndoUnavailable(message: String) : CardError(message)
 }
 
 /** 명함 저장소. 데이터 계층이 서버 통신으로 구현한다. 실패는 CardError로 던진다. */
@@ -206,6 +210,17 @@ interface CardRepository {
     /** 메모 내용을 고친다. expectedVersion: 마지막으로 받은 메모의 판 번호. */
     suspend fun updateNote(cardId: String, noteId: String, text: String, expectedVersion: Int): Note
     suspend fun deleteNote(cardId: String, noteId: String)
+
+    // --- 같은 사람 명함 합치기 ---
+
+    /** cardId 명함과 같은 사람으로 보이는 내 명함(최대 5장). 자동으로 합치지 않는다. */
+    suspend fun mergeCandidates(cardId: String): List<MergeCandidate>
+    /** 두 명함을 합친다. requestKey가 같은 요청은 서버가 한 번만 처리한다. 판 번호가 다르면 ChangedElsewhere. */
+    suspend fun merge(request: MergeRequest, requestKey: String): MergeResult
+    /** 합치기를 되돌린다. 기한이 지났거나 이미 되돌렸으면 CardError.MergeUndoUnavailable. */
+    suspend fun undoMerge(mergeId: String, requestKey: String): UndoResult
+    /** cardId 명함으로 합친 기록 중 아직 되돌릴 수 있는 것. 최근 것부터. */
+    suspend fun undoableMerges(cardId: String): List<MergeRecord>
 }
 
 /**
@@ -227,6 +242,9 @@ class RequestKeys(
 
     /** 메모 하나를 붙일 때. 내용이 같으면 같은 번호. */
     fun forNote(cardId: String, draft: NoteDraft): String = forTag(contentTag(listOf("note", cardId, draft.source.key, draft.text)))
+
+    /** 그 밖의 요청(합치기, 되돌리기). parts가 같으면 같은 번호. */
+    fun forAction(parts: List<String>): String = forTag(contentTag(listOf("action") + parts))
 
     /** 요청이 성공했으면 잊는다. 같은 내용을 일부러 한 번 더 보낼 때 새 요청으로 처리되게 하기 위해서다. */
     fun clear() {

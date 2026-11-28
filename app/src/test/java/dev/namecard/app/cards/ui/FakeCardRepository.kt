@@ -5,6 +5,11 @@ import dev.namecard.app.cards.domain.CardChanges
 import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.cards.domain.MergeCandidate
+import dev.namecard.app.cards.domain.MergeRecord
+import dev.namecard.app.cards.domain.MergeRequest
+import dev.namecard.app.cards.domain.MergeResult
+import dev.namecard.app.cards.domain.UndoResult
 import dev.namecard.app.cards.domain.Note
 import dev.namecard.app.cards.domain.NoteDraft
 import java.time.Instant
@@ -80,6 +85,44 @@ internal class FakeCardRepository : CardRepository {
         val card = cards[cardId] ?: throw CardError.NotFound("없음")
         if (card.notes.none { it.id == noteId }) throw CardError.NotFound("메모 없음")
         cards[cardId] = card.copy(notes = card.notes.filter { it.id != noteId })
+    }
+
+    // --- 합치기: 서버 규칙을 흉내 내지 않고, 정해 둔 답을 돌려주며 받은 요청을 기록한다 ---
+    val candidates = mutableMapOf<String, List<MergeCandidate>>()
+    val records = mutableMapOf<String, List<MergeRecord>>()
+    val mergeRequests = mutableListOf<MergeRequest>()
+    val mergeKeys = mutableListOf<String>()
+    val undoKeys = mutableListOf<String>()
+    var mergeResult: ((MergeRequest) -> MergeResult)? = null
+    var undoResult: ((String) -> UndoResult)? = null
+    /** undoableMerges 직전에 한 번 부른다. 기록 확인이 늦게 끝나는 상황을 만들 때 쓴다. */
+    var beforeUndoableMerges: (suspend () -> Unit)? = null
+    /** undoableMerges에서 한 번 던질 오류(다른 요청의 nextError와 섞이지 않게 따로 둔다). */
+    var undoableMergesError: CardError? = null
+
+    override suspend fun mergeCandidates(cardId: String): List<MergeCandidate> {
+        failIfSet()
+        return candidates[cardId].orEmpty()
+    }
+
+    override suspend fun merge(request: MergeRequest, requestKey: String): MergeResult {
+        mergeRequests += request
+        mergeKeys += requestKey
+        failIfSet()
+        return checkNotNull(mergeResult) { "mergeResult를 정하지 않음" }(request)
+    }
+
+    override suspend fun undoMerge(mergeId: String, requestKey: String): UndoResult {
+        undoKeys += requestKey
+        failIfSet()
+        return checkNotNull(undoResult) { "undoResult를 정하지 않음" }(mergeId)
+    }
+
+    override suspend fun undoableMerges(cardId: String): List<MergeRecord> {
+        beforeUndoableMerges?.let { beforeUndoableMerges = null; it() }
+        undoableMergesError?.let { undoableMergesError = null; throw it }
+        failIfSet()
+        return records[cardId].orEmpty()
     }
 
     /** 다른 기기에서 메모를 고친 상황을 만든다. */

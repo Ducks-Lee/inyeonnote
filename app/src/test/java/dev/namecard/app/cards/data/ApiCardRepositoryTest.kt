@@ -5,6 +5,8 @@ import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardField
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.FieldProblem
+import dev.namecard.app.cards.domain.MergeRequest
+import dev.namecard.app.cards.domain.MergeSide
 import dev.namecard.app.cards.domain.NoteDraft
 import dev.namecard.app.cards.domain.NoteSource
 import dev.namecard.app.shared.createApiClient
@@ -21,6 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.IOException
+import java.time.Instant
 
 class ApiCardRepositoryTest {
     private val requests = mutableListOf<HttpRequestData>()
@@ -124,5 +127,58 @@ class ApiCardRepositoryTest {
         expectError<CardError.ChangedElsewhere> {
             repository(HttpStatusCode.Conflict, changed).updateNote("c1", "n2", "x", expectedVersion = 1)
         }
+    }
+
+    // --- 같은 사람 명함 합치기 ---
+
+    @Test
+    fun merge_sends_versions_choices_and_key_and_reads_result() = runTest {
+        val body = """{"card":$cardJson,"merge_id":"m1","undo_until":"2026-12-28T00:00:00Z"}"""
+        val result = repository(HttpStatusCode.OK, body).merge(
+            MergeRequest("c1", 1, "c2", 4, mapOf(CardField.COMPANY to MergeSide.SECOND), phones = null),
+            "merge-key",
+        )
+        assertEquals("m1", result.mergeId)
+        assertEquals(Instant.parse("2026-12-28T00:00:00Z"), result.undoUntil)
+        assertEquals(Instant.parse("2026-11-28T00:00:00Z"), result.card.createdAt)
+        val sent = (requests.single().body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+        assertTrue(sent, sent.contains(""""first_id":"c1","first_version":1,"second_id":"c2","second_version":4"""))
+        assertTrue(sent, sent.contains(""""choices":{"company":"second"}"""))
+        assertTrue(sent, !sent.contains("phones") || sent.contains(""""phones":null"""))
+        assertEquals("merge-key", requests.single().headers["Idempotency-Key"])
+        assertEquals("/cards/merges", requests.single().url.encodedPath)
+    }
+
+    @Test
+    fun candidates_and_records_are_read() = runTest {
+        val candidates = repository(HttpStatusCode.OK, """[{"card":$cardJson,"strength":"strong","reasons":["휴대폰 번호가 같아요"]}]""")
+            .mergeCandidates("c9")
+        assertTrue(candidates.single().strong)
+        assertEquals(listOf("휴대폰 번호가 같아요"), candidates.single().reasons)
+        assertEquals("/cards/c9/merge-candidates", requests.last().url.encodedPath)
+
+        val records = repository(
+            HttpStatusCode.OK,
+            """[{"merge_id":"m1","source_name":"이영희","created_at":"2026-11-28T00:00:00Z","undo_until":"2026-12-28T00:00:00+00:00"}]""",
+        ).undoableMerges("c9")
+        assertEquals("이영희", records.single().sourceName)
+        assertEquals("/cards/c9/merges", requests.last().url.encodedPath)
+    }
+
+    @Test
+    fun undo_reads_result_and_maps_unavailable_codes() = runTest {
+        val ok = """{"target":$cardJson,"restored":$cardJson,"target_fields_restored":false}"""
+        val result = repository(HttpStatusCode.OK, ok).undoMerge("m1", "undo-key")
+        assertEquals(false, result.targetFieldsRestored)
+        assertEquals("/cards/merges/m1/undo", requests.last().url.encodedPath)
+        assertEquals("undo-key", requests.last().headers["Idempotency-Key"])
+
+        for (code in listOf("merge_already_undone", "merge_undo_expired")) {
+            val body = """{"error":{"code":"$code","message":"되돌릴 수 없음"}}"""
+            expectError<CardError.MergeUndoUnavailable> { repository(HttpStatusCode.Conflict, body).undoMerge("m1", "k") }
+        }
+        val gone = """{"error":{"code":"request_result_gone","message":"이미 지움"}}"""
+        val e = expectError<CardError.Server> { repository(HttpStatusCode.Gone, gone).undoMerge("m1", "k") }
+        assertEquals(410, e.status)
     }
 }
