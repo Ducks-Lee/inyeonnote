@@ -28,8 +28,8 @@ uv run --with markdown python docs/build_html.py
 | 폴더 | 역할 |
 |---|---|
 | `server/src/namecard_server/cards/` | 명함 모듈. ① `__init__.py` 공개 창구 ② `api.py` 표현 ③ `application.py` 응용 ④ `domain.py` 도메인(모델, 검증 규칙, 저장소 인터페이스) ⑤ `infra/` PostgreSQL·메모리 저장소 ⑥ `migrations/` 표 구조 SQL |
-| `server/src/namecard_server/accounts/` | 계정 모듈: 구글 로그인 토큰 검증, 사용자·로그인 수단, 서버 로그인 토큰. 명함 모듈과 같은 구조 |
-| `server/src/namecard_server/shared/` | 여러 모듈이 함께 쓰는 것: 설정, 공통 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기, 상태 확인 |
+| `server/src/namecard_server/accounts/` | 계정 모듈: 구글 로그인 토큰 검증, 사용자·로그인 수단, 서버 로그인 토큰, 개발 환경의 시험 사용자. 명함 모듈과 같은 구조 |
+| `server/src/namecard_server/shared/` | 여러 모듈이 함께 쓰는 것: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인 |
 | `server/src/namecard_server/main.py` | 조립: 모듈을 만들어 끼우고 주소를 등록한다 |
 | `server/tests/` | 서버 테스트. 계층 방향과 모듈 경계 위반도 여기서 잡는다 |
 | `app/src/main/java/dev/namecard/app/` | 안드로이드 앱. ① `cards/` 명함(ui, domain, data) ② `calendar/` 캘린더(ui, data) ③ 맨 위의 `MainActivity.kt`(화면 이동), `NamecardApplication.kt`(조립) |

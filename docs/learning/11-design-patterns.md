@@ -34,7 +34,7 @@ server/src/namecard_server/
 ├─ exchange/   교환 모듈 (계획)
 ├─ accounts/   계정 모듈 (계획)
 ├─ usage/      사용량 한도 모듈 (계획)
-├─ shared/     설정, 공통 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기
+├─ shared/     설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기
 └─ main.py     조립
 ```
 

@@ -55,7 +55,7 @@
 | 볼 것 | 위치 |
 |---|---|
 | 서버 코드 | ① 서버 `accounts/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`(구글 토큰 검증기, 저장소, 설정)<br>③ 표 구조 `accounts/migrations/` |
-| 앱 코드 | 아직 없음. 명함 요청은 지금도 개발용 시험 사용자(서버 `shared/auth.py`)로 처리한다 |
+| 앱 코드 | 아직 없음. 지금은 개발 환경 서버만 시험 사용자를 받는다. 디버그 빌드 앱이 `X-Dev-User` 헤더를 붙이면 계정 모듈 `api.py`가 그 이름의 사용자를 (없으면 만들어) 처리한다 |
 | DB 표 | [users](database.md#users-사용자-구현됨), [login_identities](database.md#login_identities-로그인-수단-구현됨), [login_sessions](database.md#login_sessions-서버-로그인-기록-구현됨) |
 | 흐름도 | [1. 처음 설치와 로그인](flows.md#1-처음-설치와-로그인) |
 | 결정 기록 | [007 구글 로그인](decisions/007-google-login.md) |
@@ -75,7 +75,7 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기, 상태 확인 |
+| 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인 |
 | 조립 | ① 서버 `main.py`<br>② 앱 `MainActivity.kt`(화면 이동), `NamecardApplication.kt`(조립) |
 | DB 표 | [schema_migrations](database.md#schema_migrations-적용한-구조-변경-기록-구현됨-관리용) |
 | 테스트 | 서버 `test_layers.py`(계층·모듈 경계 검사), `test_migration_files.py`, `test_health.py`, `test_routing_doc.py`(이 문서에 모든 모듈이 있는지) |

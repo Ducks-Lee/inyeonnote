@@ -2,7 +2,7 @@
 
 서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 [006](decisions/006-database.md)에 있다.
 
-- **구현됨**: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(`cards`, `card_notes`, `processed_requests`)는 `server/src/namecard_server/cards/migrations/`의 `0001_cards.sql`, `0002_card_notes.sql`과 같다. 계정 표 세 개(`users`, `login_identities`, `login_sessions`)는 `accounts/migrations/0003_accounts.sql`과 같다. 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
+- **구현됨**: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(`cards`, `card_notes`, `processed_requests`)는 `server/src/namecard_server/cards/migrations/`의 `0001_cards.sql`, `0002_card_notes.sql`과 같다. 계정 표 세 개(`users`, `login_identities`, `login_sessions`)는 `accounts/migrations/0003_accounts.sql`과 같다. 명함 주인을 사용자 번호로 바꾼 것은 `cards/migrations/0004_cards_owner_users.sql`이다. 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
 - **계획**: 기획과 결정 기록을 바탕으로 이번에 설계한 표와 열. 만들 때 바뀔 수 있다.
 
 ## 1. 관계도 (ERD)
@@ -11,12 +11,13 @@
 
 ### 지금 있는 표
 
-주요 열만 그렸다. 계정 표는 만들었지만 명함 모듈에 아직 연결하지 않아서, 명함 주인은 사용자 표가 아니라 글자로 된 시험 사용자 값이다. 그래서 그림에서 명함과 사용자 사이에 선이 없다.
+주요 열만 그렸다. 명함 주인은 사용자 표를 가리키고, 사용자를 지우면 명함과 메모가 함께 지워진다. 처리한 요청 표는 사용자 번호를 들고 있지만 외래 키는 없어서 선이 없다.
 
 ```mermaid
 erDiagram
     users ||..o{ login_identities : "로그인 수단 여러 개"
     users ||..o{ login_sessions : "서버 로그인 기록"
+    users ||..o{ cards : "명함 여러 장"
     cards ||..o{ card_notes : "메모 여러 개"
     users {
         uuid id PK "사용자 번호"
@@ -37,7 +38,7 @@ erDiagram
     }
     cards {
         text id PK "명함 번호"
-        text owner_id "주인 (지금은 시험 사용자 글자)"
+        uuid owner_id FK "주인 (사용자 번호)"
         text name
         text company
         text[] phones "전화번호 목록"
@@ -47,13 +48,13 @@ erDiagram
     card_notes {
         text id PK "메모 번호"
         text card_id FK "명함 번호"
-        text owner_id FK "명함 주인과 같아야 함"
+        uuid owner_id FK "명함 주인과 같아야 함"
         text text "메모 내용"
         text source "펜 글씨 또는 직접 입력"
         integer version "메모 판 번호"
     }
     processed_requests {
-        text owner_id PK "주인"
+        uuid owner_id PK "주인 (외래 키 없음)"
         text idempotency_key PK "요청 고유 번호"
         text kind "명함 등록 또는 메모 추가"
         jsonb request "정리한 요청 사본"
@@ -101,14 +102,14 @@ erDiagram
     }
     cards {
         text id PK
-        uuid owner_id FK "계획: 글자에서 바꿈"
+        uuid owner_id FK
         boolean is_mine "계획: 내 명함 여부"
         integer version
     }
     card_notes {
         text id PK
         text card_id FK
-        uuid owner_id FK "계획: 글자에서 바꿈"
+        uuid owner_id FK
         text source
     }
     card_scans {
@@ -196,7 +197,7 @@ erDiagram
 | 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
 |---|---|---|---|---|
 | `id` | text | 예 | | PK. 서버가 만드는 무작위 번호(UUID를 32글자로 적은 것) |
-| `owner_id` | text | 예 | | 주인. 지금은 시험 사용자 글자 |
+| `owner_id` | uuid | 예 | | 주인. FK `users.id`, 사용자를 지우면 함께 지움 **[다른 모듈: 계정]** |
 | `name`, `company`, `department`, `title` | text | 예 | `''` | 각 100자까지 |
 | `phones` | text[] | 예 | `'{}'` | 10개까지, 번호 하나에 30자까지 |
 | `email` | text | 예 | `''` | 254자까지 |
@@ -219,7 +220,6 @@ erDiagram
 
 | 변경 | 내용 |
 |---|---|
-| `owner_id`를 `uuid`로 바꾸고 FK `users.id` 연결 **[다른 모듈: 계정]** | 사용자를 지우면 함께 지움. 옮기는 방법은 4절 1번 |
 | `is_mine` boolean, 필수, 기본 `false` | 내 명함 여부. 사용자당 **최대 한 장**, 없어도 된다(부분 고유 색인 `(owner_id) WHERE is_mine`) |
 | `source` text, 필수, 기본 `'manual'` | 어떻게 들어왔나. CHECK: `manual`(직접 입력), `scan`(촬영), `exchange`(교환) |
 | `origin_exchange_id` uuid, 비워도 됨 | 교환으로 받은 명함이면 그 교환 번호. 고유 `(owner_id, origin_exchange_id)`로, 완료 요청을 다시 보내도 복사본이 한 장만 생긴다. 교환 모듈을 거꾸로 가리키지 않게 외래 키는 걸지 않는다 |
@@ -236,7 +236,7 @@ erDiagram
 |---|---|---|---|---|
 | `id` | text | 예 | | PK. 서버가 만드는 무작위 번호 |
 | `card_id` | text | 예 | | 붙은 명함 |
-| `owner_id` | text | 예 | | 명함 주인. FK `(owner_id, card_id)` → `cards (owner_id, id)`, 명함을 지우면 함께 지움 |
+| `owner_id` | uuid | 예 | | 명함 주인. FK `(owner_id, card_id)` → `cards (owner_id, id)`, 명함을 지우면 함께 지움 |
 | `text` | text | 예 | | 1자부터 2000자까지 (CHECK) |
 | `source` | text | 예 | | CHECK: `handwriting`(펜 글씨, 촬영 인식), `typed`(직접 입력) |
 | `created_at`, `updated_at` | timestamptz | 예 | | 고친 적이 있으면 두 값이 다르다 |
@@ -261,7 +261,7 @@ erDiagram
 
 | 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
 |---|---|---|---|---|
-| `owner_id` | text | 예 | | 기본 키(두 열 합침) |
+| `owner_id` | uuid | 예 | | 기본 키(두 열 합침). 사용자 번호지만 외래 키는 없다 |
 | `idempotency_key` | text | 예 | | 기본 키(두 열 합침). 앱이 요청마다 만드는 요청 고유 번호 |
 | `kind` | text | 예 | | 요청 종류. CHECK: `register_card`(명함 등록), `add_note`(메모 추가) |
 | `request` | jsonb | 예 | | 정리·검사를 마친 요청 사본. 같은 번호로 다른 요청이 오면 409로 거절하는 데 쓴다 |
@@ -272,7 +272,8 @@ erDiagram
 - 기본 키에 요청 종류는 들어 있지 않다. 같은 번호로 종류가 다른 요청이 오면 "다른 요청"으로 보고 409로 거절한다.
 - PostgreSQL 저장소에서는 명함이나 메모 저장과 이 기록 저장을 한 트랜잭션으로 묶어, 하나만 남는 일이 없다.
 - 기본 키에 주인을 넣어서, 다른 사용자가 같은 요청 번호를 써도 섞이지 않는다.
-- 계획: 사용자 표를 만들 때 `owner_id`도 `uuid`로 맞춘다. 외래 키는 걸지 않는다.
+- `owner_id`는 0004에서 `uuid`로 맞췄다. 이 표는 공통 모듈 소유라 계정 모듈에 기대지 않도록 외래 키를 걸지 않았다.
+- 계정을 지울 때는 계정 모듈이 공통 모듈 창구로 그 사용자의 기록을 지운다. 계정 삭제 기능과 함께 만들 예정이고 아직 없다.
 
 ### schema_migrations: 적용한 구조 변경 기록 (구현됨, 관리용)
 
@@ -492,7 +493,7 @@ QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md
 
 | 번호 | 정할 것 | 선택지 | 추천 |
 |---|---|---|---|
-| 1 | 명함 주인을 글자에서 사용자 표 외래 키로 바꾸는 방법 | ① 기존 주인 값마다 사용자 줄을 만들고 외래 키를 건다<br>② 개발 데이터를 지우고 새 구조로 시작한다 | ②. 2026-11-28 확인 때 `cards`는 0줄이었다. 시험 사용자 값은 구글 계정과 이어지지 않아 옮겨도 쓸모가 없다. 보존할 데이터가 생긴 뒤라면 검증된 계정에 하나씩 연결하고, 처리한 요청 표와 그 안의 명함 사본도 함께 옮긴다 |
+| 1 | 명함 주인을 글자에서 사용자 표 외래 키로 바꾸는 방법 | ① 기존 주인 값마다 사용자 줄을 만들고 외래 키를 건다<br>② 개발 데이터를 지우고 새 구조로 시작한다 | **정함: ②**. 시험 사용자 값은 구글 계정과 이어지지 않아 옮겨도 쓸모가 없다. `0004_cards_owner_users.sql`로 바꿨다. 이 파일은 데이터를 지우지 않고, 명함·메모·처리 기록 표가 모두 비어 있어야 적용된다(하나라도 있으면 멈춤) |
 | 2 | 기본 키 타입 | ① 지금처럼 32글자 문자열<br>② PostgreSQL `uuid` 타입 | 새 사용자 표와 그 번호를 가리키는 열은 ②. 값 하나가 16바이트로 32글자 문자열보다 작고 형식이 자동으로 검사된다. 명함 번호까지 바꾸면 API 주소와 앱이 보는 번호 모양(하이픈)이 달라지므로, 명함 번호는 그 영향을 보고 따로 정한다 |
 | 3 | 기기 캘린더 일정 번호를 둘 곳 | ① 폰 안 저장소<br>② 서버 표 | ①. 일정 번호는 그 폰에서만 뜻이 있다. 앱 계정, 회의 번호, 고른 캘린더, 일정 번호를 함께 둔다. 앱을 다시 깔거나 다른 폰에서 쓸 때 일정이 겹치지 않게 하는 규칙은 회의 기록 단계에서 정한다 |
 | 4 | 명함 사진 원본 보관 | ① 인식 뒤 서버에서 버림<br>② 일정 기간 보관 | ①. 운영자 서버의 장기 보관 위험과 비용을 줄인다. 외부 AI 서비스 쪽 보관 기간은 별개로 확인한다. 인식 품질 분석이 필요하면 동의한 사진만 따로 모은다 |
