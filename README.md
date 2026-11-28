@@ -6,6 +6,7 @@
 
 | 보려는 것 | 위치 |
 |---|---|
+| **기능별로 고칠 코드와 읽을 문서** | [docs/README.md](docs/README.md) |
 | 한 화면에서 모두 읽기 | [docs/site/index.html](docs/site/index.html) (브라우저로 열기) |
 | 무엇을 왜 만드나 | [docs/plan.md](docs/plan.md) |
 | 전체 구조와 흐름 | [docs/architecture.md](docs/architecture.md) |
@@ -33,7 +34,7 @@ uv run --with markdown python docs/build_html.py
 | `app/src/main/java/dev/namecard/app/` | 안드로이드 앱. ① `cards/` 명함(ui, domain, data) ② `calendar/` 캘린더(ui, data) ③ 맨 위의 `MainActivity.kt`(화면 이동), `NamecardApplication.kt`(조립) |
 | `docs/` | 문서 |
 
-코드는 기능 모듈로 먼저 나누고(모듈러 모놀리식), 모듈 안에서는 표현 → 응용 → 도메인, 인프라 → 도메인 방향을 지킨다. 다른 모듈은 공개 창구로만 부른다. 무엇을 고치려면 어디를 볼지는 [전체 구조의 안내 표](docs/architecture.md#무엇을-고치려면-어디를-보나)에 있다.
+코드는 기능 모듈로 먼저 나누고(모듈러 모놀리식), 모듈 안에서는 표현 → 응용 → 도메인, 인프라 → 도메인 방향을 지킨다. 다른 모듈은 공개 창구로만 부른다. 무엇을 고치려면 어디를 볼지는 [어디를 보나](docs/README.md)에 있다.
 
 ## 실행
 

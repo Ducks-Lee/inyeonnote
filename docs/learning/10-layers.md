@@ -76,7 +76,7 @@ def test_register_card_stops_when_quota_used_up():
 | 데이터베이스 | `cards/infra/`, 표 구조는 `cards/migrations/` |
 
 모듈을 나누는 이유와 모듈 사이 규칙은 [디자인 패턴 비교](11-design-patterns.md)에 있다.
-앱 쪽까지 포함한 표는 [전체 구조의 "무엇을 고치려면 어디를 보나"](../architecture.md#무엇을-고치려면-어디를-보나)에 있다.
+앱 쪽까지 포함한 모듈별 안내는 [어디를 보나](../README.md)에 있다.
 
 ## 더 볼 공식 문서
 

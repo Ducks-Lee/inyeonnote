@@ -1,0 +1,104 @@
+# 어디를 보나 (코드와 문서 안내)
+
+기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 [결정 기록 008](decisions/008-code-structure.md)을 본다.
+
+경로 줄임말:
+- 서버 = `server/src/namecard_server/`
+- 앱 = `app/src/main/java/dev/namecard/app/`
+- 서버 테스트 = `server/tests/`
+
+## 모듈별 안내
+
+### 명함 (구현됨)
+
+| 볼 것 | 위치 |
+|---|---|
+| 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `cards/migrations/` |
+| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`) |
+| DB 표 | [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨) |
+| 흐름도 | [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제) |
+| 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md) |
+| 학습 문서 | [04 FastAPI](learning/04-fastapi.md), [05 PostgreSQL](learning/05-postgresql.md), [02 Compose](learning/02-compose.md) |
+| 테스트 | ① 서버 `test_card_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 앱 `app/src/test/.../cards/` |
+
+### 캘린더 (실험 단계)
+
+| 볼 것 | 위치 |
+|---|---|
+| 앱 코드 | 앱 `calendar/` (`ui/` 실험 화면, `data/` 기기 캘린더 읽기·쓰기) |
+| 서버 코드 | 없음. 기기 캘린더에 앱이 직접 쓴다 |
+| 흐름도 | [4. 회의 기록과 캘린더](flows.md#4-회의-기록과-캘린더) |
+| 결정 기록 | [004 캘린더 연동](decisions/004-calendar.md) |
+| 학습 문서 | [09 캘린더](learning/09-calendar.md) |
+
+### 회의 기록 (계획)
+
+| 볼 것 | 위치 |
+|---|---|
+| 코드 | 아직 없음. 서버 `meetings/`, 앱 `meetings/`로 만든다 |
+| DB 표 | [meetings](database.md#meetings-회의-기록-계획), [meeting_attendees](database.md#meeting_attendees-회의-참석자-계획) |
+| 흐름도 | [4. 회의 기록과 캘린더](flows.md#4-회의-기록과-캘린더) |
+| 결정 기록 | [004 캘린더 연동](decisions/004-calendar.md) |
+
+### 교환 (계획)
+
+| 볼 것 | 위치 |
+|---|---|
+| 코드 | 아직 없음. 서버 `exchange/`, 앱 `exchange/`로 만든다 |
+| DB 표 | [exchanges](database.md#exchanges-명함-교환-계획) |
+| 흐름도 | [5. QR·링크 교환과 NFC 교환](flows.md#5-qr링크-교환과-nfc-교환) |
+| 결정 기록 | [005 폰끼리 명함 교환](decisions/005-contact-exchange.md) |
+| 학습 문서 | [08 NFC](learning/08-nfc.md) |
+
+### 계정 (계획)
+
+| 볼 것 | 위치 |
+|---|---|
+| 코드 | 아직 없음. 서버 `accounts/`로 만든다. 지금은 개발용 시험 사용자(서버 `shared/auth.py`)를 쓴다 |
+| DB 표 | [users](database.md#users-사용자-계획), [login_identities](database.md#login_identities-로그인-수단-계획) |
+| 흐름도 | [1. 처음 설치와 로그인](flows.md#1-처음-설치와-로그인) |
+| 결정 기록 | [007 구글 로그인](decisions/007-google-login.md) |
+| 학습 문서 | [06 구글 로그인](learning/06-google-login.md) |
+
+### 사용량 한도 (계획)
+
+| 볼 것 | 위치 |
+|---|---|
+| 코드 | 아직 없음. 서버 `usage/`로 만든다 |
+| DB 표 | [usage_counters](database.md#usage_counters-사용자별-사용량-계획), [daily_budget](database.md#daily_budget-운영-전체-하루-예산-계획) |
+| 흐름도 | [6. 무료 한도 초과](flows.md#6-무료-한도-초과) |
+| 학습 문서 | [07 Claude API](learning/07-claude-api.md) |
+
+### 공통 (구현됨)
+
+| 볼 것 | 위치 |
+|---|---|
+| 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기, 상태 확인 |
+| 조립 | ① 서버 `main.py`<br>② 앱 `MainActivity.kt`(화면 이동), `NamecardApplication.kt`(조립) |
+| DB 표 | [schema_migrations](database.md#schema_migrations-적용한-구조-변경-기록-구현됨-관리용) |
+| 테스트 | 서버 `test_layers.py`(계층·모듈 경계 검사), `test_migration_files.py`, `test_health.py`, `test_routing_doc.py`(이 문서에 모든 모듈이 있는지) |
+
+## 하려는 일별 안내
+
+| 하려는 일 | 고칠 곳 |
+|---|---|
+| 명함 항목 검증 규칙 변경 | 서버 `cards/domain.py` |
+| 명함 API 주소 추가 | 서버 `cards/api.py` + `cards/application.py` |
+| 새 기능 모듈 추가 | ① 서버에 새 모듈 폴더, `main.py`에서 조립<br>② 앱에 새 기능 패키지<br>③ 이 문서에 모듈 절 추가(빠지면 테스트가 실패한다) |
+| 여러 모듈이 함께 쓰는 설정, 오류 형식, DB 연결 | 서버 `shared/` |
+| 데이터베이스 표 변경 | `<모듈>/migrations/`에 번호 붙은 SQL 파일 추가. 번호는 모든 모듈을 통틀어 겹치지 않게 한다. [DB 설계](database.md)도 함께 고친다 |
+| AI 모델이나 프롬프트 변경 | 해당 모듈의 `infra/` (명함 인식은 명함 모듈) |
+| 화면 모양 변경 | 앱 `<기능>/ui/` |
+| NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` |
+
+## 문서 전체 목록
+
+| 문서 | 내용 |
+|---|---|
+| [기획](plan.md) | 무엇을 왜 만드나, 단계별 계획 |
+| [전체 구조](architecture.md) | 구성 요소, 코드 구조, 보안 |
+| [흐름도](flows.md) | 사용자 행동과 시스템 흐름 |
+| [DB 설계](database.md) | ERD, 표별 구조, 주인 모듈 |
+| [설계 초안](design.md) | 처음 설계의 자세한 판 |
+| [기술 결정](decisions/README.md) | 기술을 고른 이유 |
+| [학습 시작](learning/00-start.md) | 공부 순서와 개념 |

@@ -67,8 +67,310 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </head>
 <body>
 <button id="menu" type="button">목차 열기</button>
-<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li></ul></nav>
-<main><article id="doc-plan" class="doc" hidden><p class="path">docs/plan.md</p><h1 id="doc-plan--기획서">기획서</h1>
+<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul></nav>
+<main><article id="doc-README" class="doc" hidden><p class="path">docs/README.md</p><h1 id="doc-README--어디를-보나-코드와-문서-안내">어디를 보나 (코드와 문서 안내)</h1>
+<p>기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a>을 본다.</p>
+<p>경로 줄임말:
+- 서버 = <code>server/src/namecard_server/</code>
+- 앱 = <code>app/src/main/java/dev/namecard/app/</code>
+- 서버 테스트 = <code>server/tests/</code></p>
+<h2 id="doc-README--모듈별-안내">모듈별 안내</h2>
+<h3 id="doc-README--명함-구현됨">명함 (구현됨)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>서버 코드</td>
+<td>① 서버 <code>cards/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>, 응용 <code>application.py</code>, 도메인 <code>domain.py</code>, 인프라 <code>infra/</code><br>③ 표 구조 <code>cards/migrations/</code></td>
+</tr>
+<tr>
+<td>앱 코드</td>
+<td>앱 <code>cards/</code> (<code>ui/</code>, <code>domain/</code>, <code>data/</code>)</td>
+</tr>
+<tr>
+<td>DB 표</td>
+<td><a href="#doc-database--cards-명함-구현됨" data-doc="doc-database">cards</a>, <a href="#doc-database--card_notes-명함-메모-구현됨" data-doc="doc-database">card_notes</a>, <a href="#doc-database--processed_requests-처리한-요청-구현됨" data-doc="doc-database">processed_requests</a></td>
+</tr>
+<tr>
+<td>흐름도</td>
+<td><a href="#doc-flows--2-명함-촬영-등록" data-doc="doc-flows">2. 명함 촬영 등록</a>, <a href="#doc-flows--3-직접-입력-등록-수정-삭제" data-doc="doc-flows">3. 직접 입력 등록, 수정, 삭제</a></td>
+</tr>
+<tr>
+<td>결정 기록</td>
+<td><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003 명함 인식</a></td>
+</tr>
+<tr>
+<td>학습 문서</td>
+<td><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">04 FastAPI</a>, <a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">05 PostgreSQL</a>, <a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">02 Compose</a></td>
+</tr>
+<tr>
+<td>테스트</td>
+<td>① 서버 <code>test_card_rules.py</code>, <code>test_card_service.py</code>, <code>test_cards_api.py</code>, <code>test_repository_contract.py</code><br>② 앱 <code>app/src/test/.../cards/</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-README--캘린더-실험-단계">캘린더 (실험 단계)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>앱 코드</td>
+<td>앱 <code>calendar/</code> (<code>ui/</code> 실험 화면, <code>data/</code> 기기 캘린더 읽기·쓰기)</td>
+</tr>
+<tr>
+<td>서버 코드</td>
+<td>없음. 기기 캘린더에 앱이 직접 쓴다</td>
+</tr>
+<tr>
+<td>흐름도</td>
+<td><a href="#doc-flows--4-회의-기록과-캘린더" data-doc="doc-flows">4. 회의 기록과 캘린더</a></td>
+</tr>
+<tr>
+<td>결정 기록</td>
+<td><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004 캘린더 연동</a></td>
+</tr>
+<tr>
+<td>학습 문서</td>
+<td><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">09 캘린더</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-README--회의-기록-계획">회의 기록 (계획)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>코드</td>
+<td>아직 없음. 서버 <code>meetings/</code>, 앱 <code>meetings/</code>로 만든다</td>
+</tr>
+<tr>
+<td>DB 표</td>
+<td><a href="#doc-database--meetings-회의-기록-계획" data-doc="doc-database">meetings</a>, <a href="#doc-database--meeting_attendees-회의-참석자-계획" data-doc="doc-database">meeting_attendees</a></td>
+</tr>
+<tr>
+<td>흐름도</td>
+<td><a href="#doc-flows--4-회의-기록과-캘린더" data-doc="doc-flows">4. 회의 기록과 캘린더</a></td>
+</tr>
+<tr>
+<td>결정 기록</td>
+<td><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004 캘린더 연동</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-README--교환-계획">교환 (계획)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>코드</td>
+<td>아직 없음. 서버 <code>exchange/</code>, 앱 <code>exchange/</code>로 만든다</td>
+</tr>
+<tr>
+<td>DB 표</td>
+<td><a href="#doc-database--exchanges-명함-교환-계획" data-doc="doc-database">exchanges</a></td>
+</tr>
+<tr>
+<td>흐름도</td>
+<td><a href="#doc-flows--5-qr링크-교환과-nfc-교환" data-doc="doc-flows">5. QR·링크 교환과 NFC 교환</a></td>
+</tr>
+<tr>
+<td>결정 기록</td>
+<td><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005 폰끼리 명함 교환</a></td>
+</tr>
+<tr>
+<td>학습 문서</td>
+<td><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">08 NFC</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-README--계정-계획">계정 (계획)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>코드</td>
+<td>아직 없음. 서버 <code>accounts/</code>로 만든다. 지금은 개발용 시험 사용자(서버 <code>shared/auth.py</code>)를 쓴다</td>
+</tr>
+<tr>
+<td>DB 표</td>
+<td><a href="#doc-database--users-사용자-계획" data-doc="doc-database">users</a>, <a href="#doc-database--login_identities-로그인-수단-계획" data-doc="doc-database">login_identities</a></td>
+</tr>
+<tr>
+<td>흐름도</td>
+<td><a href="#doc-flows--1-처음-설치와-로그인" data-doc="doc-flows">1. 처음 설치와 로그인</a></td>
+</tr>
+<tr>
+<td>결정 기록</td>
+<td><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007 구글 로그인</a></td>
+</tr>
+<tr>
+<td>학습 문서</td>
+<td><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">06 구글 로그인</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-README--사용량-한도-계획">사용량 한도 (계획)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>코드</td>
+<td>아직 없음. 서버 <code>usage/</code>로 만든다</td>
+</tr>
+<tr>
+<td>DB 표</td>
+<td><a href="#doc-database--usage_counters-사용자별-사용량-계획" data-doc="doc-database">usage_counters</a>, <a href="#doc-database--daily_budget-운영-전체-하루-예산-계획" data-doc="doc-database">daily_budget</a></td>
+</tr>
+<tr>
+<td>흐름도</td>
+<td><a href="#doc-flows--6-무료-한도-초과" data-doc="doc-flows">6. 무료 한도 초과</a></td>
+</tr>
+<tr>
+<td>학습 문서</td>
+<td><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">07 Claude API</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-README--공통-구현됨">공통 (구현됨)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>서버 코드</td>
+<td>서버 <code>shared/</code>: 설정, 공통 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기, 상태 확인</td>
+</tr>
+<tr>
+<td>조립</td>
+<td>① 서버 <code>main.py</code><br>② 앱 <code>MainActivity.kt</code>(화면 이동), <code>NamecardApplication.kt</code>(조립)</td>
+</tr>
+<tr>
+<td>DB 표</td>
+<td><a href="#doc-database--schema_migrations-적용한-구조-변경-기록-구현됨-관리용" data-doc="doc-database">schema_migrations</a></td>
+</tr>
+<tr>
+<td>테스트</td>
+<td>서버 <code>test_layers.py</code>(계층·모듈 경계 검사), <code>test_migration_files.py</code>, <code>test_health.py</code>, <code>test_routing_doc.py</code>(이 문서에 모든 모듈이 있는지)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-README--하려는-일별-안내">하려는 일별 안내</h2>
+<table>
+<thead>
+<tr>
+<th>하려는 일</th>
+<th>고칠 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명함 항목 검증 규칙 변경</td>
+<td>서버 <code>cards/domain.py</code></td>
+</tr>
+<tr>
+<td>명함 API 주소 추가</td>
+<td>서버 <code>cards/api.py</code> + <code>cards/application.py</code></td>
+</tr>
+<tr>
+<td>새 기능 모듈 추가</td>
+<td>① 서버에 새 모듈 폴더, <code>main.py</code>에서 조립<br>② 앱에 새 기능 패키지<br>③ 이 문서에 모듈 절 추가(빠지면 테스트가 실패한다)</td>
+</tr>
+<tr>
+<td>여러 모듈이 함께 쓰는 설정, 오류 형식, DB 연결</td>
+<td>서버 <code>shared/</code></td>
+</tr>
+<tr>
+<td>데이터베이스 표 변경</td>
+<td><code>&lt;모듈&gt;/migrations/</code>에 번호 붙은 SQL 파일 추가. 번호는 모든 모듈을 통틀어 겹치지 않게 한다. <a href="#doc-database" data-doc="doc-database">DB 설계</a>도 함께 고친다</td>
+</tr>
+<tr>
+<td>AI 모델이나 프롬프트 변경</td>
+<td>해당 모듈의 <code>infra/</code> (명함 인식은 명함 모듈)</td>
+</tr>
+<tr>
+<td>화면 모양 변경</td>
+<td>앱 <code>&lt;기능&gt;/ui/</code></td>
+</tr>
+<tr>
+<td>NFC, 카메라, 캘린더 동작 변경</td>
+<td>앱 <code>&lt;기능&gt;/data/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-README--문서-전체-목록">문서 전체 목록</h2>
+<table>
+<thead>
+<tr>
+<th>문서</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#doc-plan" data-doc="doc-plan">기획</a></td>
+<td>무엇을 왜 만드나, 단계별 계획</td>
+</tr>
+<tr>
+<td><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></td>
+<td>구성 요소, 코드 구조, 보안</td>
+</tr>
+<tr>
+<td><a href="#doc-flows" data-doc="doc-flows">흐름도</a></td>
+<td>사용자 행동과 시스템 흐름</td>
+</tr>
+<tr>
+<td><a href="#doc-database" data-doc="doc-database">DB 설계</a></td>
+<td>ERD, 표별 구조, 주인 모듈</td>
+</tr>
+<tr>
+<td><a href="#doc-design" data-doc="doc-design">설계 초안</a></td>
+<td>처음 설계의 자세한 판</td>
+</tr>
+<tr>
+<td><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정</a></td>
+<td>기술을 고른 이유</td>
+</tr>
+<tr>
+<td><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 시작</a></td>
+<td>공부 순서와 개념</td>
+</tr>
+</tbody>
+</table></article>
+<article id="doc-plan" class="doc" hidden><p class="path">docs/plan.md</p><h1 id="doc-plan--기획서">기획서</h1>
 <p>명함으로 만난 사람을 기록하는 안드로이드 앱이다. 플레이스토어에 공개한다. 앱 이름은 아직 정하지 않았다.</p>
 <h2 id="doc-plan--풀려는-불편">풀려는 불편</h2>
 <p>기존 명함 앱을 쓰면서 겪은 불편 네 가지다.</p>
@@ -292,7 +594,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td><code>cards/</code></td>
-<td>명함 모듈</td>
+<td>명함 모듈: 명함과 명함마다 여러 개 붙는 메모. 메모는 개인 기록이라 교환으로 내보내지 않는다</td>
 <td>있음</td>
 </tr>
 <tr>
@@ -387,48 +689,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <p>기능 패키지 안에서는 화면 → 도메인 ← 데이터 방향을 지킨다. 앞으로 촬영, 회의 기록, 교환 기능도 같은 모양의 패키지로 붙인다.</p>
 <h3 id="doc-architecture--무엇을-고치려면-어디를-보나">무엇을 고치려면 어디를 보나</h3>
-<table>
-<thead>
-<tr>
-<th>하려는 일</th>
-<th>고칠 곳</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>명함 항목 검증 규칙 변경</td>
-<td><code>server/src/namecard_server/cards/domain.py</code></td>
-</tr>
-<tr>
-<td>명함 API 주소 추가</td>
-<td><code>cards/api.py</code> + <code>cards/application.py</code></td>
-</tr>
-<tr>
-<td>새 기능 추가(회의 기록, 교환 등)</td>
-<td><code>server/src/namecard_server/</code>에 새 모듈 폴더, <code>main.py</code>에서 조립</td>
-</tr>
-<tr>
-<td>여러 모듈이 함께 쓰는 설정, 오류 형식, DB 연결</td>
-<td><code>server/src/namecard_server/shared/</code></td>
-</tr>
-<tr>
-<td>데이터베이스 표 변경</td>
-<td><code>&lt;모듈&gt;/migrations/</code>에 번호 붙은 SQL 파일 추가. 번호는 모든 모듈을 통틀어 겹치지 않게 한다</td>
-</tr>
-<tr>
-<td>AI 모델이나 프롬프트 변경</td>
-<td>해당 모듈의 <code>infra/</code> (명함 인식은 명함 모듈)</td>
-</tr>
-<tr>
-<td>화면 모양 변경</td>
-<td>앱의 <code>&lt;기능&gt;/ui/</code></td>
-</tr>
-<tr>
-<td>NFC, 카메라, 캘린더 동작 변경</td>
-<td>앱의 <code>&lt;기능&gt;/data/</code></td>
-</tr>
-</tbody>
-</table>
+<p>모듈별로 고칠 코드와 읽을 문서는 <a href="#doc-README" data-doc="doc-README">어디를 보나</a>에 모았다.</p>
 <h2 id="doc-architecture--보안과-개인정보-핵심">보안과 개인정보 핵심</h2>
 <ul>
 <li>AI 모델의 API 키는 서버에만 둔다.</li>
@@ -528,7 +789,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>3. 직접 입력 등록, 수정, 삭제</td>
 <td>구현됨</td>
-<td>① 앱의 목록·상세·입력 화면<br>② 서버 명함 주소 다섯 개<br>③ PostgreSQL 저장 (데이터베이스 주소가 없으면 메모리 저장)<br>④ 같은 등록 한 번만 처리<br>⑤ 판 번호로 수정 충돌 알림</td>
+<td>① 앱의 목록·상세·입력 화면<br>② 서버 명함 주소 다섯 개와 메모 주소 세 개<br>③ PostgreSQL 저장 (데이터베이스 주소가 없으면 메모리 저장)<br>④ 같은 등록과 같은 메모 추가를 한 번만 처리<br>⑤ 판 번호로 명함 수정 충돌과 메모 수정 충돌 알림<br>⑥ 명함 하나에 메모 여러 개</td>
 </tr>
 <tr>
 <td>4. 회의 기록과 캘린더</td>
@@ -619,7 +880,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </pre>
 <p>실패하면: 신원 증명이 틀리거나 만료됐으면 서버가 거절(401)하고 앱은 로그인 화면으로 돌아간다.</p>
 <h2 id="doc-flows--2-명함-촬영-등록">2. 명함 촬영 등록</h2>
-<p>상태: <strong>설계만</strong>. 펜으로 적은 메모를 읽어 메모 칸에 넣는 것이 이 앱의 핵심이다.</p>
+<p>상태: <strong>설계만</strong>. 펜으로 적은 메모를 읽어 "펜 글씨" 메모로 붙이는 것이 이 앱의 핵심이다.</p>
 <h3 id="doc-flows--사용자-행동_1">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
     A[&quot;명함 목록에서 촬영 누르기&quot;] --&gt; P{&quot;카메라 권한&quot;}
@@ -627,7 +888,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     P -- &quot;허용&quot; --&gt; B[&quot;명함을 화면 틀에 맞춰 찍기&quot;]
     B --&gt; C[&quot;읽는 중 표시&quot;]
     C --&gt; D{&quot;결과&quot;}
-    D -- &quot;성공&quot; --&gt; E[&quot;확인·수정 화면&lt;br&gt;인쇄 글자는 각 칸에, 펜 글씨는 메모 칸에&quot;]
+    D -- &quot;성공&quot; --&gt; E[&quot;확인·수정 화면&lt;br&gt;인쇄 글자는 각 칸에, 펜 글씨는 「펜 글씨」 메모로&quot;]
     D -- &quot;보내기 실패&quot; --&gt; R[&quot;다시 보내기 또는 직접 입력&quot;]
     D -- &quot;인식 실패, 너무 느림&quot; --&gt; F[&quot;직접 입력 화면 (사진은 폰에 남음)&quot;]
     D -- &quot;무료 한도 초과&quot; --&gt; F
@@ -671,17 +932,17 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>응답이 끊겨 같은 사진을 같은 요청 번호로 다시 보낼 때, 한도를 다시 차감하거나 AI를 다시 부르지 않게 하는 규칙</li>
 </ul>
 <h2 id="doc-flows--3-직접-입력-등록-수정-삭제">3. 직접 입력 등록, 수정, 삭제</h2>
-<p>상태: <strong>구현됨</strong>. 앱 화면, 서버, PostgreSQL까지 연결돼 있다. 폰에서 직접 눌러 보는 확인은 아직 하지 않았다.</p>
+<p>상태: <strong>구현됨</strong>. 앱 화면, 서버, PostgreSQL까지 연결돼 있다. 등록·수정·충돌·삭제는 폰에서 직접 눌러 확인했다. 메모 여러 개 화면은 아직 폰에서 확인하지 않았다.</p>
 <h3 id="doc-flows--사용자-행동_2">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
-    A[&quot;명함 목록&quot;] --&gt; B[&quot;명함 추가 누르기&quot;] --&gt; C[&quot;이름, 회사, 전화번호 여러 개, 메모 등 입력&quot;]
+    A[&quot;명함 목록&quot;] --&gt; B[&quot;명함 추가 누르기&quot;] --&gt; C[&quot;이름, 회사, 전화번호 여러 개 등 입력&lt;br&gt;(메모 칸에 쓴 내용은 첫 메모가 됨)&quot;]
     C --&gt; D[&quot;저장 누르기&quot;]
     D --&gt; E{&quot;서버 응답&quot;}
     E -- &quot;성공&quot; --&gt; F[&quot;새 명함의 상세 화면&quot;]
     E -- &quot;입력 오류&quot; --&gt; G[&quot;틀린 칸 옆에 이유 표시&quot;] --&gt; C
     E -- &quot;연결 실패&quot; --&gt; H[&quot;오류 문구. 저장을 다시 누르면 같은 요청으로 다시 보냄&quot;] --&gt; D
     A --&gt; I[&quot;명함 하나 누르기&quot;] --&gt; J[&quot;상세 화면&quot;]
-    J --&gt; K[&quot;수정 누르기&quot;] --&gt; L[&quot;고치고 저장&quot;]
+    J --&gt; K[&quot;수정 누르기&quot;] --&gt; L[&quot;명함 항목을 고치고 저장&lt;br&gt;(메모는 여기서 고치지 않음)&quot;]
     L --&gt; M{&quot;서버 응답&quot;}
     M -- &quot;성공&quot; --&gt; J
     M -- &quot;다른 곳에서 먼저 고침&quot; --&gt; N[&quot;다시 불러오기 안내&lt;br&gt;(고치던 내용은 사라짐)&quot;] --&gt; L
@@ -714,6 +975,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </pre>
 <ul>
 <li>같은 번호로 다른 내용이 오면 서버는 409로 거절한다.</li>
+<li>서버가 모르는 칸을 보내면 422로 거절한다. 예를 들어 예전 방식의 메모 칸(<code>memo</code>)을 보내면 조용히 버리지 않고 알려 준다.</li>
 <li>요청 번호는 입력 화면이 기억한다. 앱이 메모리에서 정리됐다 다시 떠도 남는다. 다만 입력 화면을 닫고 새로 등록을 시작하면 새 번호가 생기므로, 응답이 끊긴 뒤 같은 내용을 새로 등록하면 두 장이 될 수 있다.</li>
 </ul>
 <h3 id="doc-flows--시스템-흐름-수정-충돌">시스템 흐름: 수정 충돌</h3>
@@ -734,6 +996,45 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     end
 </pre>
 <p>없는 명함이나 다른 사용자의 명함을 조회·수정·삭제하려 하면 서버는 "없음"(404)으로 답한다. 남의 명함이 있는지조차 알려 주지 않기 위해서다.</p>
+<h3 id="doc-flows--사용자-행동-메모-추가-수정-삭제">사용자 행동: 메모 추가, 수정, 삭제</h3>
+<p>명함 하나에 메모를 50개까지 붙인다. 메모마다 출처(펜 글씨, 직접 입력)와 만든 시각이 보이고, 고친 메모에는 "고침"이 붙는다.</p>
+<pre class="mermaid">flowchart TD
+    A[&quot;명함 상세 화면&lt;br&gt;(메모 목록)&quot;] --&gt; B[&quot;메모 추가 누르기&quot;] --&gt; C[&quot;메모 창에 내용 입력 후 저장&quot;]
+    C --&gt; D{&quot;서버 응답&quot;}
+    D -- &quot;성공&quot; --&gt; A
+    D -- &quot;입력 오류, 개수 초과&quot; --&gt; E[&quot;창에 이유 표시&quot;] --&gt; C
+    A --&gt; F[&quot;메모의 수정 누르기&quot;] --&gt; G[&quot;메모 창에서 고치고 저장&quot;]
+    G --&gt; H{&quot;서버 응답&quot;}
+    H -- &quot;성공&quot; --&gt; A
+    H -- &quot;다른 곳에서 먼저 고침&quot; --&gt; I[&quot;입력하던 내용은 창에 남고&lt;br&gt;다른 곳에서 고친 최신 내용을 함께 보여 줌&quot;] --&gt; G
+    A --&gt; J[&quot;메모의 삭제 누르기&quot;] --&gt; K{&quot;확인 창&quot;}
+    K -- &quot;삭제&quot; --&gt; A
+    K -- &quot;취소&quot; --&gt; A
+</pre>
+<h3 id="doc-flows--시스템-흐름-메모">시스템 흐름: 메모</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    앱-&gt;&gt;서버: 메모 추가 (요청 고유 번호 포함)
+    서버-&gt;&gt;DB: 한 묶음으로: 명함이 있고 메모가 50개 미만일 때만 저장 + 처리한 요청 기록
+    서버--&gt;&gt;앱: 새 메모
+    앱-&gt;&gt;서버: 메모 수정 (메모를 불러올 때 본 메모 판 번호)
+    alt 메모 판 번호가 달라짐
+        서버--&gt;&gt;앱: 409 다른 곳에서 이 메모를 먼저 고침
+        앱-&gt;&gt;서버: 명함 다시 불러오기 (최신 메모 내용 받기)
+    else 그대로
+        서버-&gt;&gt;DB: 판 번호가 그대로일 때만 덮어쓰기
+        서버--&gt;&gt;앱: 고친 메모
+    end
+    앱-&gt;&gt;서버: 메모 삭제
+    서버--&gt;&gt;앱: 204
+</pre>
+<ul>
+<li>메모를 추가하거나 고쳐도 명함의 판 번호는 오르지 않는다. 그래서 명함 항목을 고치는 중에 메모를 써도 서로 충돌하지 않는다.</li>
+<li>같은 요청 번호로 다시 보낸 메모 추가는, 그사이 메모가 50개 찼더라도 처음 결과를 돌려준다.</li>
+<li>촬영 인식(2번, 계획)은 펜 글씨를 "펜 글씨" 메모로 새로 붙이고, 있던 메모를 덮어쓰지 않는다.</li>
+</ul>
 <h2 id="doc-flows--4-회의-기록과-캘린더">4. 회의 기록과 캘린더</h2>
 <p>상태: <strong>일부 구현</strong>. 기기 캘린더 목록 읽기, 일정 쓰기·지우기는 실험 화면으로 실기기에서 확인했다(<a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">캘린더 결정 기록</a>). 회의 기록과 참석자 선택은 아직 없다.</p>
 <h3 id="doc-flows--사용자-행동_3">사용자 행동</h3>
@@ -854,36 +1155,46 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <article id="doc-database" class="doc" hidden><p class="path">docs/database.md</p><h1 id="doc-database--데이터베이스-설계">데이터베이스 설계</h1>
 <p>서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 <a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006</a>에 있다.</p>
 <ul>
-<li><strong>구현됨</strong>: 지금 실제 데이터베이스에 있는 표. 업무용 표 두 개(<code>cards</code>, <code>processed_requests</code>)는 <code>server/src/namecard_server/cards/migrations/0001_cards.sql</code>과 같고, 관리용 표 하나(<code>schema_migrations</code>)는 구조 변경 실행기(<code>shared/migrate.py</code>)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.</li>
+<li><strong>구현됨</strong>: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(<code>cards</code>, <code>card_notes</code>, <code>processed_requests</code>)는 <code>server/src/namecard_server/cards/migrations/</code>의 <code>0001_cards.sql</code>, <code>0002_card_notes.sql</code>과 같고, 관리용 표 하나(<code>schema_migrations</code>)는 구조 변경 실행기(<code>shared/migrate.py</code>)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.</li>
 <li><strong>계획</strong>: 기획과 결정 기록을 바탕으로 이번에 설계한 표와 열. 만들 때 바뀔 수 있다.</li>
 </ul>
 <h2 id="doc-database--1-관계도-erd">1. 관계도 (ERD)</h2>
 <p>그림 읽는 법: 실선은 부모의 번호가 자식의 기본 키 안에 들어가는 관계, 점선은 자식이 자기 번호를 따로 가진 관계다. <code>||</code>는 정확히 하나, <code>o|</code>는 없거나 하나, <code>o{</code>는 없거나 여러 개다.</p>
 <h3 id="doc-database--지금-있는-표">지금 있는 표</h3>
-<p>업무용 표 두 개의 주요 열만 그렸다. 로그인을 아직 붙이지 않아서, 명함 주인은 사용자 표가 아니라 글자로 된 시험 사용자 값이다.</p>
+<p>업무용 표 세 개의 주요 열만 그렸다. 로그인을 아직 붙이지 않아서, 명함 주인은 사용자 표가 아니라 글자로 된 시험 사용자 값이다.</p>
 <pre class="mermaid">erDiagram
+    cards ||..o{ card_notes : &quot;메모 여러 개&quot;
     cards {
         text id PK &quot;명함 번호&quot;
         text owner_id &quot;주인 (지금은 시험 사용자 글자)&quot;
         text name
         text company
         text[] phones &quot;전화번호 목록&quot;
-        text memo &quot;손글씨 메모&quot;
         integer version &quot;판 번호&quot;
         timestamptz created_at
+    }
+    card_notes {
+        text id PK &quot;메모 번호&quot;
+        text card_id FK &quot;명함 번호&quot;
+        text owner_id FK &quot;명함 주인과 같아야 함&quot;
+        text text &quot;메모 내용&quot;
+        text source &quot;펜 글씨 또는 직접 입력&quot;
+        integer version &quot;메모 판 번호&quot;
     }
     processed_requests {
         text owner_id PK &quot;주인&quot;
         text idempotency_key PK &quot;요청 고유 번호&quot;
-        jsonb request_fields &quot;정리한 명함 항목 사본&quot;
-        jsonb response_card &quot;처음 만든 명함 사본&quot;
+        text kind &quot;명함 등록 또는 메모 추가&quot;
+        jsonb request &quot;정리한 요청 사본&quot;
+        jsonb response &quot;처음 돌려준 결과 사본&quot;
     }
 </pre>
-<p>두 표는 일부러 서로 연결하지 않았다. 처리한 요청 표는 처음 만든 명함의 <strong>사본</strong>을 들고 있어서, 명함을 나중에 고치거나 지워도 같은 요청에는 같은 답을 돌려준다.</p>
+<p>처리한 요청 표는 일부러 다른 표와 연결하지 않았다. 처리한 요청 표는 처음 돌려준 결과의 <strong>사본</strong>을 들고 있어서, 명함이나 메모를 나중에 고치거나 지워도 같은 요청에는 같은 답을 돌려준다.</p>
 <h3 id="doc-database--전체-계획">전체 계획</h3>
 <pre class="mermaid">erDiagram
     users ||..o{ login_identities : &quot;로그인 수단 여러 개&quot;
     users ||..o{ cards : &quot;명함 여러 장&quot;
+    cards ||..o{ card_notes : &quot;메모 여러 개&quot;
     users ||..o{ card_scans : &quot;촬영 인식 기록&quot;
     users ||..o{ meetings : &quot;회의 기록&quot;
     users ||--o{ usage_counters : &quot;사용량&quot;
@@ -911,6 +1222,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         uuid owner_id FK &quot;계획: 글자에서 바꿈&quot;
         boolean is_mine &quot;계획: 내 명함 여부&quot;
         integer version
+    }
+    card_notes {
+        text id PK
+        text card_id FK
+        uuid owner_id FK &quot;계획: 글자에서 바꿈&quot;
+        text source
     }
     card_scans {
         uuid id PK
@@ -979,7 +1296,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>명함</td>
-<td>① <code>cards</code><br>② <code>card_scans</code></td>
+<td>① <code>cards</code><br>② <code>card_notes</code><br>③ <code>card_scans</code></td>
 <td><code>owner_id</code> → 계정</td>
 <td>회의 참석자와 교환이 <code>cards</code>를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다</td>
 </tr>
@@ -1013,7 +1330,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 같은 요청을 두 번 처리하지 않는 장치는 명함 등록만이 아니라 회의 기록 저장, 교환 요청에도 필요하다. 모듈마다 같은 표를 따로 만들면 같은 동시성 처리를 다섯 번 짜게 된다.
 - 이 표는 다른 표를 가리키지 않고 결과 사본(JSON)만 들고 있어서, 어느 기능 모듈에도 묶이지 않는다.
 - 공통은 기능 모듈에 기대면 안 되므로 <code>users</code>에 외래 키를 걸지 않는다. 계정을 지울 때는 계정 모듈이 공통 창구로 그 사용자의 기록을 지운다.
-- 지금 열 이름(<code>response_card</code>)은 명함 전용이다. 다른 모듈이 쓰기 시작할 때 요청 종류 열을 추가하고 결과 열을 일반 이름으로 바꾼다 (4절 8번).</p>
+- 요청 종류 열(<code>kind</code>)과 일반 이름의 사본 열(<code>request</code>, <code>response</code>)을 이미 두었다. 지금은 명함 등록과 메모 추가가 같이 쓴다 (4절 8번).</p>
 <p><strong>마이그레이션 기록 표를 공통에 두는 이유</strong>
 - 구조 변경 파일은 모듈과 상관없이 번호 하나로 순서를 매긴다. 모듈 사이 외래 키가 있어서, 예를 들어 회의 참석자 표는 명함 표보다 나중에 만들어야 한다. 순서가 하나여야 이 관계를 지킬 수 있다.
 - 실행기(<code>shared/migrate.py</code>)도 모든 모듈이 같이 쓰는 데이터베이스 연결 도구라 공통에 속한다.</p>
@@ -1076,13 +1393,6 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>각 300자까지</td>
 </tr>
 <tr>
-<td><code>memo</code></td>
-<td>text</td>
-<td>예</td>
-<td><code>''</code></td>
-<td>손글씨 메모. 2000자까지. 교환할 때 내보내지 않는다</td>
-</tr>
-<tr>
 <td><code>created_at</code>, <code>updated_at</code></td>
 <td>timestamptz</td>
 <td>예</td>
@@ -1101,7 +1411,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <table>
 <thead>
 <tr>
-<th>색인</th>
+<th>색인과 제약</th>
 <th>이유</th>
 </tr>
 </thead>
@@ -1110,10 +1420,19 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td><code>(owner_id, created_at DESC)</code></td>
 <td>내 명함 목록을 최근 등록 순으로 빨리 읽기</td>
 </tr>
+<tr>
+<td>고유 <code>(owner_id, id)</code></td>
+<td>메모 표가 "같은 주인의 명함"만 가리키게 하는 복합 외래 키의 대상</td>
+</tr>
 </tbody>
 </table>
 <ul>
-<li>검사는 데이터베이스가 아니라 서버의 도메인 규칙(<code>cards/domain.py</code>)이 한다. 규칙을 한곳에서만 고치게 하기 위해서다. 규칙: ① 앞뒤 공백과 빈 전화번호를 정리한 뒤 검사 ② 이름과 회사 중 하나는 있어야 함 ③ 전화번호와 이메일 모양 검사 ④ 위 길이 상한.</li>
+<li>
+<p>메모는 이 표가 아니라 <a href="#doc-database--card_notes-명함-메모-구현됨" data-doc="doc-database">card_notes</a>에 둔다. 예전의 메모 칸(<code>memo</code>)은 <code>0002_card_notes.sql</code>이 직접 입력 메모로 옮긴 뒤 지웠다.</p>
+</li>
+<li>
+<p>검사는 데이터베이스가 아니라 서버의 도메인 규칙(<code>cards/domain.py</code>)이 한다. 규칙을 한곳에서만 고치게 하기 위해서다. 규칙: ① 앞뒤 공백과 빈 전화번호를 정리한 뒤 검사 ② 이름과 회사 중 하나는 있어야 함 ③ 전화번호와 이메일 모양 검사 ④ 위 길이 상한.</p>
+</li>
 <li>빈 칸은 NULL이 아니라 빈 글자(<code>''</code>)로 둔다. "값이 없다"를 나타내는 방법을 하나로 맞췄다.</li>
 <li>전화번호를 배열 한 칸에 둔 이유: 순서를 지켜야 하고, 늘 명함과 함께 읽고 쓴다. 번호로 사람을 찾는 기능이 생기면 색인을 붙이거나 표를 나눈다.</li>
 </ul>
@@ -1143,8 +1462,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>교환으로 받은 명함이면 그 교환 번호. 고유 <code>(owner_id, origin_exchange_id)</code>로, 완료 요청을 다시 보내도 복사본이 한 장만 생긴다. 교환 모듈을 거꾸로 가리키지 않게 외래 키는 걸지 않는다</td>
 </tr>
 <tr>
-<td>고유 <code>(owner_id, id)</code></td>
-<td>다른 표가 "같은 주인의 명함"만 가리키게 하는 복합 외래 키의 대상</td>
+<td>회의 참석자, 교환 표의 복합 외래 키</td>
+<td>이미 있는 고유 <code>(owner_id, id)</code>를 대상으로 쓴다</td>
 </tr>
 <tr>
 <td>이름·회사·메모 글자 검색 색인 (<code>pg_trgm</code>)</td>
@@ -1152,9 +1471,99 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
-<h3 id="doc-database--processed_requests-처리한-등록-요청-구현됨">processed_requests: 처리한 등록 요청 (구현됨)</h3>
+<h3 id="doc-database--card_notes-명함-메모-구현됨">card_notes: 명함 메모 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
+<p>명함 하나에 메모를 여러 개 붙인다. 촬영 인식이 읽은 펜 글씨도, 사용자가 직접 쓴 메모도 이 표에 한 줄씩 들어간다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>PK. 서버가 만드는 무작위 번호</td>
+</tr>
+<tr>
+<td><code>card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>붙은 명함</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>명함 주인. FK <code>(owner_id, card_id)</code> → <code>cards (owner_id, id)</code>, 명함을 지우면 함께 지움</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>1자부터 2000자까지 (CHECK)</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>CHECK: <code>handwriting</code>(펜 글씨, 촬영 인식), <code>typed</code>(직접 입력)</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>고친 적이 있으면 두 값이 다르다</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>integer</td>
+<td>예</td>
+<td><code>1</code></td>
+<td>메모 판 번호. 메모를 고칠 때마다 1 오른다</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(card_id, created_at, id)</code></td>
+<td>명함 하나의 메모를 만든 순서로 읽기</td>
+</tr>
+<tr>
+<td><code>(owner_id)</code></td>
+<td>내 명함 목록을 읽을 때 내 메모를 한 번에 읽기</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>외래 키에 주인을 함께 넣어서, 남의 명함에 메모가 붙을 수 없다.</li>
+<li>명함 하나에 메모는 50개까지다. 개수 확인과 저장을 한 번에 해서, 동시에 온 추가가 상한을 넘지 않는다.</li>
+<li>메모를 추가하거나 고쳐도 명함의 판 번호는 오르지 않는다. 명함 항목 수정과 메모 편집이 서로 충돌하지 않게 하기 위해서다.</li>
+<li>촬영 인식(계획)은 펜 글씨를 새 <code>handwriting</code> 메모로 붙이고, 있던 메모를 덮어쓰지 않는다.</li>
+<li>메모는 개인 기록이라 교환할 때 내보내지 않는다.</li>
+</ul>
+<h3 id="doc-database--processed_requests-처리한-요청-구현됨">processed_requests: 처리한 요청 (구현됨)</h3>
 <p><strong>주인 모듈</strong>: 공통 (이유는 1.1절)</p>
-<p>앱이 응답을 못 받아 같은 등록을 다시 보내도 명함이 한 장만 생기게 한다.</p>
+<p>앱이 응답을 못 받아 같은 요청을 다시 보내도 명함이나 메모가 하나만 생기게 한다. 지금은 명함 등록과 메모 추가가 쓴다.</p>
 <table>
 <thead>
 <tr>
@@ -1178,21 +1587,28 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>기본 키(두 열 합침). 앱이 등록마다 만드는 요청 고유 번호</td>
+<td>기본 키(두 열 합침). 앱이 요청마다 만드는 요청 고유 번호</td>
 </tr>
 <tr>
-<td><code>request_fields</code></td>
+<td><code>kind</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>요청 종류. CHECK: <code>register_card</code>(명함 등록), <code>add_note</code>(메모 추가)</td>
+</tr>
+<tr>
+<td><code>request</code></td>
 <td>jsonb</td>
 <td>예</td>
 <td></td>
-<td>정리·검사를 마친 명함 항목 사본. 같은 번호로 다른 내용이 오면 409로 거절하는 데 쓴다</td>
+<td>정리·검사를 마친 요청 사본. 같은 번호로 다른 요청이 오면 409로 거절하는 데 쓴다</td>
 </tr>
 <tr>
-<td><code>response_card</code></td>
+<td><code>response</code></td>
 <td>jsonb</td>
 <td>예</td>
 <td></td>
-<td>처음 만든 명함의 사본</td>
+<td>처음 돌려준 결과(명함이나 메모)의 사본</td>
 </tr>
 <tr>
 <td><code>created_at</code></td>
@@ -1204,8 +1620,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <ul>
-<li>요청 고유 번호는 API에서 선택 사항이다. 번호를 보낸 등록만 기록한다. 지금 앱은 늘 보낸다.</li>
-<li>PostgreSQL 저장소에서는 명함 저장과 이 기록 저장을 한 트랜잭션으로 묶어, 하나만 남는 일이 없다.</li>
+<li>요청 고유 번호는 API에서 선택 사항이다. 번호를 보낸 요청만 기록한다. 지금 앱은 늘 보낸다.</li>
+<li>기본 키에 요청 종류는 들어 있지 않다. 같은 번호로 종류가 다른 요청이 오면 "다른 요청"으로 보고 409로 거절한다.</li>
+<li>PostgreSQL 저장소에서는 명함이나 메모 저장과 이 기록 저장을 한 트랜잭션으로 묶어, 하나만 남는 일이 없다.</li>
 <li>기본 키에 주인을 넣어서, 다른 사용자가 같은 요청 번호를 써도 섞이지 않는다.</li>
 <li>계획: 사용자 표를 만들 때 <code>owner_id</code>도 <code>uuid</code>로 맞춘다. 외래 키는 걸지 않는다.</li>
 </ul>
@@ -1918,8 +2335,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>8</td>
 <td>처리한 요청 표를 다른 모듈도 쓰게 할 때</td>
-<td>① 요청 종류 열을 추가해 한 표를 같이 쓴다<br>② 모듈마다 표를 따로 둔다</td>
-<td>①. 기본 키를 (주인, 요청 종류, 요청 고유 번호)로 바꾸면 모듈끼리 번호가 섞이지 않는다</td>
+<td>① 요청 종류 열을 두고 한 표를 같이 쓴다<br>② 모듈마다 표를 따로 둔다</td>
+<td>①. 요청 종류 열은 메모 추가를 붙이면서 이미 넣었다. 지금은 기본 키가 (주인, 요청 고유 번호)라서 종류가 달라도 같은 번호면 409로 거절한다. 다른 모듈이 쓰기 시작할 때 기본 키에 종류를 넣을지 다시 본다</td>
 </tr>
 <tr>
 <td>9</td>
@@ -1931,7 +2348,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <h2 id="doc-database--5-다른-문서와의-관계">5. 다른 문서와의 관계</h2>
 <ul>
-<li>전체 구조의 <a href="#doc-architecture" data-doc="doc-architecture">데이터 모델 초안</a>을 이 문서가 자세히 풀었다.</li>
+<li>전체 구조의 <a href="#doc-architecture--데이터-모델" data-doc="doc-architecture">데이터 모델</a> 절은 이 문서로 안내만 한다. 모듈별로 고칠 코드와 문서는 <a href="#doc-README" data-doc="doc-README">어디를 보나</a>에 있다.</li>
 <li>명함 항목 검사 규칙의 원본은 서버 코드(<code>server/src/namecard_server/cards/domain.py</code>)다.</li>
 </ul></article>
 <article id="doc-design" class="doc" hidden><p class="path">docs/design.md</p><h1 id="doc-design--설계-초안">설계 초안</h1>
@@ -2926,7 +3343,7 @@ def test_register_card_stops_when_quota_used_up():
 </tbody>
 </table>
 <p>모듈을 나누는 이유와 모듈 사이 규칙은 <a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a>에 있다.
-앱 쪽까지 포함한 표는 <a href="#doc-architecture--무엇을-고치려면-어디를-보나" data-doc="doc-architecture">전체 구조의 "무엇을 고치려면 어디를 보나"</a>에 있다.</p>
+앱 쪽까지 포함한 모듈별 안내는 <a href="#doc-README" data-doc="doc-README">어디를 보나</a>에 있다.</p>
 <h2 id="doc-learning-10-layers--더-볼-공식-문서">더 볼 공식 문서</h2>
 <ul>
 <li><a href="https://developer.android.com/topic/architecture">안드로이드 앱 아키텍처 안내</a></li>
@@ -3151,6 +3568,18 @@ def test_register_card_stops_when_quota_used_up():
 <td>모듈러 모놀리식. 모듈마다 공개 창구 하나, 모듈 크기에 맞춘 계층</td>
 <td>확정</td>
 </tr>
+<tr>
+<td><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009</a></td>
+<td>회의 녹음을 글로 바꾸는 방식</td>
+<td>서버에서 외부 음성 인식 서비스 호출. 후보 세 곳 실측 후 선택</td>
+<td>제안</td>
+</tr>
+<tr>
+<td><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010</a></td>
+<td>서버를 올릴 곳</td>
+<td>Google Cloud Run + Cloud SQL (서울 리전)</td>
+<td>제안</td>
+</tr>
 </tbody>
 </table>
 <h2 id="doc-decisions-README--사용자가-확정한-요구사항-2026-11-28">사용자가 확정한 요구사항 (2026-11-28)</h2>
@@ -3165,8 +3594,8 @@ def test_register_card_stops_when_quota_used_up():
 </ul>
 <h2 id="doc-decisions-README--아직-정하지-않은-것">아직 정하지 않은 것</h2>
 <ul>
-<li>음성을 글로 바꾸는 방식(기기 내 인식, 서버 음성 인식 서비스). 요약은 명함 인식과 같은 Claude API로 하는 안을 제안한 상태다. 안드로이드 기본 음성 인식은 짧은 발화용으로 만들어져 있어, 긴 회의 녹음과 한국어 오프라인 인식이 되는지는 확인하지 못했다.</li>
-<li>서버를 올릴 곳</li>
+<li>음성을 글로 바꾸는 방식: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009</a>에 추천안이 있다. 실측 뒤 확정한다.</li>
+<li>서버를 올릴 곳: <a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010</a>에 추천안이 있다.</li>
 <li>비전 모델 종류와 무료 사용 한도(비용 측정 후 결정)</li>
 <li>앱 이름. 폴더명 <code>namecard</code>는 임시다.</li>
 </ul>
@@ -3874,11 +4303,273 @@ def test_register_card_stops_when_quota_used_up():
 <ul>
 <li>한 모듈만 사용량이 크게 달라 따로 늘려야 할 때(예: 촬영 인식) 그 모듈을 별도 서버로 떼어 낼지 검토한다.</li>
 <li>앱 빌드가 느려지면 앱의 기능 패키지를 Gradle 모듈로 나눌지 검토한다.</li>
+</ul></article>
+<article id="doc-decisions-009-speech-to-text" class="doc" hidden><p class="path">docs/decisions/009-speech-to-text.md</p><h1 id="doc-decisions-009-speech-to-text--009-회의-녹음을-글로-바꾸는-방식">009. 회의 녹음을 글로 바꾸는 방식</h1>
+<ul>
+<li>상태: 제안 (2026-11-28)</li>
+<li>추천: 서버에서 외부 음성 인식 서비스를 부른다. 후보 세 곳(CLOVA Speech, OpenAI 음성 인식, Google Chirp)을 실제 회의 녹음으로 재서 고른다.</li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--배경">배경</h2>
+<p>회의 기록 기능은 녹음을 글로 바꾼 뒤 Claude API로 짧게 요약한다. 요구는 다음과 같다.</p>
+<ul>
+<li>한국어 회의 녹음. 길이는 몇 분에서 1시간까지.</li>
+<li>요금은 운영자가 내고, 사용자별 무료 한도를 둔다.</li>
+<li>녹음은 개인정보다. 서버에 오래 두지 않는다.</li>
+<li>여러 사람이 말하므로 누가 말했는지 나누는 기능(화자 구분)이 있으면 요약이 나아진다.</li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--확인한-사실-2026-11-28">확인한 사실 (2026-11-28)</h2>
+<ul>
+<li><strong>Claude API는 음성을 직접 받는다는 공식 근거를 찾지 못했다.</strong> 공식 문서에서 오디오 입력 항목을 확인하지 못했고, 외부 자료 대부분은 "받지 않는다"고 쓴다. 확인 필요. 그래서 글로 바꾸는 단계를 따로 둔다.</li>
+<li><strong>안드로이드 기기 안 인식은 긴 녹음에 맞지 않는다.</strong> 기본 음성 인식(SpeechRecognizer)은 짧은 말을 위한 기능이다. 안드로이드 15 이하에서는 기본 인식이 클라우드를 쓰는 경우가 많고, 기기 안 인식기가 없는 폰도 있다는 개발자 보고가 있다. 녹음 파일을 넣을 수 있는 ML Kit 음성 인식 API가 있지만 한국어 지원과 길이 제한은 확인 필요.
+  출처: <a href="https://developer.android.com/reference/android/speech/SpeechRecognizer">SpeechRecognizer</a>, <a href="https://developers.google.com/ml-kit/genai/speech-recognition/android">ML Kit GenAI 음성 인식</a></li>
+<li><strong>한국어 품질을 같은 조건으로 비교한 공개 자료는 찾지 못했다.</strong> 한 논문(날씨 분야 한국어 질의)에서는 Whisper Large-v2의 글자 오류율이 18.35%, Google STT가 23.45%였다. 분야가 달라 회의 녹음에 그대로 쓸 수 없다. 출처: <a href="https://arxiv.org/abs/2410.18444">arXiv 2410.18444</a></li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--후보-비교">후보 비교</h2>
+<p>가격은 2026-11-28에 찾은 자료 기준이다. 공식 가격표 숫자를 직접 읽지 못한 곳은 "확인 필요"로 적었다.</p>
+<table>
+<thead>
+<tr>
+<th>후보</th>
+<th>1시간 녹음 비용</th>
+<th>화자 구분</th>
+<th>한국어 근거</th>
+<th>데이터 정책</th>
+<th>구현 부담</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naver CLOVA Speech (장문 인식)</td>
+<td>약 1,800원. 공식 예시 "10초 5원"으로 계산. 화자 구분을 켤 때 단가는 확인 필요</td>
+<td>있음</td>
+<td>한국어 전문 서비스라고 밝힘. 공개 비교 수치는 확인 필요</td>
+<td>확인 필요</td>
+<td>낮음. 파일을 올리면 결과를 받는다</td>
+</tr>
+<tr>
+<td>OpenAI 음성 인식 (gpt-4o-transcribe)</td>
+<td>약 0.36달러(분당 0.006달러, 외부 집계 기준). 확인 필요</td>
+<td>화자 구분 전용 모델이 있음</td>
+<td>확인 필요</td>
+<td>API 데이터는 기본적으로 학습에 쓰지 않는다고 알려짐. 확인 필요</td>
+<td>낮음</td>
+</tr>
+<tr>
+<td>Google Cloud Speech-to-Text (Chirp)</td>
+<td>약 0.96달러(분당 0.016달러). 24시간 안에 받는 할인 방식은 75% 낮음</td>
+<td>있음</td>
+<td>위 논문에서 Whisper보다 오류율이 높았다</td>
+<td>확인 필요</td>
+<td>중간. 구글 클라우드 프로젝트가 필요하지만 로그인 때문에 어차피 만든다</td>
+</tr>
+<tr>
+<td>AWS Transcribe</td>
+<td>공식 쪽 예시와 외부 자료가 분당 0.006달러와 0.024달러로 엇갈림. 확인 필요</td>
+<td>있음(기본 요금에 포함)</td>
+<td>한국어 화자 구분 지원은 확인 필요</td>
+<td>확인 필요</td>
+<td>중간</td>
+</tr>
+<tr>
+<td>Azure AI Speech (일괄 변환)</td>
+<td>공식 페이지에서 숫자를 읽지 못함. 확인 필요</td>
+<td>있음(일괄 변환에 포함)</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>중간</td>
+</tr>
+<tr>
+<td>리턴제로(VITO)</td>
+<td>공식 요금표를 찾지 못함. 확인 필요</td>
+<td>기술은 있다고 보도됨</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>낮음</td>
+</tr>
+<tr>
+<td>서버에서 Whisper 직접 실행</td>
+<td>서비스 요금은 없음. GPU 서버 비용이 든다</td>
+<td>별도 도구를 붙여야 함</td>
+<td>위 논문 참고</td>
+<td>녹음이 밖으로 나가지 않는다</td>
+<td>높음. GPU 서버 운영이 1인 운영에 부담</td>
+</tr>
+<tr>
+<td>안드로이드 기기 안 인식</td>
+<td>없음</td>
+<td>없음</td>
+<td>확인 필요</td>
+<td>녹음이 폰 밖으로 나가지 않는다</td>
+<td>긴 녹음과 한국어 오프라인이 되는지 불확실</td>
+</tr>
+</tbody>
+</table>
+<p>출처: <a href="https://www.ncloud.com/product/aiService/clovaSpeech">CLOVA Speech</a>, <a href="https://guide.ncloud-docs.com/docs/clovaspeech-spec">CLOVA Speech 사용 준비</a>, <a href="https://developers.openai.com/api/docs/models/gpt-4o-transcribe-diarize">OpenAI 화자 구분 모델</a>, <a href="https://cloud.google.com/speech-to-text/pricing">Google Speech-to-Text 가격</a>, <a href="https://aws.amazon.com/transcribe/pricing/">AWS Transcribe 가격</a>, <a href="https://azure.microsoft.com/pricing/details/speech/">Azure Speech 가격</a></p>
+<h2 id="doc-decisions-009-speech-to-text--추천안과-이유">추천안과 이유</h2>
+<p>서버에서 외부 음성 인식 서비스를 부른다. 후보 세 곳을 실측해 하나를 고른다.</p>
+<ul>
+<li>앱은 녹음 파일만 서버에 보낸다. API 키는 서버에만 둔다.</li>
+<li>서버의 회의 기록 모듈 안에 "녹음을 글로 바꾸는 기능" 약속(인터페이스)을 두고, 서비스는 인프라 계층에서 구현한다. 실측 결과가 바뀌거나 서비스가 종료되면 구현만 바꾼다.</li>
+<li>기기 안 인식은 긴 녹음에서 동작이 불확실하고, 직접 실행은 GPU 서버 운영 부담이 커서 뺀다.</li>
+<li>실측 후보: ① CLOVA Speech(한국어 전문) ② OpenAI(가장 쌈) ③ Google Chirp(로그인과 같은 클라우드)</li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--실측-계획">실측 계획</h2>
+<ol>
+<li>실제 회의 녹음 3개를 준비한다. 길이는 5분, 20분, 60분이고, 그중 하나는 세 명 이상이 말한다. 녹음에 나오는 사람에게 사용 동의를 받는다.</li>
+<li>사람이 받아 쓴 정답 원고를 5분짜리 하나만 만든다. 이 원고로 글자 오류율을 잰다.</li>
+<li>세 서비스에 같은 파일을 보내고 다음을 기록한다: 글자 오류율, 화자 구분이 맞았는지, 처리 시간, 실제 청구 금액.</li>
+<li>변환된 글을 같은 Claude 요약 프롬프트에 넣고, 요약이 회의 내용을 빠짐없이 담는지 사람이 비교한다. 이 프로젝트에서 중요한 것은 받아쓰기보다 요약의 질이다.</li>
+<li>비용과 요약 질을 함께 보고 고른다. 실측은 돈이 들고 각 서비스 계정이 필요하므로 사용자 승인 뒤에 한다.</li>
+</ol>
+<h2 id="doc-decisions-009-speech-to-text--감수하는-단점">감수하는 단점</h2>
+<ul>
+<li>녹음이 외부 서비스로 나간다. 개인정보처리방침에 적고, 서비스별 데이터 보관 정책을 실측 때 확인한다.</li>
+<li>회의 1시간마다 변환 비용이 든다. 무료 한도는 이 비용을 보고 정한다.</li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--정해야-할-것">정해야 할 것</h2>
+<ul>
+<li>녹음 파일 보관: 변환이 끝나면 서버에서 바로 지울지, 며칠 둘지. 추천은 변환 성공 즉시 삭제다.</li>
+<li>실측 진행과 실측에 쓸 녹음 3개 준비</li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--다시-검토할-조건">다시 검토할 조건</h2>
+<ul>
+<li>Claude API가 오디오 입력을 공식 지원하면 변환 단계를 합칠지 다시 비교한다.</li>
+<li>회의 녹음 사용량이 많아져 외부 서비스 비용이 GPU 서버 비용보다 커지면 직접 실행을 다시 본다.</li>
+</ul></article>
+<article id="doc-decisions-010-server-hosting" class="doc" hidden><p class="path">docs/decisions/010-server-hosting.md</p><h1 id="doc-decisions-010-server-hosting--010-서버를-올릴-곳">010. 서버를 올릴 곳</h1>
+<ul>
+<li>상태: 제안 (2026-11-28)</li>
+<li>추천: Google Cloud Run(서울 리전) + Cloud SQL for PostgreSQL 18(서울 리전)</li>
+</ul>
+<h2 id="doc-decisions-010-server-hosting--배경">배경</h2>
+<ul>
+<li>서버는 FastAPI(uvicorn)이고 데이터베이스는 PostgreSQL 18이다.</li>
+<li>사용자는 한국에 있다. 서울이나 가까운 리전이어야 응답이 빠르다.</li>
+<li>1인 운영이고 초기 사용자는 적다. 비용을 줄이되 데이터베이스는 관리형(백업을 대신 해 주는 서비스)을 쓰고 싶다.</li>
+<li>배포할 때 서버를 켜기 전에 표 구조 적용 명령(<code>python -m namecard_server.shared.migrate</code>)을 실행해야 한다.</li>
+<li>DB 비밀번호, AI 서비스 키 같은 비밀값을 안전하게 넣어야 하고, HTTPS가 필요하다.</li>
+<li>구글 로그인 때문에 구글 클라우드 프로젝트는 어차피 만든다.</li>
+</ul>
+<h2 id="doc-decisions-010-server-hosting--후보-비교">후보 비교</h2>
+<p>가격은 2026-11-28에 찾은 자료 기준이다. 서울 리전 가격 숫자를 직접 읽지 못한 곳은 "확인 필요"로 적었다.</p>
+<table>
+<thead>
+<tr>
+<th>후보</th>
+<th>서울 리전</th>
+<th>최소 월 비용</th>
+<th>PostgreSQL 18</th>
+<th>잠자기</th>
+<th>운영 부담</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Cloud Run + Cloud SQL (추천)</td>
+<td>① 서버: 있음(asia-northeast3)<br>② DB: 있음</td>
+<td>① 서버: 무료 구간(매달 요청 200만 건 등) 안이면 거의 0원<br>② DB: 가장 작은 공유형이 미국 리전 약 8달러. 서울 가격은 확인 필요</td>
+<td>정식 지원</td>
+<td>요청이 없으면 0대로 줄고, 첫 요청에 몇 초 늦어짐. 1대를 늘 켜 두면 사라지지만 비용이 든다</td>
+<td>낮음. 백업, 비밀값 보관(Secret Manager), HTTPS 주소를 기본 제공</td>
+</tr>
+<tr>
+<td>Cloud Run + Neon(DB만)</td>
+<td>① 서버: 서울<br>② DB: 싱가포르가 가장 가까움</td>
+<td>① 서버: 위와 같음<br>② DB: 무료 플랜 있음</td>
+<td>지원</td>
+<td>Neon도 쓰지 않으면 잠들어 첫 연결이 늦다</td>
+<td>낮음. 서울과 싱가포르 사이 왕복 시간이 요청마다 붙는다</td>
+</tr>
+<tr>
+<td>Cloud Run + Supabase(DB만)</td>
+<td>① 서버: 서울<br>② DB: 서울 있음</td>
+<td>DB 무료 플랜은 1주 동안 쓰지 않으면 멈춘다. 유료는 월 25달러부터</td>
+<td>확인 필요(17은 확인)</td>
+<td>무료 플랜만 멈춤</td>
+<td>낮음</td>
+</tr>
+<tr>
+<td>AWS Lightsail(서버 + 관리형 DB)</td>
+<td>있음</td>
+<td>서울 가격은 확인 필요</td>
+<td>지원 안 함(16까지)</td>
+<td>없음</td>
+<td>중간. 서버를 직접 관리</td>
+</tr>
+<tr>
+<td>Fly.io</td>
+<td>없음(도쿄가 가장 가까움)</td>
+<td>관리형 Postgres 가장 작은 판 월 38달러</td>
+<td>확인 필요</td>
+<td>설정에 따라 다름</td>
+<td>중간</td>
+</tr>
+<tr>
+<td>Render</td>
+<td>없음(싱가포르)</td>
+<td>유료 서버 월 7달러부터. 무료 DB는 30일 뒤 만료되고 백업 없음</td>
+<td>확인 필요</td>
+<td>무료 서버는 15분 동안 요청이 없으면 잠든다</td>
+<td>낮음</td>
+</tr>
+<tr>
+<td>Railway</td>
+<td>없음. 싱가포르는 Pro(월 20달러) 필요하다는 안내</td>
+<td>Hobby 월 5달러</td>
+<td>확인 필요</td>
+<td>없음</td>
+<td>낮음</td>
+</tr>
+<tr>
+<td>네이버 클라우드(NCP)</td>
+<td>있음</td>
+<td>관리형 DB 최소 사양이 2코어, 메모리 4GB로 보임. 가격은 확인 필요</td>
+<td>확인 필요</td>
+<td>없음</td>
+<td>중간</td>
+</tr>
+<tr>
+<td>작은 VPS에 직접 설치</td>
+<td>업체에 따라 있음</td>
+<td>가장 쌈</td>
+<td>직접 설치하므로 가능</td>
+<td>없음</td>
+<td>높음. 백업, 보안 패치, HTTPS 인증서를 직접 관리</td>
+</tr>
+</tbody>
+</table>
+<p>출처: <a href="https://cloud.google.com/run/pricing">Cloud Run 가격</a>, <a href="https://cloud.google.com/sql/pricing">Cloud SQL 가격</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/db-versions">Cloud SQL 지원 버전</a>, <a href="https://neon.com/pricing">Neon 가격</a>, <a href="https://supabase.com/docs/guides/platform/regions">Supabase 리전</a>, <a href="https://supabase.com/pricing">Supabase 가격</a>, <a href="https://docs.aws.amazon.com/ko_kr/lightsail/latest/userguide/amazon-lightsail-choosing-a-database.html">Lightsail 데이터베이스</a>, <a href="https://fly.io/docs/mpg/overview">Fly.io Managed Postgres</a>, <a href="https://render.com/docs/free">Render 무료 플랜</a>, <a href="https://docs.railway.com/reference/pricing/plans">Railway 가격</a>, <a href="https://www.ncloud.com/product/database/cloudDbPostgresql">NCP Cloud DB for PostgreSQL</a></p>
+<h2 id="doc-decisions-010-server-hosting--추천안과-이유">추천안과 이유</h2>
+<p>Google Cloud Run과 Cloud SQL을 모두 서울 리전에 둔다.</p>
+<ul>
+<li>서버와 DB가 같은 서울 리전이라 요청마다 붙는 왕복 시간이 가장 짧다.</li>
+<li>PostgreSQL 18을 정식 지원해서 개발 환경과 판이 같다.</li>
+<li>백업, 비밀값 보관, HTTPS 주소를 기본으로 준다. 1인 운영에 맞다.</li>
+<li>표 구조 적용은 Cloud Run의 일회성 작업(job)으로 배포 때마다 먼저 실행한다.</li>
+<li>구글 로그인 때문에 만드는 구글 클라우드 프로젝트를 같이 쓴다. 계정과 결제가 한곳에 모인다.</li>
+<li>초기 비용은 대부분 DB에서 나온다. 가장 작은 공유형 DB는 Cloud SQL 가용성 보장(SLA)에서 빠지지만, 초기 단계에는 감수할 만하다.</li>
+</ul>
+<h2 id="doc-decisions-010-server-hosting--감수하는-단점">감수하는 단점</h2>
+<ul>
+<li>요청이 없으면 서버가 0대로 줄어 첫 요청이 몇 초 늦다. 사용자가 늘면 1대를 늘 켜 두는 설정을 검토한다.</li>
+<li>구글 클라우드에 묶인다. 서버는 일반 컨테이너이고 DB는 표준 PostgreSQL이라 옮기는 일은 가능하다.</li>
+<li>서울 리전 가격 숫자는 아직 직접 확인하지 못했다. 구글 클라우드 가격 계산기로 확인한 뒤 확정한다.</li>
+</ul>
+<h2 id="doc-decisions-010-server-hosting--정해야-할-것">정해야 할 것</h2>
+<ol>
+<li><strong>Cloud Run + Cloud SQL, 서울 (추천)</strong>: DB 비용이 월 몇 달러에서 10달러대로 예상된다(서울 가격은 확인 필요). 지연이 가장 짧고 운영이 가장 쉽다.</li>
+<li>Cloud Run + Neon 무료 DB: 초기 DB 비용이 0원에 가깝다. 대신 DB가 싱가포르에 있어 요청마다 왕복 시간이 붙고, 첫 연결이 늦다.</li>
+<li>작은 VPS에 직접 설치: 가장 싸지만 백업과 보안을 직접 챙겨야 한다.</li>
+</ol>
+<h2 id="doc-decisions-010-server-hosting--다시-검토할-조건">다시 검토할 조건</h2>
+<ul>
+<li>사용자가 늘어 DB를 키워야 할 때 가격을 다시 비교한다.</li>
+<li>구글 클라우드 무료 크레딧이나 가격이 크게 바뀌면 다시 본다.</li>
 </ul></article></main>
 <script src="mermaid.min.js"></script>
 <script>
 (function () {
-  var first = "doc-plan";
+  var first = "doc-README";
   // 그림은 문서를 열 때 그린다. 숨겨진 문서에서 그리면 크기가 0으로 잡혀 그림이 깨진다.
   var hasMermaid = typeof mermaid !== "undefined";
   if (hasMermaid) {
