@@ -41,6 +41,7 @@ GROUPS: list[tuple[str, list[str]]] = [
     ("학습", sorted(f"learning/{p.name}" for p in (DOCS / "learning").glob("*.md"))),
     ("기술 결정", ["decisions/README.md"]
      + sorted(f"decisions/{p.name}" for p in (DOCS / "decisions").glob("[0-9]*.md"))),
+    ("조사", sorted(f"research/{p.name}" for p in (DOCS / "research").glob("*.md"))),
 ]
 
 HREF_RE = re.compile(r'(?<![\w-])href="([^"]*)"')
