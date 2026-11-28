@@ -37,7 +37,7 @@ class ApiCardRepositoryTest {
         return ApiCardRepository(client, "http://localhost:8000")
     }
 
-    private val cardJson = """{"id":"c1","name":"김민수","company":"","department":"","title":"","phones":["010-1234-5678"],
+    private val cardJson = """{"id":"c1","name":"김민수","company":"","department":"","title":"","phones":["010-0234-5678"],
         "email":"","address":"","website":"","created_at":"2026-11-28T00:00:00Z","updated_at":"2026-11-28T00:00:00Z","version":1,
         "notes":[{"id":"n1","text":"펜 글씨","source":"handwriting","created_at":"2026-11-28T00:00:00.123456Z",
         "updated_at":"2026-11-28T00:00:00+00:00","version":1}]}"""
@@ -61,7 +61,7 @@ class ApiCardRepositoryTest {
         val card = repository(HttpStatusCode.Created, cardJson)
             .create(CardFields(name = "김민수"), listOf(NoteDraft("첫 메모")), "key-1")
         assertEquals("c1", card.id)
-        assertEquals(listOf("010-1234-5678"), card.fields.phones)
+        assertEquals(listOf("010-0234-5678"), card.fields.phones)
         assertEquals(NoteSource.HANDWRITING, card.notes.single().source)
         val sent = (requests.single().body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
         assertTrue(sent, sent.contains(""""notes":[{"text":"첫 메모","source":"typed"}]"""))
@@ -98,9 +98,9 @@ class ApiCardRepositoryTest {
 
     @Test
     fun update_sends_only_changed_fields() = runTest {
-        repository(HttpStatusCode.OK, cardJson).update("c1", CardChanges(mapOf(CardField.COMPANY to "다라"), listOf("02-123-4567")), expectedVersion = 4)
+        repository(HttpStatusCode.OK, cardJson).update("c1", CardChanges(mapOf(CardField.COMPANY to "다라"), listOf("02-023-4567")), expectedVersion = 4)
         val sent = (requests.single().body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
-        assertEquals("""{"company":"다라","phones":["02-123-4567"],"version":4}""", sent)
+        assertEquals("""{"company":"다라","phones":["02-023-4567"],"version":4}""", sent)
     }
 
     @Test
@@ -185,13 +185,13 @@ class ApiCardRepositoryTest {
     @Test
     fun scan_sends_jpeg_bytes_and_reads_result() = runTest {
         val body = """{"scan_id":"s1","card":{"name":"김민수","company":"한빛물산","department":"","title":"",
-            "phones":["010-2345-6789"],"email":"","address":"","website":""},"handwriting":"11/20 코엑스","other":"F. 1",
+            "phones":["010-0345-6789"],"email":"","address":"","website":""},"handwriting":"11/20 코엑스","other":"F. 1",
             "reused":true}"""
         val jpeg = byteArrayOf(-1, -40, -1, -32, 1, 2)
         val result = repository(HttpStatusCode.OK, body).scan(jpeg)
         assertEquals("s1", result.scanId)
         assertEquals("김민수", result.fields.name)
-        assertEquals(listOf("010-2345-6789"), result.fields.phones)
+        assertEquals(listOf("010-0345-6789"), result.fields.phones)
         assertEquals("11/20 코엑스", result.handwriting)
         assertEquals("F. 1", result.other)
         assertTrue(result.reused)

@@ -967,7 +967,7 @@ def check_scan_image(image: bytes, media_type: str) -> None:
 
 _PHONE_LABEL = re.compile(r"^[^0-9+]+")  # "M. 010…", "Tel 02…" 같은 앞 글자
 _PHONE_DOTS = re.compile(r"[.·]")
-# 앞부분의 번호만: "031-123-4567 (내선 210)"에서 "031-123-4567"
+# 앞부분의 번호만: "031-023-4567 (내선 210)"에서 "031-023-4567"
 _PHONE_HEAD = re.compile(r"\+?[0-9][0-9\-() ]*[0-9]")
 
 

@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CardMergeTest {
-    private val base = CardFields(name = "김민수", company = "가나", title = "과장", phones = listOf("010-1111-2222"))
+    private val base = CardFields(name = "김민수", company = "가나", title = "과장", phones = listOf("010-0111-2222"))
 
     @Test
     fun untouched_fields_take_latest_and_my_edits_stay() {
@@ -33,17 +33,17 @@ class CardMergeTest {
     @Test
     fun phones_are_compared_as_one_list_after_cleanup() {
         // 빈 칸만 덧붙인 것은 고친 것이 아니다
-        val notEdited = mergeAfterConflict(base, base.copy(phones = listOf("010-1111-2222", "")), base.copy(phones = listOf("010-9999-0000")))
-        assertEquals(listOf("010-9999-0000"), notEdited.fields.phones)
+        val notEdited = mergeAfterConflict(base, base.copy(phones = listOf("010-0111-2222", "")), base.copy(phones = listOf("010-0999-0000")))
+        assertEquals(listOf("010-0999-0000"), notEdited.fields.phones)
         assertTrue(notEdited.conflicts.isEmpty())
 
         val edited = mergeAfterConflict(
             base,
-            base.copy(phones = listOf("010-3333-4444")),
-            base.copy(phones = listOf("010-5555-6666", "02-123-4567")),
+            base.copy(phones = listOf("010-0333-4444")),
+            base.copy(phones = listOf("010-0555-6666", "02-023-4567")),
         )
-        assertEquals(listOf("010-3333-4444"), edited.fields.phones)
-        assertEquals(mapOf(PHONES_KEY to "010-5555-6666, 02-123-4567"), edited.conflicts)
+        assertEquals(listOf("010-0333-4444"), edited.fields.phones)
+        assertEquals(mapOf(PHONES_KEY to "010-0555-6666, 02-023-4567"), edited.conflicts)
     }
 
     @Test

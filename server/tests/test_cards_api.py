@@ -14,7 +14,7 @@ def client():
 
 def test_register_list_get_update_delete(client):
     created = client.post(
-        "/cards", json={"name": "홍길동", "phones": ["010-1234-5678"], "notes": [{"text": "판교 세미나"}]}
+        "/cards", json={"name": "홍길동", "phones": ["010-0234-5678"], "notes": [{"text": "판교 세미나"}]}
     )
     assert created.status_code == 201
     card = created.json()
@@ -23,7 +23,7 @@ def test_register_list_get_update_delete(client):
     assert "memo" not in card
 
     assert [c["id"] for c in client.get("/cards").json()] == [card["id"]]
-    assert client.get(f"/cards/{card['id']}").json()["phones"] == ["010-1234-5678"]
+    assert client.get(f"/cards/{card['id']}").json()["phones"] == ["010-0234-5678"]
 
     patched = client.patch(f"/cards/{card['id']}", json={"title": "팀장", "version": card["version"]})
     assert patched.status_code == 200
@@ -223,8 +223,8 @@ def _register(client, key, **fields):
 
 
 def test_merge_candidates_merge_and_undo(client):
-    old = _register(client, "r1", name="홍길동", company="옛회사", phones=["010-1234-5678"], notes=[{"text": "옛 메모"}])
-    new = _register(client, "r2", name="홍길동", company="새회사", phones=["+82 10-1234-5678"])
+    old = _register(client, "r1", name="홍길동", company="옛회사", phones=["010-0234-5678"], notes=[{"text": "옛 메모"}])
+    new = _register(client, "r2", name="홍길동", company="새회사", phones=["+82 10-0234-5678"])
 
     candidates = client.get(f"/cards/{new['id']}/merge-candidates").json()
     assert [(c["card"]["id"], c["strength"]) for c in candidates] == [(old["id"], "strong")]
@@ -273,8 +273,8 @@ def test_merge_requires_idempotency_key_and_rejects_bad_body(client):
 
 
 def test_other_user_cannot_merge_undo_or_see_merges(client):
-    a = _register(client, "r1", name="홍길동", phones=["010-1234-5678"])
-    b = _register(client, "r2", name="홍길동", phones=["010-1234-5678"])
+    a = _register(client, "r1", name="홍길동", phones=["010-0234-5678"])
+    b = _register(client, "r2", name="홍길동", phones=["010-0234-5678"])
     body = {"first_id": a["id"], "first_version": 1, "second_id": b["id"], "second_version": 1}
     other = {"X-Dev-User": "someone-else"}
     assert client.post("/cards/merges", json=body, headers={**other, "Idempotency-Key": "m1"}).status_code == 404

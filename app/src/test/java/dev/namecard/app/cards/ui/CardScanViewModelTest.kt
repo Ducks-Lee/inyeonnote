@@ -36,9 +36,9 @@ class CardScanViewModelTest {
         var gate: CompletableDeferred<Unit>? = null
         var result = ScannedCard(
             "s1",
-            CardFields(name = "김민수", company = "한빛물산", phones = listOf("010-2345-6789")),
+            CardFields(name = "김민수", company = "한빛물산", phones = listOf("010-0345-6789")),
             handwriting = "11/20 코엑스\n견적 요청",
-            other = "F. 02-555-1235",
+            other = "F. 02-055-1235",
             reused = false,
         )
 
@@ -76,15 +76,15 @@ class CardScanViewModelTest {
         val state = vm.state.value
         assertFalse(state.scanning)
         assertEquals("김민수", state.form.name)
-        assertEquals(listOf("010-2345-6789"), state.form.phones)
+        assertEquals(listOf("010-0345-6789"), state.form.phones)
         assertEquals("11/20 코엑스\n견적 요청", state.handwritingNote)
-        assertEquals("내 메모\nF. 02-555-1235", state.firstNote)
+        assertEquals("내 메모\nF. 02-055-1235", state.firstNote)
         assertTrue(state.notice!!.contains("확인"))
         assertTrue(repo.createKeys.isEmpty()) // 저장은 사용자가 한다
 
         vm.save()
         assertEquals(
-            listOf(NoteDraft("11/20 코엑스\n견적 요청", NoteSource.HANDWRITING), NoteDraft("내 메모\nF. 02-555-1235")),
+            listOf(NoteDraft("11/20 코엑스\n견적 요청", NoteSource.HANDWRITING), NoteDraft("내 메모\nF. 02-055-1235")),
             repo.createNotes.single(),
         )
     }

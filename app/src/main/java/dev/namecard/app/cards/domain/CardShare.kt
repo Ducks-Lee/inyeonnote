@@ -47,7 +47,7 @@ fun phoneKindOf(number: String): PhoneKind {
 
 private val MOBILE_PREFIX = Regex("^01[016789]\\d{7,8}$")
 
-/** 숫자만 남기고, +82로 시작하면 앞자리를 0으로 바꾼다. 예: "+82 10-1234-5678" → "01012345678". */
+/** 숫자만 남기고, +82로 시작하면 앞자리를 0으로 바꾼다. 예: "+82 10-0234-5678" → "01002345678". */
 private fun koreanDigits(number: String): String {
     val trimmed = number.trim()
     if (trimmed.startsWith("+82")) {

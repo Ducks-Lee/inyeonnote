@@ -10,15 +10,15 @@ import org.junit.Test
 class CardRulesTest {
     @Test
     fun normalized_trims_and_drops_blank_phones() {
-        val f = CardFields(name = "  김민수 ", phones = listOf(" 010-1234-5678 ", "  ", ""))
+        val f = CardFields(name = "  김민수 ", phones = listOf(" 010-0234-5678 ", "  ", ""))
         val n = f.normalized()
         assertEquals("김민수", n.name)
-        assertEquals(listOf("010-1234-5678"), n.phones)
+        assertEquals(listOf("010-0234-5678"), n.phones)
     }
 
     @Test
     fun changes_contain_only_changed_fields() {
-        val before = CardFields(name = "김민수", company = "가나", phones = listOf("010-1111-2222"))
+        val before = CardFields(name = "김민수", company = "가나", phones = listOf("010-0111-2222"))
         val after = before.copy(company = "다라")
         val changes = CardChanges.between(before, after)
         assertEquals(mapOf(CardField.COMPANY to "다라"), changes.text)
@@ -27,7 +27,7 @@ class CardRulesTest {
 
     @Test
     fun phone_change_sends_whole_list_and_no_change_is_empty() {
-        val before = CardFields(name = "김민수", phones = listOf("010-1111-2222"))
+        val before = CardFields(name = "김민수", phones = listOf("010-0111-2222"))
         assertEquals(listOf<String>(), CardChanges.between(before, before.copy(phones = emptyList())).phones)
         assertTrue(CardChanges.between(before, before).isEmpty)
     }
@@ -70,14 +70,14 @@ class CardRulesTest {
 
     @Test
     fun same_content_ignores_spaces_and_blank_phone_rows() {
-        val a = CardFields(name = "김민수", phones = listOf("010-1111-2222"))
-        assertTrue(a.sameContentAs(CardFields(name = " 김민수 ", phones = listOf("010-1111-2222", ""))))
+        val a = CardFields(name = "김민수", phones = listOf("010-0111-2222"))
+        assertTrue(a.sameContentAs(CardFields(name = " 김민수 ", phones = listOf("010-0111-2222", ""))))
         assertFalse(a.sameContentAs(a.copy(title = "팀장")))
     }
 
     private val searchCard = CardFields(
         name = "박준호", company = "(주)케이테크솔루션", department = "연구소 AI팀", title = "책임연구원",
-        phones = listOf("010-5555-1212", "031-123-4567"), email = "Junho.Park@ktech.com",
+        phones = listOf("010-0555-1212", "031-023-4567"), email = "Junho.Park@ktech.com",
     )
 
     @Test
@@ -92,18 +92,18 @@ class CardRulesTest {
 
     @Test
     fun search_compares_phone_numbers_without_hyphens() {
-        assertTrue(searchCard.matches("01055551212"))
-        assertTrue(searchCard.matches("5555-1212"))
-        assertTrue(searchCard.matches("031 123"))
+        assertTrue(searchCard.matches("01005551212"))
+        assertTrue(searchCard.matches("0555-1212"))
+        assertTrue(searchCard.matches("031 023"))
         assertFalse(searchCard.matches("010-9999"))
     }
 
     @Test
     fun search_handles_non_breaking_spaces_and_korean_country_code() {
-        assertTrue(searchCard.matches("010 5555 1212")) // 웹에서 복사한 줄바꿈 없는 공백
-        assertTrue(searchCard.matches("+82 10-5555-1212"))
-        assertTrue(searchCard.matches("+82 (0)10 5555 1212"))
-        assertTrue(CardFields(phones = listOf("+82 10-5555-1212")).matches("010-5555-1212"))
+        assertTrue(searchCard.matches("010 0555 1212")) // 웹에서 복사한 줄바꿈 없는 공백
+        assertTrue(searchCard.matches("+82 10-0555-1212"))
+        assertTrue(searchCard.matches("+82 (0)10 0555 1212"))
+        assertTrue(CardFields(phones = listOf("+82 10-0555-1212")).matches("010-0555-1212"))
     }
 
     @Test

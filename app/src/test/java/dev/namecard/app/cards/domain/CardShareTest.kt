@@ -11,13 +11,13 @@ class CardShareTest {
         val draft = contactDraftOf(
             CardFields(
                 name = " 박준호 ", company = "(주)케이테크", department = "연구소", title = "책임연구원",
-                phones = listOf("031-123-4567", "010-5555-1212", " "), email = "a@b.com", address = "대전", website = "ktech.com",
+                phones = listOf("031-023-4567", "010-0555-1212", " "), email = "a@b.com", address = "대전", website = "ktech.com",
             ),
         )
         assertEquals("박준호", draft.name)
         assertEquals("연구소 책임연구원", draft.jobTitle)
         assertEquals(
-            listOf(ContactPhone("031-123-4567", PhoneKind.WORK), ContactPhone("010-5555-1212", PhoneKind.MOBILE)),
+            listOf(ContactPhone("031-023-4567", PhoneKind.WORK), ContactPhone("010-0555-1212", PhoneKind.MOBILE)),
             draft.phones,
         )
         assertEquals("ktech.com", draft.website)
@@ -31,11 +31,11 @@ class CardShareTest {
 
     @Test
     fun phone_kind_handles_country_code_and_separators() {
-        assertEquals(PhoneKind.MOBILE, phoneKindOf("+82 10-1234-5678"))
+        assertEquals(PhoneKind.MOBILE, phoneKindOf("+82 10-0234-5678"))
         assertEquals(PhoneKind.MOBILE, phoneKindOf("(010) 1234.5678"))
         assertEquals(PhoneKind.MOBILE, phoneKindOf("011-123-4567"))
-        assertEquals(PhoneKind.WORK, phoneKindOf("02-123-4567"))
-        assertEquals(PhoneKind.WORK, phoneKindOf("070-1234-5678"))
+        assertEquals(PhoneKind.WORK, phoneKindOf("02-023-4567"))
+        assertEquals(PhoneKind.WORK, phoneKindOf("070-0234-5678"))
         assertEquals(PhoneKind.WORK, phoneKindOf("1588-1234"))
     }
 

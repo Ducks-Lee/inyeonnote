@@ -22,25 +22,25 @@ def test_clean_reading_trims_and_maps_fields():
             "company": "한빛물산",
             "department": "구매팀",
             "title": "과장",
-            "phones": ["M. 010.2345.6789", "T: 02-555-1234"],
+            "phones": ["M. 010.0345.6789", "T: 02-055-1234"],
             "email": "minsu@hanbit.co.kr",
             "address": "서울 강남구",
             "website": "www.hanbit.co.kr",
             "handwriting": "11/20 코엑스\n견적 요청 ",
-            "other": "F. 02-555-1235",
+            "other": "F. 02-055-1235",
         }
     )
     f = reading.fields
     assert (f.name, f.company, f.department, f.title) == ("김민수", "한빛물산", "구매팀", "과장")
-    assert f.phones == ("010-2345-6789", "02-555-1234")
+    assert f.phones == ("010-0345-6789", "02-055-1234")
     assert reading.handwriting == "11/20 코엑스\n견적 요청"
-    assert reading.other == "F. 02-555-1235"
+    assert reading.other == "F. 02-055-1235"
 
 
 def test_phone_extension_is_cut_and_kept_in_other():
-    reading = clean_reading({"phones": ["031-123-4567 (내선 210)"]})
-    assert reading.fields.phones == ("031-123-4567",)
-    assert reading.other == "031-123-4567 (내선 210)"
+    reading = clean_reading({"phones": ["031-023-4567 (내선 210)"]})
+    assert reading.fields.phones == ("031-023-4567",)
+    assert reading.other == "031-023-4567 (내선 210)"
 
 
 def test_bad_phone_and_email_move_to_other():
@@ -51,15 +51,15 @@ def test_bad_phone_and_email_move_to_other():
 
 
 def test_duplicate_phones_once_and_at_most_ten():
-    phones = ["010-1111-2222", "+82 10 1111 2222"] + [f"02-555-{1000 + i}" for i in range(12)]
+    phones = ["010-0111-2222", "+82 10 0111 2222"] + [f"02-055-{1000 + i}" for i in range(12)]
     reading = clean_reading({"phones": phones})
-    assert reading.fields.phones[0] == "010-1111-2222"
+    assert reading.fields.phones[0] == "010-0111-2222"
     assert len(reading.fields.phones) == 10
     assert len(reading.other.splitlines()) == 3  # 10개를 넘은 번호
 
 
 def test_wrong_types_and_long_values_are_safe():
-    reading = clean_reading({"name": 3, "phones": "010-1234-5678", "company": "가" * 500, "handwriting": "\x00메모"})
+    reading = clean_reading({"name": 3, "phones": "010-0234-5678", "company": "가" * 500, "handwriting": "\x00메모"})
     assert reading.fields.name == ""
     assert reading.fields.phones == ()
     assert len(reading.fields.company) == 100

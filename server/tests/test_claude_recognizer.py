@@ -42,7 +42,7 @@ def response(payload: dict | str, stop_reason: str = "end_turn", **usage):
     )
 
 
-FULL = {"n": "김민수", "c": "한빛물산", "d": "구매팀", "t": "과장", "p": ["M. 010-2345-6789"], "e": "minsu@hanbit.co.kr",
+FULL = {"n": "김민수", "c": "한빛물산", "d": "구매팀", "t": "과장", "p": ["M. 010-0345-6789"], "e": "minsu@hanbit.co.kr",
         "a": "서울 강남구", "w": "", "h": "11/20 코엑스", "x": ""}
 
 
@@ -68,7 +68,7 @@ def test_parses_short_keys_into_reading():
     outcome = rec.recognize(b"jpeg", "image/jpeg")
     assert outcome.status == ScanStatus.DONE
     assert outcome.reading.fields.name == "김민수"
-    assert outcome.reading.fields.phones == ("010-2345-6789",)
+    assert outcome.reading.fields.phones == ("010-0345-6789",)
     assert outcome.reading.handwriting == "11/20 코엑스"
     assert (outcome.usage.input_tokens, outcome.usage.cache_read_tokens, outcome.usage.output_tokens) == (859, 686, 173)
 

@@ -26,7 +26,7 @@ def test_name_or_company_required():
     assert validate(CardFields(company="가나다상사")) == []
 
 
-@pytest.mark.parametrize("phone", ["010-1234-5678", "+82 10 1234 5678", "(02) 123-4567", "0212345678"])
+@pytest.mark.parametrize("phone", ["010-0234-5678", "+82 10 0234 5678", "(02) 023-4567", "0202345678"])
 def test_valid_phones(phone):
     assert validate(CardFields(name="a", phones=(phone,))) == []
 
@@ -53,9 +53,9 @@ def test_length_limits():
 
 
 def test_normalize_trims_and_drops_empty_phones():
-    cleaned = normalize(CardFields(name="  홍길동 ", phones=("  ", " 010-1234-5678 ")))
+    cleaned = normalize(CardFields(name="  홍길동 ", phones=("  ", " 010-0234-5678 ")))
     assert cleaned.name == "홍길동"
-    assert cleaned.phones == ("010-1234-5678",)
+    assert cleaned.phones == ("010-0234-5678",)
 
 
 def test_checked_raises_with_all_errors():

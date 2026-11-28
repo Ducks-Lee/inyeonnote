@@ -17,7 +17,7 @@ class CardExportTest {
             company = "가나, 주식회사",
             department = "영업팀",
             title = "과장",
-            phones = listOf("010-1111-2222", "02-345-6789"),
+            phones = listOf("010-0111-2222", "02-045-6789"),
             email = "kim@example.com",
             address = "서울시 중구 \"세종대로\" 1\n3층",
             website = "https://example.com/a,b",
@@ -54,7 +54,7 @@ class CardExportTest {
         assertTrue(row.contains("\"010-0000-0010\""))
         assertFalse(row.contains("010-0000-0011"))
         val two = CardCsv.build(listOf(kim), includeNotes = false).removePrefix(CardCsv.BOM).split("\r\n")[1]
-        assertTrue(two.startsWith("\"김민수\",\"가나, 주식회사\",\"영업팀\",\"과장\",\"010-1111-2222\",\"02-345-6789\",\"\""))
+        assertTrue(two.startsWith("\"김민수\",\"가나, 주식회사\",\"영업팀\",\"과장\",\"010-0111-2222\",\"02-045-6789\",\"\""))
     }
 
     @Test
@@ -69,10 +69,10 @@ class CardExportTest {
 
     @Test
     fun csv_guards_formula_starts() {
-        for (bad in listOf("=1+1", "+82 10-1234-5678", "-2", "@SUM(A1)", "\tx", "\rx", "\nx", "＝1+1", "  =1+1", "　＠x", " =1+1")) {
+        for (bad in listOf("=1+1", "+82 10-0234-5678", "-2", "@SUM(A1)", "\tx", "\rx", "\nx", "＝1+1", "  =1+1", "　＠x", " =1+1")) {
             assertEquals(bad, "'$bad", CardCsv.guardFormula(bad))
         }
-        for (ok in listOf("", "김민수", "010-1234-5678", "a=b", "1-2")) {
+        for (ok in listOf("", "김민수", "010-0234-5678", "a=b", "1-2")) {
             assertEquals(ok, CardCsv.guardFormula(ok))
         }
         val evil = kim.copy(fields = kim.fields.copy(name = "=cmd|' /C calc'!A0"))
@@ -103,8 +103,8 @@ class CardExportTest {
         assertTrue(lines.contains("N:;김민수;;;"))
         assertTrue(lines.contains("ORG:가나\\, 주식회사;영업팀"))
         assertTrue(lines.contains("TITLE:과장"))
-        assertTrue(lines.contains("TEL;TYPE=CELL:010-1111-2222"))
-        assertTrue(lines.contains("TEL;TYPE=WORK:02-345-6789"))
+        assertTrue(lines.contains("TEL;TYPE=CELL:010-0111-2222"))
+        assertTrue(lines.contains("TEL;TYPE=WORK:02-045-6789"))
         assertTrue(lines.contains("EMAIL;TYPE=INTERNET:kim@example.com"))
         assertTrue(lines.contains("URL:https://example.com/a,b"))
         assertTrue(vcf.endsWith("END:VCARD\r\n"))
@@ -121,11 +121,11 @@ class CardExportTest {
 
     @Test
     fun vcf_uses_company_when_name_missing_and_writes_many_cards() {
-        val companyOnly = Card("c2", CardFields(company = "다라상사", phones = listOf("+82 10-9999-8888")), 1)
+        val companyOnly = Card("c2", CardFields(company = "다라상사", phones = listOf("+82 10-0999-8888")), 1)
         val vcf = CardVcf.build(listOf(kim, companyOnly), includeNotes = false)
         assertEquals(2, Regex("BEGIN:VCARD").findAll(vcf).count())
         assertTrue(vcf.contains("FN:다라상사\r\n"))
-        assertTrue(vcf.contains("TEL;TYPE=CELL:+82 10-9999-8888"))
+        assertTrue(vcf.contains("TEL;TYPE=CELL:+82 10-0999-8888"))
     }
 
     @Test
@@ -144,12 +144,12 @@ class CardExportTest {
 
     @Test
     fun phone_type_detects_korean_mobile() {
-        assertEquals("CELL", CardVcf.phoneType("010-1234-5678"))
-        assertEquals("CELL", CardVcf.phoneType("+82 10-1234-5678"))
-        assertEquals("CELL", CardVcf.phoneType("+82 010-1234-5678"))
-        assertEquals("WORK", CardVcf.phoneType("02-123-4567"))
-        assertEquals("WORK", CardVcf.phoneType("+82 2-123-4567"))
-        assertEquals("WORK", CardVcf.phoneType("031-123-4567"))
+        assertEquals("CELL", CardVcf.phoneType("010-0234-5678"))
+        assertEquals("CELL", CardVcf.phoneType("+82 10-0234-5678"))
+        assertEquals("CELL", CardVcf.phoneType("+82 010-0234-5678"))
+        assertEquals("WORK", CardVcf.phoneType("02-023-4567"))
+        assertEquals("WORK", CardVcf.phoneType("+82 2-023-4567"))
+        assertEquals("WORK", CardVcf.phoneType("031-023-4567"))
         assertEquals("WORK", CardVcf.phoneType("+82 1588-1234")) // 대표번호는 휴대폰이 아니다
         assertEquals("WORK", CardVcf.phoneType("1588-1234"))
         assertEquals("CELL", CardVcf.phoneType("0082-10-1234-5678"))

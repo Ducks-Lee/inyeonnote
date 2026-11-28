@@ -25,21 +25,21 @@ class CardScanTest {
     @Test
     fun fill_from_scan_overwrites_only_read_fields() {
         val typed = CardFields(name = "김민", email = "old@a.kr", phones = listOf("010-0000-0000"), address = "서울")
-        val scanned = CardFields(name = " 김민수 ", company = "한빛물산", phones = listOf("010-2345-6789", " "))
+        val scanned = CardFields(name = " 김민수 ", company = "한빛물산", phones = listOf("010-0345-6789", " "))
         val filled = fillFromScan(typed, scanned)
         assertEquals("김민수", filled.name)
         assertEquals("한빛물산", filled.company)
         assertEquals("old@a.kr", filled.email) // 결과가 빈 칸은 그대로
         assertEquals("서울", filled.address)
-        assertEquals(listOf("010-2345-6789"), filled.phones)
+        assertEquals(listOf("010-0345-6789"), filled.phones)
         assertEquals(listOf("010-0000-0000"), fillFromScan(typed, CardFields()).phones)
     }
 
     @Test
     fun other_text_is_appended_once() {
-        assertEquals("F. 02-555-1235", appendOtherText("", "F. 02-555-1235"))
-        assertEquals("내 메모\nF. 02-555-1235", appendOtherText("내 메모  ", "F. 02-555-1235"))
-        assertEquals("내 메모\nF. 02-555-1235", appendOtherText("내 메모\nF. 02-555-1235", "F. 02-555-1235"))
+        assertEquals("F. 02-055-1235", appendOtherText("", "F. 02-055-1235"))
+        assertEquals("내 메모\nF. 02-055-1235", appendOtherText("내 메모  ", "F. 02-055-1235"))
+        assertEquals("내 메모\nF. 02-055-1235", appendOtherText("내 메모\nF. 02-055-1235", "F. 02-055-1235"))
         assertEquals("내 메모", appendOtherText("내 메모", " "))
     }
 

@@ -21,9 +21,9 @@ from namecard_server.usage import UsageSettings
 
 JPEG = b"\xff\xd8\xff\xe0 fake"
 READING = ScanReading(
-    CardFields(name="김민수", company="한빛물산", phones=("010-2345-6789",), email="minsu@hanbit.co.kr"),
+    CardFields(name="김민수", company="한빛물산", phones=("010-0345-6789",), email="minsu@hanbit.co.kr"),
     "11/20 코엑스\n견적 요청",
-    "F. 02-555-1235",
+    "F. 02-055-1235",
 )
 
 
@@ -73,13 +73,13 @@ def test_scan_returns_reading_not_saved_as_card():
         "company": "한빛물산",
         "department": "",
         "title": "",
-        "phones": ["010-2345-6789"],
+        "phones": ["010-0345-6789"],
         "email": "minsu@hanbit.co.kr",
         "address": "",
         "website": "",
     }
     assert body["handwriting"] == "11/20 코엑스\n견적 요청"
-    assert body["other"] == "F. 02-555-1235"
+    assert body["other"] == "F. 02-055-1235"
     assert body["reused"] is False
     assert client.get("/cards").json() == []  # 명함으로 저장하지 않는다
 

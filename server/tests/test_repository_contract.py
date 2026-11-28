@@ -150,7 +150,7 @@ def test_add_then_get_returns_same_card(store):
     card = make_card(
         "c1",
         company="한빛상사",
-        phones=("010-1234-5678", "+82 2 555 0000"),
+        phones=("010-0234-5678", "+82 2 055 0000"),
         email="hong@example.com",
         notes=(
             make_note("n1", text="판교 세미나에서 만남", source=NoteSource.HANDWRITING),
@@ -160,7 +160,7 @@ def test_add_then_get_returns_same_card(store):
     store.cards.add(card)
     got = store.cards.get("c1", owner_id=U1)
     assert got == card
-    assert got.fields.phones == ("010-1234-5678", "+82 2 555 0000")  # 순서 유지
+    assert got.fields.phones == ("010-0234-5678", "+82 2 055 0000")  # 순서 유지
     assert got.created_at.utcoffset() == timedelta(0)
 
 
@@ -313,7 +313,7 @@ def test_concurrent_note_adds_respect_limit(store):
 
 def test_save_if_absent_returns_earlier_record(store):
     first = ProcessedRequest(
-        CardRegistration(CardFields(name="홍길동", phones=("010-1234-5678",)), (NoteDraft("펜", NoteSource.HANDWRITING),)),
+        CardRegistration(CardFields(name="홍길동", phones=("010-0234-5678",)), (NoteDraft("펜", NoteSource.HANDWRITING),)),
         make_card("c1", notes=(make_note("n1", source=NoteSource.HANDWRITING, text="펜"),)),
     )
     assert store.processed.find(U1, "k1") is None
@@ -413,13 +413,13 @@ def test_server_with_postgres_keeps_cards_across_restart(pg_database):
     settings = Settings(environment="dev", database_url=_test_database_url())
     headers = {"X-Dev-User": U1}
     with TestClient(create_app(settings)) as client:
-        created = client.post("/cards", json={"name": "홍길동", "phones": ["010-1234-5678"]}, headers=headers)
+        created = client.post("/cards", json={"name": "홍길동", "phones": ["010-0234-5678"]}, headers=headers)
         assert created.status_code == 201
         card_id = created.json()["id"]
     with TestClient(create_app(settings)) as client:
         got = client.get(f"/cards/{card_id}", headers=headers)
         assert got.status_code == 200
-        assert got.json()["phones"] == ["010-1234-5678"]
+        assert got.json()["phones"] == ["010-0234-5678"]
         assert client.get(f"/cards/{card_id}", headers={"X-Dev-User": U2}).status_code == 404
 
 
@@ -487,11 +487,11 @@ def _ticking_clock() -> Callable[[], datetime]:
 def _two_cards(service: CardService, old_notes: int = 1, new_notes: int = 1) -> tuple[Card, Card]:
     """먼저 저장한 명함(old)과 나중에 저장한 명함(new). 메모는 각각 old_notes, new_notes개."""
     old = service.register(
-        U1, CardFields(name="홍길동", company="옛회사", phones=("010-1234-5678",)),
+        U1, CardFields(name="홍길동", company="옛회사", phones=("010-0234-5678",)),
         idempotency_key="reg-old", notes=tuple(NoteDraft(f"옛 메모{i}") for i in range(old_notes)),
     )
     new = service.register(
-        U1, CardFields(name="홍길동", company="새회사", phones=("010-1234-5678", "02-111-2222")),
+        U1, CardFields(name="홍길동", company="새회사", phones=("010-0234-5678", "02-011-2222")),
         idempotency_key="reg-new", notes=tuple(NoteDraft(f"새 메모{i}") for i in range(new_notes)),
     )
     return old, new
@@ -508,7 +508,7 @@ def test_merge_moves_notes_and_deletes_newer_card(store):
     merged = result.card
     assert merged.id == old.id and merged.version == 2
     assert merged.fields.company == "새회사"
-    assert merged.fields.phones == ("010-1234-5678", "02-111-2222")
+    assert merged.fields.phones == ("010-0234-5678", "02-011-2222")
     texts = [n.text for n in merged.notes]
     assert "옛 메모0" in texts and "새 메모0" in texts
     past = [n for n in merged.notes if n.source == NoteSource.MERGED]
@@ -560,7 +560,7 @@ def test_merge_forgets_records_of_deleted_card(store):
     old, new = _two_cards(service)
     service.merge(U1, _merge_request(old, new), "m1")
     with pytest.raises(ResultGone):  # 지운 명함의 등록 기록은 사본을 비웠다
-        service.register(U1, CardFields(name="홍길동", company="새회사", phones=("010-1234-5678", "02-111-2222")),
+        service.register(U1, CardFields(name="홍길동", company="새회사", phones=("010-0234-5678", "02-011-2222")),
                          idempotency_key="reg-new", notes=(NoteDraft("새 메모0"),))
     assert isinstance(store.processed.find(U1, "reg-new"), ForgottenRequest)
     assert isinstance(store.processed.find(U1, "reg-old"), ProcessedRequest)
@@ -783,7 +783,7 @@ def test_processed_forget_and_delete_older_than(store):
 def test_processed_merge_and_undo_round_trip(store):
     service = store.service(clock=_ticking_clock())
     old, new = _two_cards(service)
-    request = _merge_request(old, new, choices=(("company", MergeSide.FIRST),), phones=("010-1234-5678",))
+    request = _merge_request(old, new, choices=(("company", MergeSide.FIRST),), phones=("010-0234-5678",))
     merged = service.merge(U1, request, "m1")
     saved = store.processed.find(U1, "m1")
     assert saved == ProcessedRequest(request, merged)

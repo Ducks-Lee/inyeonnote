@@ -36,13 +36,13 @@ class CardEditViewModelTest {
         val saved = SavedStateHandle()
         val first = newCardViewModel(saved)
         first.change(CardField.NAME, "김민수")
-        first.changePhone(0, "010-1234-5678")
+        first.changePhone(0, "010-0234-5678")
         repo.nextError = CardError.Network(RuntimeException("끊김"))
         first.save()
         // 앱이 정리됐다가 같은 저장 상태로 다시 뜬 상황
         val restored = newCardViewModel(saved)
         assertEquals("김민수", restored.state.value.form.name)
-        assertEquals(listOf("010-1234-5678"), restored.state.value.form.phones)
+        assertEquals(listOf("010-0234-5678"), restored.state.value.form.phones)
         restored.save()
         assertEquals(listOf("key-1", "key-1"), repo.createKeys)
         assertEquals("c1", restored.state.value.savedId)
@@ -115,23 +115,23 @@ class CardEditViewModelTest {
 
     @Test
     fun reload_after_conflict_marks_fields_both_sides_changed() {
-        repo.cards["c1"] = Card("c1", CardFields(name = "김민수", title = "과장", phones = listOf("010-1111-2222")), 1)
+        repo.cards["c1"] = Card("c1", CardFields(name = "김민수", title = "과장", phones = listOf("010-0111-2222")), 1)
         val vm = CardEditViewModel("c1", repo)
         vm.change(CardField.TITLE, "팀장")
-        vm.changePhone(0, "010-3333-4444")
+        vm.changePhone(0, "010-0333-4444")
         // 다른 기기가 직함과 전화번호, 홈페이지를 먼저 고쳤다
         repo.cards["c1"] = Card(
             "c1",
-            CardFields(name = "김민수", title = "부장", phones = listOf("010-5555-6666"), website = "https://pc.example.com"),
+            CardFields(name = "김민수", title = "부장", phones = listOf("010-0555-6666"), website = "https://pc.example.com"),
             2,
         )
         vm.save()
         vm.reload()
         val s = vm.state.value
         assertEquals("팀장", s.form.title)
-        assertEquals(listOf("010-3333-4444"), s.form.phones)
+        assertEquals(listOf("010-0333-4444"), s.form.phones)
         assertEquals("https://pc.example.com", s.form.website)
-        assertEquals(mapOf("title" to "부장", "phones" to "010-5555-6666"), s.conflicts)
+        assertEquals(mapOf("title" to "부장", "phones" to "010-0555-6666"), s.conflicts)
         assertTrue(s.notice!!.contains("표시된 칸"))
 
         vm.change(CardField.TITLE, "부장") // 칸을 고치면 그 칸의 표시가 사라진다
@@ -140,7 +140,7 @@ class CardEditViewModelTest {
         assertEquals(setOf("phones"), vm.state.value.conflicts.keys)
         vm.removePhone(1)
         assertEquals(setOf("phones"), vm.state.value.conflicts.keys)
-        vm.changePhone(0, "010-5555-6666")
+        vm.changePhone(0, "010-0555-6666")
         assertTrue(vm.state.value.conflicts.isEmpty())
     }
 
@@ -314,7 +314,7 @@ class CardEditViewModelTest {
 
     @Test
     fun edited_card_asks_before_leaving_only_when_content_differs_from_loaded() {
-        repo.cards["c1"] = Card("c1", CardFields(name = "김민수", phones = listOf("010-1111-2222")), 1)
+        repo.cards["c1"] = Card("c1", CardFields(name = "김민수", phones = listOf("010-0111-2222")), 1)
         val vm = CardEditViewModel("c1", repo)
         assertFalse(vm.state.value.hasUnsavedChanges)
         vm.addPhone() // 빈 전화번호 칸을 더하기만 하면 바뀐 것이 없다

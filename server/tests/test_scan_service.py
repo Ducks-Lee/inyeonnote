@@ -43,7 +43,7 @@ U1 = "00000000-0000-4000-8000-000000000001"
 U2 = "00000000-0000-4000-8000-000000000002"
 T0 = datetime(2026, 11, 28, 3, 0, tzinfo=UTC)  # 한국 시간 11월 28일 12:00
 JPEG = b"\xff\xd8\xff\xe0 fake jpeg A"
-READING = ScanReading(CardFields(name="김민수", company="한빛물산", phones=("010-2345-6789",)), "11/20 코엑스", "")
+READING = ScanReading(CardFields(name="김민수", company="한빛물산", phones=("010-0345-6789",)), "11/20 코엑스", "")
 USAGE = TokenUsage(input_tokens=859, cache_read_tokens=686, output_tokens=173)  # 180마이크로달러
 
 

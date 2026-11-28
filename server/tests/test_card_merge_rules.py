@@ -80,28 +80,28 @@ def test_no_past_info_note_when_nothing_dropped():
 
 
 def test_phones_are_unioned_without_duplicates():
-    old = card("a", phones=("010-1234-5678", "02-111-2222"))
-    new = card("b", T0 + timedelta(days=1), phones=("+82 10-1234-5678", "031-333-4444"))
+    old = card("a", phones=("010-0234-5678", "02-011-2222"))
+    new = card("b", T0 + timedelta(days=1), phones=("+82 10-0234-5678", "031-033-4444"))
     result = plan(old, new)
-    assert result.fields.phones == ("+82 10-1234-5678", "031-333-4444", "02-111-2222")
+    assert result.fields.phones == ("+82 10-0234-5678", "031-033-4444", "02-011-2222")
     assert result.past_info_note is None
 
 
 def test_too_many_phones_require_choice():
-    old = card("a", phones=tuple(f"02-100-{i:04d}" for i in range(6)))
-    new = card("b", T0 + timedelta(days=1), phones=tuple(f"02-200-{i:04d}" for i in range(6)))
+    old = card("a", phones=tuple(f"02-010-{i:04d}" for i in range(6)))
+    new = card("b", T0 + timedelta(days=1), phones=tuple(f"02-020-{i:04d}" for i in range(6)))
     with pytest.raises(CardValidationError) as e:
         plan(old, new)
     assert e.value.errors[0].field == "phones"
-    keep = tuple(f"02-100-{i:04d}" for i in range(MAX_PHONES))[:4]
+    keep = tuple(f"02-010-{i:04d}" for i in range(MAX_PHONES))[:4]
     result = plan(old, new, phones=keep)
     assert result.fields.phones == keep
-    assert result.past_info_note is not None and "02-200-0000" in result.past_info_note.text
+    assert result.past_info_note is not None and "02-020-0000" in result.past_info_note.text
 
 
 def test_chosen_phones_are_checked_like_card_phones():
     # 숫자만 보면 두 명함의 번호와 같아도, 보낸 값에 쓸 수 없는 글자가 있으면 거절한다
-    old = card("a", phones=("010-1234-5678",))
+    old = card("a", phones=("010-0234-5678",))
     new = card("b", T0 + timedelta(days=1))
     with pytest.raises(CardValidationError) as e:
         plan(old, new, phones=("010-1234\x00-5678",))
@@ -110,7 +110,7 @@ def test_chosen_phones_are_checked_like_card_phones():
 
 def test_chosen_phones_must_come_from_the_two_cards():
     with pytest.raises(CardValidationError):
-        plan(card("a", phones=("010-1111-2222",)), card("b", T0 + timedelta(days=1)), phones=("010-9999-9999",))
+        plan(card("a", phones=("010-0111-2222",)), card("b", T0 + timedelta(days=1)), phones=("010-0999-9999",))
 
 
 def test_merged_fields_are_validated():
@@ -122,8 +122,8 @@ def test_merged_fields_are_validated():
 
 
 def test_phone_key():
-    assert phone_key("+82 10-1234-5678") == phone_key("010.1234.5678") == "01012345678"
-    assert phone_key("+82 (0)2-123-4567") == "021234567"
+    assert phone_key("+82 10-0234-5678") == phone_key("010.0234.5678") == "01002345678"
+    assert phone_key("+82 (0)2-023-4567") == "020234567"
 
 
 def test_undo_state():
@@ -141,9 +141,9 @@ def test_undo_state():
 
 
 def test_candidates_by_mobile_email_and_name_company():
-    me = card("me", name="홍길동", company="가나", phones=("010-1234-5678",), email="Hong@x.com")
-    by_phone = card("p", T0, name="홍 길동", phones=("+82 10-1234-5678",))
-    by_phone_other_name = card("q", T0, name="김철수", phones=("01012345678",))
+    me = card("me", name="홍길동", company="가나", phones=("010-0234-5678",), email="Hong@x.com")
+    by_phone = card("p", T0, name="홍 길동", phones=("+82 10-0234-5678",))
+    by_phone_other_name = card("q", T0, name="김철수", phones=("01002345678",))
     by_email = card("e", T0, name="", company="다른곳", email="hong@x.com ")
     by_name = card("n", T0, name="홍길동", company="가 나")
     unrelated = card("u", T0, name="이몽룡", company="가나")
@@ -158,8 +158,8 @@ def test_candidates_by_mobile_email_and_name_company():
 
 
 def test_landline_and_shared_email_are_not_candidates():
-    me = card("me", name="홍길동", phones=("02-123-4567",), email="info@company.com")
-    other = card("o", name="김철수", phones=("02-123-4567",), email="info@company.com")
+    me = card("me", name="홍길동", phones=("02-023-4567",), email="info@company.com")
+    other = card("o", name="김철수", phones=("02-023-4567",), email="info@company.com")
     assert find_merge_candidates(me, [other]) == []
 
 
@@ -169,13 +169,13 @@ def test_name_alone_is_not_a_candidate():
 
 
 def test_other_owner_is_never_a_candidate():
-    me = card("me", phones=("010-1234-5678",))
-    other = replace(card("o", phones=("010-1234-5678",)), owner_id="u2")
+    me = card("me", phones=("010-0234-5678",))
+    other = replace(card("o", phones=("010-0234-5678",)), owner_id="u2")
     assert find_merge_candidates(me, [other]) == []
 
 
 def test_at_most_five_newest_first():
-    me = card("me", phones=("010-1234-5678",))
-    others = [card(f"c{i}", T0 + timedelta(hours=i), phones=("010-1234-5678",)) for i in range(7)]
+    me = card("me", phones=("010-0234-5678",))
+    others = [card(f"c{i}", T0 + timedelta(hours=i), phones=("010-0234-5678",)) for i in range(7)]
     found = find_merge_candidates(me, others)
     assert [c.card.id for c in found] == ["c6", "c5", "c4", "c3", "c2"]

@@ -44,9 +44,9 @@ private class ListOnlyCards(var cards: List<Card>) : CardRepository {
 class NoticeViewModelTest {
     private val repo = ListOnlyCards(
         listOf(
-            Card("a", CardFields(name = "김민수", company = "A회사", phones = listOf("010-1111-1111")), 1),
-            Card("b", CardFields(name = "이영희", phones = listOf("02-123-4567")), 1),
-            Card("c", CardFields(name = "박준호", phones = listOf("010-3333-3333")), 1),
+            Card("a", CardFields(name = "김민수", company = "A회사", phones = listOf("010-0111-1111")), 1),
+            Card("b", CardFields(name = "이영희", phones = listOf("02-023-4567")), 1),
+            Card("c", CardFields(name = "박준호", phones = listOf("010-0333-3333")), 1),
         ),
     )
 

@@ -72,9 +72,9 @@ def test_list_only_mine(service):
 
 def test_update_changes_only_given_fields(service):
     card = service.register("u1", CardFields(name="홍길동", company="가나다"))
-    updated = service.update("u1", card.id, {"phones": ["010-1234-5678"]}, expected_version=1)
+    updated = service.update("u1", card.id, {"phones": ["010-0234-5678"]}, expected_version=1)
     assert updated.fields.company == "가나다"
-    assert updated.fields.phones == ("010-1234-5678",)
+    assert updated.fields.phones == ("010-0234-5678",)
 
 
 def test_update_validates(service):

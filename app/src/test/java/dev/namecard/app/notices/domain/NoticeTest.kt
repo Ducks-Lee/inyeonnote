@@ -7,15 +7,15 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NoticeTest {
-    private val a = NoticeRecipient("a", "김민수 · A회사", "010-1111-1111")
+    private val a = NoticeRecipient("a", "김민수 · A회사", "010-0111-1111")
     private val b = NoticeRecipient("b", "이영희", null)
-    private val c = NoticeRecipient("c", "박준호", "010-3333-3333")
+    private val c = NoticeRecipient("c", "박준호", "010-0333-3333")
 
     @Test
     fun recipient_uses_first_mobile_number_and_name_with_company() {
-        val r = noticeRecipientOf(Card("c1", CardFields(name = "김민수", company = "A회사", phones = listOf("02-123-4567", "010-1111-2222")), 1))
-        assertEquals(NoticeRecipient("c1", "김민수 · A회사", "010-1111-2222"), r)
-        assertNull(noticeRecipientOf(Card("c2", CardFields(name = "이영희", phones = listOf("02-123-4567")), 1)).smsNumber)
+        val r = noticeRecipientOf(Card("c1", CardFields(name = "김민수", company = "A회사", phones = listOf("02-023-4567", "010-0111-2222")), 1))
+        assertEquals(NoticeRecipient("c1", "김민수 · A회사", "010-0111-2222"), r)
+        assertNull(noticeRecipientOf(Card("c2", CardFields(name = "이영희", phones = listOf("02-023-4567")), 1)).smsNumber)
     }
 
     @Test
