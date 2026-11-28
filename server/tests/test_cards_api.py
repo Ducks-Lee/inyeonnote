@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from namecard_server.config import Settings
+from namecard_server.shared.config import Settings
 from namecard_server.main import create_app
 
 

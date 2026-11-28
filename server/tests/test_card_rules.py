@@ -2,7 +2,7 @@
 
 import pytest
 
-from namecard_server.domain.cards import CardFields, CardValidationError, checked, normalize, validate
+from namecard_server.cards.domain import CardFields, CardValidationError, checked, normalize, validate
 
 
 def fields_of(errors):

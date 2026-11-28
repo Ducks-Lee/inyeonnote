@@ -1,12 +1,11 @@
-"""명함 앱 서버.
+"""명함 앱 서버. 모듈러 모놀리식 구조다(docs/decisions/008-code-structure.md).
 
-계층과 의존 방향:
-- api/          표현: HTTP 요청을 받아 검증하고 형식을 바꾼다
-- application/  응용: 한 작업의 흐름을 조립한다
-- domain/       도메인: 규칙과 계산. 다른 계층을 import하지 않는다
-- infra/        인프라: 데이터베이스, 외부 API. domain의 인터페이스를 구현한다
+- cards/    명함 모듈. 다른 곳은 cards/__init__.py(공개 창구)에 내보낸 것만 쓴다
+- shared/   여러 모듈이 함께 쓰는 것: 설정, 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기
+- main.py   조립: 모듈들을 골라 끼워 앱을 만든다
 
-api → application → domain, infra → domain
+모듈 안의 계층과 의존 방향: api → application → domain, infra → domain.
+규칙은 tests/test_layers.py가 검사한다.
 """
 
 from importlib.metadata import version

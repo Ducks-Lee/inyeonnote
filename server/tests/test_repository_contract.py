@@ -19,13 +19,14 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from namecard_server.application.cards import CardService
-from namecard_server.config import Settings
-from namecard_server.domain.cards import Card, CardFields, IdempotencyConflict, ProcessedRequest
-from namecard_server.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
-from namecard_server.infra.migrate import apply_migrations
+from namecard_server.cards.application import CardService
+from namecard_server.shared.config import Settings
+from namecard_server.cards.domain import Card, CardFields, IdempotencyConflict, ProcessedRequest
+from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
+from namecard_server.shared.migrate import apply_migrations
 from namecard_server.main import create_app
-from namecard_server.infra.postgres import PostgresCardRepository, PostgresDatabase, PostgresProcessedRequests
+from namecard_server.cards.infra.postgres import PostgresCardRepository, PostgresProcessedRequests
+from namecard_server.shared.db import PostgresDatabase
 
 T0 = datetime(2026, 11, 28, 9, 0, tzinfo=UTC)
 

@@ -7,19 +7,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from namecard_server import __version__
-from namecard_server.api.cards import router as cards_router
-from namecard_server.api.errors import install_error_handlers
-from namecard_server.api.health import router as health_router
-from namecard_server.application.cards import CardService
-from namecard_server.config import Settings
-from namecard_server.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
-from namecard_server.infra.postgres import (
-    PostgresCardRepository,
-    PostgresDatabase,
-    PostgresProcessedRequests,
-    describe_database,
-)
+from namecard_server import __version__, cards
+from namecard_server.shared.config import Settings
+from namecard_server.shared.db import PostgresDatabase, describe_database
+from namecard_server.shared.errors import install_error_handlers
+from namecard_server.shared.health import router as health_router
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -31,11 +23,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     db: PostgresDatabase | None = None
     if settings.database_url:
         db = PostgresDatabase(settings.database_url)
-        service = CardService(PostgresCardRepository(db), PostgresProcessedRequests(db), transaction=db.transaction)
         storage = f"PostgreSQL {describe_database(settings.database_url)}"
     else:
-        service = CardService(InMemoryCardRepository(), InMemoryProcessedRequests())
         storage = "메모리(서버를 끄면 내용이 사라짐)"
+    card_service = cards.create_card_service(db)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -50,10 +41,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="명함 앱 서버", version=__version__, lifespan=lifespan)
     app.state.settings = settings
-    app.state.card_service = service
+    app.state.card_service = card_service
     install_error_handlers(app)
+    cards.install_error_handlers(app)
     app.include_router(health_router)
-    app.include_router(cards_router)
+    app.include_router(cards.router)
     return app
 
 

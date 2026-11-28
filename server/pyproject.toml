@@ -2,8 +2,8 @@
 # 실행:   uv run uvicorn namecard_server.main:app --reload
 #         NAMECARD_DATABASE_URL(.env)이 있으면 PostgreSQL, 없으면 메모리 저장소를 쓴다.
 #         로그인 없이 시험하려면 NAMECARD_ENVIRONMENT=dev 를 함께 둔다.
-# DB 구조 적용: uv run python -m namecard_server.infra.migrate
-#         (infra/migrations/의 SQL 파일 중 아직 적용하지 않은 것만 실행)
+# DB 구조 적용: uv run python -m namecard_server.shared.migrate
+#         (각 모듈의 migrations/ 폴더 SQL 파일 중 아직 적용하지 않은 것만 번호 순서로 실행)
 # 테스트: uv run pytest
 #         PostgreSQL 테스트는 namecard_test 데이터베이스를 쓴다(테스트마다 비움). 처음 한 번 만들어 둔다:
 #         psql -U postgres -c "CREATE DATABASE namecard_test"

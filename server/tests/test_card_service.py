@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from namecard_server.application.cards import CardService
-from namecard_server.domain.cards import (
+from namecard_server.cards.application import CardService
+from namecard_server.cards.domain import (
     Card,
     CardChangedConcurrently,
     CardFields,

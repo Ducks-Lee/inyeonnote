@@ -1,0 +1,48 @@
+package dev.namecard.app.cards.domain
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CardRulesTest {
+    @Test
+    fun normalized_trims_and_drops_blank_phones() {
+        val f = CardFields(name = "  김민수 ", phones = listOf(" 010-1234-5678 ", "  ", ""))
+        val n = f.normalized()
+        assertEquals("김민수", n.name)
+        assertEquals(listOf("010-1234-5678"), n.phones)
+    }
+
+    @Test
+    fun changes_contain_only_changed_fields() {
+        val before = CardFields(name = "김민수", company = "가나", phones = listOf("010-1111-2222"))
+        val after = before.copy(company = "다라")
+        val changes = CardChanges.between(before, after)
+        assertEquals(mapOf(CardField.COMPANY to "다라"), changes.text)
+        assertNull(changes.phones)
+    }
+
+    @Test
+    fun phone_change_sends_whole_list_and_no_change_is_empty() {
+        val before = CardFields(name = "김민수", phones = listOf("010-1111-2222"))
+        assertEquals(listOf<String>(), CardChanges.between(before, before.copy(phones = emptyList())).phones)
+        assertTrue(CardChanges.between(before, before).isEmpty)
+    }
+
+    @Test
+    fun display_name_falls_back_to_company() {
+        assertEquals("가나상사", CardFields(company = "가나상사").displayName)
+    }
+
+    @Test
+    fun request_key_reused_for_same_content_and_renewed_for_changed_content() {
+        var n = 0
+        val keys = RequestKeys { "key-${++n}" }
+        val a = CardFields(name = "김민수")
+        val first = keys.forContent(a)
+        assertEquals(first, keys.forContent(a))
+        assertNotEquals(first, keys.forContent(a.copy(name = "김민지")))
+    }
+}
