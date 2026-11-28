@@ -56,7 +56,10 @@ class NamecardApplication : Application() {
             sessionHolder.session.collect { session ->
                 val token = session?.token
                 if (token != previous) {
-                    if (previous != null) cancelReminder(this@NamecardApplication)
+                    if (previous != null) {
+                        cancelReminder(this@NamecardApplication)
+                        reminderScheduler.forgetNotified()
+                    }
                     if (token != null) reminderScheduler.ensureScheduled()
                     previous = token
                 }

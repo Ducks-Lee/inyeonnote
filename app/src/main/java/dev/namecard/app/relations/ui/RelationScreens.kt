@@ -1,5 +1,10 @@
 package dev.namecard.app.relations.ui
 
+import dev.namecard.app.shared.openAppSettings
+import dev.namecard.app.shared.isPermissionBlocked
+import android.content.pm.PackageManager
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -82,9 +87,17 @@ fun RelationHomeScreen(viewModel: RelationHomeViewModel, onBack: () -> Unit, onO
         }
     }
     // 알림을 켤 때 알림 권한을 묻는다(안드로이드 13부터). 거절해도 켜 두고 안내한다(목록 화면은 쓸 수 있다)
+    // 알림을 켜 둔 채 권한이 없으면 안내를 계속 보인다. 폰 설정에서 바꾸고 돌아오면 다시 확인한다
+    var notifyAllowed by remember { mutableStateOf(canNotify(context)) }
+    var notifyBlocked by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notifyAllowed = canNotify(context) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         viewModel.setEnabled(true)
-        if (!granted) viewModel.notificationDenied()
+        notifyAllowed = canNotify(context)
+        if (!granted) {
+            notifyBlocked = isPermissionBlocked(context, listOf(Manifest.permission.POST_NOTIFICATIONS))
+            viewModel.notificationDenied()
+        }
     }
     var edit by remember { mutableStateOf<GroupEdit?>(null) }
     var pickTime by rememberSaveable { mutableStateOf(false) }
@@ -136,6 +149,25 @@ fun RelationHomeScreen(viewModel: RelationHomeViewModel, onBack: () -> Unit, onO
                             }
                         },
                     )
+                }
+            }
+            if (prefs.enabled && !notifyAllowed) {
+                item {
+                    Column {
+                        Text(
+                            "알림 권한이 꺼져 있어 연락 알림이 오지 않습니다. 오래 연락하지 않은 사람은 [연락할 사람]에서 볼 수 있습니다.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Row {
+                            val canAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifyBlocked &&
+                                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                            if (canAsk) {
+                                TextButton(onClick = { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text("권한 요청") }
+                            }
+                            TextButton(onClick = { openAppSettings(context) }) { Text("설정 열기") }
+                        }
+                    }
                 }
             }
             item { IntervalRow("기본 기간(일)", prefs.defaultIntervalDays, enabled = !state.busy, onSave = viewModel::setDefaultInterval) }

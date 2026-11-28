@@ -1,5 +1,6 @@
 package dev.namecard.app.relations.data
 
+import androidx.core.app.NotificationManagerCompat
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -64,10 +65,12 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
     }
 }
 
-/** 알림 권한이 있는지. 안드로이드 13부터는 사용자가 허락해야 알림이 뜬다. */
-fun canNotify(context: Context): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+/** 알림을 띄울 수 있는지. 안드로이드 13부터는 사용자가 허락해야 하고, 폰 설정에서 앱 알림을 끈 경우도 막힌다. */
+fun canNotify(context: Context): Boolean {
+    val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    return permitted && NotificationManagerCompat.from(context).areNotificationsEnabled()
+}
 
 private fun showReminder(context: Context, text: String, cardIds: List<String>): Boolean {
     if (!canNotify(context)) return false

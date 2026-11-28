@@ -41,6 +41,15 @@ class ReminderScheduler(private val context: Context) : ReminderTime {
         prefs.edit().putString(KEY_LAST_NOTIFIED, day.toString()).apply()
     }
 
+    /**
+     * 로그인이 끝나거나 계정이 바뀔 때 "오늘 알렸음" 표시를 지운다. 이 표시는 이전 계정의 것이라,
+     * 남겨 두면 같은 날 다른 계정으로 로그인했을 때 그 계정의 알림이 오지 않는다.
+     * 알림 시각과 예약은 이 폰의 설정이라 그대로 둔다.
+     */
+    fun forgetNotified() {
+        prefs.edit().remove(KEY_LAST_NOTIFIED).apply()
+    }
+
     /** 앱을 켤 때마다 부른다. 이미 예약돼 있으면 그대로 둔다. */
     fun ensureScheduled() = enqueue(ExistingPeriodicWorkPolicy.KEEP)
 
