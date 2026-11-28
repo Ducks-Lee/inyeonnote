@@ -1,5 +1,9 @@
 """회의 녹음 흐름: 올리기 → (뒤에서) 글로 바꾸기 → 녹음 파일 지우기 → 요약 → 저장.
 
+올리기는 두 가지다.
+① 앱이 저장소로 직접 올리기(앱이 쓰는 방식): 올리기 준비(prepare_upload) → 앱이 받은 주소로 파일을 보냄 →
+   완료 알림(complete_upload). 서버가 요청 크기 상한(Cloud Run 32MiB)에 걸리지 않는다.
+② 서버로 바로 보내기(upload): 개발 확인 스크립트와 예전 앱용으로 남긴다. 운영에서는 32MiB를 넘는 녹음을 받지 못한다.
 올리는 요청은 파일을 맡기고 바로 돌아온다. 글로 바꾸기와 요약은 오래 걸려서 작업 실행기가 뒤에서 차례로 한다.
 앱은 녹음 상태를 다시 물어 진행을 본다.
 """
@@ -16,6 +20,8 @@ from namecard_server.recordings.domain import (
     MAX_ERROR_CHARS,
     MAX_SUMMARY_CHARS,
     MAX_TRANSCRIPT_CHARS,
+    UPLOAD_LEFTOVER_AGE,
+    UPLOAD_URL_LIFETIME,
     AudioStore,
     JobRunner,
     MeetingDirectory,
@@ -30,9 +36,14 @@ from namecard_server.recordings.domain import (
     RecordingUnavailable,
     SpeechToText,
     Summarizer,
+    UploadStore,
+    UploadTarget,
     billed_minutes,
     clip,
+    looks_like_audio,
+    parse_upload_object_name,
     split_for_summary,
+    upload_object_name,
 )
 from namecard_server.usage import BudgetExhausted, LimitExceeded, Reservation, UsageKind, UsageService
 
@@ -47,6 +58,10 @@ NO_SPEECH = "녹음에서 말소리를 찾지 못했습니다"
 SUMMARY_FAILED = "요약하지 못했습니다. [요약 다시 하기]를 눌러 주세요. 전체 글은 그대로 볼 수 있습니다"
 SUMMARY_LIMIT = "요약 횟수 한도를 다 써서 요약하지 못했습니다. 전체 글은 그대로 볼 수 있고, 한도가 풀리면 [요약 다시 하기]를 눌러 주세요"
 SUMMARY_BUDGET = "오늘 서비스 전체 요약 예산을 다 써서 요약하지 못했습니다. 내일 [요약 다시 하기]를 눌러 주세요"
+UPLOAD_MISSING = "올린 녹음 파일을 찾지 못했습니다. 다시 올려 주세요"
+UNSUPPORTED = "녹음 형식을 읽을 수 없습니다(m4a, wav만 받습니다)"
+# 형식 확인에 읽을 파일 앞부분 길이
+HEAD_BYTES = 16
 
 
 def _now() -> datetime:
@@ -77,6 +92,8 @@ class RecordingService:
         *,
         clock: Callable[[], datetime] = _now,
         new_id: Callable[[], str] = _new_id,
+        uploads: UploadStore | None = None,
+        max_upload_bytes: int = 60 * 1024 * 1024,
     ):
         self._repo = repository
         self._store = store
@@ -87,10 +104,17 @@ class RecordingService:
         self._summarizer = summarizer
         self._clock = clock
         self._new_id = new_id
+        self._uploads = uploads
+        self._max_upload_bytes = max_upload_bytes
 
     @property
     def available(self) -> bool:
         return self._speech is not None
+
+    @property
+    def upload_store(self) -> UploadStore | None:
+        """서버 조립(main.py)이 개발용 저장소의 올리기 주소를 붙일 때 쓴다."""
+        return self._uploads
 
     @property
     def summarizer_name(self) -> str:
@@ -117,7 +141,7 @@ class RecordingService:
             raise RecordingUnavailable()
         suffix = AUDIO_TYPES.get(media_type)
         if suffix is None:
-            raise RecordingInvalid("unsupported_audio", "녹음 형식을 읽을 수 없습니다(m4a, wav만 받습니다)")
+            raise RecordingInvalid("unsupported_audio", UNSUPPORTED)
         if not audio:
             raise RecordingInvalid("empty_audio", "녹음 파일이 비어 있습니다")
         if not 1 <= duration_seconds <= MAX_DURATION_SECONDS:
@@ -128,6 +152,92 @@ class RecordingService:
         same = self._same_upload(owner_id, meeting_id, upload_key)
         if same is not None:
             return same
+        return self._start(
+            owner_id, meeting_id, duration_seconds, upload_key, title,
+            put_file=lambda recording_id: self._store.save(recording_id, audio, suffix), source=None, suffix=suffix,
+        )
+
+    def prepare_upload(
+        self,
+        owner_id: str,
+        meeting_id: str,
+        duration_seconds: int,
+        size_bytes: int,
+        media_type: str,
+        upload_key: str,
+    ) -> UploadTarget | Recording:
+        """저장소로 직접 올릴 주소를 준다. 같은 녹음 번호로 이미 받은 기록이 있으면 그 기록을 준다(다시 올릴 필요 없음).
+
+        올리기 전에 거를 수 있는 것은 여기서 거른다: 형식, 크기, 길이, 회의, 처리 중인 녹음, 녹음 분량 한도.
+        분량은 여기서 잡지 않고(올리다 그만둘 수 있으므로) 완료 알림 때 잡는다.
+        """
+        uploads = self._upload_store()
+        self._check_upload(media_type, duration_seconds, upload_key)
+        if not 1 <= size_bytes <= self._max_upload_bytes:
+            raise RecordingInvalid("audio_too_large", self._too_large_message())
+        self._title(owner_id, meeting_id)
+        same = self._same_upload(owner_id, meeting_id, upload_key)
+        if same is not None:
+            return same
+        current = self._repo.get_for_meeting(owner_id, meeting_id)
+        if current is not None and current.status.in_progress:
+            raise RecordingInProgress()
+        # 한도 확인만 한다(차감하지 않음). 한도를 넘으면 여기서 429라 앱이 큰 파일을 헛되이 올리지 않는다
+        self._usage.check(owner_id, UsageKind.SPEECH, billed_minutes(duration_seconds))
+        name = upload_object_name(owner_id, meeting_id, upload_key)
+        return uploads.target(name, media_type, self._max_upload_bytes, self._clock() + UPLOAD_URL_LIFETIME)
+
+    def complete_upload(
+        self,
+        owner_id: str,
+        meeting_id: str,
+        duration_seconds: int,
+        media_type: str,
+        upload_key: str,
+    ) -> Recording:
+        """앱이 저장소에 다 올렸다고 알리면, 파일을 확인하고 처리를 예약한다. 같은 녹음 번호로 다시 알려도 처음 기록을 준다."""
+        uploads = self._upload_store()
+        suffix = self._check_upload(media_type, duration_seconds, upload_key)
+        title = self._title(owner_id, meeting_id)
+        same = self._same_upload(owner_id, meeting_id, upload_key)
+        if same is not None:
+            return same
+        name = upload_object_name(owner_id, meeting_id, upload_key)
+        uploaded = uploads.stat(name)
+        head = uploads.head(name, HEAD_BYTES, uploaded.version) if uploaded is not None and uploaded.size else b""
+        if not head:
+            # 같은 녹음 번호의 완료 알림이 동시에 와서 앞 요청이 이미 처리하며 지웠을 수 있다
+            same = self._same_upload(owner_id, meeting_id, upload_key)
+            if same is not None:
+                return same
+            raise RecordingInvalid("upload_missing", UPLOAD_MISSING)
+        assert uploaded is not None
+        if uploaded.size > self._max_upload_bytes:
+            uploads.delete(name)
+            raise RecordingInvalid("audio_too_large", self._too_large_message())
+        if not looks_like_audio(head, media_type):
+            uploads.delete(name)
+            raise RecordingInvalid("unsupported_audio", UNSUPPORTED)
+        # 확인한 판만 처리한다. 그 사이 같은 주소로 다른 파일을 다시 올려도 처리 때 "파일 없음"으로 실패한다
+        source = (name, uploaded.version)
+        return self._start(
+            owner_id, meeting_id, duration_seconds, upload_key, title, put_file=None, source=source, suffix=suffix
+        )
+
+    def _start(
+        self,
+        owner_id: str,
+        meeting_id: str,
+        duration_seconds: int,
+        upload_key: str | None,
+        title: str,
+        *,
+        put_file: Callable[[str], None] | None,
+        source: tuple[str, str] | None,
+        suffix: str,
+    ) -> Recording:
+        """녹음 분량을 잡고 기록을 만든 뒤 처리를 예약한다. put_file은 서버로 바로 받은 파일을 보관소에 둔다.
+        source는 저장소에 올라온 파일의 (이름, 판)(처리할 때 그 판을 내려받는다)."""
         # 녹음 분량을 먼저 잡는다. 한도를 넘으면 여기서 429(사용량 모듈의 처리기)
         reservation = self._usage.reserve(owner_id, UsageKind.SPEECH, 0, amount=billed_minutes(duration_seconds))
         now = self._clock()
@@ -147,7 +257,8 @@ class RecordingService:
             billed_on=reservation.period.day,
         )
         try:
-            self._store.save(recording.id, audio, suffix)
+            if put_file is not None:
+                put_file(recording.id)
             started = self._repo.try_start(recording)
             # 같은 녹음이 동시에 두 번 오면 하나만 들어간다. 다른 쪽은 들어간 기록을 그대로 돌려준다
             same = None if started else self._same_upload(owner_id, meeting_id, upload_key)
@@ -161,7 +272,7 @@ class RecordingService:
             self._store.delete(recording.id)
             self._usage.settle(reservation, 0, refund_count=True)
             return same
-        self._runner.submit(lambda: self._process(recording.id, title, reservation))
+        self._runner.submit(lambda: self._process(recording.id, title, reservation, source, suffix))
         return recording
 
     def get_for_meeting(self, owner_id: str, meeting_id: str) -> Recording:
@@ -193,18 +304,19 @@ class RecordingService:
         removed = self._repo.delete_for_meeting(owner_id, meeting_id)
         if removed is None:
             raise RecordingNotFound()
-        self._store.delete(removed.id)
+        self._forget_files(owner_id, meeting_id, removed)
 
     # --- 서버 조립(main.py)과 다른 모듈이 부르는 창구 ---
 
     def forget_meeting(self, owner_id: str, meeting_id: str) -> None:
-        """회의 삭제: 회의 기록 모듈이 회의를 지우기 직전에 같은 트랜잭션 안에서 부른다. 녹음 기록이 없으면 아무것도 하지 않는다.
+        """회의 삭제: 회의 기록 모듈이 회의를 지우기 직전에 같은 트랜잭션 안에서 부른다.
+        녹음 기록과 서버의 임시 파일, 저장소에 올라온 그 회의의 파일을 지운다.
 
         트랜잭션이 되돌아가면 기록은 남고 녹음 파일만 지워질 수 있다. 그때는 처리 단계가 "파일 없음"으로 실패 처리한다.
         """
         removed = self._repo.delete_for_meeting(owner_id, meeting_id)
-        if removed is not None:
-            self._store.delete(removed.id)
+        # 기록이 없어도 저장소에는 완료를 알리기 전의 파일이 있을 수 있다
+        self._forget_files(owner_id, meeting_id, removed)
 
     def erase_owner(self, owner_id: str) -> None:
         """계정 삭제: 그 사용자의 녹음 기록과 남은 녹음 파일을 지운다."""
@@ -212,6 +324,9 @@ class RecordingService:
         self._repo.erase_owner(owner_id)
         for recording_id in ids:
             self._store.delete(recording_id)
+        # 저장소에 올리고 완료를 알리지 않은 파일과 처리를 기다리는 파일도 지운다
+        if self._uploads is not None:
+            self._uploads.delete_owner(owner_id)
 
     def recover_interrupted(self) -> int:
         """서버를 켤 때: 지난번에 처리하다 끊긴 기록을 실패로 바꾸고 남은 녹음 파일을 지운다.
@@ -227,23 +342,51 @@ class RecordingService:
         return len(interrupted)
 
     def purge_leftover_files(self) -> int:
-        """처리 중이 아닌데 남은 오래된 녹음 파일(지우다 실패한 것 등)을 지운다. 지운 개수."""
+        """처리 중이 아닌데 남은 오래된 녹음 파일(지우다 실패한 것 등)과, 저장소에 올린 지 하루가 지나도 완료를
+        알리지 않은 파일을 지운다. 지운 개수."""
         busy = self._repo.in_progress_ids()
         leftovers = [i for i in self._store.older_than(self._clock() - LEFTOVER_FILE_AGE) if i not in busy]
         for recording_id in leftovers:
             self._store.delete(recording_id)
-        return len(leftovers)
+        uploaded: list[str] = []
+        if self._uploads is not None:
+            uploaded = [
+                n for n in self._uploads.older_than(self._clock() - UPLOAD_LEFTOVER_AGE) if not self._waiting(n)
+            ]
+            for name in uploaded:
+                self._uploads.delete(name)
+        return len(leftovers) + len(uploaded)
+
+    def _waiting(self, name: str) -> bool:
+        """저장소 파일을 처리 중인 녹음 기록이 쓰는지(완료 알림은 받았고 아직 내려받지 않음)."""
+        parsed = parse_upload_object_name(name)
+        if parsed is None:
+            return False
+        owner_id, meeting_id, upload_key = parsed
+        current = self._repo.get_for_meeting(owner_id, meeting_id)
+        return current is not None and current.status.in_progress and current.upload_key == upload_key
 
     # --- 뒤에서 도는 처리 ---
 
-    def _process(self, recording_id: str, title: str, reservation: Reservation) -> None:
+    def _process(
+        self,
+        recording_id: str,
+        title: str,
+        reservation: Reservation,
+        source: tuple[str, str] | None = None,
+        suffix: str = ".m4a",
+    ) -> None:
         found = self._repo.get(recording_id)
         if found is None:  # 처리 전에 지워졌다
             self._store.delete(recording_id)
+            if source is not None and self._uploads is not None:
+                self._uploads.delete(source[0])
             self._usage.settle(reservation, 0, refund_count=True)
             return
-        path = self._store.path(recording_id)
         try:
+            if source is not None:
+                self._download(recording_id, source, suffix)
+            path = self._store.path(recording_id)
             if path is None:
                 raise FileNotFoundError(recording_id)
             transcript = self._speech.transcribe(path)  # type: ignore[union-attr]
@@ -336,6 +479,41 @@ class RecordingService:
             return call()
         finally:
             self._usage.settle(reservation, cost)
+
+    def _download(self, recording_id: str, source: tuple[str, str], suffix: str) -> None:
+        """저장소에 올라온 파일(완료 알림 때 확인한 판)을 이 서버로 내려받는다. 받았든 못 받았든 저장소 쪽은 바로 지운다."""
+        uploads = self._uploads
+        assert uploads is not None
+        name, version = source
+        try:
+            self._store.save_with(recording_id, suffix, lambda dest: uploads.fetch(name, dest, version))
+        finally:
+            uploads.delete(name)
+
+    def _upload_store(self) -> UploadStore:
+        if not self.available or self._uploads is None:
+            raise RecordingUnavailable()
+        return self._uploads
+
+    def _check_upload(self, media_type: str, duration_seconds: int, upload_key: str) -> str:
+        suffix = AUDIO_TYPES.get(media_type)
+        if suffix is None:
+            raise RecordingInvalid("unsupported_audio", UNSUPPORTED)
+        if not 1 <= duration_seconds <= MAX_DURATION_SECONDS:
+            raise RecordingInvalid("invalid_duration", "녹음 길이는 1초부터 3시간까지입니다")
+        if not _is_canonical_uuid(upload_key):
+            raise RecordingInvalid("invalid_upload_key", "녹음 번호 형식이 맞지 않습니다")
+        return suffix
+
+    def _too_large_message(self) -> str:
+        return f"녹음 파일이 너무 큽니다({self._max_upload_bytes // (1024 * 1024)}MB까지)"
+
+    def _forget_files(self, owner_id: str, meeting_id: str, removed: Recording | None) -> None:
+        """지운 녹음의 파일: 서버의 임시 파일과, 저장소에 올라온 그 회의의 파일 전부."""
+        if removed is not None:
+            self._store.delete(removed.id)
+        if self._uploads is not None and _is_canonical_uuid(owner_id) and _is_canonical_uuid(meeting_id):
+            self._uploads.delete_meeting(owner_id, meeting_id)
 
     def _same_upload(self, owner_id: str, meeting_id: str, upload_key: str | None) -> Recording | None:
         """같은 녹음 번호로 이미 받은 기록이 있으면 그 기록."""

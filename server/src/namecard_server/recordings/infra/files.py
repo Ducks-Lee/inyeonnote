@@ -1,11 +1,12 @@
 """녹음 파일을 서버 디스크에 잠깐 두는 보관소. 파일 이름은 녹음 번호 + 확장자.
 
-운영(Cloud Run)에서는 디스크가 메모리라 쓰지 않는다. 운영 전에 앱이 저장소(예: Cloud Storage)로 바로 올리고,
-같은 약속(AudioStore)을 지키는 저장소 구현으로 바꾼다.
+글로 바꾸는 동안만 둔다. 앱이 저장소(Cloud Storage)로 바로 올린 녹음은 처리할 때 여기로 내려받는다(save_with).
+운영(Cloud Run)에서는 디스크가 메모리지만, 작업 실행기가 한 건씩 처리하므로 한 번에 녹음 한 건(3시간이면 약 43MB)만 둔다.
 """
 
 import logging
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -31,6 +32,19 @@ class LocalAudioStore:
         partial = target.with_name(target.name + ".part")
         partial.write_bytes(data)
         partial.replace(target)  # 다 쓴 뒤에 이름을 바꿔, 반쯤 쓴 파일을 읽지 않게 한다
+
+    def save_with(self, recording_id: str, suffix: str, write: Callable[[Path], None]) -> None:
+        if not _is_recording_id(recording_id):
+            raise ValueError("녹음 번호 모양이 아닙니다")
+        self._dir.mkdir(parents=True, exist_ok=True)
+        target = self._dir / f"{recording_id}{suffix}"
+        partial = target.with_name(target.name + ".part")
+        try:
+            write(partial)
+            partial.replace(target)
+        except BaseException:
+            partial.unlink(missing_ok=True)
+            raise
 
     def path(self, recording_id: str) -> Path | None:
         if not _is_recording_id(recording_id) or not self._dir.is_dir():

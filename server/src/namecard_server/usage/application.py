@@ -56,6 +56,20 @@ class UsageService:
                 raise BudgetExhausted(period.day + timedelta(days=1))
         return Reservation(user_id, kind, period, max_cost_micro_usd, amount)
 
+    def check(self, user_id: str, kind: UsageKind, amount: int = 1) -> None:
+        """amount를 지금 쓸 수 있는지 확인만 한다. 넘으면 LimitExceeded. 아무것도 차감하지 않는다.
+
+        같은 트랜잭션 안에서 잡았다가 바로 되돌리므로, 중간에 서버가 꺼져도 차감이 남지 않는다.
+        (예: 녹음을 저장소에 올리기 전에 한도를 먼저 알려 줄 때. 실제 차감은 올리기가 끝난 뒤 reserve로 한다)
+        """
+        period = period_of(self._clock())
+        limits = self._limits.get(kind, Limits(0, 0))
+        with self._transaction():
+            exceeded = self._repo.try_count(user_id, kind, period, limits, amount)
+            if exceeded is not None:
+                raise LimitExceeded(kind, exceeded, retry_day(exceeded, period))
+            self._repo.uncount(user_id, kind, period, amount)
+
     def month_snapshot(self, user_id: str, kind: UsageKind = UsageKind.SCAN) -> tuple[date, int]:
         """계정을 완전히 지울 때 남길 기록용. (이번 달 1일, 이번 달 사용 횟수)."""
         month_start = period_of(self._clock()).month_start

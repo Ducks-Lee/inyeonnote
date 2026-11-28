@@ -1,8 +1,10 @@
 """회의 녹음 요약 테스트: 올리기 → 글로 바꾸기 → 녹음 파일 지우기 → 요약, 실패와 다시 하기, 분 한도,
-회의·계정 삭제 연동, 서버 재시작 복구, 남은 파일 정리, 주소와 오류 형식. 실제 모델 대신 가짜 부품을 쓴다.
+회의·계정 삭제 연동, 서버 재시작 복구, 남은 파일 정리, 주소와 오류 형식, 저장소로 직접 올리기(준비 → 올리기 → 완료).
+실제 모델과 Cloud Storage 대신 가짜 부품을 쓴다.
 메모리와 PostgreSQL 저장소를 같은 시험으로 돌린다.
 """
 
+import os
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -39,14 +41,20 @@ from namecard_server.recordings.domain import (
     RecordingStatus,
     RecordingUnavailable,
     Transcript,
+    UploadTarget,
     billed_minutes,
+    is_upload_object_name,
+    looks_like_audio,
     split_for_summary,
+    upload_object_name,
 )
 from namecard_server.recordings.infra.files import LocalAudioStore
 from namecard_server.recordings.infra.jobs import ThreadJobRunner
 from namecard_server.recordings.infra.memory import InMemoryRecordingRepository, InlineJobRunner
 from namecard_server.recordings.infra.postgres import PostgresRecordingRepository
 from namecard_server.recordings.infra.settings import RecordingSettings
+from namecard_server.recordings.infra.uploads_gcs import GcsUploadStore
+from namecard_server.recordings.infra.uploads_local import TOKEN_HEADER, LocalUploadStore
 from namecard_server.shared.config import Settings
 from namecard_server.shared.db import PostgresDatabase
 from namecard_server.usage.application import UsageService
@@ -57,6 +65,10 @@ from namecard_server.usage.infra.postgres import PostgresUsageRepository
 T0 = datetime(2026, 12, 1, 5, 0, tzinfo=UTC)
 SUMMARY_CHUNK_CHARS = 6000
 M4A = "audio/mp4"
+# m4a 파일 앞부분 모양(4번째 바이트부터 "ftyp")
+M4A_BYTES = b"\x00\x00\x00\x18ftypM4A \x00\x00\x02\x00" + b"audio" * 10
+KEY1 = "00000000-0000-4000-8000-00000000c001"
+KEY2 = "00000000-0000-4000-8000-00000000c002"
 
 
 # --- 가짜 부품 ---
@@ -125,6 +137,8 @@ class Env:
     store_dir: Path
     runner: Any
     now: list[datetime]
+    uploads: LocalUploadStore
+    uploads_dir: Path
 
     def meeting(self, owner: str = U1, title: str = "견적 회의") -> str:
         start = T0 + timedelta(days=1)
@@ -174,11 +188,14 @@ def build(
     store_dir = tmp_path / "recordings"
     store = LocalAudioStore(store_dir)
     runner = runner if runner is not None else InlineJobRunner()
+    uploads_dir = tmp_path / "uploads"
+    uploads = LocalUploadStore(uploads_dir, "", "test-secret", clock=clock)
     service = RecordingService(
-        repo, store, meetings, usage, runner, speech, None if no_summarizer else summarizer, clock=clock
+        repo, store, meetings, usage, runner, speech, None if no_summarizer else summarizer, clock=clock,
+        uploads=uploads, max_upload_bytes=1024 * 1024,
     )
     meetings.add_delete_listener(service.forget_meeting)
-    return Env(service, meetings, cards, usage, speech, summarizer, store, store_dir, runner, now)
+    return Env(service, meetings, cards, usage, speech, summarizer, store, store_dir, runner, now, uploads, uploads_dir)
 
 
 @pytest.fixture(params=["memory", "postgres"])
@@ -757,3 +774,378 @@ def test_tidy_summary_drops_no_deadline_marks():
     ]
     after = ["## 할 일", "- 정부: 국회와 소통 강화", "- 외교부: 협의", "- 김 과장: 견적 보내기 (이번 주 금요일)", "- 박 과장: 정리"]
     assert tidy_summary(chr(10).join(before)) == chr(10).join(after)
+
+
+# --- 저장소로 직접 올리기(준비 → 올리기 → 완료) ---
+
+
+def _put(env: Env, target: UploadTarget, data: bytes = M4A_BYTES) -> None:
+    """앱이 받은 주소로 파일을 보내는 것을 흉내 낸다(개발용 저장소의 올리기 주소가 하는 일)."""
+    name, limit = env.uploads.accept(target.headers[TOKEN_HEADER], target.headers["Content-Type"])
+    assert len(data) <= limit
+    env.uploads.write(name, data)
+
+
+def _uploaded(env: Env) -> list[str]:
+    return sorted(p.name for p in env.uploads_dir.rglob("*") if p.is_file()) if env.uploads_dir.is_dir() else []
+
+
+def test_upload_rules():
+    assert looks_like_audio(M4A_BYTES[:16], M4A)
+    assert not looks_like_audio(b"<html>hello world", M4A)
+    assert looks_like_audio(b"RIFF\x00\x00\x00\x00WAVEfmt ", "audio/wav")
+    assert looks_like_audio(b"\xff\xf1\x50\x80", "audio/aac")
+    assert not looks_like_audio(M4A_BYTES[:16], "video/mp4")
+    name = upload_object_name(U1, KEY1, KEY2)
+    assert name == f"recordings/{U1}/{KEY1}/{KEY2}" and is_upload_object_name(name)
+    for bad in ["../x", "", "ABCDEF00-0000-4000-8000-000000000001"]:
+        with pytest.raises(ValueError):
+            upload_object_name(bad, KEY1, KEY2)
+    assert not is_upload_object_name(f"recordings/{U1}/../{KEY2}")
+    assert not is_upload_object_name(f"other/{U1}/{KEY1}/{KEY2}")
+
+
+def test_direct_upload_flow(env_factory: Callable[..., Env]):
+    env = env_factory()
+    meeting_id = env.meeting()
+    target = env.service.prepare_upload(U1, meeting_id, 95, len(M4A_BYTES), M4A, KEY1)
+    assert isinstance(target, UploadTarget) and target.method == "PUT"
+    assert target.url == "/recording-uploads" and target.expires_at == T0 + timedelta(minutes=30)
+    _put(env, target)
+    assert len(_uploaded(env)) == 1
+    r = env.service.complete_upload(U1, meeting_id, 95, M4A, KEY1)
+    assert r.upload_key == KEY1
+    done = env.service.get_for_meeting(U1, meeting_id)
+    assert done.status == RecordingStatus.DONE and done.summary
+    assert env.speech.seen == [M4A_BYTES]  # 저장소의 파일을 내려받아 글로 바꿨다
+    assert _uploaded(env) == [] and env.files() == []  # 저장소와 서버 양쪽 모두 지웠다
+    # 같은 번호로 다시 준비하거나 완료를 알리면 처음 기록을 그대로 준다(분량을 다시 잡지 않는다)
+    again = env.service.prepare_upload(U1, meeting_id, 95, len(M4A_BYTES), M4A, KEY1)
+    assert not isinstance(again, UploadTarget) and again.id == r.id
+    assert env.service.complete_upload(U1, meeting_id, 95, M4A, KEY1).id == r.id
+
+
+def test_direct_upload_checks(env_factory: Callable[..., Env]):
+    env = env_factory()
+    meeting_id = env.meeting()
+    svc = env.service
+    with pytest.raises(RecordingInvalid) as e:
+        svc.prepare_upload(U1, meeting_id, 95, 1024 * 1024 + 1, M4A, KEY1)
+    assert e.value.code == "audio_too_large"
+    with pytest.raises(RecordingInvalid) as e:
+        svc.prepare_upload(U1, meeting_id, 95, 10, "video/mp4", KEY1)
+    assert e.value.code == "unsupported_audio"
+    with pytest.raises(RecordingInvalid) as e:
+        svc.prepare_upload(U1, meeting_id, 95, 10, M4A, "not-a-key")
+    assert e.value.code == "invalid_upload_key"
+    with pytest.raises(RecordingMeetingNotFound):
+        svc.prepare_upload(U2, meeting_id, 95, 10, M4A, KEY1)  # 남의 회의
+    # 올리지 않고 완료를 알리면 409(upload_missing)
+    with pytest.raises(RecordingInvalid) as e:
+        svc.complete_upload(U1, meeting_id, 95, M4A, KEY1)
+    assert e.value.code == "upload_missing"
+    # 형식이 다른 파일은 거절하고 지운다
+    _put(env, svc.prepare_upload(U1, meeting_id, 95, 20, M4A, KEY1), b"<html>not audio</html>")
+    with pytest.raises(RecordingInvalid) as e:
+        svc.complete_upload(U1, meeting_id, 95, M4A, KEY1)
+    assert e.value.code == "unsupported_audio" and _uploaded(env) == []
+    # 남이 내 회의 번호로 완료를 알려도 파일 이름이 달라 찾지 못한다
+    _put(env, svc.prepare_upload(U1, meeting_id, 95, 20, M4A, KEY2))
+    with pytest.raises(RecordingMeetingNotFound):
+        svc.complete_upload(U2, meeting_id, 95, M4A, KEY2)
+    # 거절된 녹음은 분량을 잡지 않았다
+    assert env.service.complete_upload(U1, meeting_id, 95, M4A, KEY2).status == RecordingStatus.TRANSCRIBING
+
+
+def test_prepare_checks_minute_limit_without_charging(env_factory: Callable[..., Env]):
+    env = env_factory(limits=Limits(240, 600))
+    first, second = env.meeting(), env.meeting()
+    three_hours = 3 * 60 * 60
+    # 준비만으로는 분량을 잡지 않는다: 3시간 녹음 준비를 두 번 해도 된다
+    env.service.prepare_upload(U1, first, three_hours, 100, M4A, KEY1)
+    env.service.prepare_upload(U1, second, three_hours, 100, M4A, KEY2)
+    _put(env, env.service.prepare_upload(U1, first, three_hours, 100, M4A, KEY1))
+    env.service.complete_upload(U1, first, three_hours, M4A, KEY1)
+    # 하루 240분 중 180분을 썼으니 두 번째 3시간 녹음은 올리기 전에 막는다
+    with pytest.raises(LimitExceeded):
+        env.service.prepare_upload(U1, second, three_hours, 100, M4A, KEY2)
+
+
+def test_prepare_refuses_while_processing(env_factory: Callable[..., Env]):
+    env = env_factory(runner=HeldRunner())
+    meeting_id = env.meeting()
+    _put(env, env.service.prepare_upload(U1, meeting_id, 10, 100, M4A, KEY1))
+    env.service.complete_upload(U1, meeting_id, 10, M4A, KEY1)
+    with pytest.raises(RecordingInProgress):
+        env.service.prepare_upload(U1, meeting_id, 10, 100, M4A, KEY2)
+    # 처리 전에 회의를 지우면 저장소에 올라온 파일도 지운다
+    env.meetings.delete(U1, meeting_id)
+    assert _uploaded(env) == []
+    env.runner.run_all()  # 지워진 기록의 작업은 아무것도 저장하지 않는다
+    assert env.files() == []
+
+
+def test_upload_token_is_checked(env_factory: Callable[..., Env]):
+    env = env_factory()
+    meeting_id = env.meeting()
+    target = env.service.prepare_upload(U1, meeting_id, 10, 100, M4A, KEY1)
+    token = target.headers[TOKEN_HEADER]
+    body, _, sig = token.partition(".")
+    for bad_token, media in [
+        (token, "audio/wav"),  # 서명한 형식과 다름
+        (body + "." + sig[:-2] + "AA", M4A),  # 서명이 틀림
+        ("garbage", M4A),
+        ("", M4A),
+    ]:
+        with pytest.raises(RecordingInvalid) as e:
+            env.uploads.accept(bad_token, media)
+        assert e.value.code == "upload_token_invalid"
+    env.now[0] = T0 + timedelta(minutes=31)  # 유효 시간이 지났다
+    with pytest.raises(RecordingInvalid):
+        env.uploads.accept(token, M4A)
+
+
+def test_erase_owner_and_purge_remove_uploaded_files(env_factory: Callable[..., Env]):
+    env = env_factory()
+    mine, theirs = env.meeting(U1), env.meeting(U2)
+    _put(env, env.service.prepare_upload(U1, mine, 10, 100, M4A, KEY1))
+    _put(env, env.service.prepare_upload(U2, theirs, 10, 100, M4A, KEY2))
+    env.service.erase_owner(U1)
+    assert _uploaded(env) == [KEY2]  # 다른 사용자 파일은 남는다
+    # 완료를 알리지 않은 파일은 하루가 지나면 정리 작업이 지운다
+    path = env.uploads_dir / U2 / theirs / KEY2
+    env.now[0] = datetime.now(UTC)
+    assert env.service.purge_leftover_files() == 0
+    old = (datetime.now(UTC) - timedelta(hours=25)).timestamp()
+    os.utime(path, (old, old))
+    assert env.service.purge_leftover_files() == 1
+    assert _uploaded(env) == []
+
+
+def test_api_direct_upload_flow(tmp_path: Path):
+    client = _client(tmp_path)
+    meeting_id = _make_meeting(client)
+    url = f"/meetings/{meeting_id}/recording"
+    body = {"duration_seconds": 95, "size_bytes": len(M4A_BYTES), "media_type": M4A, "upload_key": KEY1}
+    r = client.post(f"{url}/upload", json=body, headers=H)
+    assert r.status_code == 200, r.text
+    upload = r.json()["upload"]
+    assert r.json()["recording"] is None and upload["method"] == "PUT"
+    assert upload["url"] == "http://testserver/recording-uploads"
+    assert set(upload["headers"]) == {"Content-Type", TOKEN_HEADER}
+    # 올리기 주소는 로그인이 아니라 올리기 표로 확인한다. 표가 없거나 틀리면 403
+    assert client.put("/recording-uploads", content=M4A_BYTES, headers={"Content-Type": M4A}).status_code == 403
+    put = client.put("/recording-uploads", content=M4A_BYTES, headers=upload["headers"])
+    assert put.status_code == 204, put.text
+    done = {k: body[k] for k in ("duration_seconds", "media_type", "upload_key")}
+    r = client.post(f"{url}/complete", json=done, headers=H)
+    assert r.status_code == 202 and r.json()["status"] == "transcribing"
+    assert client.get(url, headers=H).json()["status"] == "done"
+    # 같은 번호로 다시 준비하면 주소 대신 기록을 준다
+    again = client.post(f"{url}/upload", json=body, headers=H).json()
+    assert again["upload"] is None and again["recording"]["status"] == "done"
+    # 오류 형식
+    r = client.post(f"{url}/complete", json={**done, "upload_key": KEY2}, headers=H)
+    assert (r.status_code, r.json()["error"]["code"]) == (409, "upload_missing")
+    r = client.post(f"{url}/upload", json={**body, "size_bytes": 1024 * 1024 + 1, "upload_key": KEY2}, headers=H)
+    assert (r.status_code, r.json()["error"]["code"]) == (413, "audio_too_large")
+    big = client.post(f"{url}/upload", json={**body, "upload_key": KEY2}, headers=H).json()["upload"]
+    r = client.put("/recording-uploads", content=b"x" * (1024 * 1024 + 1), headers=big["headers"])
+    assert (r.status_code, r.json()["error"]["code"]) == (413, "audio_too_large")
+
+
+def test_api_upload_unavailable_without_speech():
+    off = TestClient(create_app(Settings(environment="dev", database_url=None)))
+    meeting_id = _make_meeting(off)
+    body = {"duration_seconds": 95, "size_bytes": 10, "media_type": M4A, "upload_key": KEY1}
+    r = off.post(f"/meetings/{meeting_id}/recording/upload", json=body, headers=H)
+    assert (r.status_code, r.json()["error"]["code"]) == (503, "recording_unavailable")
+
+
+# --- Cloud Storage 저장소(실제 저장소는 부르지 않는다) ---
+
+
+class _NotFound(Exception):
+    code = 404
+
+
+class _Blob:
+    def __init__(self, bucket: "_Bucket", name: str, generation: int | None = None):
+        self.bucket, self.name, self.wanted = bucket, name, generation
+        self.size = len(bucket.data.get(name, b""))
+        self.time_created = bucket.created.get(name)
+        self.generation = bucket.generations.get(name)
+
+    def _data(self) -> bytes:
+        if self.name not in self.bucket.data or (self.wanted is not None and self.wanted != self.generation):
+            raise _NotFound()
+        return self.bucket.data[self.name]
+
+    def generate_signed_url(self, **kwargs: Any) -> str:
+        self.bucket.signed.append((self.name, kwargs))
+        return f"https://storage.example/{self.name}?X-Goog-Signature=secret"
+
+    def download_as_bytes(self, start: int, end: int) -> bytes:
+        return self._data()[start : end + 1]
+
+    def download_to_filename(self, filename: str) -> None:
+        Path(filename).write_bytes(self._data())
+
+    def delete(self) -> None:
+        if self.name not in self.bucket.data:
+            raise type("NotFound", (Exception,), {})()
+        del self.bucket.data[self.name]
+
+
+class _Bucket:
+    def __init__(self) -> None:
+        self.data: dict[str, bytes] = {}
+        self.created: dict[str, datetime] = {}
+        self.generations: dict[str, int] = {}
+        self.signed: list[tuple[str, dict[str, Any]]] = []
+
+    def put(self, name: str, data: bytes, created: datetime) -> None:
+        self.data[name], self.created[name] = data, created
+        self.generations[name] = self.generations.get(name, 0) + 1
+
+    def blob(self, name: str, generation: int | None = None) -> _Blob:
+        return _Blob(self, name, generation)
+
+    def get_blob(self, name: str) -> _Blob | None:
+        return _Blob(self, name) if name in self.data else None
+
+
+class _Credentials:
+    valid = False
+    token = None
+
+    def refresh(self, request: Any) -> None:
+        self.valid, self.token = True, "access-token"
+
+
+class _GcsClient:
+    def __init__(self) -> None:
+        self.the_bucket = _Bucket()
+        self._credentials = _Credentials()
+
+    def bucket(self, name: str) -> _Bucket:
+        return self.the_bucket
+
+    def list_blobs(self, bucket: str, prefix: str) -> list[_Blob]:
+        return [_Blob(self.the_bucket, n) for n in self.the_bucket.data if n.startswith(prefix)]
+
+
+def test_gcs_store_signs_put_with_type_and_size(tmp_path: Path):
+    client = _GcsClient()
+    store = GcsUploadStore("namecard-recordings", signer_email="server@project.iam.gserviceaccount.com", client=client)
+    name = upload_object_name(U1, KEY1, KEY2)
+    target = store.target(name, M4A, 1000, T0)
+    assert target.url.startswith("https://storage.example/") and target.method == "PUT"
+    assert target.headers == {"Content-Type": M4A, "x-goog-content-length-range": "0,1000"}
+    signed_name, kwargs = client.the_bucket.signed[0]
+    assert signed_name == name and kwargs["version"] == "v4" and kwargs["method"] == "PUT"
+    assert kwargs["expiration"] == T0 and kwargs["headers"] == target.headers
+    # Cloud Run: 비밀 키 없이 서비스 계정과 접근 토큰으로 서명한다(IAM signBlob)
+    assert kwargs["service_account_email"] == "server@project.iam.gserviceaccount.com"
+    assert kwargs["access_token"] == "access-token"
+    with pytest.raises(ValueError):
+        store.target("../other", M4A, 1000, T0)
+
+
+def test_gcs_store_reads_and_cleans(tmp_path: Path):
+    client = _GcsClient()
+    store = GcsUploadStore("b", client=client)
+    mine = upload_object_name(U1, KEY1, KEY2)
+    theirs = upload_object_name(U2, KEY1, KEY2)
+    bucket = client.the_bucket
+    bucket.put(mine, M4A_BYTES, T0 - timedelta(days=2))
+    bucket.put(theirs, b"x", T0)
+    bucket.put("recordings/notes.txt", b"keep", T0 - timedelta(days=9))
+    found = store.stat(mine)
+    assert found is not None and found.size == len(M4A_BYTES)
+    assert store.stat(upload_object_name(U1, KEY2, KEY1)) is None
+    assert store.head(mine, 8, found.version) == M4A_BYTES[:8]
+    dest = tmp_path / "a.m4a"
+    store.fetch(mine, dest, found.version)
+    assert dest.read_bytes() == M4A_BYTES
+    # 확인한 뒤 같은 이름으로 다시 올라온 파일은 읽지 않는다
+    bucket.put(mine, b"<html>other</html>", T0 - timedelta(days=2))
+    assert store.head(mine, 8, found.version) == b""
+    with pytest.raises(FileNotFoundError):
+        store.fetch(mine, dest, found.version)
+    assert store.older_than(T0 - timedelta(days=1)) == [mine]  # 녹음 파일 모양이 아닌 것은 건드리지 않는다
+    store.delete_meeting(U2, KEY1)
+    assert theirs not in bucket.data and mine in bucket.data
+    store.delete_owner(U1)
+    assert mine not in bucket.data and "recordings/notes.txt" in bucket.data
+    store.delete(mine)  # 없는 파일을 지워도 예외가 없다
+
+
+def test_reuploaded_file_after_check_is_not_processed(env_factory: Callable[..., Env]):
+    """완료 알림 때 확인한 판만 처리한다. 그 뒤 같은 주소로 다른 파일을 올리면 처리하지 않고 실패로 끝낸다."""
+    env = env_factory(runner=HeldRunner())
+    meeting_id = env.meeting()
+    target = env.service.prepare_upload(U1, meeting_id, 10, 100, M4A, KEY1)
+    _put(env, target)
+    env.service.complete_upload(U1, meeting_id, 10, M4A, KEY1)
+    path = env.uploads_dir / U1 / meeting_id / KEY1
+    later = path.stat().st_mtime_ns + 5_000_000_000
+    _put(env, target, b"<html>not audio, never checked</html>")
+    os.utime(path, ns=(later, later))
+    env.runner.run_all()
+    r = env.service.get_for_meeting(U1, meeting_id)
+    assert r.status == RecordingStatus.FAILED
+    assert env.speech.seen == []  # 확인하지 않은 파일은 글로 바꾸지 않았다
+    assert _uploaded(env) == [] and env.files() == []
+
+
+def test_meeting_delete_removes_uploads_without_record(env_factory: Callable[..., Env]):
+    """완료를 알리기 전(녹음 기록이 없을 때) 회의를 지워도 저장소의 파일을 지운다."""
+    env = env_factory()
+    meeting_id, other = env.meeting(), env.meeting()
+    _put(env, env.service.prepare_upload(U1, meeting_id, 10, 100, M4A, KEY1))
+    _put(env, env.service.prepare_upload(U1, other, 10, 100, M4A, KEY2))
+    env.meetings.delete(U1, meeting_id)
+    assert _uploaded(env) == [KEY2]  # 다른 회의 파일은 남는다
+
+
+def test_complete_race_returns_first_record(env_factory: Callable[..., Env]):
+    """같은 번호의 완료 알림이 동시에 와서, 앞 요청이 이미 파일을 처리하고 지운 경우 409 대신 처음 기록을 준다."""
+    env = env_factory()
+    meeting_id = env.meeting()
+    _put(env, env.service.prepare_upload(U1, meeting_id, 10, 100, M4A, KEY1))
+    svc = env.service
+    real_same = svc._same_upload  # noqa: SLF001
+    calls = []
+
+    def first_misses(owner_id: str, meeting: str, key: str | None) -> Any:
+        calls.append(key)
+        if len(calls) == 2:  # 두 번째 요청이 "이미 받은 기록 없음"을 본 바로 그때 첫 요청이 끝난다
+            svc._same_upload = real_same  # type: ignore[method-assign]  # noqa: SLF001
+            svc.complete_upload(U1, meeting_id, 10, M4A, KEY1)
+            return None
+        return real_same(owner_id, meeting, key)
+
+    svc._same_upload = first_misses  # type: ignore[method-assign]  # noqa: SLF001
+    calls.append("start")
+    r = svc.complete_upload(U1, meeting_id, 10, M4A, KEY1)
+    assert r.upload_key == KEY1 and r.status == RecordingStatus.DONE
+
+
+def test_purge_keeps_uploads_waiting_for_processing(env_factory: Callable[..., Env]):
+    env = env_factory(runner=HeldRunner())
+    meeting_id = env.meeting()
+    _put(env, env.service.prepare_upload(U1, meeting_id, 10, 100, M4A, KEY1))
+    env.service.complete_upload(U1, meeting_id, 10, M4A, KEY1)
+    env.now[0] = datetime.now(UTC) + timedelta(hours=25)  # 올린 지 하루가 지났다
+    assert env.service.purge_leftover_files() == 0  # 처리를 기다리는 파일은 남긴다
+    env.runner.run_all()
+    assert env.service.get_for_meeting(U1, meeting_id).status == RecordingStatus.DONE
+
+
+def test_usage_check_does_not_charge(env_factory: Callable[..., Env]):
+    env = env_factory(limits=Limits(240, 600))
+    env.usage.check(U1, UsageKind.SPEECH, 240)
+    env.usage.check(U1, UsageKind.SPEECH, 240)  # 확인만 했으니 다시 해도 된다
+    with pytest.raises(LimitExceeded):
+        env.usage.check(U1, UsageKind.SPEECH, 241)

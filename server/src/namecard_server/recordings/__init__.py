@@ -7,9 +7,9 @@
 """
 
 from namecard_server.meetings import MeetingService
-from namecard_server.recordings.api import install_error_handlers, router
+from namecard_server.recordings.api import install_error_handlers, router, upload_router
 from namecard_server.recordings.application import RecordingService
-from namecard_server.recordings.domain import AudioStore, JobRunner, SpeechToText, Summarizer
+from namecard_server.recordings.domain import AudioStore, JobRunner, SpeechToText, Summarizer, UploadStore
 from namecard_server.recordings.infra.claude import ClaudeSummarizer
 from namecard_server.recordings.infra.files import LocalAudioStore
 from namecard_server.recordings.infra.jobs import ThreadJobRunner
@@ -17,6 +17,8 @@ from namecard_server.recordings.infra.memory import InMemoryRecordingRepository
 from namecard_server.recordings.infra.ollama import OllamaSummarizer
 from namecard_server.recordings.infra.postgres import PostgresRecordingRepository
 from namecard_server.recordings.infra.settings import RecordingSettings
+from namecard_server.recordings.infra.uploads_gcs import GcsUploadStore
+from namecard_server.recordings.infra.uploads_local import LocalUploadStore
 from namecard_server.recordings.infra.whisper import WhisperSpeechToText
 from namecard_server.shared.db import PostgresDatabase
 from namecard_server.usage import UsageService
@@ -26,7 +28,9 @@ __all__ = [
     "RecordingSettings",
     "create_recording_service",
     "install_error_handlers",
+    "local_upload_receiver",
     "router",
+    "upload_router",
 ]
 
 
@@ -40,6 +44,7 @@ def create_recording_service(
     summarizer: Summarizer | None = None,
     store: AudioStore | None = None,
     runner: JobRunner | None = None,
+    uploads: UploadStore | None = None,
     production: bool = False,
 ) -> RecordingService:
     """회의 녹음 서비스를 조립한다. 부품을 주면 그것을 쓴다(테스트용 가짜 부품).
@@ -72,7 +77,28 @@ def create_recording_service(
         runner or ThreadJobRunner(),
         speech,
         summarizer,
+        uploads=uploads or _upload_store(settings),
+        max_upload_bytes=settings.max_bytes(),
     )
     # 회의를 지우면 그 녹음 기록과 남은 녹음 파일도 지운다(PostgreSQL은 표의 연결로도 지워진다)
     meetings.add_delete_listener(service.forget_meeting)
     return service
+
+
+def _upload_store(settings: RecordingSettings) -> UploadStore:
+    """앱이 녹음 파일을 직접 올리는 저장소. gcs는 운영(Cloud Storage), local은 이 서버의 디스크(개발용)."""
+    if settings.recording_storage == "gcs":
+        if not settings.recording_bucket:
+            raise RuntimeError("NAMECARD_RECORDING_STORAGE=gcs에는 NAMECARD_RECORDING_BUCKET이 필요합니다")
+        return GcsUploadStore(settings.recording_bucket, signer_email=settings.recording_signer_email)
+    return LocalUploadStore(
+        settings.upload_directory(),
+        settings.recording_upload_base_url,
+        settings.recording_upload_secret.get_secret_value(),
+    )
+
+
+def local_upload_receiver(service: RecordingService) -> LocalUploadStore | None:
+    """개발용 저장소를 쓰면 그 저장소(PUT /recording-uploads가 받은 파일을 둔다). 운영 저장소면 None."""
+    uploads = service.upload_store
+    return uploads if isinstance(uploads, LocalUploadStore) else None

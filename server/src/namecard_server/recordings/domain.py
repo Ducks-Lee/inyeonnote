@@ -6,9 +6,10 @@
 
 import math
 import re
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Protocol
@@ -30,6 +31,14 @@ AUDIO_TYPES = {
     "audio/wav": ".wav",
     "audio/x-wav": ".wav",
 }
+
+
+# 저장소로 바로 올리는 주소의 유효 시간. 43MB(3시간 녹음)를 느린 이동 통신으로 올려도 넉넉하게 잡는다
+UPLOAD_URL_LIFETIME = timedelta(minutes=30)
+# 올리고 완료를 알리지 않은 파일을 지우는 기준. 앱은 인터넷이 끊기면 나중에 이어서 올리므로 하루를 둔다
+UPLOAD_LEFTOVER_AGE = timedelta(hours=24)
+# 저장소 안에서 녹음 파일을 두는 폴더(이름 앞부분). 운영 저장소의 수명 주기 규칙도 이 폴더에 건다
+UPLOAD_PREFIX = "recordings/"
 
 
 class RecordingStatus(StrEnum):
@@ -119,6 +128,76 @@ def split_for_summary(text: str, max_chars: int) -> list[str]:
     return [p for p in (p.strip() for p in parts) if p]
 
 
+def _is_uuid(value: str) -> bool:
+    try:
+        return str(uuid.UUID(value)) == value
+    except ValueError:
+        return False
+
+
+def upload_object_name(owner_id: str, meeting_id: str, upload_key: str) -> str:
+    """저장소에 올릴 녹음 파일 이름. 로그인한 사용자, 회의, 녹음 번호로 정해서, 서버가 따로 기록하지 않아도
+    완료 알림을 받을 때 같은 이름을 다시 만들 수 있고 남의 회의 파일 이름은 만들 수 없다."""
+    if not (_is_uuid(owner_id) and _is_uuid(meeting_id) and _is_uuid(upload_key)):
+        raise ValueError("파일 이름에 쓸 번호 모양이 아닙니다")
+    return f"{UPLOAD_PREFIX}{owner_id}/{meeting_id}/{upload_key}"
+
+
+def upload_meeting_prefix(owner_id: str, meeting_id: str) -> str:
+    """한 회의의 녹음 파일들이 놓이는 폴더 이름(끝에 /)."""
+    if not (_is_uuid(owner_id) and _is_uuid(meeting_id)):
+        raise ValueError("파일 이름에 쓸 번호 모양이 아닙니다")
+    return f"{UPLOAD_PREFIX}{owner_id}/{meeting_id}/"
+
+
+def parse_upload_object_name(name: str) -> tuple[str, str, str] | None:
+    """upload_object_name의 반대: (사용자, 회의, 녹음 번호). 모양이 다르면 None."""
+    if not is_upload_object_name(name):
+        return None
+    owner_id, meeting_id, upload_key = name[len(UPLOAD_PREFIX):].split("/")
+    return owner_id, meeting_id, upload_key
+
+
+def is_upload_object_name(name: str) -> bool:
+    """upload_object_name이 만든 모양인지(저장소 정리 때 다른 파일을 건드리지 않으려고 확인)."""
+    if not name.startswith(UPLOAD_PREFIX):
+        return False
+    parts = name[len(UPLOAD_PREFIX):].split("/")
+    return len(parts) == 3 and all(_is_uuid(p) for p in parts)
+
+
+def looks_like_audio(head: bytes, media_type: str) -> bool:
+    """파일 앞부분이 말한 형식과 맞는지. m4a는 4번째 바이트부터 "ftyp", wav는 "RIFF....WAVE",
+    aac(ADTS)는 첫 12비트가 모두 1이다. 확장자만 바꾼 다른 파일을 글로 바꾸기 전에 거른다."""
+    suffix = AUDIO_TYPES.get(media_type)
+    if suffix == ".m4a":
+        return len(head) >= 8 and head[4:8] == b"ftyp"
+    if suffix == ".wav":
+        return len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WAVE"
+    if suffix == ".aac":
+        return len(head) >= 2 and head[0] == 0xFF and (head[1] & 0xF0) == 0xF0
+    return False
+
+
+@dataclass(frozen=True)
+class UploadedFile:
+    """저장소에 올라온 파일. version은 그 내용의 판 번호(Cloud Storage는 generation)다.
+    같은 주소로 다시 올리면 판이 바뀌므로, 완료 알림 때 확인한 판만 처리해 확인을 건너뛴 파일이 들어오지 않게 한다."""
+
+    size: int
+    version: str
+
+
+@dataclass(frozen=True)
+class UploadTarget:
+    """앱이 녹음 파일을 직접 보낼 곳. 앱은 headers를 그대로 붙여 method(PUT)로 보낸다. 로그인 토큰은 붙이지 않는다."""
+
+    url: str
+    method: str
+    headers: dict[str, str]
+    expires_at: datetime
+
+
 # --- 오류 ---
 
 
@@ -180,6 +259,10 @@ class AudioStore(Protocol):
 
     def save(self, recording_id: str, data: bytes, suffix: str) -> None: ...
 
+    def save_with(self, recording_id: str, suffix: str, write: Callable[[Path], None]) -> None:
+        """write가 넘겨받은 임시 경로에 파일을 쓰면, 다 쓴 뒤 녹음 파일로 둔다(저장소에서 내려받을 때. 메모리에 다 올리지 않는다)."""
+        ...
+
     def path(self, recording_id: str) -> Path | None: ...
 
     def delete(self, recording_id: str) -> None:
@@ -188,6 +271,43 @@ class AudioStore(Protocol):
 
     def older_than(self, cutoff: datetime) -> list[str]:
         """cutoff보다 먼저 저장한 파일의 녹음 번호들."""
+        ...
+
+
+class UploadStore(Protocol):
+    """앱이 녹음 파일을 직접 올리는 저장소. 운영은 Cloud Storage(서명된 주소), 개발은 이 서버의 디스크.
+
+    이름은 upload_object_name이 만든 것만 쓴다. 지우기는 없거나 실패해도 예외를 내지 않는다(정리 작업이 다시 지운다).
+    """
+
+    def target(self, name: str, media_type: str, max_bytes: int, expires_at: datetime) -> UploadTarget:
+        """그 이름으로 한 번 올릴 수 있는 주소. expires_at이 지나면 쓸 수 없다."""
+        ...
+
+    def stat(self, name: str) -> UploadedFile | None:
+        """올라온 파일의 크기와 판. 없으면 None."""
+        ...
+
+    def head(self, name: str, n: int, version: str) -> bytes:
+        """그 판의 앞 n바이트(형식 확인용). 없거나 판이 바뀌었으면 빈 값."""
+        ...
+
+    def fetch(self, name: str, dest: Path, version: str) -> None:
+        """그 판을 이 서버의 dest로 내려받는다(글로 바꾸기용). 없거나 판이 바뀌었으면 FileNotFoundError."""
+        ...
+
+    def delete(self, name: str) -> None: ...
+
+    def older_than(self, cutoff: datetime) -> list[str]:
+        """cutoff보다 먼저 올라온 녹음 파일 이름들."""
+        ...
+
+    def delete_owner(self, owner_id: str) -> None:
+        """계정 삭제: 그 사용자가 올리고 남은 녹음 파일을 모두 지운다."""
+        ...
+
+    def delete_meeting(self, owner_id: str, meeting_id: str) -> None:
+        """회의 삭제: 그 회의에 올라온 녹음 파일을 모두 지운다(완료를 알리기 전의 파일과 예전 녹음 번호의 파일 포함)."""
         ...
 
 

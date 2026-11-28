@@ -15,8 +15,15 @@
 - NAMECARD_OLLAMA_MODEL: 로컬 요약 모델. 기본 exaone3.5:7.8b. 비상업 라이선스(EXAONE AI Model License 1.1 NC)라
   개발 시험에만 쓴다. 출시에는 claude를 쓴다.
 - NAMECARD_RECORDING_DIR: 녹음 파일을 잠깐 둘 폴더. 비우면 시스템 임시 폴더 아래 namecard-recordings.
-- NAMECARD_RECORDING_MAX_MB: 한 번에 올릴 수 있는 녹음 크기(MB). 기본 60(32kbps로 3시간이면 약 43MB).
-  운영(Cloud Run)은 요청 크기가 32MiB로 막혀 있어, 운영 전에 앱이 저장소로 바로 올리는 방식으로 바꿔야 한다.
+- NAMECARD_RECORDING_MAX_MB: 녹음 한 건의 최대 크기(MB). 기본 60(32kbps로 3시간이면 약 43MB).
+- NAMECARD_RECORDING_STORAGE: 앱이 녹음 파일을 직접 올리는 저장소. local(이 서버의 디스크, 개발용) 또는
+  gcs(Google Cloud Storage, 운영용). 기본 local. 운영(Cloud Run)은 요청 크기가 32MiB로 막혀 있어 gcs를 써야 한다.
+- NAMECARD_RECORDING_BUCKET: gcs일 때 버킷 이름.
+- NAMECARD_RECORDING_SIGNER_EMAIL: gcs일 때 서명 주소를 만들 서비스 계정 주소(Cloud Run 서버의 서비스 계정).
+  비우면 서버의 자격 증명 파일로 서명한다(비밀 키가 있는 로컬 자격 증명일 때만 된다).
+- NAMECARD_RECORDING_UPLOAD_SECRET: local일 때 올리기 표를 서명할 비밀 값. 비우면 서버를 켤 때마다 새로 만든다.
+- NAMECARD_RECORDING_UPLOAD_BASE_URL: local일 때 앱에 줄 올리기 주소의 앞부분(예: http://localhost:8000).
+  비우면 요청이 온 서버 주소를 쓴다.
 """
 
 import tempfile
@@ -43,6 +50,11 @@ class RecordingSettings(BaseSettings):
     ollama_timeout_seconds: float = Field(default=900, gt=0, le=3600)
     recording_dir: str = ""
     recording_max_mb: int = Field(default=60, ge=1, le=1024)
+    recording_storage: Literal["local", "gcs"] = "local"
+    recording_bucket: str = ""
+    recording_signer_email: str = ""
+    recording_upload_secret: SecretStr = SecretStr("")
+    recording_upload_base_url: str = ""
 
     def api_key(self) -> str | None:
         value = self.anthropic_api_key.get_secret_value().strip()
@@ -55,6 +67,10 @@ class RecordingSettings(BaseSettings):
 
     def directory(self) -> Path:
         return Path(self.recording_dir) if self.recording_dir else Path(tempfile.gettempdir()) / "namecard-recordings"
+
+    def upload_directory(self) -> Path:
+        """local 저장소에서 앱이 올린 녹음 파일을 둘 폴더."""
+        return self.directory() / "uploads"
 
     def max_bytes(self) -> int:
         return self.recording_max_mb * 1024 * 1024
