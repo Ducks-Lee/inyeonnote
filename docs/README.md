@@ -15,8 +15,8 @@
 |---|---|
 | 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `cards/migrations/` |
 | 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`) |
-| DB 표 | [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨) |
-| 흐름도 | [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제) |
+| DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨)<br>② 계획: [card_merges](database.md#card_merges-명함-합친-기록-계획) |
+| 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② 계획: [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기), [8. 파일 내보내기](flows.md#8-파일-내보내기) |
 | 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md) |
 | 학습 문서 | [04 FastAPI](learning/04-fastapi.md), [05 PostgreSQL](learning/05-postgresql.md), [02 Compose](learning/02-compose.md) |
 | 테스트 | ① 서버 `test_card_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 앱 `app/src/test/.../cards/` |
