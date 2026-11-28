@@ -1,8 +1,8 @@
 package dev.namecard.app.cards.ui
 
+import dev.namecard.app.shared.findActivity
 import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
@@ -105,8 +105,3 @@ private val SCANNER_OPTIONS: GmsDocumentScannerOptions = GmsDocumentScannerOptio
     .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_BASE)
     .build()
 
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-}

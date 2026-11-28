@@ -1,5 +1,7 @@
 package dev.namecard.app.meetings.ui
 
+import dev.namecard.app.shared.openAppSettings
+import dev.namecard.app.shared.isPermissionBlocked
 import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.app.DatePickerDialog
@@ -135,7 +137,11 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         // 결과 맵 대신 실제 권한 상태를 다시 확인한다(요청을 취소하면 빈 결과가 올 수 있음)
-        if (hasCalendarPermission()) viewModel.setWriteCalendar(true) else viewModel.calendarPermissionDenied()
+        if (hasCalendarPermission()) {
+            viewModel.setWriteCalendar(true)
+        } else {
+            viewModel.calendarPermissionDenied(blocked = isPermissionBlocked(context, CALENDAR_PERMISSIONS.toList()))
+        }
     }
 
     LaunchedEffect(state.deleted) { if (state.deleted && state.deleteMessage == null) onDone() }
@@ -361,6 +367,10 @@ private fun CalendarSection(state: MeetingEditState, viewModel: MeetingEditViewM
         Switch(checked = state.writeCalendar, onCheckedChange = { on -> if (on) onTurnOn() else viewModel.setWriteCalendar(false) })
     }
     state.calendarError?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+    if (state.calendarBlocked) {
+        val context = LocalContext.current
+        TextButton(onClick = { openAppSettings(context) }) { Text("설정 열기") }
+    }
     if (!state.writeCalendar) return
     val calendars = state.calendars
     if (calendars == null) {

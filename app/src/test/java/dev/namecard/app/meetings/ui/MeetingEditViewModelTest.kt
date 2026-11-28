@@ -202,6 +202,18 @@ class MeetingEditViewModelTest {
     }
 
     @Test
+    fun blocked_calendar_permission_points_to_settings_and_clears_when_turned_on() {
+        val model = vm()
+        model.calendarPermissionDenied(blocked = true)
+        assertTrue(model.state.value.calendarBlocked)
+        assertTrue(model.state.value.calendarError!!.contains("설정"))
+        assertFalse(model.state.value.writeCalendar)
+
+        model.setWriteCalendar(true) // 설정에서 켜고 돌아와 다시 켬
+        assertFalse(model.state.value.calendarBlocked)
+    }
+
+    @Test
     fun editing_linked_meeting_updates_event_or_reports_missing() {
         val first = vm()
         first.changeTitle("단가 협의")

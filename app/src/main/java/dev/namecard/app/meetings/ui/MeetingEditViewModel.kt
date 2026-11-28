@@ -87,6 +87,8 @@ data class MeetingEditState(
     val writeCalendar: Boolean = false,
     val calendars: List<CalendarChoice>? = null, // null: 아직 불러오지 않음
     val calendarError: String? = null,
+    /** 안드로이드가 캘린더 권한 창을 더 띄우지 않는 상태. 화면에 [설정 열기]를 보인다. */
+    val calendarBlocked: Boolean = false,
     val calendarId: Long? = null,
     val includeSummary: Boolean = false,
     // 저장
@@ -275,13 +277,24 @@ class MeetingEditViewModel(
 
     /** "캘린더에도 쓰기"를 켜고 끈다. 켤 때는 화면이 권한을 먼저 받은 뒤 부른다. */
     fun setWriteCalendar(on: Boolean) {
-        _state.update { it.copy(writeCalendar = on) }
+        _state.update { if (on) it.copy(writeCalendar = true, calendarBlocked = false, calendarError = null) else it.copy(writeCalendar = false) }
         if (on && _state.value.calendars == null) loadCalendars()
     }
 
-    /** 권한을 받지 못했을 때. 회의 기록은 캘린더 없이 저장할 수 있다. */
-    fun calendarPermissionDenied() = _state.update {
-        it.copy(writeCalendar = false, calendarError = "캘린더 권한이 없어 회의 기록만 저장합니다")
+    /**
+     * 권한을 받지 못했을 때. 회의 기록은 캘린더 없이 저장할 수 있다.
+     * @param blocked 안드로이드가 권한 창을 더 띄우지 않아 폰 설정에서 켜야 하는 상태
+     */
+    fun calendarPermissionDenied(blocked: Boolean = false) = _state.update {
+        it.copy(
+            writeCalendar = false,
+            calendarBlocked = blocked,
+            calendarError = if (blocked) {
+                "캘린더 권한이 꺼져 있어 회의 기록만 저장합니다. 폰 설정에서 캘린더 권한을 켜면 일정도 쓸 수 있습니다."
+            } else {
+                "캘린더 권한이 없어 회의 기록만 저장합니다"
+            },
+        )
     }
 
     fun loadCalendars() {
