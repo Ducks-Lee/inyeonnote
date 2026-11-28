@@ -20,6 +20,7 @@ enum class ContactChannel(val wire: String, val label: String) {
     MEET("meet", "만남"),
     OTHER("other", "기타"),
     NOTICE("notice", "공지"),
+    EXCHANGE("exchange", "명함 교환"),
     ;
 
     companion object {
@@ -30,11 +31,12 @@ enum class ContactChannel(val wire: String, val label: String) {
     }
 }
 
-/** 기록이 어디서 왔는지. BUTTON: 명함 화면 버튼, MANUAL: [연락함], NOTICE: 공지 보낸 사람 체크. */
+/** 기록이 어디서 왔는지. BUTTON: 명함 화면 버튼, MANUAL: [연락함], NOTICE: 공지 보낸 사람 체크, EXCHANGE: 명함 교환을 마침. */
 enum class ContactSource(val wire: String) {
     BUTTON("button"),
     MANUAL("manual"),
     NOTICE("notice"),
+    EXCHANGE("exchange"),
     ;
 
     companion object {

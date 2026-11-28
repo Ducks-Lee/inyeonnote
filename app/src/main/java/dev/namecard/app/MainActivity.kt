@@ -38,6 +38,16 @@ import dev.namecard.app.cards.ui.CardListViewModel
 import dev.namecard.app.cards.ui.CardMergeScreen
 import dev.namecard.app.cards.ui.CardMergeViewModel
 import dev.namecard.app.cards.ui.ShareToCardScreen
+import dev.namecard.app.exchange.domain.ExchangeChannel
+import dev.namecard.app.exchange.ui.CardPreviewScreen
+import dev.namecard.app.exchange.ui.ExchangeBadgeViewModel
+import dev.namecard.app.exchange.ui.ExchangeBar
+import dev.namecard.app.exchange.ui.IncomingScreen
+import dev.namecard.app.exchange.ui.IncomingViewModel
+import dev.namecard.app.exchange.ui.MyCardScreen
+import dev.namecard.app.exchange.ui.MyCardViewModel
+import dev.namecard.app.exchange.ui.NfcReceiveScreen
+import dev.namecard.app.exchange.ui.PreviewViewModel
 import dev.namecard.app.meetings.ui.CardMeetingsSection
 import dev.namecard.app.meetings.ui.MeetingEditScreen
 import dev.namecard.app.meetings.ui.MeetingEditViewModel
@@ -80,6 +90,11 @@ import kotlinx.serialization.Serializable
 // 인맥 관리: 알림 설정과 관계 분류 편집, "오래 연락 안 한 사람" 목록(연락 알림을 누르면 여기로 온다)
 @Serializable private data object RelationHomeRoute
 @Serializable private data object OverdueRoute
+// 명함 교환: 내 전자명함(QR, 링크, NFC로 주기), 웹 명함 미리보기(주소 값과 읽은 방법), 받은 교환 요청, NFC로 받기
+@Serializable private data object MyCardRoute
+@Serializable private data class CardPreviewRoute(val token: String, val channel: String)
+@Serializable private data object IncomingRoute
+@Serializable private data object NfcReceiveRoute
 
 class MainActivity : ComponentActivity() {
     // 앱이 이미 떠 있을 때 [보내기]로 들어온 글. 화면 쪽에서 받아 가면 비운다
@@ -183,6 +198,7 @@ private fun AppNavigation(
         composable<CardListRoute> {
             val filter = viewModel { GroupFilterViewModel(app.relationRepository) }
             val filterState by filter.state.collectAsStateWithLifecycle()
+            val badge = viewModel { ExchangeBadgeViewModel(app.exchangeRepository) }
             CardListScreen(
                 viewModel = viewModel { CardListViewModel(repository) },
                 onOpen = { nav.navigate(CardDetailRoute(it)) },
@@ -191,8 +207,50 @@ private fun AppNavigation(
                 onAccount = { nav.navigate(AccountRoute) },
                 onNotice = { nav.navigate(NoticeRoute) },
                 extraActions = { TextButton(onClick = { nav.navigate(RelationHomeRoute) }) { Text("인맥") } },
+                headerContent = {
+                    ExchangeBar(
+                        badge = badge,
+                        apiBase = BuildConfig.API_BASE_URL,
+                        onMyCard = { nav.navigate(MyCardRoute) },
+                        onIncoming = { nav.navigate(IncomingRoute) },
+                        onNfc = { nav.navigate(NfcReceiveRoute) },
+                        onToken = { nav.navigate(CardPreviewRoute(it, ExchangeChannel.QR.wire)) },
+                    )
+                },
                 filterContent = { GroupFilterBar(filter) },
                 allowedIds = filterState.allowedIds,
+            )
+        }
+        composable<MyCardRoute> {
+            MyCardScreen(
+                viewModel = viewModel { MyCardViewModel(app.exchangeRepository, BuildConfig.API_BASE_URL) },
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable<CardPreviewRoute> { entry ->
+            val route = entry.toRoute<CardPreviewRoute>()
+            val channel = ExchangeChannel.entries.firstOrNull { it.wire == route.channel } ?: ExchangeChannel.QR
+            CardPreviewScreen(
+                viewModel = viewModel { PreviewViewModel(app.exchangeRepository, route.token, channel) },
+                onBack = { nav.popBackStack() },
+                onMyCard = { nav.navigate(MyCardRoute) },
+            )
+        }
+        composable<IncomingRoute> {
+            IncomingScreen(
+                viewModel = viewModel { IncomingViewModel(app.exchangeRepository) },
+                onBack = { nav.popBackStack() },
+                onOpenCard = { nav.navigate(CardDetailRoute(it)) },
+            )
+        }
+        composable<NfcReceiveRoute> {
+            NfcReceiveScreen(
+                apiBase = BuildConfig.API_BASE_URL,
+                onBack = { nav.popBackStack() },
+                // 읽은 뒤에는 받기 화면을 닫고 미리보기로 간다(뒤로 가면 목록)
+                onToken = { token ->
+                    nav.navigate(CardPreviewRoute(token, ExchangeChannel.NFC.wire)) { popUpTo<NfcReceiveRoute> { inclusive = true } }
+                },
             )
         }
         composable<RelationHomeRoute> {

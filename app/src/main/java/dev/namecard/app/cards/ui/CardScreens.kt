@@ -98,6 +98,8 @@ fun CardListScreen(
     // 다른 기능이 검색 칸 아래에 붙이는 거르기 줄(예: 관계 분류)과, 그 거르기로 보일 명함 번호(null이면 모두)
     filterContent: @Composable () -> Unit = {},
     allowedIds: Set<String>? = null,
+    // 다른 기능이 목록 위에 늘 붙이는 줄(예: 명함 교환). 명함이 하나도 없을 때도 보인다
+    headerContent: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val shownCards = allowedIds?.let { ids -> state.visibleCards.filter { it.id in ids } } ?: state.visibleCards
@@ -139,7 +141,9 @@ fun CardListScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("명함 추가") } },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+        Column(Modifier.padding(padding).fillMaxSize()) {
+        Box(Modifier.padding(horizontal = 16.dp)) { headerContent() }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 state.error != null && state.cards.isEmpty() -> Column(
                     Modifier.align(Alignment.Center).padding(24.dp),
@@ -198,6 +202,7 @@ fun CardListScreen(
                     }
                 }
             }
+        }
         }
     }
 }

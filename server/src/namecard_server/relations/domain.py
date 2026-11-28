@@ -36,12 +36,14 @@ class Channel(StrEnum):
     MEET = "meet"  # 직접 만남(회의 기록 없이)
     OTHER = "other"
     NOTICE = "notice"  # 공지. 기록은 남기되 마지막 연락일 계산에서 뺀다
+    EXCHANGE = "exchange"  # 명함 교환을 마침(교환 모듈이 남긴다)
 
 
 class Source(StrEnum):
     BUTTON = "button"  # 명함 화면의 전화·문자·이메일 버튼
     MANUAL = "manual"  # 사용자가 [연락함]으로 직접 남김
     NOTICE = "notice"  # 공지를 보내고 체크함
+    EXCHANGE = "exchange"  # 명함 교환이 끝남
 
 
 class Notify(StrEnum):
@@ -152,6 +154,8 @@ def check_contact_date(contacted_on: date, today: date) -> list[FieldError]:
 def check_channel_source(channel: Channel, source: Source) -> list[FieldError]:
     if (channel == Channel.NOTICE) != (source == Source.NOTICE):
         return [FieldError("channel", "공지는 공지 기록으로만 남길 수 있습니다")]
+    if (channel == Channel.EXCHANGE) != (source == Source.EXCHANGE):
+        return [FieldError("channel", "교환 기록은 명함 교환으로만 남습니다")]
     return []
 
 

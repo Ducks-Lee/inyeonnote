@@ -79,6 +79,9 @@ dependencies {
     implementation(libs.mlkit.document.scanner)
     // 인맥 관리 알림: 하루 한 번 깨어나 연락할 사람을 계산한다
     implementation(libs.androidx.work.runtime.ktx)
+    // 명함 교환: 웹 명함 주소를 QR로 그리기(zxing), 카메라 권한 없이 QR 읽기(구글 코드 스캐너)
+    implementation(libs.zxing.core)
+    implementation(libs.mlkit.code.scanner)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -1,0 +1,239 @@
+package dev.namecard.app.exchange.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.namecard.app.exchange.domain.CardContent
+import dev.namecard.app.exchange.domain.CardField
+import dev.namecard.app.exchange.domain.CardPreview
+import dev.namecard.app.exchange.domain.ExchangeChannel
+import dev.namecard.app.exchange.domain.ExchangeError
+import dev.namecard.app.exchange.domain.ExchangeRepository
+import dev.namecard.app.exchange.domain.IncomingRequest
+import dev.namecard.app.exchange.domain.MyCard
+import dev.namecard.app.exchange.domain.WebCardLink
+import dev.namecard.app.exchange.domain.checkMyCard
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+// 화면 계층(상태): 내 전자명함 편집과 QR, 웹 명함 미리보기와 교환 요청, 받은 교환 요청, 명함 목록의 "받은 교환 요청 N건".
+
+/** 입력 칸의 전화번호 글(쉼표나 줄바꿈으로 나눔)을 목록으로. */
+fun phonesOf(text: String): List<String> = text.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+
+data class MyCardState(
+    val loading: Boolean = true,
+    // 서버에서 내 명함을 읽었거나 "아직 없음"을 확인함. 그 전에는 저장하지 않는다(빈 내용으로 덮어쓰지 않게)
+    val loaded: Boolean = false,
+    val form: CardContent = CardContent(),
+    val phonesText: String = "",
+    val publicFields: Set<CardField> = CardField.defaultPublic,
+    val version: Int? = null, // null이면 아직 저장한 적 없음
+    val webLink: String? = null,
+    val saving: Boolean = false,
+    val dirty: Boolean = false,
+    val error: String? = null,
+    val message: String? = null,
+) {
+    val content: CardContent get() = form.copy(phones = phonesOf(phonesText))
+
+    val canSave: Boolean get() = loaded && !saving && !loading
+}
+
+class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase: String) : ViewModel() {
+    private val _state = MutableStateFlow(MyCardState())
+    val state: StateFlow<MyCardState> = _state
+
+    fun load() {
+        _state.update { it.copy(loading = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val card = repo.myCard()
+                _state.update {
+                    val base = if (card == null) it else it.applied(card)
+                    base.copy(loading = false, loaded = true)
+                }
+            } catch (e: ExchangeError) {
+                _state.update { it.copy(loading = false, error = e.message) }
+            }
+        }
+    }
+
+    /** 서버가 돌려준 내 명함 전체(내용, 공개 칸, 판 번호, 링크)를 화면 상태에 반영한다. */
+    private fun MyCardState.applied(card: MyCard) = copy(
+        form = card.content,
+        phonesText = card.content.phones.joinToString(", "),
+        publicFields = card.publicFields,
+        version = card.version,
+        webLink = WebCardLink.build(apiBase, card.linkToken),
+        dirty = false,
+    )
+
+    // 저장하는 동안에는 고치지 않는다(저장 결과가 그사이 고친 내용을 덮어쓰지 않게)
+    fun edit(change: (CardContent) -> CardContent) =
+        _state.update { if (it.saving) it else it.copy(form = change(it.form), dirty = true) }
+
+    fun editPhones(text: String) = _state.update { if (it.saving) it else it.copy(phonesText = text, dirty = true) }
+
+    fun togglePublic(field: CardField, on: Boolean) = _state.update {
+        if (it.saving) it else it.copy(publicFields = if (on) it.publicFields + field else it.publicFields - field, dirty = true)
+    }
+
+    fun save() {
+        val s = _state.value
+        if (!s.canSave) return
+        checkMyCard(s.content, s.publicFields)?.let { msg -> _state.update { it.copy(error = msg) }; return }
+        _state.update { it.copy(saving = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val saved = repo.saveMyCard(s.content, s.publicFields, s.version)
+                _state.update { it.applied(saved).copy(saving = false, message = "저장했습니다") }
+            } catch (e: ExchangeError) {
+                val msg = if (e is ExchangeError.Conflict) "${e.message} [다시 불러오기]를 눌러 주세요" else e.message
+                _state.update { it.copy(saving = false, error = msg) }
+            }
+        }
+    }
+
+    /** 링크 새로 만들기. 저장하지 않은 수정이 있으면 하지 않는다(서버의 최신 내용으로 화면을 바꾸기 때문). */
+    fun renewLink() {
+        if (_state.value.dirty || !_state.value.canSave) return
+        _state.update { it.copy(saving = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val saved = repo.renewLink()
+                // 다른 폰에서 먼저 고친 내용이 있을 수 있으니 판 번호만이 아니라 서버의 최신 내용 전체를 반영한다
+                _state.update {
+                    it.applied(saved).copy(saving = false, message = "새 링크를 만들었습니다. 이전 링크와 QR은 더 열리지 않습니다")
+                }
+            } catch (e: ExchangeError) {
+                _state.update { it.copy(saving = false, error = e.message) }
+            }
+        }
+    }
+
+    fun messageShown() = _state.update { it.copy(message = null) }
+}
+
+data class PreviewState(
+    val loading: Boolean = true,
+    val preview: CardPreview? = null,
+    val sending: Boolean = false,
+    val sent: Boolean = false,
+    val needMyCard: Boolean = false,
+    val error: String? = null,
+)
+
+class PreviewViewModel(
+    private val repo: ExchangeRepository,
+    private val token: String,
+    private val channel: ExchangeChannel,
+) : ViewModel() {
+    private val _state = MutableStateFlow(PreviewState())
+    val state: StateFlow<PreviewState> = _state
+
+    fun load() {
+        _state.update { it.copy(loading = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val preview = repo.preview(token)
+                _state.update { it.copy(loading = false, preview = preview) }
+            } catch (e: ExchangeError) {
+                _state.update { it.copy(loading = false, error = e.message) }
+            }
+        }
+    }
+
+    fun request() {
+        _state.update { it.copy(sending = true, error = null, needMyCard = false) }
+        viewModelScope.launch {
+            try {
+                repo.requestExchange(token, channel)
+                _state.update { it.copy(sending = false, sent = true) }
+            } catch (e: ExchangeError.MyCardRequired) {
+                _state.update { it.copy(sending = false, needMyCard = true, error = e.message) }
+            } catch (e: ExchangeError) {
+                _state.update { it.copy(sending = false, error = e.message) }
+            }
+        }
+    }
+}
+
+data class IncomingState(
+    val loading: Boolean = true,
+    val requests: List<IncomingRequest> = emptyList(),
+    val busyId: String? = null,
+    val error: String? = null,
+    val message: String? = null,
+    val savedCardId: String? = null, // 방금 승인해 내 명함 목록에 생긴 명함
+)
+
+class IncomingViewModel(private val repo: ExchangeRepository) : ViewModel() {
+    private val _state = MutableStateFlow(IncomingState())
+    val state: StateFlow<IncomingState> = _state
+
+    fun load() {
+        _state.update { it.copy(loading = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val list = repo.incoming()
+                _state.update { it.copy(loading = false, requests = list) }
+            } catch (e: ExchangeError) {
+                _state.update { it.copy(loading = false, error = e.message) }
+            }
+        }
+    }
+
+    fun approve(id: String) = decide(id) {
+        // 화면에서 본 요청의 기한을 함께 보낸다. 그사이 상대가 다시 요청해 내용이 바뀌었으면 서버가 409로 알린다
+        val seen = _state.value.requests.firstOrNull { it.id == id }?.expiresAt
+        val cardId = repo.approve(id, seen)
+        _state.update { it.copy(message = "명함 목록에 저장했습니다. 상대 명함 목록에도 내 명함이 들어갑니다", savedCardId = cardId) }
+    }
+
+    fun reject(id: String) = decide(id) {
+        repo.reject(id)
+        _state.update { it.copy(message = "거절했습니다") }
+    }
+
+    private fun decide(id: String, action: suspend () -> Unit) {
+        if (_state.value.busyId != null) return
+        _state.update { it.copy(busyId = id, error = null) }
+        viewModelScope.launch {
+            try {
+                action()
+                _state.update { s -> s.copy(busyId = null, requests = s.requests.filterNot { it.id == id }) }
+            } catch (e: ExchangeError) {
+                // 이미 처리됐거나 기한이 지난 요청이면 목록에서 뺀다
+                if (e is ExchangeError.Conflict && e.code == "exchange_changed") {
+                    _state.update { it.copy(busyId = null, error = e.message) }
+                    load()
+                    return@launch
+                }
+                val gone = e is ExchangeError.NotFound || e is ExchangeError.Conflict
+                _state.update { s ->
+                    s.copy(busyId = null, error = e.message, requests = if (gone) s.requests.filterNot { it.id == id } else s.requests)
+                }
+            }
+        }
+    }
+
+    fun messageShown() = _state.update { it.copy(message = null) }
+}
+
+/** 명함 목록 위 "받은 교환 요청 N건". 실패하면 조용히 0건으로 둔다(목록 화면을 막지 않게). */
+class ExchangeBadgeViewModel(private val repo: ExchangeRepository) : ViewModel() {
+    private val _count = MutableStateFlow(0)
+    val count: StateFlow<Int> = _count
+
+    fun refresh() {
+        viewModelScope.launch {
+            _count.value = try {
+                repo.incoming().size
+            } catch (e: ExchangeError) {
+                _count.value
+            }
+        }
+    }
+}

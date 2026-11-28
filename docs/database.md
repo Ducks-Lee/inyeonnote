@@ -14,7 +14,8 @@
     | 계정 (`accounts`) | `deleted_accounts` | `0012_deleted_accounts.sql` |
     | 회의 기록 (`meetings`) | `meetings`, `meeting_attendees` | `0008_meetings.sql` |
     | 사용량 (`usage`) | `usage_counters`, `daily_budget` | `0010_usage.sql` |
-    | 인맥 관리 (`relations`) | `relation_preferences`, `relation_groups`, `card_relations`, `contact_logs`, `relation_settings` | `0013_relations.sql` |
+    | 인맥 관리 (`relations`) | `relation_preferences`, `relation_groups`, `card_relations`, `contact_logs`, `relation_settings` | `0013_relations.sql`, `0016_contact_log_exchange.sql`(연락 기록 수단 "교환" 추가) |
+    | 교환 (`exchanges`) | `my_cards`, `exchange_requests` | `0014_exchanges.sql` |
 
     - 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다.
     - 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
@@ -44,6 +45,9 @@ erDiagram
     relation_groups ||..o{ card_relations : "분류에 든 명함"
     cards ||..o{ contact_logs : "연락 기록"
     cards ||..o| relation_settings : "사람별 알림 설정"
+    users ||..o| my_cards : "내 전자명함"
+    users ||..o{ exchange_requests : "받은 교환 요청"
+    users ||..o{ exchange_requests : "보낸 교환 요청"
     users {
         uuid id PK "사용자 번호"
         text display_name
@@ -127,11 +131,7 @@ erDiagram
     users ||..o{ card_scans : "촬영 인식 기록"
     users ||..o{ meetings : "회의 기록"
     users ||--o{ usage_counters : "사용량"
-    users ||..o{ exchanges : "보낸 교환"
-    users |o..o{ exchanges : "받은 교환"
     cards |o..o{ card_scans : "인식 뒤 저장한 명함"
-    cards ||..o{ exchanges : "보낸 사람의 내 명함"
-    cards |o..o{ exchanges : "받는 사람의 내 명함"
     meetings ||--o{ meeting_attendees : "참석자"
     cards ||--o{ meeting_attendees : "참석한 회의"
     cards ||..o{ contact_logs : "연락 기록"
@@ -199,16 +199,6 @@ erDiagram
         text card_id PK, FK
         uuid owner_id FK "회의·명함 주인과 같아야 함"
     }
-    exchanges {
-        uuid id PK
-        bytea token_hash "교환 주소 값의 해시"
-        uuid sender_id FK
-        text sender_card_id FK
-        uuid receiver_id FK "확정한 상대"
-        text receiver_card_id FK
-        text status
-        timestamptz expires_at
-    }
     usage_counters {
         uuid user_id PK, FK
         text kind PK "scan, summary, speech"
@@ -272,7 +262,7 @@ erDiagram
 | 계정 | ① `users`<br>② `login_identities`<br>③ `login_sessions`<br>④ `login_nonces` | 없음 | 다른 모든 모듈이 `users`를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다 |
 | 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans`<br>④ `card_merges` | `owner_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다 |
 | 회의 기록 | ① `meetings`<br>② `meeting_attendees` | ① `owner_id` → 계정<br>② `card_id` → 명함 | 명함을 지우거나 합칠 때 명함 모듈이 회의 기록 창구(명함 연결 약속)를 부른다. 데이터베이스의 연쇄 삭제도 남아 있어, 떼어 낼 때는 그 외래 키만 번호 값으로 바꾸면 된다 |
-| 교환 | `exchanges` | ① `sender_id`, `receiver_id` → 계정<br>② `sender_card_id`, `receiver_card_id` → 명함 | 완료 시 명함 복사는 이미 명함 창구로 하므로 영향이 작다. 명함 외래 키만 번호 값으로 바꾼다 |
+| 교환 | ① `my_cards`<br>② `exchange_requests` | `user_id`, `owner_id`, `requester_id` → 계정 | ① 명함 표를 가리키지 않는다. 승인할 때 명함 모듈 창구(`register`)로 양쪽 명함 목록에 저장하고, 생긴 명함 번호는 값으로만 남긴다<br>② 연락 기록은 인맥 관리 창구(`record_exchange`)로 남긴다 |
 | 인맥 관리 | ① `relation_preferences`<br>② `relation_groups`<br>③ `card_relations`<br>④ `contact_logs`<br>⑤ `relation_settings` | ① `owner_id`, `user_id` → 계정<br>② `card_id` → 명함 | ① 명함을 합치거나 지울 때, 계정을 지울 때 명함 모듈이 인맥 관리 창구(명함 연결 약속)를 부른다<br>② 인맥 관리는 회의 기록 창구로 회의 날짜를 읽는다<br>③ 떼어 내면 명함 외래 키를 번호 값으로 바꾸고, 회의 날짜는 창구로 받는다 |
 | 사용량 | ① `usage_counters`<br>② `daily_budget` | `user_id` → 계정 | 사용자 외래 키 하나만 바꾸면 된다. 가장 떼어 내기 쉽다 |
 | 공통 | ① `processed_requests`<br>② `schema_migrations` | 없음 | 해당 없음 |
@@ -597,7 +587,7 @@ erDiagram
 
 - 교환으로 받은 명함을 합쳐 지우면 `origin_exchange_id`도 함께 사라진다. 그러면 지금 계획한 "고유 `(owner_id, origin_exchange_id)`로 교환 완료 재요청에도 한 장만" 장치가 다시 한 장을 만들 수 있다.
     - 교환 모듈은 완료를 다시 요청받으면 명함이 있는지가 아니라 교환 상태(`completed`)를 먼저 보고 처음 결과를 돌려줘야 한다.
-    - 아래 [exchanges](#exchanges-명함-교환-계획) 절의 "복사본 한 장"도 이 규칙으로 고쳤다.
+    - 구현에서는 교환 요청 줄에 승인 상태와 생긴 명함 번호를 남기고, 다시 승인하면 그 결과를 돌려준다([exchange_requests](#exchange_requests-교환-요청-구현됨)).
 - 교환 표가 가리키는 것은 양쪽의 내 명함뿐이고 내 명함은 합칠 수 없으므로, 합치기가 교환 표의 연결을 지우는 일은 없다.
 - 회의 참석자는 회의 기록 모듈과 함께 붙였다(위 5번과 되돌리기 6번).
     - 명함 모듈은 회의 기록을 모르고, 조립(`main.py`)에서 넘긴 "명함 연결 약속"(`CardLinks`)만 부른다.
@@ -690,52 +680,68 @@ erDiagram
 - 오류: 422 `invalid_meeting`·`attendee_not_found`, 404 `meeting_not_found`, 409 `meeting_changed`·`idempotency_conflict`, 410 `request_result_gone`.
 - 인맥 관리는 회의 기록 서비스의 `list_mine`으로 회의 날짜와 참석자를 읽어 연락 횟수와 마지막 연락일을 센다. `latest_with_card`(그 명함과 한 가장 최근 회의)는 아직 부르는 곳이 없다.
 
-### exchanges: 명함 교환 (계획)
+### my_cards: 내 전자명함 (구현됨)
 
-**주인 모듈**: 교환 (`exchange`)
+**주인 모듈**: 교환 (`exchanges`). 마이그레이션 `exchanges/migrations/0014_exchanges.sql`
 
-QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md)). 양쪽이 승인해야 끝난다.
+계정마다 하나. 명함 목록(`cards`)과 따로 둔다. 교환으로 상대에게 보내는 내용과 웹 명함은 여기서 공개한 칸만 쓴다.
 
-**진행 순서**: ① 보내는 사람이 교환 주소를 만든다(대기) ② 로그인한 상대가 주소로 들어와 "확정"을 누르고 자기 명함과 내보낼 항목을 고른다(상대 확정) ③ 두 사람이 각자 상대와 상대가 보낼 내용을 보고 승인한다 ④ 마지막 승인과 명함 두 장 복사가 한 트랜잭션에서 일어난다(완료).
+| 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
+|---|---|---|---|---|
+| `user_id` | uuid | 예 | | PK. FK `users.id`. 함께 지움 **[다른 모듈: 계정]** |
+| `name`, `company`, `department`, `title`, `email`, `address`, `website` | text | 예 | `''` | 명함과 같은 검사 규칙(명함 모듈 창구 `check_fields`로 검사) |
+| `phones` | text[] | 예 | `'{}'` | 전화번호 여러 개 |
+| `career` | text | 예 | `''` | 주요 경력. 1000자까지 |
+| `interests` | text | 예 | `''` | 관심사. 500자까지 |
+| `public_fields` | text[] | 예 | `{name,company,title}` | 공개할 칸 이름. 위 열 이름만 들어갈 수 있다(CHECK). 처음에는 이름, 회사, 직함만 |
+| `link_token` | text | 예 | | 고유. 웹 명함 주소 값. 32자 이상(CHECK) |
+| `version` | integer | 예 | `1` | 고칠 때마다 1씩 오른다. 다른 폰에서 먼저 고쳤는지 알아챈다 |
+| `created_at`, `updated_at` | timestamptz | 예 | `now()` | |
+
+- **웹 명함 주소 값**: `secrets.token_urlsafe(24)`로 만든 192비트 난수(32자). 주소는 `{서버 주소}/c/{주소 값}`이다.
+    - 계획에서는 해시만 두려 했으나, 폰 여러 대에서 같은 QR을 보여 주려면 원문이 있어야 해서 원문을 둔다. 대신 [링크 새로 만들기]로 바로 바꿀 수 있다.
+    - [링크 새로 만들기]를 누르면 주소 값을 바꾸고, 이전 주소는 바로 404가 된다.
+- **공개 규칙**: 공개하지 않은 칸은 웹 명함, 미리보기, 교환 요청, 상대 명함 목록 어디에도 나가지 않는다. 이름이나 회사 중 하나는 값이 있고 공개돼 있어야 저장된다(상대 명함 목록에 저장될 수 있게).
+- **메모와 사진**: 메모는 이 표에 없다(공개하지 않는다). 사진은 아직 없다.
+
+### exchange_requests: 교환 요청 (구현됨)
+
+**주인 모듈**: 교환 (`exchanges`). 마이그레이션 `exchanges/migrations/0014_exchanges.sql`
+
+B가 A의 웹 명함(QR, 링크, NFC)을 보고 [교환 요청]을 누르면 생긴다. 요청이 곧 B의 승인이고, A가 승인하면 끝난다.
 
 | 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
 |---|---|---|---|---|
 | `id` | uuid | 예 | | PK |
-| `token_hash` | bytea | 예 | | 고유. 교환 주소 값의 SHA-256 해시만 둔다 |
+| `owner_id` | uuid | 예 | | 웹 명함 주인(A, 승인하는 사람). FK `users.id`. 함께 지움 **[다른 모듈: 계정]** |
+| `requester_id` | uuid | 예 | | 요청한 사람(B). FK `users.id`. 함께 지움 **[다른 모듈: 계정]** |
+| `requester_card` | jsonb | 예 | | 요청할 때의 B 공개 명함(공개 칸만) |
 | `channel` | text | 예 | | CHECK: `qr`, `link`, `nfc` |
-| `sender_id` | uuid | 예 | | FK `users.id`. 함께 지움 **[다른 모듈: 계정]** |
-| `sender_card_id` | text | 예 | | 보낸 사람의 내 명함. FK `cards.id`. 명함을 지우면 함께 지움 **[다른 모듈: 명함]** |
-| `sender_fields` | text[] | 예 | | 보낸 사람이 내보낼 항목. 손글씨 메모는 넣을 수 없다 |
-| `receiver_id` | uuid | 아니오 | | 확정한 상대. FK `users.id`. 함께 지움. 한 번 채우면 바꾸지 않는다 **[다른 모듈: 계정]** |
-| `receiver_card_id` | text | 아니오 | | 상대의 내 명함. FK `cards.id`. 함께 지움 **[다른 모듈: 명함]** |
-| `receiver_fields` | text[] | 아니오 | | 상대가 내보낼 항목. 메모 제외 |
-| `sender_approved_at`, `receiver_approved_at` | timestamptz | 아니오 | | 각자 승인한 시각 |
-| `status` | text | 예 | `'waiting'` | CHECK: `waiting`(대기), `matched`(상대 확정), `completed`(완료), `cancelled`(취소), `expired`(만료) |
-| `expires_at` | timestamptz | 예 | | 유효 기한 |
-| `created_at` | timestamptz | 예 | `now()` | |
-| `completed_at` | timestamptz | 아니오 | | 완료되면 채움 |
+| `status` | text | 예 | `'pending'` | CHECK: `pending`(승인 기다림), `approved`(승인), `rejected`(거절). 기한이 지난 것은 저장하지 않고 읽을 때 "만료"로 계산한다 |
+| `created_at` | timestamptz | 예 | | |
+| `expires_at` | timestamptz | 예 | | 만든 때부터 7일 |
+| `decided_at` | timestamptz | 아니오 | | 승인하거나 거절한 시각 |
+| `owner_card_id`, `requester_card_id` | text | 아니오 | | 승인 뒤 A, B의 명함 목록에 생긴 상대 명함 번호. 명함 표를 가리키지 않는 값이다 |
 
 | 색인과 제약 | 이유 |
 |---|---|
-| `token_hash` 고유 | 교환 주소로 교환을 찾는다 |
-| `(sender_id, created_at DESC)` | 내가 보낸 교환 목록, 반복 교환 요청 제한 |
-| `(receiver_id, created_at DESC)` | 내가 받은 교환 목록, 사용자 삭제 |
-| `(sender_card_id)`, `(receiver_card_id)` | 명함을 지울 때 연결을 빨리 찾기 |
-| `(expires_at) WHERE status = 'waiting'` | 만료된 대기 교환 정리 |
-| CHECK `receiver_id <> sender_id` | 자기 자신과 교환 금지 |
-| CHECK 승인 시각이 있으면 `receiver_id`도 있음 | 누구와 교환하는지 정해진 뒤에만 승인 |
-| CHECK 완료면 상대, 상대 명함, 두 승인 시각, 완료 시각이 모두 있음 | 한쪽 승인만으로, 또는 상대 없이 끝나지 않게 |
+| 고유 `(owner_id, requester_id) WHERE status = 'pending'` | 같은 두 사람 사이의 기다리는 요청은 하나만 |
+| `(owner_id, created_at DESC)` | 받은 요청 목록 |
+| `(requester_id, created_at DESC)` | 보낸 요청 목록, 한 시간 요청 수 제한 |
+| `(expires_at)` | 오래된 요청 정리 |
+| CHECK `owner_id <> requester_id` | 자기 자신과 교환 금지 |
+| CHECK `pending`이면 `decided_at`이 비어 있고, 아니면 차 있음 | |
+| CHECK `approved`면 두 명함 번호가 모두 있음 | 승인 결과를 다시 돌려주기 위해 |
 
-- **승인 내용 고정**: 승인한 뒤 어느 쪽이든 명함이나 내보낼 항목을 바꾸면 서버가 두 승인 시각을 비우고 다시 승인받는다.
-- **상태 바꾸기**: 확정, 승인, 취소, 만료는 "지금 상태와 참가자가 맞을 때만 바꾸기" 한 문장으로 처리해 동시에 온 요청이 둘 다 통과하지 않게 한다.
-- **복사본 한 장**: 완료 때 각자의 `cards`에 새 줄이 생긴다(`source` = 교환).
-    - 완료를 다시 요청받으면 먼저 교환 상태가 `completed`인지 보고 처음 결과를 돌려준다. 받은 명함을 나중에 합치거나 지우면 명함 표의 고유 `(owner_id, origin_exchange_id)`로는 막을 수 없기 때문이다.
-    - 고유 제약은 동시에 온 완료 요청을 막는 보조 장치로 둔다.
-    - 명함 복사는 명함 모듈 창구를 같은 트랜잭션 안에서 부른다.
-- **각 명함이 정말 그 사람의 내 명함인지**는 승인 트랜잭션 안에서 서버가 확인한다.
-- **교환 주소 안전**: 주소 값은 32바이트 이상의 안전한 난수로 만든다. 서버·앱의 기록에는 주소 원문을 남기지 않고, 웹 명함 페이지는 다른 사이트로 주소를 넘기지 않게(리퍼러 끄기) 한다.
-- **앱 없는 상대**: 웹 명함 페이지에서 보고 연락처로 저장만 한다. 이 표의 줄은 바뀌지 않는다. "보기"는 유효 기한 안에 여러 번 되고, "확정"만 로그인한 상대가 한 번 한다.
-- **신고·차단**은 교환 모듈이 맡는다. 표는 아직 설계하지 않았다.
+- **같은 두 사람의 요청**: B가 다시 요청하면 새 줄을 만들지 않고 기다리는 요청의 내용(B 공개 명함), 방법, 기한(다시 7일)을 새로 한다. 기한이 지난 요청이면 같은 줄을 새 요청으로 바꾼다. 거절된 뒤에는 새 요청을 받는다.
+- **동시에 온 요청**: 요청하는 사람의 `my_cards` 줄을 잠그고(`FOR UPDATE`) 처리한다. 고유 색인이 마지막 방어선이다.
+- **요청 수 제한**: 한 사람이 한 시간에 30건까지(넘으면 429).
+- **본 것을 승인**: 앱은 승인할 때 화면에서 본 요청의 기한(`expires_at`)을 함께 보낸다. 그사이 요청한 사람이 다시 요청해 기한(과 내용)이 바뀌었으면 409 `exchange_changed`로 답하고, 앱은 목록을 다시 불러온다.
+- **계정 삭제 유예 중**: 계정 삭제를 요청한 사람의 웹 명함은 열리지 않고, 그 사람이 보낸 요청은 받은 요청 목록에서 빠지며 승인할 수도 없다.
+- **승인**: 요청 줄을 잠근 뒤, 한 트랜잭션 안에서 ① 명함 모듈 창구로 A 목록에 B 명함, B 목록에 A 명함을 저장 ② 인맥 관리 창구로 양쪽 연락 기록(수단 `exchange`)을 남김 ③ 요청을 `approved`로 바꾼다. 이미 승인한 요청을 다시 승인하면 처음 결과를 돌려준다. 공개된 주요 경력과 관심사는 받은 명함의 메모로 붙는다.
+- **기존 명함과 자동 합치기 없음**: 같은 사람 명함이 이미 있어도 새로 저장한다. 합치기는 사용자가 한다.
+- **정리**: 기한이 지나고 30일이 더 지난 요청(승인·거절된 것 포함)은 1시간마다 지운다.
+- **계정 삭제**: 내 전자명함과 내가 보내거나 받은 요청을 모두 지운다(교환 모듈의 `erase_owner`). 상대 명함 목록에 이미 저장된 내 명함은 상대 기록이라 남는다.
 
 ### usage_counters: 사용자별 사용량 (구현됨)
 
@@ -833,8 +839,8 @@ QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md
 | `owner_id` | uuid | 예 | | 사용자. 명함 복합 외래 키로 주인이 맞는지도 확인된다 |
 | `card_id` | text | 예 | | 연락한 사람의 명함. 복합 FK `(owner_id, card_id)` → `cards(owner_id, id)`. 명함을 지우면 함께 지움 **[다른 모듈: 명함]** |
 | `contacted_on` | date | 예 | | 연락한 날. 시각은 두지 않는다(통화가 끝난 무렵을 짐작할 수 없게). 서버는 한국 날짜로 내일보다 뒤인 날을 거절한다(폰과 서버의 날짜 차이로 하루는 봐준다) |
-| `channel` | text | 예 | | 연락 수단. CHECK `call`(전화), `sms`(문자), `email`(이메일), `kakao`(카카오톡), `meet`(만남), `other`(기타), `notice`(공지) |
-| `source` | text | 예 | | 어떻게 기록됐나. CHECK `button`(명함 화면의 연락 버튼), `manual`([연락함]과 알림 버튼), `notice`(공지에서 보냈다고 체크함) |
+| `channel` | text | 예 | | 연락 수단. CHECK `call`(전화), `sms`(문자), `email`(이메일), `kakao`(카카오톡), `meet`(만남), `other`(기타), `notice`(공지), `exchange`(명함 교환, `relations/migrations/0016_contact_log_exchange.sql`에서 추가) |
+| `source` | text | 예 | | 어떻게 기록됐나. CHECK `button`(명함 화면의 연락 버튼), `manual`([연락함]과 알림 버튼), `notice`(공지에서 보냈다고 체크함), `exchange`(명함 교환이 끝남). 수단과 출처가 `exchange`면 둘 다 `exchange`여야 한다(CHECK) |
 | `created_at` | timestamptz | 예 | | 서버가 받은 시각 |
 
 | 색인과 제약 | 이유 |
@@ -878,10 +884,10 @@ QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md
 
 - **시각**: 모두 `timestamptz`, 서버의 데이터베이스 연결 시간대는 UTC로 고정한다. 화면에 보일 때만 사용자 시간대로 바꾼다. 날짜 단위 한도는 따로 정한 시간대로 날짜를 자른다.
 - **기본 키**: 지금 명함 번호는 서버가 만든 무작위 UUID를 32글자로 적은 문자열이다. 순서대로 늘어나는 번호와 달리 남의 번호를 짐작할 수 없다. 앱이 만드는 UUID는 명함 번호가 아니라 등록 요청 고유 번호다. 계획 표는 `uuid` 타입으로 적었다 (4절 2번).
-- **사용자 격리**: 사용자 데이터를 담는 표에는 주인 열이 있다. 지금 명함은 번호로 줄을 찾은 뒤 응용 계층이 주인을 확인하고, 남의 명함이면 "없음"(404)으로 답해 있는지조차 알려 주지 않는다. 계획: ① 사용자 표는 자기 줄만 ② 교환은 두 참가자만 ③ 웹 명함 페이지는 유효한 교환 주소가 있을 때만 볼 수 있다. 여러 표를 잇는 곳은 주인을 넣은 복합 외래 키로 데이터베이스에서도 막는다.
+- **사용자 격리**: 사용자 데이터를 담는 표에는 주인 열이 있다. 지금 명함은 번호로 줄을 찾은 뒤 응용 계층이 주인을 확인하고, 남의 명함이면 "없음"(404)으로 답해 있는지조차 알려 주지 않는다. 계획: ① 사용자 표는 자기 줄만 ② 교환은 두 참가자만 ③ 웹 명함 페이지는 지금 유효한 웹 명함 주소 값이 있을 때만 볼 수 있고 공개한 칸만 보인다(구현됨). 여러 표를 잇는 곳은 주인을 넣은 복합 외래 키로 데이터베이스에서도 막는다.
 - **동시 수정 감지**: 명함과 회의 기록에 판 번호를 둔다. 읽을 때의 판 번호가 그대로일 때만 고치고, 아니면 충돌(409)로 알린다.
 - **삭제**: 사용자를 지우면 그 사용자의 모든 줄이 연쇄 삭제(`ON DELETE CASCADE`)되게 외래 키를 건다. 지우는 범위는 명함, 회의 기록, 인식 기록, 교환, 사용량, 관계 분류, 연락 기록과 알림 설정이다. 처리한 요청은 외래 키가 없어 명함·회의 모듈의 삭제 함수가 따로 지운다. 계정 삭제(`DELETE /me`)는 연쇄 삭제에만 기대지 않고 모듈마다 자기 표를 직접 지운다(구현됨, 흐름은 [흐름도 1번](flows.md#시스템-흐름-계정-삭제)). 데이터베이스 밖에 있는 것(임시 파일, 외부 AI·음성 서비스 쪽 보관분)은 연쇄 삭제가 닿지 않으므로 서비스별로 따로 처리한다. 기기 캘린더에 쓴 사본과 상대가 이미 저장한 명함은 지울 수 없다.
-- **개인정보 최소 보관**: 명함 사진 원본과 녹음 파일은 서버에 남기지 않는 안을 기준으로 했다. 교환 주소는 해시만 둔다. 서버 기록(로그)에는 접속 주소의 비밀번호, 교환 주소 원문, 개인정보를 남기지 않는다.
+- **개인정보 최소 보관**: 명함 사진 원본과 녹음 파일은 서버에 남기지 않는 안을 기준으로 했다. 웹 명함 주소 값은 폰 여러 대에서 같은 QR을 보이려고 원문을 둔다(바로 바꿀 수 있다). 서버 기록(로그)에는 접속 주소의 비밀번호, 교환 주소 원문, 개인정보를 남기지 않는다.
 - **구조 변경**: 주인 모듈의 `migrations/` 폴더에 번호 붙은 SQL 파일(예: `meetings/migrations/0014_meeting_notes.sql`. 번호는 모든 모듈을 통틀어 다음 번호를 쓴다)을 추가하고 적용한다.
     - 실행기는 모든 모듈의 파일을 모아 번호 순서대로 적용하므로, 번호는 모든 모듈을 통틀어 겹치지 않게 한다.
     - 적용 명령은 `server` 폴더에서 `uv run python -m namecard_server.shared.migrate`이고, `NAMECARD_DATABASE_URL`이 설정돼 있어야 한다. 이 주소가 없으면 개발과 시험 환경에서는 메모리 저장소를 쓰고(서버를 끄면 내용이 사라짐), 운영 환경(`NAMECARD_ENVIRONMENT=production`)에서는 서버가 켜지지 않는다.

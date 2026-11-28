@@ -36,6 +36,11 @@ from namecard_server.meetings.application import MeetingService
 from namecard_server.meetings.domain import MeetingDraft
 from namecard_server.meetings.infra.memory import InMemoryMeetingRepository, InMemoryMeetingRequests
 from namecard_server.meetings.infra.postgres import PostgresMeetingRepository, PostgresMeetingRequests
+from namecard_server.exchanges.application import ExchangeService
+from namecard_server.exchanges.domain import CardContent
+from namecard_server.exchanges.domain import Channel as ExchangeChannel
+from namecard_server.exchanges.infra.memory import InMemoryExchangeRepository
+from namecard_server.exchanges.infra.postgres import PostgresExchangeRepository
 from namecard_server.relations.application import LogEntry, RelationService
 from namecard_server.relations.domain import Channel, Source
 from namecard_server.relations.infra.memory import InMemoryRelationRepository
@@ -73,6 +78,7 @@ class Stack:
     usage: UsageService
     shift: list[timedelta]  # 시계를 앞으로 돌리는 양. shift[0] += timedelta(days=30) 식으로 쓴다
     relations: RelationService
+    exchanges: ExchangeService
 
     def login(self, sub: str) -> tuple[str, str]:
         """가입하고 (사용자 번호, 로그인 토큰)을 돌려준다."""
@@ -109,7 +115,8 @@ def _build(pg: PostgresDatabase | None) -> Stack:
         store = _empty_pg_store(db)
         with db.connection() as conn:
             conn.execute(
-                "TRUNCATE usage_counters, daily_budget, login_sessions, login_identities, login_nonces, deleted_accounts"
+                "TRUNCATE usage_counters, daily_budget, login_sessions, login_identities, login_nonces, deleted_accounts, "
+                "my_cards, exchange_requests"
             )
             # 앞 시험이 남긴 삭제 요청 계정이 정리 작업 개수를 흐리지 않게 지운다(시험 DB의 사용자 줄은 시험 사이에 남는다)
             conn.execute("DELETE FROM users WHERE deletion_requested_at IS NOT NULL")
@@ -123,6 +130,8 @@ def _build(pg: PostgresDatabase | None) -> Stack:
     relation_repo = InMemoryRelationRepository() if db is None else PostgresRelationRepository(db)
     relations = RelationService(relation_repo, cards, meetings, clock=clock, transaction=tx)
     cards.attach_links(relations, "relations")
+    exchange_repo = InMemoryExchangeRepository() if db is None else PostgresExchangeRepository(db)
+    exchanges = ExchangeService(exchange_repo, cards, relations, clock=clock, transaction=tx)
     usage = UsageService(usage_repo, limits, 10_000_000, clock=clock, transaction=tx)
     recognizer = FakeRecognizer()
     scans = ScanService(recognizer, scan_repo, usage, clock=clock)
@@ -131,11 +140,11 @@ def _build(pg: PostgresDatabase | None) -> Stack:
         *account_repos,
         transaction=tx,
         clock=clock,
-        data_erasers=[scans.erase_owner, cards.erase_owner, usage.erase_owner],
+        data_erasers=[scans.erase_owner, exchanges.erase_owner, cards.erase_owner, usage.erase_owner],
         usage_snapshot=usage.month_snapshot,
         usage_carry_over=usage.carry_over_month,
     )
-    return Stack(accounts, cards, meetings, scans, usage_repo, db, recognizer, scan_repo, usage, shift, relations)
+    return Stack(accounts, cards, meetings, scans, usage_repo, db, recognizer, scan_repo, usage, shift, relations, exchanges)
 
 
 def _fill(s: Stack, owner: str, tag: str) -> None:
@@ -154,6 +163,14 @@ def _fill(s: Stack, owner: str, tag: str) -> None:
     s.relations.set_card_groups(owner, c.id, [view.groups[0].id])
     s.relations.add_logs(owner, [LogEntry(str(uuid4()), c.id, T0.date(), Channel.CALL, Source.BUTTON)])
     s.relations.update_setting(owner, c.id, interval_days=30)
+    # 명함 교환: 내 전자명함
+    s.exchanges.save_my_card(owner, CardContent(name=f"교환-{tag}", company="가"))
+
+
+def _exchange(s: Stack, requester: str, owner: str) -> None:
+    """requester가 owner에게 교환 요청을 보낸다. 둘 다 내 전자명함이 있어야 한다."""
+    token = s.exchanges.my_card(owner).link_token
+    s.exchanges.request_exchange(requester, token, ExchangeChannel.QR)
 
 
 def _rows_per_owner_table(db: PostgresDatabase, owner: str) -> dict[str, int]:
@@ -178,8 +195,14 @@ def _rows_per_owner_table(db: PostgresDatabase, owner: str) -> dict[str, int]:
 def test_delete_account_erases_every_module_and_keeps_other_users(stack: Stack):
     u1, token1 = stack.login("sub-1")
     u2, token2 = stack.login("sub-2")
+    u3, _ = stack.login("sub-3")
     _fill(stack, u1, "u1")
     _fill(stack, u2, "u2")
+    stack.exchanges.save_my_card(u3, CardContent(name="셋째"))
+    # 교환 요청: u1이 받은 요청, u1이 보낸 요청, u2가 u1과 상관없이 받은 요청
+    _exchange(stack, u2, u1)
+    _exchange(stack, u1, u2)
+    _exchange(stack, u3, u2)
     if stack.db is not None:
         before = _rows_per_owner_table(stack.db, u1)
         # 시험이 모든 표를 실제로 채웠는지 먼저 확인한다(빈 표를 "지워졌다"고 보지 않게)
@@ -201,6 +224,10 @@ def test_delete_account_erases_every_module_and_keeps_other_users(stack: Stack):
     assert stack.accounts.authenticate(token2) == UUID(u2)
     assert len(stack.cards.list_mine(u2)) == 2  # 합쳐서 두 장
     assert len(stack.meetings.list_mine(u2)) == 1
+    # 교환: u1의 전자명함과 u1이 보내거나 받은 요청은 사라지고, u2가 u3에게 받은 요청은 남는다
+    assert stack.exchanges.my_card(u1) is None
+    assert stack.exchanges.outgoing(u1) == [] and stack.exchanges.incoming(u1) == []
+    assert [r.requester_id for r in stack.exchanges.incoming(u2)] == [u3]
     if stack.db is not None:
         others = _rows_per_owner_table(stack.db, u2)
         assert all(n > 0 for n in others.values()), others

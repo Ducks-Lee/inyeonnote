@@ -11,6 +11,11 @@
     <!-- 인맥 관리: 오래 연락하지 않은 사람을 하루 한 번 알림으로 알려 준다(안드로이드 13부터 사용자 허락이 필요) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- 명함 교환: 폰을 맞대 웹 명함 주소 주고받기. NFC가 없는 폰에도 설치되게 필수로 두지 않는다 -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
+
     <!-- 공지를 카카오톡 대화방 공유 화면으로 바로 열려면 카카오톡의 공유 화면 목록을 봐야 한다 -->
     <queries>
         <package android:name="com.kakao.talk" />
@@ -41,6 +46,19 @@
         <receiver
             android:name=".relations.data.ReminderActionReceiver"
             android:exported="false" />
+
+        <!-- 명함 교환: NFC 태그 흉내. 내 명함 화면이 열려 있을 때만 웹 명함 주소로 답한다 -->
+        <service
+            android:name=".exchange.data.CardHceService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NFC_SERVICE">
+            <intent-filter>
+                <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.nfc.cardemulation.host_apdu_service"
+                android:resource="@xml/apdu_service" />
+        </service>
 
         <!-- 내보낸 명함 파일을 다른 앱으로 보낼 때, 그 파일 하나만 잠깐 읽게 해 준다 -->
         <provider

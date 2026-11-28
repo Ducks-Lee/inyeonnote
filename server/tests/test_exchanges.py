@@ -1,0 +1,467 @@
+"""명함 교환 테스트: 내 전자명함과 공개 칸, 웹 명함 주소 값, 교환 요청·승인·거절·기한, 같은 두 사람 요청 합치기,
+요청 횟수 제한, 계정 삭제, 공개하지 않은 칸이 어떤 응답에도 나가지 않는지. 메모리와 PostgreSQL 저장소를 같은 시험으로 돌린다."""
+
+import re
+from collections.abc import Callable
+from contextlib import nullcontext
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from test_repository_contract import U1, U2, U3, _empty_pg_store, pg_database  # noqa: F401
+
+from namecard_server.cards.application import CardService
+from namecard_server.cards.domain import CardValidationError
+from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
+from namecard_server.exchanges import api as exchange_api
+from namecard_server.exchanges.application import ExchangeService
+from namecard_server.exchanges.domain import (
+    DEFAULT_PUBLIC,
+    MAX_REQUESTS_PER_WINDOW,
+    CardContent,
+    Channel,
+    ExchangeChanged,
+    ExchangeClosed,
+    ExchangeNotFound,
+    ExchangeValidationError,
+    LinkNotFound,
+    MyCardChanged,
+    MyCardRequired,
+    SelfExchange,
+    Status,
+    TooManyRequests,
+    checked_public_fields,
+    only_public,
+    to_vcard,
+)
+from namecard_server.exchanges.infra.memory import InMemoryExchangeRepository
+from namecard_server.exchanges.infra.postgres import PostgresExchangeRepository
+from namecard_server.main import create_app
+from namecard_server.meetings.application import MeetingService
+from namecard_server.meetings.infra.memory import InMemoryMeetingRepository, InMemoryMeetingRequests
+from namecard_server.meetings.infra.postgres import PostgresMeetingRepository, PostgresMeetingRequests
+from namecard_server.relations.application import RelationService
+from namecard_server.relations.domain import Channel as LogChannel
+from namecard_server.relations.domain import Source as LogSource
+from namecard_server.relations.infra.memory import InMemoryRelationRepository
+from namecard_server.relations.infra.postgres import PostgresRelationRepository
+from namecard_server.shared.config import Settings
+
+T0 = datetime(2026, 12, 1, 5, 0, tzinfo=UTC)
+
+# 공개하지 않을 값. 어떤 응답에도 나오면 안 된다(실제 번호처럼 보이지 않게 가운데 자리를 0으로 시작)
+SECRET_PHONE = "010-0987-6543"
+SECRET_EMAIL = "hidden-a@example.com"
+SECRET_ADDRESS = "비공개시 비공개로 1"
+SECRET_CAREER = "비공개 경력 문장"
+
+A_CARD = CardContent(
+    name="김교환",
+    company="가나다상사",
+    department="영업부",
+    title="과장",
+    phones=(SECRET_PHONE,),
+    email=SECRET_EMAIL,
+    address=SECRET_ADDRESS,
+    website="https://example.com/a",
+    career=SECRET_CAREER,
+    interests="등산",
+)
+B_CARD = CardContent(
+    name="이요청",
+    company="라마바전자",
+    title="대리",
+    phones=("010-0234-5678",),
+    email="b@example.com",
+    career="반도체 영업 5년",
+)
+
+
+@dataclass
+class Clock:
+    now: datetime = T0
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
+@dataclass
+class World:
+    ex: ExchangeService
+    cards: CardService
+    relations: RelationService
+    clock: Clock
+
+
+@pytest.fixture(params=["memory", "postgres"])
+def w(request: pytest.FixtureRequest) -> World:
+    clock = Clock()
+    if request.param == "memory":
+        cards = CardService(InMemoryCardRepository(), InMemoryProcessedRequests(), clock=clock)
+        meetings = MeetingService(InMemoryMeetingRepository(), InMemoryMeetingRequests(), cards, clock=clock)
+        relations = RelationService(InMemoryRelationRepository(), cards, meetings, clock=clock)
+        repo = InMemoryExchangeRepository()
+        tx: Callable = nullcontext
+    else:
+        db = request.getfixturevalue("pg_database")
+        store = _empty_pg_store(db)
+        with db.connection() as conn:
+            conn.execute("TRUNCATE my_cards, exchange_requests")
+        cards = CardService(store.cards, store.processed, clock=clock, transaction=db.transaction)
+        meetings = MeetingService(
+            PostgresMeetingRepository(db), PostgresMeetingRequests(db), cards, clock=clock, transaction=db.transaction
+        )
+        relations = RelationService(PostgresRelationRepository(db), cards, meetings, clock=clock, transaction=db.transaction)
+        repo = PostgresExchangeRepository(db)
+        tx = db.transaction
+    cards.attach_links(meetings)
+    cards.attach_links(relations, "relations")
+    ex = ExchangeService(repo, cards, relations, clock=clock, transaction=tx)
+    return World(ex, cards, relations, clock)
+
+
+def _both_cards(w: World) -> tuple[str, str]:
+    a = w.ex.save_my_card(U1, A_CARD)
+    w.ex.save_my_card(U2, B_CARD, list(DEFAULT_PUBLIC) + ["phones", "career"])
+    return a.link_token, U2
+
+
+# --- 도메인 규칙 ---
+
+
+def test_only_public_blanks_everything_else():
+    shown = only_public(A_CARD, ("name", "title"))
+    assert shown == CardContent(name="김교환", title="과장")
+
+
+def test_public_field_names_are_checked_and_ordered():
+    assert checked_public_fields(["email", "name"]) == ("name", "email")
+    with pytest.raises(ExchangeValidationError):
+        checked_public_fields(["name", "memo"])
+
+
+def test_vcard_escapes_and_skips_empty():
+    text = to_vcard(CardContent(name="홍;길,동", phones=("010-0234-5678",), career="첫줄\n둘째줄"))
+    assert "FN:홍\\;길\\,동\r\n" in text
+    assert "TEL;TYPE=CELL:010-0234-5678" in text
+    assert "NOTE:주요 경력: 첫줄\\n둘째줄" in text
+    assert "EMAIL" not in text and "ORG" not in text
+    assert text.startswith("BEGIN:VCARD\r\n") and text.endswith("END:VCARD\r\n")
+
+
+# --- 내 전자명함 ---
+
+
+def test_new_card_publishes_only_name_company_title(w: World):
+    saved = w.ex.save_my_card(U1, A_CARD)
+    assert saved.public_fields == DEFAULT_PUBLIC
+    assert saved.public_content == CardContent(name="김교환", company="가나다상사", title="과장")
+    assert len(saved.link_token) >= 32 and re.fullmatch(r"[A-Za-z0-9_-]+", saved.link_token)
+    # 고칠 때 공개 칸을 안 보내면 그대로 둔다
+    again = w.ex.save_my_card(U1, replace(A_CARD, title="부장"))
+    assert again.public_fields == DEFAULT_PUBLIC and again.version == 2
+    assert again.link_token == saved.link_token
+    assert w.ex.my_card(U1) == again
+
+
+def test_card_rules_follow_card_module(w: World):
+    with pytest.raises(CardValidationError):
+        w.ex.save_my_card(U1, CardContent(name="김", email="메일 아님"))
+    with pytest.raises(ExchangeValidationError):
+        w.ex.save_my_card(U1, CardContent(name="김", career="가" * 1001))
+    # 공개 내용에 이름이나 회사가 하나는 있어야 받는 사람 명함 목록에 저장할 수 있다
+    with pytest.raises(ExchangeValidationError):
+        w.ex.save_my_card(U1, CardContent(name="김", company="회사"), ["title"])
+
+
+def test_stale_version_is_rejected(w: World):
+    w.ex.save_my_card(U1, A_CARD)
+    w.ex.save_my_card(U1, A_CARD, expected_version=1)
+    with pytest.raises(MyCardChanged):
+        w.ex.save_my_card(U1, A_CARD, expected_version=1)
+
+
+def test_renew_link_closes_old_link_at_once(w: World):
+    old = w.ex.save_my_card(U1, A_CARD).link_token
+    new = w.ex.renew_link(U1).link_token
+    assert new != old
+    with pytest.raises(LinkNotFound):
+        w.ex.card_by_link(old)
+    assert w.ex.card_by_link(new).user_id == U1
+    with pytest.raises(MyCardRequired):
+        w.ex.renew_link(U3)
+
+
+# --- 교환 ---
+
+
+def test_exchange_puts_public_cards_in_both_lists_and_logs(w: World):
+    token, _ = _both_cards(w)
+    req = w.ex.request_exchange(U2, token, Channel.QR)
+    assert req.status == Status.PENDING and req.expires_at == T0 + timedelta(days=7)
+    incoming = w.ex.incoming(U1)
+    assert [r.id for r in incoming] == [req.id]
+    assert incoming[0].requester_card == CardContent(
+        name="이요청", company="라마바전자", title="대리", phones=("010-0234-5678",), career="반도체 영업 5년"
+    )
+    assert w.ex.incoming(U2) == []
+
+    result = w.ex.approve(U1, req.id)
+    assert result.request.status == Status.APPROVED
+    a_list = w.cards.list_mine(U1)
+    b_list = w.cards.list_mine(U2)
+    assert [c.fields.name for c in a_list] == ["이요청"]
+    assert [c.fields.name for c in b_list] == ["김교환"]
+    got_a = b_list[0]
+    # B가 받은 A의 명함에는 공개한 칸만 있다
+    assert got_a.fields.phones == () and got_a.fields.email == "" and got_a.fields.address == ""
+    assert got_a.fields.company == "가나다상사" and got_a.fields.title == "과장"
+    assert got_a.notes == ()  # 경력·관심사를 공개하지 않았으니 메모도 없다
+    # A가 받은 B 명함에는 공개한 경력이 메모로 붙는다
+    assert [n.text for n in a_list[0].notes] == ["명함 교환으로 받은 정보\n주요 경력: 반도체 영업 5년"]
+    # 양쪽 연락 기록에 수단 "교환"
+    for owner, card_id in ((U1, a_list[0].id), (U2, got_a.id)):
+        logs = w.relations.card_view(owner, card_id).recent_logs
+        assert [(lg.channel, lg.source) for lg in logs] == [(LogChannel.EXCHANGE, LogSource.EXCHANGE)]
+    assert w.ex.incoming(U1) == []
+    # 같은 요청을 다시 승인해도 명함이 또 생기지 않는다
+    again = w.ex.approve(U1, req.id)
+    assert again.card_id == result.card_id and len(w.cards.list_mine(U1)) == 1
+
+
+def test_duplicate_requests_collapse_into_one(w: World):
+    token, _ = _both_cards(w)
+    first = w.ex.request_exchange(U2, token, Channel.QR)
+    w.clock.now = T0 + timedelta(days=3)
+    w.ex.save_my_card(U2, replace(B_CARD, title="과장"))
+    second = w.ex.request_exchange(U2, token, Channel.NFC)
+    assert second.id == first.id
+    assert second.expires_at == w.clock.now + timedelta(days=7)
+    incoming = w.ex.incoming(U1)
+    assert len(incoming) == 1 and incoming[0].requester_card.title == "과장" and incoming[0].channel == Channel.NFC
+
+
+def test_reject_and_closed_requests(w: World):
+    token, _ = _both_cards(w)
+    req = w.ex.request_exchange(U2, token, Channel.LINK)
+    assert w.ex.reject(U1, req.id).status == Status.REJECTED
+    assert w.ex.reject(U1, req.id).status == Status.REJECTED  # 다시 눌러도 같다
+    with pytest.raises(ExchangeClosed):
+        w.ex.approve(U1, req.id)
+    assert w.cards.list_mine(U1) == [] and w.cards.list_mine(U2) == []
+    # 거절된 뒤에는 새 요청을 보낼 수 있다
+    new = w.ex.request_exchange(U2, token, Channel.QR)
+    assert new.id != req.id and len(w.ex.incoming(U1)) == 1
+
+
+def test_request_expires_after_seven_days(w: World):
+    token, _ = _both_cards(w)
+    req = w.ex.request_exchange(U2, token, Channel.QR)
+    w.clock.now = T0 + timedelta(days=7)
+    assert w.ex.incoming(U1) == []
+    with pytest.raises(ExchangeClosed) as e:
+        w.ex.approve(U1, req.id)
+    assert e.value.status == Status.EXPIRED
+    # 기한이 지난 요청 대신 새 요청을 받는다(같은 두 사람 사이 하나만)
+    again = w.ex.request_exchange(U2, token, Channel.QR)
+    assert again.id == req.id and again.status_at(w.clock.now) == Status.PENDING
+    assert w.ex.approve(U1, again.id).request.status == Status.APPROVED
+
+
+def test_only_owner_can_decide(w: World):
+    token, _ = _both_cards(w)
+    req = w.ex.request_exchange(U2, token, Channel.QR)
+    for who in (U2, U3):
+        with pytest.raises(ExchangeNotFound):
+            w.ex.approve(who, req.id)
+        with pytest.raises(ExchangeNotFound):
+            w.ex.reject(who, req.id)
+    with pytest.raises(ExchangeNotFound):
+        w.ex.approve(U1, "not-a-uuid")
+
+
+def test_request_needs_own_card_and_other_person(w: World):
+    token = w.ex.save_my_card(U1, A_CARD).link_token
+    with pytest.raises(MyCardRequired):
+        w.ex.request_exchange(U2, token, Channel.QR)
+    with pytest.raises(SelfExchange):
+        w.ex.request_exchange(U1, token, Channel.QR)
+    with pytest.raises(LinkNotFound):
+        w.ex.request_exchange(U2, "x" * 32, Channel.QR)
+
+
+def test_request_rate_limit(w: World):
+    token, _ = _both_cards(w)
+    first = w.ex.request_exchange(U2, token, Channel.QR)
+    # 한 시간 안에 보낸 요청 수를 채운다(다른 사람에게 보낸 끝난 요청으로 저장소에 직접 넣는다)
+    for i in range(MAX_REQUESTS_PER_WINDOW - 1):
+        w.ex._exchanges.add_request(
+            replace(first, id=f"00000000-0000-4000-9000-{i:012d}", status=Status.REJECTED, decided_at=T0, owner_id=U3)
+        )
+    w.ex.reject(U1, first.id)
+    with pytest.raises(TooManyRequests):
+        w.ex.request_exchange(U2, token, Channel.QR)
+    w.clock.now = T0 + timedelta(hours=1, seconds=1)
+    assert w.ex.request_exchange(U2, token, Channel.QR).status == Status.PENDING
+
+
+def test_erase_owner_removes_card_and_requests(w: World):
+    token, _ = _both_cards(w)
+    w.ex.request_exchange(U2, token, Channel.QR)
+    w.ex.erase_owner(U2)
+    assert w.ex.my_card(U2) is None and w.ex.incoming(U1) == []
+    w.ex.erase_owner(U1)
+    with pytest.raises(LinkNotFound):
+        w.ex.card_by_link(token)
+
+
+def test_approve_checks_what_owner_saw(w: World):
+    token, _ = _both_cards(w)
+    seen = w.ex.request_exchange(U2, token, Channel.QR)
+    w.clock.now = T0 + timedelta(hours=1)
+    w.ex.save_my_card(U2, replace(B_CARD, title="과장"))
+    w.ex.request_exchange(U2, token, Channel.QR)  # A가 보던 사이 다시 요청해 내용이 바뀜
+    with pytest.raises(ExchangeChanged):
+        w.ex.approve(U1, seen.id, seen.expires_at)
+    fresh = w.ex.incoming(U1)[0]
+    assert fresh.requester_card.title == "과장"
+    assert w.ex.approve(U1, fresh.id, fresh.expires_at).request.status == Status.APPROVED
+
+
+def test_pending_deletion_hides_web_card_and_requests(w: World):
+    if isinstance(w.ex._exchanges, InMemoryExchangeRepository):
+        return  # 메모리 저장소에는 사용자 표가 없다. 삭제 대기 계정은 계정 모듈이 로그인부터 막는다
+    db = w.ex._exchanges._db
+    token, _ = _both_cards(w)
+    w.ex.request_exchange(U2, token, Channel.QR)
+    b_token = w.ex.my_card(U2).link_token
+    try:
+        with db.connection() as conn:
+            conn.execute("UPDATE users SET deletion_requested_at = now() WHERE id = %s", (U2,))
+        with pytest.raises(LinkNotFound):
+            w.ex.card_by_link(b_token)
+        assert w.ex.incoming(U1) == []
+    finally:
+        with db.connection() as conn:
+            conn.execute("UPDATE users SET deletion_requested_at = NULL WHERE id = %s", (U2,))
+    assert len(w.ex.incoming(U1)) == 1
+
+
+def test_purge_old_requests(w: World):
+    token, _ = _both_cards(w)
+    w.ex.request_exchange(U2, token, Channel.QR)
+    w.clock.now = T0 + timedelta(days=36)
+    assert w.ex.purge_old_requests() == 0
+    w.clock.now = T0 + timedelta(days=38)
+    assert w.ex.purge_old_requests() == 1
+
+
+# --- 주소(메모리 저장소, 개발 로그인) ---
+
+
+@pytest.fixture
+def client() -> TestClient:
+    exchange_api.web_limiter = exchange_api._WebLimiter()
+    return TestClient(create_app(Settings(environment="dev", database_url=None)))
+
+
+HA = {"X-Dev-User": U1}
+HB = {"X-Dev-User": U2}
+SECRETS = (SECRET_PHONE, SECRET_EMAIL, SECRET_ADDRESS, SECRET_CAREER)
+
+
+def _put(client: TestClient, h: dict, card: CardContent, public: list[str] | None = None) -> dict:
+    body = {**card.__dict__, "phones": list(card.phones)}
+    if public is not None:
+        body["public_fields"] = public
+    res = client.put("/me/card", json=body, headers=h)
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def _no_secret(text: str) -> None:
+    for s in SECRETS:
+        assert s not in text
+
+
+def test_api_full_exchange_never_leaks_private_fields(client: TestClient):
+    assert client.get("/me/card", headers=HA).status_code == 404
+    mine = _put(client, HA, A_CARD)
+    assert mine["card"]["email"] == SECRET_EMAIL  # 나에게는 전체가 보인다
+    _no_secret(str(mine["public_card"]))
+    token = mine["link_token"]
+    assert mine["web_path"] == f"/c/{token}"
+    _put(client, HB, B_CARD, ["name", "company", "title", "career"])
+
+    pv = client.post("/exchanges/preview", json={"token": token}, headers=HB)
+    assert pv.status_code == 200 and pv.json()["is_me"] is False
+    assert pv.json()["card"]["name"] == "김교환"
+    _no_secret(pv.text)
+
+    created = client.post("/exchanges", json={"token": token, "channel": "qr"}, headers=HB)
+    assert created.status_code == 201, created.text
+    _no_secret(created.text)
+    inc = client.get("/exchanges/incoming", headers=HA)
+    assert inc.json()["count"] == 1
+    assert "010-0234-5678" not in inc.text  # B가 공개하지 않은 번호도 A에게 가지 않는다
+    rid = inc.json()["requests"][0]["id"]
+    out = client.get("/exchanges/outgoing", headers=HB)
+    assert [r["status"] for r in out.json()] == ["pending"]
+
+    seen = inc.json()["requests"][0]["expires_at"]
+    ok = client.post(f"/exchanges/{rid}/approve", json={"expires_at": seen}, headers=HA)
+    assert ok.status_code == 200 and ok.json()["request"]["status"] == "approved"
+    b_cards = client.get("/cards", headers=HB)
+    assert b_cards.status_code == 200
+    _no_secret(b_cards.text)
+    assert "김교환" in b_cards.text
+    assert client.post(f"/exchanges/{rid}/reject", headers=HA).status_code == 409
+
+
+def test_api_errors(client: TestClient):
+    assert client.get("/me/card", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert client.post("/exchanges", json={"token": "short"}, headers=HB).status_code == 422
+    assert client.post("/exchanges", json={"token": "a" * 40}, headers=HB).status_code == 404
+    token = _put(client, HA, A_CARD)["link_token"]
+    assert client.post("/exchanges", json={"token": token}, headers=HB).json()["error"]["code"] == "my_card_required"
+    assert client.post("/exchanges", json={"token": token}, headers=HA).json()["error"]["code"] == "self_exchange"
+    bad = client.put("/me/card", json={"name": "김", "public_fields": ["memo"]}, headers=HA)
+    assert bad.status_code == 422
+    assert client.post("/exchanges/00000000-0000-4000-8000-0000000000ff/approve", headers=HA).status_code == 404
+
+
+def test_web_card_page_shows_public_only_with_safe_headers(client: TestClient):
+    mine = _put(client, HA, A_CARD, ["name", "company", "title", "website"])
+    token = mine["link_token"]
+    page = client.get(f"/c/{token}")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert "김교환" in page.text and "https://example.com/a" in page.text
+    _no_secret(page.text)
+    assert "noindex" in page.headers["x-robots-tag"]
+    assert "no-store" in page.headers["cache-control"]
+    assert page.headers["referrer-policy"] == "no-referrer"
+    assert '<meta name="robots" content="noindex' in page.text
+    card = client.get(f"/c/{token}.vcf")
+    assert card.status_code == 200 and card.headers["content-type"].startswith("text/vcard")
+    assert "FN:김교환" in card.text and "URL:https://example.com/a" in card.text
+    _no_secret(card.text)
+    # 링크를 새로 만들면 이전 주소는 바로 열리지 않는다
+    new = client.post("/me/card/link", headers=HA).json()["link_token"]
+    assert client.get(f"/c/{token}").status_code == 404
+    assert client.get(f"/c/{token}.vcf").status_code == 404
+    assert client.get(f"/c/{new}").status_code == 200
+    assert client.get("/c/not-a-token").status_code in (404, 422)
+
+
+def test_web_card_escapes_html(client: TestClient):
+    token = _put(client, HA, CardContent(name="<script>alert(1)</script>", company="회사"))["link_token"]
+    page = client.get(f"/c/{token}")
+    assert "<script>" not in page.text and "&lt;script&gt;" in page.text
+
+
+def test_web_card_rate_limit(client: TestClient):
+    exchange_api.web_limiter = exchange_api._WebLimiter(per_minute=3)
+    for _ in range(3):
+        assert client.get(f"/c/{'a' * 40}").status_code == 404
+    assert client.get(f"/c/{'a' * 40}").status_code == 429

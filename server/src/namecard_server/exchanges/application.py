@@ -1,0 +1,271 @@
+"""명함 교환 흐름: 내 전자명함 만들기·고치기, 웹 명함 주소 바꾸기, 웹 명함 보기, 교환 요청, 받은 요청 승인·거절.
+
+승인하면 한 트랜잭션 안에서 양쪽 명함 목록에 서로의 명함을 저장하고(명함 모듈 창구), 인맥 관리 연락 기록에
+수단 "교환"을 남긴다(인맥 관리 모듈 창구)."""
+
+import secrets
+import uuid
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
+from dataclasses import asdict, dataclass, replace
+from datetime import UTC, datetime
+
+from namecard_server.cards import CardFields, NoteDraft
+from namecard_server.exchanges.domain import (
+    CARD_FIELDS,
+    DEFAULT_PUBLIC,
+    KEEP_DECIDED_FOR,
+    LINK_TOKEN_BYTES,
+    REQUEST_LIMIT_WINDOW,
+    REQUEST_TTL,
+    CardBook,
+    CardContent,
+    Channel,
+    ContactRecorder,
+    ExchangeChanged,
+    ExchangeClosed,
+    ExchangeNotFound,
+    ExchangeRepository,
+    ExchangeRequest,
+    ExchangeValidationError,
+    LinkNotFound,
+    MyCard,
+    MyCardChanged,
+    MyCardRequired,
+    SelfExchange,
+    Status,
+    TooManyRequests,
+    checked_public_fields,
+    extra_errors,
+    public_errors,
+    received_note,
+    request_limit_reached,
+)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _new_id() -> str:
+    return str(uuid.uuid4())
+
+
+def _new_token() -> str:
+    return secrets.token_urlsafe(LINK_TOKEN_BYTES)
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        return str(uuid.UUID(value)) == value
+    except ValueError:
+        return False
+
+
+def _card_fields(content: CardContent) -> CardFields:
+    return CardFields(**{name: getattr(content, name) for name in CARD_FIELDS})
+
+
+@dataclass(frozen=True)
+class ApproveResult:
+    request: ExchangeRequest
+    card_id: str  # 승인한 사람의 명함 목록에 생긴 상대 명함
+
+
+class ExchangeService:
+    def __init__(
+        self,
+        exchanges: ExchangeRepository,
+        cards: CardBook,
+        contacts: ContactRecorder,
+        clock: Callable[[], datetime] = _now,
+        new_id: Callable[[], str] = _new_id,
+        new_token: Callable[[], str] = _new_token,
+        transaction: Callable[[], AbstractContextManager[object]] = nullcontext,
+    ):
+        self._exchanges = exchanges
+        self._cards = cards
+        self._contacts = contacts
+        self._clock = clock
+        self._new_id = new_id
+        self._new_token = new_token
+        self._transaction = transaction
+
+    def now(self) -> datetime:
+        return self._clock()
+
+    # --- 내 전자명함 ---
+
+    def my_card(self, user_id: str) -> MyCard | None:
+        return self._exchanges.get_my_card(user_id)
+
+    def save_my_card(
+        self,
+        user_id: str,
+        content: CardContent,
+        public_fields: list[str] | None = None,
+        expected_version: int | None = None,
+    ) -> MyCard:
+        """내 전자명함을 처음 만들거나 고친다. public_fields가 None이면 처음에는 기본값, 고칠 때는 그대로 둔다.
+        expected_version이 지금 판 번호와 다르면 다른 폰에서 먼저 고친 것이라 MyCardChanged."""
+        card_part = self._cards.check_fields(_card_fields(content))
+        cleaned = CardContent(
+            **asdict(card_part),
+            career=content.career.strip(),
+            interests=content.interests.strip(),
+        )
+        errors = extra_errors(cleaned)
+        if errors:
+            raise ExchangeValidationError(errors)
+        now = self._clock()
+        with self._transaction():
+            current = self._exchanges.lock_my_card(user_id)
+            if current is not None and expected_version is not None and expected_version != current.version:
+                raise MyCardChanged()
+            if public_fields is not None:
+                public = checked_public_fields(public_fields)
+            elif current is not None:
+                public = current.public_fields
+            else:
+                public = DEFAULT_PUBLIC
+            errors = public_errors(cleaned, public)
+            if errors:
+                raise ExchangeValidationError(errors)
+            if current is None:
+                saved = MyCard(user_id, cleaned, public, self._new_token(), now, now)
+            else:
+                saved = replace(current, content=cleaned, public_fields=public, updated_at=now, version=current.version + 1)
+            self._exchanges.put_my_card(saved)
+            return saved
+
+    def renew_link(self, user_id: str) -> MyCard:
+        """[링크 새로 만들기]: 웹 명함 주소 값을 바꾼다. 이전 주소와 QR은 바로 열리지 않는다."""
+        with self._transaction():
+            current = self._exchanges.lock_my_card(user_id)
+            if current is None:
+                raise MyCardRequired()
+            saved = replace(current, link_token=self._new_token(), updated_at=self._clock(), version=current.version + 1)
+            self._exchanges.put_my_card(saved)
+            return saved
+
+    # --- 웹 명함 보기 ---
+
+    def card_by_link(self, token: str) -> MyCard:
+        """웹 명함 주소 값으로 그 사람의 전자명함을 찾는다. 공개 내용은 MyCard.public_content만 쓴다."""
+        card = self._exchanges.my_card_by_token(token) if token else None
+        if card is None:
+            raise LinkNotFound()
+        return card
+
+    # --- 교환 요청 ---
+
+    def request_exchange(self, requester_id: str, token: str, channel: Channel) -> ExchangeRequest:
+        """B(requester)가 A의 웹 명함 주소로 교환을 요청한다. B의 공개 명함을 함께 보낸다.
+        두 사람 사이에 승인 기다리는 요청이 있으면 새로 만들지 않고 그 요청의 내용과 기한을 새로 한다."""
+        owner = self.card_by_link(token)
+        if owner.user_id == requester_id:
+            raise SelfExchange()
+        mine = self._exchanges.get_my_card(requester_id)
+        if mine is None:
+            raise MyCardRequired()
+        now = self._clock()
+        with self._transaction():
+            # 같은 두 사람의 요청이 동시에 와도 하나만 남게, 요청하는 사람의 전자명함 줄을 잠근다
+            self._exchanges.lock_my_card(requester_id)
+            earlier = self._exchanges.pending_between(owner.user_id, requester_id)
+            if earlier is not None and earlier.status_at(now) == Status.PENDING:
+                refreshed = replace(earlier, requester_card=mine.public_content, channel=channel, expires_at=now + REQUEST_TTL)
+                self._exchanges.replace_request(refreshed)
+                return refreshed
+            if request_limit_reached(self._exchanges.count_requests_since(requester_id, now - REQUEST_LIMIT_WINDOW)):
+                raise TooManyRequests()
+            request = ExchangeRequest(
+                id=self._new_id(),
+                owner_id=owner.user_id,
+                requester_id=requester_id,
+                requester_card=mine.public_content,
+                channel=channel,
+                status=Status.PENDING,
+                created_at=now,
+                expires_at=now + REQUEST_TTL,
+            )
+            if earlier is not None:  # 기한이 지난 요청은 새 요청으로 바꾼다
+                self._exchanges.replace_request(replace(request, id=earlier.id))
+                return replace(request, id=earlier.id)
+            self._exchanges.add_request(request)
+            return request
+
+    def incoming(self, owner_id: str) -> list[ExchangeRequest]:
+        return self._exchanges.incoming(owner_id, self._clock())
+
+    def outgoing(self, requester_id: str) -> list[ExchangeRequest]:
+        return self._exchanges.outgoing(requester_id, self._clock() - KEEP_DECIDED_FOR)
+
+    def approve(self, owner_id: str, request_id: str, seen_expires_at: datetime | None = None) -> ApproveResult:
+        """A가 받은 요청을 승인한다. 양쪽 명함 목록에 서로의 공개 명함을 저장하고 연락 기록 "교환"을 남긴다.
+        이미 승인한 요청을 다시 승인하면 처음 결과를 돌려준다(명함이 두 장 생기지 않는다).
+        seen_expires_at: A가 화면에서 본 요청의 기한. 요청한 사람이 다시 요청하면 기한이 바뀌므로, 다르면 A가 본 내용과
+        저장될 내용이 다를 수 있어 ExchangeChanged."""
+        if not _is_uuid(request_id):
+            raise ExchangeNotFound()
+        now = self._clock()
+        with self._transaction():
+            request = self._exchanges.lock_request(owner_id, request_id)
+            if request is None:
+                raise ExchangeNotFound()
+            status = request.status_at(now)
+            if status == Status.APPROVED and request.owner_card_id is not None:
+                return ApproveResult(request, request.owner_card_id)
+            if status != Status.PENDING:
+                raise ExchangeClosed(status)
+            if seen_expires_at is not None and seen_expires_at != request.expires_at:
+                raise ExchangeChanged()
+            owner = self._exchanges.get_my_card(owner_id)
+            if owner is None:  # 승인하기 전에 내 전자명함을 지울 수는 없지만, 계정 삭제 중일 수 있다
+                raise ExchangeNotFound()
+            for_owner = self._save_received(owner_id, request.requester_card)
+            for_requester = self._save_received(request.requester_id, owner.public_content)
+            self._contacts.record_exchange(owner_id, for_owner)
+            self._contacts.record_exchange(request.requester_id, for_requester)
+            done = replace(
+                request,
+                status=Status.APPROVED,
+                decided_at=now,
+                owner_card_id=for_owner,
+                requester_card_id=for_requester,
+            )
+            self._exchanges.replace_request(done)
+            return ApproveResult(done, for_owner)
+
+    def reject(self, owner_id: str, request_id: str) -> ExchangeRequest:
+        if not _is_uuid(request_id):
+            raise ExchangeNotFound()
+        now = self._clock()
+        with self._transaction():
+            request = self._exchanges.lock_request(owner_id, request_id)
+            if request is None:
+                raise ExchangeNotFound()
+            status = request.status_at(now)
+            if status == Status.REJECTED:
+                return request
+            if status != Status.PENDING:
+                raise ExchangeClosed(status)
+            done = replace(request, status=Status.REJECTED, decided_at=now)
+            self._exchanges.replace_request(done)
+            return done
+
+    # --- 계정 삭제와 정리 ---
+
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 내 전자명함과 내가 보내거나 받은 교환 요청을 지운다."""
+        with self._transaction():
+            self._exchanges.erase_user(owner_id)
+
+    def purge_old_requests(self) -> int:
+        """기한이 지나고 30일이 더 지난 요청(승인·거절된 것 포함)을 지운다."""
+        return self._exchanges.purge_requests_before(self._clock() - KEEP_DECIDED_FOR)
+
+    def _save_received(self, owner_id: str, content: CardContent) -> str:
+        note = received_note(content)
+        notes = (NoteDraft(note),) if note else ()
+        return self._cards.register(owner_id, _card_fields(content), notes=notes).id

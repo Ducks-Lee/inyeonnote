@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">명함 앱</string>
+    <string name="nfc_service_description">명함 앱 명함 교환</string>
 </resources>

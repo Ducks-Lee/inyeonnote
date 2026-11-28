@@ -180,7 +180,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
-<h3 id="doc-README--교환-계획">교환 (계획)</h3>
+<h3 id="doc-README--교환-구현됨-폰-두-대-시험-전">교환 (구현됨, 폰 두 대 시험 전)</h3>
 <table>
 <thead>
 <tr>
@@ -190,12 +190,16 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </thead>
 <tbody>
 <tr>
-<td>코드</td>
-<td>아직 없음. 서버 <code>exchange/</code>, 앱 <code>exchange/</code>로 만든다</td>
+<td>서버 코드</td>
+<td>① 서버 <code>exchanges/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>(<code>/me/card</code>, <code>/exchanges</code> 주소와 로그인 없이 열리는 웹 명함 <code>/c/{주소 값}</code>), 응용 <code>application.py</code>(교환 흐름, 승인 트랜잭션), 도메인 <code>domain.py</code>(공개 칸 규칙, 요청 상태와 기한, 연락처 파일), 인프라 <code>infra/</code>(메모리·PostgreSQL 저장소)<br>③ 표 구조 <code>exchanges/migrations/0014_exchanges.sql</code>. 연락 기록에 수단 "교환"을 더하는 변경은 표 주인인 인맥 관리 모듈의 <code>relations/migrations/0016_contact_log_exchange.sql</code><br>④ 승인하면 명함 모듈 창구(<code>check_fields</code>, <code>register</code>)로 양쪽 명함 목록에 저장하고, 인맥 관리 창구(<code>record_exchange</code>)로 연락 기록을 남긴다. <code>main.py</code>가 조립하고 계정 삭제 목록과 주기 정리에 붙인다</td>
+</tr>
+<tr>
+<td>앱 코드</td>
+<td>① 앱 <code>exchange/</code>: 도메인 <code>domain/Exchange.kt</code>(내 전자명함, 공개 칸, 저장소 약속), <code>domain/WebCardLink.kt</code>(웹 명함 주소 만들기·읽기, 다른 사이트 주소 거르기), <code>domain/NfcTag.kt</code>(NFC 태그 흉내와 읽기의 바이트 규칙)<br>② 데이터 <code>data/ApiExchangeRepository.kt</code>(서버 주소), <code>data/NfcExchange.kt</code>(NFC 태그 흉내 서비스, 읽기 모드), <code>data/QrCodes.kt</code>(QR 그리기, 구글 코드 스캐너)<br>③ 표현 <code>ui/ExchangeScreens.kt</code>(명함 목록 위 교환 줄, 내 명함, 미리보기, 받은 교환 요청, NFC로 받기), 상태 <code>ui/ExchangeViewModels.kt</code><br>④ NFC 설정 <code>res/xml/apdu_service.xml</code>, <code>AndroidManifest.xml</code>의 서비스</td>
 </tr>
 <tr>
 <td>DB 표</td>
-<td><a href="#doc-database--exchanges-명함-교환-계획" data-doc="doc-database">exchanges</a></td>
+<td><a href="#doc-database--my_cards-내-전자명함-구현됨" data-doc="doc-database">my_cards</a>, <a href="#doc-database--exchange_requests-교환-요청-구현됨" data-doc="doc-database">exchange_requests</a></td>
 </tr>
 <tr>
 <td>흐름도</td>
@@ -208,6 +212,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>학습 문서</td>
 <td><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">08 NFC</a></td>
+</tr>
+<tr>
+<td>테스트</td>
+<td>① 서버 <code>test_exchanges.py</code>(메모리·PostgreSQL, 공개하지 않은 칸이 응답에 나가지 않는지 포함)<br>② 앱 <code>app/src/test/.../exchange/</code></td>
 </tr>
 </tbody>
 </table>
@@ -222,7 +230,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>서버 코드</td>
-<td>① 서버 <code>relations/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>(<code>/relations</code> 주소), 응용 <code>application.py</code>, 도메인 <code>domain.py</code>(기록, 입력 규칙, 명함별 연락 숫자), 인프라 <code>infra/</code>(메모리·PostgreSQL 저장소)<br>③ 표 구조 <code>relations/migrations/0013_relations.sql</code><br>④ 명함을 합치거나 지울 때, 계정을 지울 때: 명함 모듈이 <code>cards/domain.py</code>의 <code>CardLinks</code> 약속으로 부른다. <code>main.py</code>가 <code>attach_links(relation_service, "relations")</code>로 붙인다<br>⑤ 회의 날짜는 회의 기록 서비스의 <code>list_mine</code>으로 읽는다</td>
+<td>① 서버 <code>relations/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>(<code>/relations</code> 주소), 응용 <code>application.py</code>, 도메인 <code>domain.py</code>(기록, 입력 규칙, 명함별 연락 숫자), 인프라 <code>infra/</code>(메모리·PostgreSQL 저장소)<br>③ 표 구조 <code>relations/migrations/0013_relations.sql</code>, <code>0016_contact_log_exchange.sql</code>(수단 "교환" 추가)<br>④ 명함을 합치거나 지울 때, 계정을 지울 때: 명함 모듈이 <code>cards/domain.py</code>의 <code>CardLinks</code> 약속으로 부른다. <code>main.py</code>가 <code>attach_links(relation_service, "relations")</code>로 붙인다<br>⑤ 회의 날짜는 회의 기록 서비스의 <code>list_mine</code>으로 읽는다</td>
 </tr>
 <tr>
 <td>앱 코드</td>
@@ -410,7 +418,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>NFC, 카메라, 캘린더 동작 변경</td>
-<td>앱 <code>&lt;기능&gt;/data/</code> (기기 캘린더는 <code>calendar/data/</code>)</td>
+<td>앱 <code>&lt;기능&gt;/data/</code> (기기 캘린더는 <code>calendar/data/</code>, NFC 명함 교환은 <code>exchange/data/NfcExchange.kt</code>)</td>
+</tr>
+<tr>
+<td>웹 명함 페이지 모양과 공개 규칙</td>
+<td>서버 <code>exchanges/api.py</code>(페이지), <code>exchanges/domain.py</code>(공개 칸)</td>
 </tr>
 <tr>
 <td>명함 목록 검색 규칙 변경</td>
@@ -900,10 +912,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>3</td>
 <td>NFC 교환과 QR·웹 명함</td>
+<td>2</td>
+<td>1</td>
 <td>0</td>
-<td>0</td>
-<td>3</td>
-<td>0/3 (0%)</td>
+<td>2/3 (67%)</td>
 </tr>
 <tr>
 <td>4</td>
@@ -949,7 +961,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>4. 폰끼리 명함 교환</td>
-<td>0/5</td>
+<td>3/5</td>
 </tr>
 <tr>
 <td>5. 같은 사람 명함 합치기</td>
@@ -965,13 +977,13 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>합계</td>
-<td>14/24 (58%)</td>
+<td>17/24 (71%)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="doc-status--출시-전에-꼭-남은-일">출시 전에 꼭 남은 일</h3>
 <ol>
-<li>폰끼리 명함 교환: NFC, QR 코드, 웹 명함, 양쪽 승인, 내 전자명함 (3단계)</li>
+<li>폰끼리 명함 교환: 폰 두 대로 QR·NFC 교환 시험, 내 전자명함 사진 (3단계 코드는 있음)</li>
 <li>인맥 관리: 1차의 폰 확인, 2차 통화 자동 기록(폰 실험과 연락처 권한 정책 확인 뒤)</li>
 <li>회의 녹음 요약 (4단계)</li>
 <li>조사 뒤 정한 기능의 폰 확인(폰 연락처에 저장, 다른 앱에서 보낸 글을 메모로 받기, 공유 버튼, 공지)</li>
@@ -1014,7 +1026,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>폰끼리 접촉해 전자명함 교환</td>
-<td>시작 안 함</td>
+<td>일부</td>
 <td>NFC가 기본, QR 코드가 보조로 바뀜. "NTS 방식"은 NFC로 해석함</td>
 </tr>
 <tr>
@@ -1103,7 +1115,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>② 폰 두 대로 NFC 교환 확인</td>
 <td>시작 안 함</td>
-<td>NFC 코드와 실험 없음</td>
+<td>NFC 코드와 단위 시험은 있음. 폰 두 대 시험은 아직</td>
 </tr>
 <tr>
 <td>③ 폰 캘린더에 쓴 일정이 구글캘린더 웹에 표시</td>
@@ -1188,18 +1200,18 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>3. ① 폰을 맞대 교환 완료</td>
-<td>시작 안 함</td>
-<td>NFC 코드 없음</td>
+<td>일부</td>
+<td>NFC로 주기(태그 흉내)와 받기(읽기 모드) 코드와 단위 시험 있음. 폰 두 대 시험 전</td>
 </tr>
 <tr>
 <td>3. ② NFC가 안 되는 폰은 QR로 교환</td>
-<td>시작 안 함</td>
-<td>QR 코드 없음</td>
+<td>완료</td>
+<td>QR 그리기, <a href="카메라 권한 없음">QR 읽기</a>, 미리보기, 교환 요청, 승인. 폰 확인 전</td>
 </tr>
 <tr>
 <td>3. ③ 앱이 없는 폰에서 웹 명함 열림</td>
-<td>시작 안 함</td>
-<td>웹 명함 페이지 없음</td>
+<td>완료</td>
+<td>서버 <code>/c/{주소 값}</code> 페이지와 연락처 파일. 공개 칸만 보임. 폰 브라우저 확인 전</td>
 </tr>
 <tr>
 <td>4. 회의 녹음 요약</td>
@@ -1313,26 +1325,32 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>폰 뒷면을 맞대 교환(NFC)</td>
-<td>시작 안 함</td>
+<td>일부</td>
 </tr>
 <tr>
 <td>NFC가 없는 폰과 아이폰에는 QR 코드</td>
-<td>시작 안 함</td>
+<td>완료</td>
 </tr>
 <tr>
 <td>앱이 없는 상대는 웹 명함 페이지</td>
-<td>시작 안 함</td>
+<td>완료</td>
 </tr>
 <tr>
 <td>양쪽이 화면에서 승인해야 완료</td>
-<td>시작 안 함</td>
+<td>완료</td>
 </tr>
 <tr>
 <td>내 전자명함(사진, 기본 정보, 경력, 관심사, 공개할 칸 선택)</td>
-<td>시작 안 함</td>
+<td>일부</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li>NFC: 코드와 단위 시험은 있고, 폰 두 대 시험은 아직이다.</li>
+<li>승인: 요청한 사람(B)은 [교환 요청]을 누르는 것이 승인이고, 명함 주인(A)이 받은 요청에서 승인하면 끝난다. 7일이 지나면 만료된다.</li>
+<li>내 전자명함: 사진은 아직 없다. 나머지 칸과 칸마다 공개 고르기는 있다.</li>
+<li>받은 요청은 앱을 열 때 "받은 교환 요청 N건"으로 보인다. 푸시 알림은 없다.</li>
+</ul>
 <h3 id="doc-status--5-같은-사람-명함-합치기">5. 같은 사람 명함 합치기</h3>
 <table>
 <thead>
@@ -1378,7 +1396,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>연락 기록(전화, 문자, 이메일, 카카오톡, 회의, 교환, 직접 기록)</td>
 <td>일부</td>
-<td>① 명함 화면의 전화·문자·이메일 버튼(돌아오면 기록, [취소]), 회의(날짜가 지나면 셈), 직접 기록(전화, 문자, 이메일, 카카오톡, 만남, 기타), 공지 기록은 만듦. 폰 확인 전<br>② 교환 기록은 교환 기능 뒤(3차)<br>③ 인터넷이 없을 때 모아 두었다 보내기는 없음</td>
+<td>① 명함 화면의 전화·문자·이메일 버튼(돌아오면 기록, [취소]), 회의(날짜가 지나면 셈), 직접 기록(전화, 문자, 이메일, 카카오톡, 만남, 기타), 공지 기록은 만듦. 폰 확인 전<br>② 교환이 끝나면 양쪽에 수단 "명함 교환" 기록이 남음<br>③ 인터넷이 없을 때 모아 두었다 보내기는 없음</td>
 </tr>
 <tr>
 <td>관계 분류</td>
@@ -1544,8 +1562,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>③ 웹 명함과 교환</td>
-<td>시작 안 함</td>
-<td>기능이 없음. 링크를 짐작할 수 없는지, 메모가 공개되지 않는지 점검해야 함</td>
+<td>일부</td>
+<td>① 주소 값은 192비트 난수, 링크 새로 만들기로 바로 바꿈<br>② 공개하지 않은 칸이 웹 명함, 미리보기, 교환 요청, 받은 명함에 나가지 않는지 자동 시험<br>③ 웹 명함 열기 횟수 제한은 서버 한 대 기준 메모리라, 서버를 여러 대 띄우면 다시 정해야 함<br>④ 웹 명함 주소가 서버 접속 기록에 남지 않게 하는 설정은 배포 때 정해야 함</td>
 </tr>
 <tr>
 <td>④ 계정 삭제</td>
@@ -1969,8 +1987,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>5. QR·링크 교환과 NFC 교환</td>
-<td>설계만</td>
-<td>없음. NFC 실험도 아직 하지 않았다 (시험용 폰 두 대는 있다)</td>
+<td>구현됨 (폰 두 대 시험 전)</td>
+<td>① 서버 교환 모듈: 내 전자명함과 공개 칸, 웹 명함 페이지(<code>/c/{주소 값}</code>)와 연락처 파일, 교환 요청·승인·거절<br>② 앱: 내 명함 화면(QR, 링크 보내기, 링크 새로 만들기), [QR 읽기], 미리보기와 [교환 요청], 받은 교환 요청, NFC로 주기·받기</td>
 </tr>
 <tr>
 <td>6. 무료 한도 초과</td>
@@ -2417,50 +2435,77 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>캘린더 쪽에서 일정을 고치거나 지워도 앱의 원본은 그대로다. 처음에는 앱에서 캘린더로 한 방향만 쓴다.</li>
 </ul>
 <h2 id="doc-flows--5-qr링크-교환과-nfc-교환">5. QR·링크 교환과 NFC 교환</h2>
-<p>상태: <strong>설계만</strong>.</p>
-<h3 id="doc-flows--사용자-행동-qr">사용자 행동: QR</h3>
+<p>상태: <strong>구현됨</strong>. 폰 두 대로 하는 시험(특히 NFC)은 아직 하지 않았다.</p>
+<p>QR, 링크, NFC는 모두 같은 것, 곧 A의 <strong>웹 명함 주소</strong>(<code>{서버 주소}/c/{주소 값}</code>)를 넘기는 방법만 다르다. 주소를 받은 뒤의 처리는 같다.</p>
+<h3 id="doc-flows--사용자-행동-내-전자명함-만들기">사용자 행동: 내 전자명함 만들기</h3>
 <pre class="mermaid">flowchart TD
-    A[&quot;내 명함에서 내보낼 칸 고르기&lt;br&gt;(손글씨 메모는 내보내지 않음)&quot;] --&gt; B[&quot;QR 보여 주기&quot;]
-    B --&gt; C{&quot;상대 폰&quot;}
-    C -- &quot;앱 있음&quot; --&gt; D[&quot;상대가 앱으로 QR 찍고&lt;br&gt;자기 명함과 내보낼 칸 고르기&quot;]
-    C -- &quot;앱 없음&quot; --&gt; E[&quot;상대 브라우저에 웹 명함 열림&lt;br&gt;연락처로 저장만 가능&quot;]
-    D --&gt; F[&quot;양쪽 화면에 상대와 받을 내용 보여 주고 승인 요청&quot;]
-    F --&gt; G{&quot;결과&quot;}
-    G -- &quot;둘 다 승인&quot; --&gt; H[&quot;서로의 명함이 목록에 추가됨&quot;]
-    G -- &quot;한쪽이 거절&quot; --&gt; I[&quot;교환 취소&quot;]
-    G -- &quot;응답 없이 유효 기한 지남&quot; --&gt; J[&quot;교환 만료&quot;]
-</pre>
-<h3 id="doc-flows--사용자-행동-nfc">사용자 행동: NFC</h3>
-<p>양쪽 모두 앱이 설치된 안드로이드 폰이어야 한다.</p>
-<pre class="mermaid">flowchart TD
-    A[&quot;받을 사람이 받기 누르기&lt;br&gt;(누른 폰이 읽는 쪽)&quot;] --&gt; B[&quot;두 폰 뒷면 맞대기&quot;]
-    B --&gt; C{&quot;상대 폰이 카드 역할을 지원하나&quot;}
-    C -- &quot;아니오&quot; --&gt; D[&quot;QR 교환으로 안내&quot;]
-    C -- &quot;예&quot; --&gt; E[&quot;양쪽 화면에 승인 요청&quot;]
-    E --&gt; F{&quot;결과&quot;}
-    F -- &quot;둘 다 승인&quot; --&gt; G[&quot;교환 완료&quot;]
-    F -- &quot;거절이나 만료&quot; --&gt; H[&quot;교환 취소&quot;]
-</pre>
-<h3 id="doc-flows--시스템-흐름_3">시스템 흐름</h3>
-<p>QR과 NFC는 처음 교환 주소를 넘기는 방법만 다르고, 서버 처리는 같다.</p>
-<pre class="mermaid">sequenceDiagram
-    participant A as 앱 A (보내는 쪽)
-    participant 서버
-    participant B as 앱 B (받는 쪽)
-    participant DB as 데이터베이스
-    A-&gt;&gt;서버: 교환 만들기 (내보낼 칸)
-    서버-&gt;&gt;DB: 교환 주소의 해시값과 유효 기한 저장
-    서버--&gt;&gt;A: 교환 주소 → QR로 표시 (NFC면 접촉으로 전달)
-    B-&gt;&gt;서버: 받는 사람으로 참여 (로그인한 상대만, 한 번만)
-    서버-&gt;&gt;DB: 상태를 상대 확정으로
-    A-&gt;&gt;서버: 교환 상태 확인 → 승인
-    B-&gt;&gt;서버: 교환 상태 확인 → 승인
-    서버-&gt;&gt;DB: 한 묶음으로: 마지막 승인 + 서로의 명함 복사
+    A[&quot;명함 목록 위 [내 명함]&quot;] --&gt; B[&quot;칸 채우기&lt;br&gt;(이름, 회사, 부서, 직함, 전화번호, 이메일, 주소, 홈페이지, 주요 경력, 관심사)&quot;]
+    B --&gt; C[&quot;칸마다 공개·비공개 고르기&lt;br&gt;처음에는 이름, 회사, 직함만 공개&quot;]
+    C --&gt; D[&quot;[저장]&quot;]
+    D --&gt; E[&quot;QR과 [링크 보내기], [링크 새로 만들기]가 보임&quot;]
+    E -- &quot;링크 새로 만들기&quot; --&gt; F[&quot;이전 링크와 QR은 바로 열리지 않음&quot;]
 </pre>
 <ul>
-<li>웹 명함 "보기"는 유효 기한 안에 여러 번 된다. 메신저 링크 미리보기가 주소를 먼저 열어도 교환이 소모되지 않는다.</li>
-<li>NFC 접촉은 됐는데 인터넷이 끊겼으면, 앱이 교환 대기 상태로 두었다가 연결되면 다시 보낸다. 그사이 기한이 지났거나 취소됐으면 교환할 수 없다고 알린다.</li>
-<li>상대의 승인을 화면에 바로 알리는 방법(주기적으로 다시 묻기, 푸시 알림)은 아직 정하지 않았다.</li>
+<li>메모는 공개되지 않는다. 사진은 아직 없다.</li>
+<li>이름이나 회사 중 하나는 공개해야 저장된다(상대 명함 목록에 저장될 수 있게).</li>
+</ul>
+<h3 id="doc-flows--사용자-행동-qr과-링크로-교환">사용자 행동: QR과 링크로 교환</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;A가 [내 명함] 화면의 QR을 보여 줌&lt;br&gt;(또는 [링크 보내기])&quot;] --&gt; B{&quot;B의 폰&quot;}
+    B -- &quot;명함 앱 있음&quot; --&gt; C[&quot;B가 명함 목록 위 [QR 읽기]&lt;br&gt;(카메라 권한 필요 없음)&quot;]
+    B -- &quot;앱 없음&quot; --&gt; D[&quot;B 폰 카메라로 읽으면 웹 명함 페이지가 열림&lt;br&gt;공개한 칸만 보이고 [연락처에 저장]만 됨&quot;]
+    C --&gt; E[&quot;앱 안 미리보기: A의 공개 칸&quot;]
+    E --&gt; F[&quot;B가 [교환 요청]&lt;br&gt;B의 공개 명함이 함께 감&quot;]
+    F --&gt; G[&quot;A가 앱을 열면 명함 목록 위에&lt;br&gt;'받은 교환 요청 N건'&quot;]
+    G --&gt; H{&quot;A의 선택&quot;}
+    H -- &quot;승인&quot; --&gt; I[&quot;A 목록에 B 명함, B 목록에 A 명함&lt;br&gt;양쪽 연락 기록에 '명함 교환'&quot;]
+    H -- &quot;거절&quot; --&gt; J[&quot;끝. B는 다시 요청할 수 있음&quot;]
+    H -- &quot;7일 동안 그대로&quot; --&gt; K[&quot;요청 만료&quot;]
+</pre>
+<ul>
+<li>B가 같은 A에게 여러 번 요청해도 기다리는 요청은 하나만 남는다(내용과 기한만 새로 함).</li>
+<li>같은 사람 명함이 이미 있어도 자동으로 합치지 않는다. 합치기는 사용자가 한다.</li>
+<li>푸시 알림은 없다. A가 앱을 열거나 명함 목록으로 돌아올 때 받은 요청 수를 다시 센다.</li>
+</ul>
+<h3 id="doc-flows--사용자-행동-nfc로-교환">사용자 행동: NFC로 교환</h3>
+<p>양쪽 모두 명함 앱이 설치된 안드로이드 폰이어야 한다.</p>
+<pre class="mermaid">flowchart TD
+    A[&quot;A가 [내 명함] 화면을 열어 둠&lt;br&gt;(이 화면이 열려 있을 때만 NFC로 줌)&quot;] --&gt; B[&quot;B가 명함 목록 위 [NFC 받기]&lt;br&gt;(누른 폰이 읽는 쪽)&quot;]
+    B --&gt; C[&quot;두 폰 뒷면 맞대기&quot;]
+    C --&gt; D{&quot;읽었나&quot;}
+    D -- &quot;예&quot; --&gt; E[&quot;B 폰에 QR과 같은 미리보기&lt;br&gt;이후는 QR 교환과 같음&quot;]
+    D -- &quot;NFC 없음, 꺼짐&quot; --&gt; F[&quot;QR로 안내&quot;]
+</pre>
+<h3 id="doc-flows--시스템-흐름_3">시스템 흐름</h3>
+<pre class="mermaid">sequenceDiagram
+    participant A as 앱 A (명함 주인)
+    participant 서버
+    participant B as 앱 B (요청하는 쪽)
+    participant DB as 데이터베이스
+    A-&gt;&gt;서버: PUT /me/card (칸, 공개 칸)
+    서버-&gt;&gt;DB: my_cards 저장 (처음이면 웹 명함 주소 값 생성)
+    서버--&gt;&gt;A: 주소 값 → 앱이 QR로 그림 (NFC면 태그 흉내로 전달)
+    B-&gt;&gt;서버: POST /exchanges/preview (주소 값은 본문에)
+    서버--&gt;&gt;B: A의 공개 칸만
+    B-&gt;&gt;서버: POST /exchanges (주소 값, 읽은 방법)
+    서버-&gt;&gt;DB: B의 줄을 잠그고, 기다리는 요청이 있으면 새로 하고 없으면 만듦
+    A-&gt;&gt;서버: GET /exchanges/incoming (앱을 열 때)
+    A-&gt;&gt;서버: POST /exchanges/{id}/approve
+    서버-&gt;&gt;DB: 한 묶음으로: 양쪽 명함 저장(명함 창구) + 연락 기록 &quot;교환&quot;(인맥 관리 창구) + 요청 승인
+</pre>
+<ul>
+<li><strong>웹 명함 페이지</strong>(<code>GET /c/{주소 값}</code>, 연락처 파일 <code>GET /c/{주소 값}.vcf</code>): 로그인 없이 열린다. 공개한 칸만 보인다. 검색 엔진 수집 금지(<code>noindex</code>), 캐시 금지(<code>no-store</code>), 다른 사이트로 주소 넘기지 않기(<code>no-referrer</code>) 머리글을 붙인다. 같은 접속 주소에서 1분에 60번까지 연다(서버 한 대 기준).</li>
+<li><strong>주소 값 보호</strong>: 앱 안의 미리보기와 교환 요청은 주소 값을 경로가 아니라 본문에 싣는다. 웹 명함 페이지는 주소 자체가 경로라 서버 접속 기록에 남을 수 있다(운영 전에 접속 기록 설정을 정해야 한다).</li>
+<li><strong>다른 사이트 QR</strong>: 앱은 이 앱의 서버 주소와 방식, 호스트, 포트가 모두 같은 <code>/c/{주소 값}</code> 주소만 받는다. 다른 주소면 "명함 앱의 명함 QR이 아닙니다"라고 알리고 아무 요청도 보내지 않는다.</li>
+<li><strong>NFC</strong>: 보내는 폰은 NFC Forum Type 4 태그를 흉내 내어(HCE) 웹 명함 주소 하나를 담은 NDEF 메시지를 돌려준다. 받는 폰은 읽기 모드로 그 태그를 읽는다. 읽기 모드에서는 받는 폰의 태그 흉내가 꺼지므로 두 폰이 서로를 읽지 않는다.<ul>
+<li>보내는 폰은 [내 명함] 화면이 앞에 보이고 잠금이 풀려 있을 때만 답한다. 홈 버튼으로 내리면 바로 멈춘다.</li>
+<li>카드 흉내를 못 하는 폰은 [내 명함] 화면에서 QR이나 링크로 주라고 안내한다.</li>
+</ul>
+</li>
+<li><strong>본 것을 승인</strong>: 승인할 때 화면에서 본 요청의 기한을 함께 보낸다. 그사이 상대가 다시 요청해 내용이 바뀌었으면 409 <code>exchange_changed</code>를 받고 목록을 다시 불러온다.</li>
+<li><strong>계정 삭제 유예 중</strong>: 그 사람의 웹 명함은 열리지 않고, 그 사람이 보낸 요청은 받은 요청 목록에 보이지 않는다.</li>
+<li><strong>주소</strong>: <code>GET /me/card</code>, <code>PUT /me/card</code>(판 번호를 보내면 다른 폰이 먼저 고쳤는지 확인), <code>POST /me/card/link</code>, <code>POST /exchanges/preview</code>, <code>POST /exchanges</code>, <code>GET /exchanges/incoming</code>, <code>GET /exchanges/outgoing</code>, <code>POST /exchanges/{id}/approve</code>, <code>POST /exchanges/{id}/reject</code>.</li>
+<li><strong>오류</strong>: 404 <code>my_card_not_found</code>·<code>card_link_not_found</code>·<code>exchange_not_found</code>, 409 <code>my_card_required</code>·<code>my_card_changed</code>·<code>exchange_changed</code>·<code>exchange_approved</code>·<code>exchange_rejected</code>·<code>exchange_expired</code>, 422 <code>invalid_my_card</code>·<code>self_exchange</code>, 429 <code>too_many_exchanges</code>.</li>
 </ul>
 <h2 id="doc-flows--6-무료-한도-초과">6. 무료 한도 초과</h2>
 <p>상태: <strong>구현됨</strong>. 기본값은 사용자 하루 30번, 한 달 300번, 운영 전체 하루 2달러다(이유는 <a href="#doc-decisions-003-card-recognition--정한-기본값" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>).</p>
@@ -3077,7 +3122,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>인맥 관리 (<code>relations</code>)</td>
 <td><code>relation_preferences</code>, <code>relation_groups</code>, <code>card_relations</code>, <code>contact_logs</code>, <code>relation_settings</code></td>
-<td><code>0013_relations.sql</code></td>
+<td><code>0013_relations.sql</code>, <code>0016_contact_log_exchange.sql</code>(연락 기록 수단 "교환" 추가)</td>
+</tr>
+<tr>
+<td>교환 (<code>exchanges</code>)</td>
+<td><code>my_cards</code>, <code>exchange_requests</code></td>
+<td><code>0014_exchanges.sql</code></td>
 </tr>
 </tbody>
 </table>
@@ -3107,6 +3157,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     relation_groups ||..o{ card_relations : &quot;분류에 든 명함&quot;
     cards ||..o{ contact_logs : &quot;연락 기록&quot;
     cards ||..o| relation_settings : &quot;사람별 알림 설정&quot;
+    users ||..o| my_cards : &quot;내 전자명함&quot;
+    users ||..o{ exchange_requests : &quot;받은 교환 요청&quot;
+    users ||..o{ exchange_requests : &quot;보낸 교환 요청&quot;
     users {
         uuid id PK &quot;사용자 번호&quot;
         text display_name
@@ -3186,11 +3239,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     users ||..o{ card_scans : &quot;촬영 인식 기록&quot;
     users ||..o{ meetings : &quot;회의 기록&quot;
     users ||--o{ usage_counters : &quot;사용량&quot;
-    users ||..o{ exchanges : &quot;보낸 교환&quot;
-    users |o..o{ exchanges : &quot;받은 교환&quot;
     cards |o..o{ card_scans : &quot;인식 뒤 저장한 명함&quot;
-    cards ||..o{ exchanges : &quot;보낸 사람의 내 명함&quot;
-    cards |o..o{ exchanges : &quot;받는 사람의 내 명함&quot;
     meetings ||--o{ meeting_attendees : &quot;참석자&quot;
     cards ||--o{ meeting_attendees : &quot;참석한 회의&quot;
     cards ||..o{ contact_logs : &quot;연락 기록&quot;
@@ -3257,16 +3306,6 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         uuid meeting_id PK, FK
         text card_id PK, FK
         uuid owner_id FK &quot;회의·명함 주인과 같아야 함&quot;
-    }
-    exchanges {
-        uuid id PK
-        bytea token_hash &quot;교환 주소 값의 해시&quot;
-        uuid sender_id FK
-        text sender_card_id FK
-        uuid receiver_id FK &quot;확정한 상대&quot;
-        text receiver_card_id FK
-        text status
-        timestamptz expires_at
     }
     usage_counters {
         uuid user_id PK, FK
@@ -3352,9 +3391,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>교환</td>
-<td><code>exchanges</code></td>
-<td>① <code>sender_id</code>, <code>receiver_id</code> → 계정<br>② <code>sender_card_id</code>, <code>receiver_card_id</code> → 명함</td>
-<td>완료 시 명함 복사는 이미 명함 창구로 하므로 영향이 작다. 명함 외래 키만 번호 값으로 바꾼다</td>
+<td>① <code>my_cards</code><br>② <code>exchange_requests</code></td>
+<td><code>user_id</code>, <code>owner_id</code>, <code>requester_id</code> → 계정</td>
+<td>① 명함 표를 가리키지 않는다. 승인할 때 명함 모듈 창구(<code>register</code>)로 양쪽 명함 목록에 저장하고, 생긴 명함 번호는 값으로만 남긴다<br>② 연락 기록은 인맥 관리 창구(<code>record_exchange</code>)로 남긴다</td>
 </tr>
 <tr>
 <td>인맥 관리</td>
@@ -4309,7 +4348,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li>교환으로 받은 명함을 합쳐 지우면 <code>origin_exchange_id</code>도 함께 사라진다. 그러면 지금 계획한 "고유 <code>(owner_id, origin_exchange_id)</code>로 교환 완료 재요청에도 한 장만" 장치가 다시 한 장을 만들 수 있다.<ul>
 <li>교환 모듈은 완료를 다시 요청받으면 명함이 있는지가 아니라 교환 상태(<code>completed</code>)를 먼저 보고 처음 결과를 돌려줘야 한다.</li>
-<li>아래 <a href="#doc-database--exchanges-명함-교환-계획" data-doc="doc-database">exchanges</a> 절의 "복사본 한 장"도 이 규칙으로 고쳤다.</li>
+<li>구현에서는 교환 요청 줄에 승인 상태와 생긴 명함 번호를 남기고, 다시 승인하면 그 결과를 돌려준다(<a href="#doc-database--exchange_requests-교환-요청-구현됨" data-doc="doc-database">exchange_requests</a>).</li>
 </ul>
 </li>
 <li>교환 표가 가리키는 것은 양쪽의 내 명함뿐이고 내 명함은 합칠 수 없으므로, 합치기가 교환 표의 연결을 지우는 일은 없다.</li>
@@ -4585,10 +4624,97 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>오류: 422 <code>invalid_meeting</code>·<code>attendee_not_found</code>, 404 <code>meeting_not_found</code>, 409 <code>meeting_changed</code>·<code>idempotency_conflict</code>, 410 <code>request_result_gone</code>.</li>
 <li>인맥 관리는 회의 기록 서비스의 <code>list_mine</code>으로 회의 날짜와 참석자를 읽어 연락 횟수와 마지막 연락일을 센다. <code>latest_with_card</code>(그 명함과 한 가장 최근 회의)는 아직 부르는 곳이 없다.</li>
 </ul>
-<h3 id="doc-database--exchanges-명함-교환-계획">exchanges: 명함 교환 (계획)</h3>
-<p><strong>주인 모듈</strong>: 교환 (<code>exchange</code>)</p>
-<p>QR·링크·NFC가 같은 표를 쓴다 (<a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005</a>). 양쪽이 승인해야 끝난다.</p>
-<p><strong>진행 순서</strong>: ① 보내는 사람이 교환 주소를 만든다(대기) ② 로그인한 상대가 주소로 들어와 "확정"을 누르고 자기 명함과 내보낼 항목을 고른다(상대 확정) ③ 두 사람이 각자 상대와 상대가 보낼 내용을 보고 승인한다 ④ 마지막 승인과 명함 두 장 복사가 한 트랜잭션에서 일어난다(완료).</p>
+<h3 id="doc-database--my_cards-내-전자명함-구현됨">my_cards: 내 전자명함 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 교환 (<code>exchanges</code>). 마이그레이션 <code>exchanges/migrations/0014_exchanges.sql</code></p>
+<p>계정마다 하나. 명함 목록(<code>cards</code>)과 따로 둔다. 교환으로 상대에게 보내는 내용과 웹 명함은 여기서 공개한 칸만 쓴다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK. FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>name</code>, <code>company</code>, <code>department</code>, <code>title</code>, <code>email</code>, <code>address</code>, <code>website</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>명함과 같은 검사 규칙(명함 모듈 창구 <code>check_fields</code>로 검사)</td>
+</tr>
+<tr>
+<td><code>phones</code></td>
+<td>text[]</td>
+<td>예</td>
+<td><code>'{}'</code></td>
+<td>전화번호 여러 개</td>
+</tr>
+<tr>
+<td><code>career</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>주요 경력. 1000자까지</td>
+</tr>
+<tr>
+<td><code>interests</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>관심사. 500자까지</td>
+</tr>
+<tr>
+<td><code>public_fields</code></td>
+<td>text[]</td>
+<td>예</td>
+<td><code>{name,company,title}</code></td>
+<td>공개할 칸 이름. 위 열 이름만 들어갈 수 있다(CHECK). 처음에는 이름, 회사, 직함만</td>
+</tr>
+<tr>
+<td><code>link_token</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>고유. 웹 명함 주소 값. 32자 이상(CHECK)</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>integer</td>
+<td>예</td>
+<td><code>1</code></td>
+<td>고칠 때마다 1씩 오른다. 다른 폰에서 먼저 고쳤는지 알아챈다</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>웹 명함 주소 값</strong>: <code>secrets.token_urlsafe(24)</code>로 만든 192비트 난수(32자). 주소는 <code>{서버 주소}/c/{주소 값}</code>이다.<ul>
+<li>계획에서는 해시만 두려 했으나, 폰 여러 대에서 같은 QR을 보여 주려면 원문이 있어야 해서 원문을 둔다. 대신 [링크 새로 만들기]로 바로 바꿀 수 있다.</li>
+<li>[링크 새로 만들기]를 누르면 주소 값을 바꾸고, 이전 주소는 바로 404가 된다.</li>
+</ul>
+</li>
+<li><strong>공개 규칙</strong>: 공개하지 않은 칸은 웹 명함, 미리보기, 교환 요청, 상대 명함 목록 어디에도 나가지 않는다. 이름이나 회사 중 하나는 값이 있고 공개돼 있어야 저장된다(상대 명함 목록에 저장될 수 있게).</li>
+<li><strong>메모와 사진</strong>: 메모는 이 표에 없다(공개하지 않는다). 사진은 아직 없다.</li>
+</ul>
+<h3 id="doc-database--exchange_requests-교환-요청-구현됨">exchange_requests: 교환 요청 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 교환 (<code>exchanges</code>). 마이그레이션 <code>exchanges/migrations/0014_exchanges.sql</code></p>
+<p>B가 A의 웹 명함(QR, 링크, NFC)을 보고 [교환 요청]을 누르면 생긴다. 요청이 곧 B의 승인이고, A가 승인하면 끝난다.</p>
 <table>
 <thead>
 <tr>
@@ -4608,11 +4734,25 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>PK</td>
 </tr>
 <tr>
-<td><code>token_hash</code></td>
-<td>bytea</td>
+<td><code>owner_id</code></td>
+<td>uuid</td>
 <td>예</td>
 <td></td>
-<td>고유. 교환 주소 값의 SHA-256 해시만 둔다</td>
+<td>웹 명함 주인(A, 승인하는 사람). FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>requester_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>요청한 사람(B). FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>requester_card</code></td>
+<td>jsonb</td>
+<td>예</td>
+<td></td>
+<td>요청할 때의 B 공개 명함(공개 칸만)</td>
 </tr>
 <tr>
 <td><code>channel</code></td>
@@ -4622,81 +4762,39 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>CHECK: <code>qr</code>, <code>link</code>, <code>nfc</code></td>
 </tr>
 <tr>
-<td><code>sender_id</code></td>
-<td>uuid</td>
-<td>예</td>
-<td></td>
-<td>FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
-</tr>
-<tr>
-<td><code>sender_card_id</code></td>
-<td>text</td>
-<td>예</td>
-<td></td>
-<td>보낸 사람의 내 명함. FK <code>cards.id</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
-</tr>
-<tr>
-<td><code>sender_fields</code></td>
-<td>text[]</td>
-<td>예</td>
-<td></td>
-<td>보낸 사람이 내보낼 항목. 손글씨 메모는 넣을 수 없다</td>
-</tr>
-<tr>
-<td><code>receiver_id</code></td>
-<td>uuid</td>
-<td>아니오</td>
-<td></td>
-<td>확정한 상대. FK <code>users.id</code>. 함께 지움. 한 번 채우면 바꾸지 않는다 <strong>[다른 모듈: 계정]</strong></td>
-</tr>
-<tr>
-<td><code>receiver_card_id</code></td>
-<td>text</td>
-<td>아니오</td>
-<td></td>
-<td>상대의 내 명함. FK <code>cards.id</code>. 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
-</tr>
-<tr>
-<td><code>receiver_fields</code></td>
-<td>text[]</td>
-<td>아니오</td>
-<td></td>
-<td>상대가 내보낼 항목. 메모 제외</td>
-</tr>
-<tr>
-<td><code>sender_approved_at</code>, <code>receiver_approved_at</code></td>
-<td>timestamptz</td>
-<td>아니오</td>
-<td></td>
-<td>각자 승인한 시각</td>
-</tr>
-<tr>
 <td><code>status</code></td>
 <td>text</td>
 <td>예</td>
-<td><code>'waiting'</code></td>
-<td>CHECK: <code>waiting</code>(대기), <code>matched</code>(상대 확정), <code>completed</code>(완료), <code>cancelled</code>(취소), <code>expired</code>(만료)</td>
+<td><code>'pending'</code></td>
+<td>CHECK: <code>pending</code>(승인 기다림), <code>approved</code>(승인), <code>rejected</code>(거절). 기한이 지난 것은 저장하지 않고 읽을 때 "만료"로 계산한다</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <td><code>expires_at</code></td>
 <td>timestamptz</td>
 <td>예</td>
 <td></td>
-<td>유효 기한</td>
+<td>만든 때부터 7일</td>
 </tr>
 <tr>
-<td><code>created_at</code></td>
-<td>timestamptz</td>
-<td>예</td>
-<td><code>now()</code></td>
-<td></td>
-</tr>
-<tr>
-<td><code>completed_at</code></td>
+<td><code>decided_at</code></td>
 <td>timestamptz</td>
 <td>아니오</td>
 <td></td>
-<td>완료되면 채움</td>
+<td>승인하거나 거절한 시각</td>
+</tr>
+<tr>
+<td><code>owner_card_id</code>, <code>requester_card_id</code></td>
+<td>text</td>
+<td>아니오</td>
+<td></td>
+<td>승인 뒤 A, B의 명함 목록에 생긴 상대 명함 번호. 명함 표를 가리키지 않는 값이다</td>
 </tr>
 </tbody>
 </table>
@@ -4709,52 +4807,45 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </thead>
 <tbody>
 <tr>
-<td><code>token_hash</code> 고유</td>
-<td>교환 주소로 교환을 찾는다</td>
+<td>고유 <code>(owner_id, requester_id) WHERE status = 'pending'</code></td>
+<td>같은 두 사람 사이의 기다리는 요청은 하나만</td>
 </tr>
 <tr>
-<td><code>(sender_id, created_at DESC)</code></td>
-<td>내가 보낸 교환 목록, 반복 교환 요청 제한</td>
+<td><code>(owner_id, created_at DESC)</code></td>
+<td>받은 요청 목록</td>
 </tr>
 <tr>
-<td><code>(receiver_id, created_at DESC)</code></td>
-<td>내가 받은 교환 목록, 사용자 삭제</td>
+<td><code>(requester_id, created_at DESC)</code></td>
+<td>보낸 요청 목록, 한 시간 요청 수 제한</td>
 </tr>
 <tr>
-<td><code>(sender_card_id)</code>, <code>(receiver_card_id)</code></td>
-<td>명함을 지울 때 연결을 빨리 찾기</td>
+<td><code>(expires_at)</code></td>
+<td>오래된 요청 정리</td>
 </tr>
 <tr>
-<td><code>(expires_at) WHERE status = 'waiting'</code></td>
-<td>만료된 대기 교환 정리</td>
-</tr>
-<tr>
-<td>CHECK <code>receiver_id &lt;&gt; sender_id</code></td>
+<td>CHECK <code>owner_id &lt;&gt; requester_id</code></td>
 <td>자기 자신과 교환 금지</td>
 </tr>
 <tr>
-<td>CHECK 승인 시각이 있으면 <code>receiver_id</code>도 있음</td>
-<td>누구와 교환하는지 정해진 뒤에만 승인</td>
+<td>CHECK <code>pending</code>이면 <code>decided_at</code>이 비어 있고, 아니면 차 있음</td>
+<td></td>
 </tr>
 <tr>
-<td>CHECK 완료면 상대, 상대 명함, 두 승인 시각, 완료 시각이 모두 있음</td>
-<td>한쪽 승인만으로, 또는 상대 없이 끝나지 않게</td>
+<td>CHECK <code>approved</code>면 두 명함 번호가 모두 있음</td>
+<td>승인 결과를 다시 돌려주기 위해</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>승인 내용 고정</strong>: 승인한 뒤 어느 쪽이든 명함이나 내보낼 항목을 바꾸면 서버가 두 승인 시각을 비우고 다시 승인받는다.</li>
-<li><strong>상태 바꾸기</strong>: 확정, 승인, 취소, 만료는 "지금 상태와 참가자가 맞을 때만 바꾸기" 한 문장으로 처리해 동시에 온 요청이 둘 다 통과하지 않게 한다.</li>
-<li><strong>복사본 한 장</strong>: 완료 때 각자의 <code>cards</code>에 새 줄이 생긴다(<code>source</code> = 교환).<ul>
-<li>완료를 다시 요청받으면 먼저 교환 상태가 <code>completed</code>인지 보고 처음 결과를 돌려준다. 받은 명함을 나중에 합치거나 지우면 명함 표의 고유 <code>(owner_id, origin_exchange_id)</code>로는 막을 수 없기 때문이다.</li>
-<li>고유 제약은 동시에 온 완료 요청을 막는 보조 장치로 둔다.</li>
-<li>명함 복사는 명함 모듈 창구를 같은 트랜잭션 안에서 부른다.</li>
-</ul>
-</li>
-<li><strong>각 명함이 정말 그 사람의 내 명함인지</strong>는 승인 트랜잭션 안에서 서버가 확인한다.</li>
-<li><strong>교환 주소 안전</strong>: 주소 값은 32바이트 이상의 안전한 난수로 만든다. 서버·앱의 기록에는 주소 원문을 남기지 않고, 웹 명함 페이지는 다른 사이트로 주소를 넘기지 않게(리퍼러 끄기) 한다.</li>
-<li><strong>앱 없는 상대</strong>: 웹 명함 페이지에서 보고 연락처로 저장만 한다. 이 표의 줄은 바뀌지 않는다. "보기"는 유효 기한 안에 여러 번 되고, "확정"만 로그인한 상대가 한 번 한다.</li>
-<li><strong>신고·차단</strong>은 교환 모듈이 맡는다. 표는 아직 설계하지 않았다.</li>
+<li><strong>같은 두 사람의 요청</strong>: B가 다시 요청하면 새 줄을 만들지 않고 기다리는 요청의 내용(B 공개 명함), 방법, 기한(다시 7일)을 새로 한다. 기한이 지난 요청이면 같은 줄을 새 요청으로 바꾼다. 거절된 뒤에는 새 요청을 받는다.</li>
+<li><strong>동시에 온 요청</strong>: 요청하는 사람의 <code>my_cards</code> 줄을 잠그고(<code>FOR UPDATE</code>) 처리한다. 고유 색인이 마지막 방어선이다.</li>
+<li><strong>요청 수 제한</strong>: 한 사람이 한 시간에 30건까지(넘으면 429).</li>
+<li><strong>본 것을 승인</strong>: 앱은 승인할 때 화면에서 본 요청의 기한(<code>expires_at</code>)을 함께 보낸다. 그사이 요청한 사람이 다시 요청해 기한(과 내용)이 바뀌었으면 409 <code>exchange_changed</code>로 답하고, 앱은 목록을 다시 불러온다.</li>
+<li><strong>계정 삭제 유예 중</strong>: 계정 삭제를 요청한 사람의 웹 명함은 열리지 않고, 그 사람이 보낸 요청은 받은 요청 목록에서 빠지며 승인할 수도 없다.</li>
+<li><strong>승인</strong>: 요청 줄을 잠근 뒤, 한 트랜잭션 안에서 ① 명함 모듈 창구로 A 목록에 B 명함, B 목록에 A 명함을 저장 ② 인맥 관리 창구로 양쪽 연락 기록(수단 <code>exchange</code>)을 남김 ③ 요청을 <code>approved</code>로 바꾼다. 이미 승인한 요청을 다시 승인하면 처음 결과를 돌려준다. 공개된 주요 경력과 관심사는 받은 명함의 메모로 붙는다.</li>
+<li><strong>기존 명함과 자동 합치기 없음</strong>: 같은 사람 명함이 이미 있어도 새로 저장한다. 합치기는 사용자가 한다.</li>
+<li><strong>정리</strong>: 기한이 지나고 30일이 더 지난 요청(승인·거절된 것 포함)은 1시간마다 지운다.</li>
+<li><strong>계정 삭제</strong>: 내 전자명함과 내가 보내거나 받은 요청을 모두 지운다(교환 모듈의 <code>erase_owner</code>). 상대 명함 목록에 이미 저장된 내 명함은 상대 기록이라 남는다.</li>
 </ul>
 <h3 id="doc-database--usage_counters-사용자별-사용량-구현됨">usage_counters: 사용자별 사용량 (구현됨)</h3>
 <p><strong>주인 모듈</strong>: 사용량 (<code>usage</code>). 마이그레이션 <code>usage/migrations/0010_usage.sql</code></p>
@@ -5094,14 +5185,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>연락 수단. CHECK <code>call</code>(전화), <code>sms</code>(문자), <code>email</code>(이메일), <code>kakao</code>(카카오톡), <code>meet</code>(만남), <code>other</code>(기타), <code>notice</code>(공지)</td>
+<td>연락 수단. CHECK <code>call</code>(전화), <code>sms</code>(문자), <code>email</code>(이메일), <code>kakao</code>(카카오톡), <code>meet</code>(만남), <code>other</code>(기타), <code>notice</code>(공지), <code>exchange</code>(명함 교환, <code>relations/migrations/0016_contact_log_exchange.sql</code>에서 추가)</td>
 </tr>
 <tr>
 <td><code>source</code></td>
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>어떻게 기록됐나. CHECK <code>button</code>(명함 화면의 연락 버튼), <code>manual</code>([연락함]과 알림 버튼), <code>notice</code>(공지에서 보냈다고 체크함)</td>
+<td>어떻게 기록됐나. CHECK <code>button</code>(명함 화면의 연락 버튼), <code>manual</code>([연락함]과 알림 버튼), <code>notice</code>(공지에서 보냈다고 체크함), <code>exchange</code>(명함 교환이 끝남). 수단과 출처가 <code>exchange</code>면 둘 다 <code>exchange</code>여야 한다(CHECK)</td>
 </tr>
 <tr>
 <td><code>created_at</code></td>
@@ -5202,10 +5293,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li><strong>시각</strong>: 모두 <code>timestamptz</code>, 서버의 데이터베이스 연결 시간대는 UTC로 고정한다. 화면에 보일 때만 사용자 시간대로 바꾼다. 날짜 단위 한도는 따로 정한 시간대로 날짜를 자른다.</li>
 <li><strong>기본 키</strong>: 지금 명함 번호는 서버가 만든 무작위 UUID를 32글자로 적은 문자열이다. 순서대로 늘어나는 번호와 달리 남의 번호를 짐작할 수 없다. 앱이 만드는 UUID는 명함 번호가 아니라 등록 요청 고유 번호다. 계획 표는 <code>uuid</code> 타입으로 적었다 (4절 2번).</li>
-<li><strong>사용자 격리</strong>: 사용자 데이터를 담는 표에는 주인 열이 있다. 지금 명함은 번호로 줄을 찾은 뒤 응용 계층이 주인을 확인하고, 남의 명함이면 "없음"(404)으로 답해 있는지조차 알려 주지 않는다. 계획: ① 사용자 표는 자기 줄만 ② 교환은 두 참가자만 ③ 웹 명함 페이지는 유효한 교환 주소가 있을 때만 볼 수 있다. 여러 표를 잇는 곳은 주인을 넣은 복합 외래 키로 데이터베이스에서도 막는다.</li>
+<li><strong>사용자 격리</strong>: 사용자 데이터를 담는 표에는 주인 열이 있다. 지금 명함은 번호로 줄을 찾은 뒤 응용 계층이 주인을 확인하고, 남의 명함이면 "없음"(404)으로 답해 있는지조차 알려 주지 않는다. 계획: ① 사용자 표는 자기 줄만 ② 교환은 두 참가자만 ③ 웹 명함 페이지는 지금 유효한 웹 명함 주소 값이 있을 때만 볼 수 있고 공개한 칸만 보인다(구현됨). 여러 표를 잇는 곳은 주인을 넣은 복합 외래 키로 데이터베이스에서도 막는다.</li>
 <li><strong>동시 수정 감지</strong>: 명함과 회의 기록에 판 번호를 둔다. 읽을 때의 판 번호가 그대로일 때만 고치고, 아니면 충돌(409)로 알린다.</li>
 <li><strong>삭제</strong>: 사용자를 지우면 그 사용자의 모든 줄이 연쇄 삭제(<code>ON DELETE CASCADE</code>)되게 외래 키를 건다. 지우는 범위는 명함, 회의 기록, 인식 기록, 교환, 사용량, 관계 분류, 연락 기록과 알림 설정이다. 처리한 요청은 외래 키가 없어 명함·회의 모듈의 삭제 함수가 따로 지운다. 계정 삭제(<code>DELETE /me</code>)는 연쇄 삭제에만 기대지 않고 모듈마다 자기 표를 직접 지운다(구현됨, 흐름은 <a href="#doc-flows--시스템-흐름-계정-삭제" data-doc="doc-flows">흐름도 1번</a>). 데이터베이스 밖에 있는 것(임시 파일, 외부 AI·음성 서비스 쪽 보관분)은 연쇄 삭제가 닿지 않으므로 서비스별로 따로 처리한다. 기기 캘린더에 쓴 사본과 상대가 이미 저장한 명함은 지울 수 없다.</li>
-<li><strong>개인정보 최소 보관</strong>: 명함 사진 원본과 녹음 파일은 서버에 남기지 않는 안을 기준으로 했다. 교환 주소는 해시만 둔다. 서버 기록(로그)에는 접속 주소의 비밀번호, 교환 주소 원문, 개인정보를 남기지 않는다.</li>
+<li><strong>개인정보 최소 보관</strong>: 명함 사진 원본과 녹음 파일은 서버에 남기지 않는 안을 기준으로 했다. 웹 명함 주소 값은 폰 여러 대에서 같은 QR을 보이려고 원문을 둔다(바로 바꿀 수 있다). 서버 기록(로그)에는 접속 주소의 비밀번호, 교환 주소 원문, 개인정보를 남기지 않는다.</li>
 <li><strong>구조 변경</strong>: 주인 모듈의 <code>migrations/</code> 폴더에 번호 붙은 SQL 파일(예: <code>meetings/migrations/0014_meeting_notes.sql</code>. 번호는 모든 모듈을 통틀어 다음 번호를 쓴다)을 추가하고 적용한다.<ul>
 <li>실행기는 모든 모듈의 파일을 모아 번호 순서대로 적용하므로, 번호는 모든 모듈을 통틀어 겹치지 않게 한다.</li>
 <li>적용 명령은 <code>server</code> 폴더에서 <code>uv run python -m namecard_server.shared.migrate</code>이고, <code>NAMECARD_DATABASE_URL</code>이 설정돼 있어야 한다. 이 주소가 없으면 개발과 시험 환경에서는 메모리 저장소를 쓰고(서버를 끄면 내용이 사라짐), 운영 환경(<code>NAMECARD_ENVIRONMENT=production</code>)에서는 서버가 켜지지 않는다.</li>

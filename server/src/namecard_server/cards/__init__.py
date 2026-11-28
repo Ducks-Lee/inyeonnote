@@ -5,7 +5,7 @@
 
 from namecard_server.cards.api import install_error_handlers, router
 from namecard_server.cards.application import CardService, ScanService
-from namecard_server.cards.domain import Recognizer
+from namecard_server.cards.domain import CardFields, NoteDraft, Recognizer
 from namecard_server.cards.infra.claude import ClaudeCardRecognizer
 from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
 from namecard_server.cards.infra.postgres import PostgresCardRepository, PostgresProcessedRequests
@@ -15,7 +15,9 @@ from namecard_server.shared.db import PostgresDatabase
 from namecard_server.usage import UsageService
 
 __all__ = [
+    "CardFields",
     "CardService",
+    "NoteDraft",
     "RecognitionSettings",
     "ScanService",
     "create_card_service",

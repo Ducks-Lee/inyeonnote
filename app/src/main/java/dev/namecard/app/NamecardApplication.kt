@@ -16,6 +16,8 @@ import dev.namecard.app.calendar.data.DeviceCalendar
 import dev.namecard.app.cards.domain.CardRepository
 import dev.namecard.app.cards.domain.CardScanner
 import dev.namecard.app.cards.domain.ScanImageReader
+import dev.namecard.app.exchange.data.ApiExchangeRepository
+import dev.namecard.app.exchange.domain.ExchangeRepository
 import dev.namecard.app.meetings.data.ApiMeetingRepository
 import dev.namecard.app.meetings.data.DeviceMeetingCalendar
 import dev.namecard.app.meetings.data.PrefsCalendarLinkStore
@@ -90,6 +92,9 @@ class NamecardApplication : Application() {
     val calendarLinks: CalendarLinkStore by lazy { PrefsCalendarLinkStore(this) }
 
     val relationRepository: RelationRepository by lazy { ApiRelationRepository(apiClient, BuildConfig.API_BASE_URL) }
+
+    /** 명함 교환: 내 전자명함, 웹 명함 미리보기, 교환 요청. */
+    val exchangeRepository: ExchangeRepository by lazy { ApiExchangeRepository(apiClient, BuildConfig.API_BASE_URL) }
 
     /** 하루 한 번 검사 예약과 알림 시각(폰 안에만 둔다). */
     val reminderScheduler: ReminderScheduler by lazy { ReminderScheduler(this) }

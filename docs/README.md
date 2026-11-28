@@ -42,21 +42,23 @@
 | 기획 | [기획서 "조사한 뒤 정한 것"](plan.md#조사한-뒤-정한-것), [기능 가능성 조사](research/feasibility.md) |
 | 테스트 | 앱 `app/src/test/.../notices/` |
 
-### 교환 (계획)
+### 교환 (구현됨, 폰 두 대 시험 전)
 
 | 볼 것 | 위치 |
 |---|---|
-| 코드 | 아직 없음. 서버 `exchange/`, 앱 `exchange/`로 만든다 |
-| DB 표 | [exchanges](database.md#exchanges-명함-교환-계획) |
+| 서버 코드 | ① 서버 `exchanges/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/me/card`, `/exchanges` 주소와 로그인 없이 열리는 웹 명함 `/c/{주소 값}`), 응용 `application.py`(교환 흐름, 승인 트랜잭션), 도메인 `domain.py`(공개 칸 규칙, 요청 상태와 기한, 연락처 파일), 인프라 `infra/`(메모리·PostgreSQL 저장소)<br>③ 표 구조 `exchanges/migrations/0014_exchanges.sql`. 연락 기록에 수단 "교환"을 더하는 변경은 표 주인인 인맥 관리 모듈의 `relations/migrations/0016_contact_log_exchange.sql`<br>④ 승인하면 명함 모듈 창구(`check_fields`, `register`)로 양쪽 명함 목록에 저장하고, 인맥 관리 창구(`record_exchange`)로 연락 기록을 남긴다. `main.py`가 조립하고 계정 삭제 목록과 주기 정리에 붙인다 |
+| 앱 코드 | ① 앱 `exchange/`: 도메인 `domain/Exchange.kt`(내 전자명함, 공개 칸, 저장소 약속), `domain/WebCardLink.kt`(웹 명함 주소 만들기·읽기, 다른 사이트 주소 거르기), `domain/NfcTag.kt`(NFC 태그 흉내와 읽기의 바이트 규칙)<br>② 데이터 `data/ApiExchangeRepository.kt`(서버 주소), `data/NfcExchange.kt`(NFC 태그 흉내 서비스, 읽기 모드), `data/QrCodes.kt`(QR 그리기, 구글 코드 스캐너)<br>③ 표현 `ui/ExchangeScreens.kt`(명함 목록 위 교환 줄, 내 명함, 미리보기, 받은 교환 요청, NFC로 받기), 상태 `ui/ExchangeViewModels.kt`<br>④ NFC 설정 `res/xml/apdu_service.xml`, `AndroidManifest.xml`의 서비스 |
+| DB 표 | [my_cards](database.md#my_cards-내-전자명함-구현됨), [exchange_requests](database.md#exchange_requests-교환-요청-구현됨) |
 | 흐름도 | [5. QR·링크 교환과 NFC 교환](flows.md#5-qr링크-교환과-nfc-교환) |
 | 결정 기록 | [005 폰끼리 명함 교환](decisions/005-contact-exchange.md) |
 | 학습 문서 | [08 NFC](learning/08-nfc.md) |
+| 테스트 | ① 서버 `test_exchanges.py`(메모리·PostgreSQL, 공개하지 않은 칸이 응답에 나가지 않는지 포함)<br>② 앱 `app/src/test/.../exchange/` |
 
 ### 인맥 관리 (1차 구현됨)
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `relations/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/relations` 주소), 응용 `application.py`, 도메인 `domain.py`(기록, 입력 규칙, 명함별 연락 숫자), 인프라 `infra/`(메모리·PostgreSQL 저장소)<br>③ 표 구조 `relations/migrations/0013_relations.sql`<br>④ 명함을 합치거나 지울 때, 계정을 지울 때: 명함 모듈이 `cards/domain.py`의 `CardLinks` 약속으로 부른다. `main.py`가 `attach_links(relation_service, "relations")`로 붙인다<br>⑤ 회의 날짜는 회의 기록 서비스의 `list_mine`으로 읽는다 |
+| 서버 코드 | ① 서버 `relations/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/relations` 주소), 응용 `application.py`, 도메인 `domain.py`(기록, 입력 규칙, 명함별 연락 숫자), 인프라 `infra/`(메모리·PostgreSQL 저장소)<br>③ 표 구조 `relations/migrations/0013_relations.sql`, `0016_contact_log_exchange.sql`(수단 "교환" 추가)<br>④ 명함을 합치거나 지울 때, 계정을 지울 때: 명함 모듈이 `cards/domain.py`의 `CardLinks` 약속으로 부른다. `main.py`가 `attach_links(relation_service, "relations")`로 붙인다<br>⑤ 회의 날짜는 회의 기록 서비스의 `list_mine`으로 읽는다 |
 | 앱 코드 | ① 앱 `relations/`: 도메인 `domain/Relation.kt`(기록, 저장소 약속), `domain/RelationRules.kt`(알림 대상 계산, 분류 규칙)<br>② 데이터 `data/ApiRelationRepository.kt`(서버 주소), `data/ReminderScheduler.kt`(하루 한 번 검사 예약, 알림 시각), `data/ReminderWorker.kt`(검사와 알림, 알림 버튼 처리), `data/RelationNoticeBridge.kt`(공지와의 연결)<br>③ 표현 `ui/CardRelationSection.kt`(명함 화면 칸), `ui/RelationScreens.kt`(인맥 관리 설정, 오래 연락 안 한 사람, 명함 목록 분류 거르기), 상태 `ui/*ViewModel*.kt`<br>④ 공지 받을 사람을 분류로 고르기: 앱 `notices/domain/Notice.kt`의 `NoticeRelations` 약속 |
 | DB 표 | [relation_preferences](database.md#relation_preferences-인맥-관리-기본-설정-구현됨), [relation_groups](database.md#relation_groups-관계-분류-구현됨), [card_relations](database.md#card_relations-명함과-분류의-연결-구현됨), [contact_logs](database.md#contact_logs-연락-기록-구현됨), [relation_settings](database.md#relation_settings-사람별-알림-설정-구현됨) |
 | 흐름도 | [9. 인맥 관리 알림](flows.md#9-인맥-관리-알림) |
@@ -112,7 +114,8 @@
 | 사용량 한도와 예산 변경 | 서버 `usage/` (기본값은 `usage/infra/settings.py`) |
 | 화면 모양 변경 | 앱 `<기능>/ui/` |
 | 모든 서버 요청에 붙는 헤더, 로그인 만료 처리 | 앱 `shared/ApiClient.kt` |
-| NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` (기기 캘린더는 `calendar/data/`) |
+| NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` (기기 캘린더는 `calendar/data/`, NFC 명함 교환은 `exchange/data/NfcExchange.kt`) |
+| 웹 명함 페이지 모양과 공개 규칙 | 서버 `exchanges/api.py`(페이지), `exchanges/domain.py`(공개 칸) |
 | 명함 목록 검색 규칙 변경 | 앱 `cards/domain/Card.kt`(`matches`). 지금은 폰 안에서 거르고 서버 검색 주소는 없다 |
 | 오래된 기록 정리 주기와 대상 | 서버 `main.py`(`cleanup_steps`) |
 | 회의 기록을 다른 앱으로 보낼 글 모양 | 앱 `meetings/domain/MeetingShare.kt` |

@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from namecard_server import __version__, accounts, cards, meetings, relations, usage
+from namecard_server import __version__, accounts, cards, exchanges, meetings, relations, usage
 from namecard_server.shared.config import Settings, check_startup
 from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
@@ -36,15 +36,22 @@ CLEANUP_INTERVAL_SECONDS = 3600
 CleanupStep = tuple[str, Callable[[], int]]
 
 
-def cleanup_steps(card_service: cards.CardService, account_service: accounts.AccountService) -> list[CleanupStep]:
+def cleanup_steps(
+    card_service: cards.CardService,
+    account_service: accounts.AccountService,
+    exchange_service: exchanges.ExchangeService | None = None,
+) -> list[CleanupStep]:
     """주기적으로 지울 오래된 기록. (이름, 지운 개수를 돌려주는 함수)."""
-    return [
+    steps: list[CleanupStep] = [
         ("되돌리기 기한이 지난 합친 기록", card_service.purge_expired_merges),
         ("24시간 지난 처리한 요청 기록", card_service.purge_old_requests),
         ("기한이 지난 로그인 일회용 번호", account_service.purge_expired_nonces),
         ("유예 기간이 끝난 삭제 요청 계정", account_service.purge_due_deletions),
         ("보관 기간(1년)이 지난 삭제 계정 기록", account_service.purge_old_archives),
     ]
+    if exchange_service is not None:
+        steps.append(("기한이 지나고 30일 더 지난 명함 교환 요청", exchange_service.purge_old_requests))
+    return steps
 
 
 def run_cleanup(steps: list[CleanupStep]) -> dict[str, int | None]:
@@ -100,7 +107,15 @@ def create_app(
     scan_service = cards.create_scan_service(db, usage_service, recognition_settings, recognizer=recognizer)
     # 개발 환경에서만 X-Dev-User 시험 사용자를 받는다. 그 밖의 환경은 로그인 토큰만 받는다
     # 계정을 지울 때 각 모듈의 기록을 지우는 함수들. 명함 모듈은 명함을 잠근 뒤 회의 기록과 인맥 관리 기록까지 함께 지운다
-    data_erasers = [scan_service.erase_owner, card_service.erase_owner, usage_service.erase_owner]
+    # 명함 교환: 승인하면 양쪽 명함 목록에 명함을 넣고(명함 창구) 연락 기록 "교환"을 남긴다(인맥 관리 창구)
+    exchange_service = exchanges.create_exchange_service(db, card_service, relation_service)
+    # 내 전자명함과 교환 요청은 명함 목록과 따로 있으므로 계정 삭제 때 따로 지운다
+    data_erasers = [
+        scan_service.erase_owner,
+        exchange_service.erase_owner,
+        card_service.erase_owner,
+        usage_service.erase_owner,
+    ]
     account_service = accounts.create_account_service(
         db,
         account_settings,
@@ -122,7 +137,7 @@ def create_app(
         purge = asyncio.create_task(_purge_scan_readings(scan_service))
         # 오래된 합친 기록, 처리한 요청 기록, 로그인 일회용 번호, 유예 기간이 끝난 계정, 1년 지난 삭제 계정 기록을
         # 1시간마다 지운다
-        cleanup = asyncio.create_task(_cleanup_loop(cleanup_steps(card_service, account_service)))
+        cleanup = asyncio.create_task(_cleanup_loop(cleanup_steps(card_service, account_service, exchange_service)))
         try:
             yield
         finally:
@@ -148,17 +163,21 @@ def create_app(
     app.state.account_service = account_service
     app.state.meeting_service = meeting_service
     app.state.relation_service = relation_service
+    app.state.exchange_service = exchange_service
     install_error_handlers(app)
     cards.install_error_handlers(app)
     usage.install_error_handlers(app)
     accounts.install_error_handlers(app)
     meetings.install_error_handlers(app)
     relations.install_error_handlers(app)
+    exchanges.install_error_handlers(app)
     app.include_router(health_router)
     app.include_router(cards.router)
     app.include_router(accounts.router)
     app.include_router(meetings.router)
     app.include_router(relations.router)
+    app.include_router(exchanges.router)
+    app.include_router(exchanges.web_router)
     return app
 
 

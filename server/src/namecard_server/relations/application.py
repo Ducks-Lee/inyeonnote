@@ -268,6 +268,11 @@ class RelationService:
             self._hold(owner_id, {e.card_id for e in entries})
             return self._relations.add_logs(logs)
 
+    def record_exchange(self, owner_id: str, card_id: str) -> ContactLog:
+        """명함 교환이 끝났을 때 교환 모듈이 부른다. 오늘 날짜, 수단 "교환"으로 남긴다."""
+        entry = LogEntry(self._new_id(), card_id, self.today(), Channel.EXCHANGE, Source.EXCHANGE)
+        return self.add_logs(owner_id, [entry])[0]
+
     def delete_log(self, owner_id: str, log_id: str) -> None:
         """[취소]: 방금 남긴 연락 기록을 지운다."""
         if not _is_uuid(log_id) or not self._relations.delete_log(owner_id, log_id):

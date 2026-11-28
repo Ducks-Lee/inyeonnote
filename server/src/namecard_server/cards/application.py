@@ -204,6 +204,11 @@ class CardService:
                     return self._replayed(earlier, request)
         return card
 
+    def check_fields(self, fields: CardFields) -> CardFields:
+        """명함 칸을 정리하고 검증만 한다(저장하지 않음). 다른 모듈이 명함과 같은 규칙을 쓸 때 부른다.
+        문제가 있으면 CardValidationError(명함 오류 처리기가 422로 답한다)."""
+        return checked(fields)
+
     def hold_cards(self, owner_id: str, card_ids: tuple[str, ...]) -> set[str]:
         """다른 모듈이 명함을 가리키는 줄을 바꾸기 전에 부른다(그 모듈의 트랜잭션 안에서).
         잠금 순서를 합치기와 같은 "명함 먼저"로 맞춰 교착을 막고, 실제로 있는 내 명함 번호를 돌려준다."""
