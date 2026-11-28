@@ -2,11 +2,13 @@
 
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Request, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from namecard_server.accounts import current_account_id
 from namecard_server.cards.application import CardService
 from namecard_server.cards.domain import (
     Card,
@@ -21,7 +23,6 @@ from namecard_server.cards.domain import (
     NoteNotFound,
     NoteSource,
 )
-from namecard_server.shared.auth import current_user
 from namecard_server.shared.errors import ERROR_RESPONSES, error_response
 
 router = APIRouter(prefix="/cards", tags=["cards"], responses=ERROR_RESPONSES)
@@ -30,6 +31,11 @@ router = APIRouter(prefix="/cards", tags=["cards"], responses=ERROR_RESPONSES)
 def card_service(request: Request) -> CardService:
     # main.py가 조립해 둔 것을 쓴다
     return request.app.state.card_service
+
+
+def current_owner(account_id: UUID = Depends(current_account_id)) -> str:
+    """명함 주인 = 요청한 사용자 번호. 로그인 확인은 계정 모듈이 한다. 명함 모듈은 번호를 글자로 다룬다."""
+    return str(account_id)
 
 
 # 모르는 칸은 422로 거절한다. 예전 앱이 보낸 memo 칸처럼 조용히 버려져 저장된 줄 알게 되는 일을 막는다.
@@ -164,7 +170,7 @@ class CardOut(BaseModel):
 @router.post("", status_code=status.HTTP_201_CREATED)
 def register_card(
     body: CardIn,
-    user: str = Depends(current_user),
+    user: str = Depends(current_owner),
     service: CardService = Depends(card_service),
     idempotency_key: str | None = Header(default=None, max_length=200),
 ) -> CardOut:
@@ -172,12 +178,12 @@ def register_card(
 
 
 @router.get("")
-def list_cards(user: str = Depends(current_user), service: CardService = Depends(card_service)) -> list[CardOut]:
+def list_cards(user: str = Depends(current_owner), service: CardService = Depends(card_service)) -> list[CardOut]:
     return [CardOut.of(c) for c in service.list_mine(user)]
 
 
 @router.get("/{card_id}")
-def get_card(card_id: str, user: str = Depends(current_user), service: CardService = Depends(card_service)) -> CardOut:
+def get_card(card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)) -> CardOut:
     return CardOut.of(service.get(user, card_id))
 
 
@@ -185,7 +191,7 @@ def get_card(card_id: str, user: str = Depends(current_user), service: CardServi
 def update_card(
     card_id: str,
     body: CardPatch,
-    user: str = Depends(current_user),
+    user: str = Depends(current_owner),
     service: CardService = Depends(card_service),
 ) -> CardOut:
     changes = body.model_dump(exclude_unset=True, exclude={"version"})
@@ -193,7 +199,7 @@ def update_card(
 
 
 @router.delete("/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_card(card_id: str, user: str = Depends(current_user), service: CardService = Depends(card_service)) -> Response:
+def delete_card(card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)) -> Response:
     service.delete(user, card_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -202,7 +208,7 @@ def delete_card(card_id: str, user: str = Depends(current_user), service: CardSe
 def add_note(
     card_id: str,
     body: NoteIn,
-    user: str = Depends(current_user),
+    user: str = Depends(current_owner),
     service: CardService = Depends(card_service),
     idempotency_key: str | None = Header(default=None, max_length=200),
 ) -> NoteOut:
@@ -214,7 +220,7 @@ def update_note(
     card_id: str,
     note_id: str,
     body: NotePatch,
-    user: str = Depends(current_user),
+    user: str = Depends(current_owner),
     service: CardService = Depends(card_service),
 ) -> NoteOut:
     return NoteOut.of(service.update_note(user, card_id, note_id, body.text, expected_version=body.version))
@@ -222,7 +228,7 @@ def update_note(
 
 @router.delete("/{card_id}/notes/{note_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_note(
-    card_id: str, note_id: str, user: str = Depends(current_user), service: CardService = Depends(card_service)
+    card_id: str, note_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)
 ) -> Response:
     service.delete_note(user, card_id, note_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

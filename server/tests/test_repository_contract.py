@@ -40,6 +40,10 @@ from namecard_server.cards.infra.postgres import PostgresCardRepository, Postgre
 from namecard_server.shared.db import PostgresDatabase
 
 T0 = datetime(2026, 11, 28, 9, 0, tzinfo=UTC)
+# 명함 주인은 사용자 번호(uuid)다. PostgreSQL에서는 users 표에 있어야 한다(외래 키)
+U1 = "00000000-0000-4000-8000-000000000001"
+U2 = "00000000-0000-4000-8000-000000000002"
+U3 = "00000000-0000-4000-8000-000000000003"
 
 
 def _test_database_url() -> str | None:
@@ -95,10 +99,14 @@ def store(request: pytest.FixtureRequest) -> Store:
 def _empty_pg_store(db: PostgresDatabase) -> Store:
     with db.connection() as conn:
         conn.execute("TRUNCATE cards, card_notes, processed_requests")
+        for user_id in (U1, U2, U3):
+            conn.execute(
+                "INSERT INTO users (id, display_name) VALUES (%s, '시험') ON CONFLICT (id) DO NOTHING", (user_id,)
+            )
     return Store(PostgresCardRepository(db), PostgresProcessedRequests(db), db.transaction)
 
 
-def make_card(card_id: str, owner: str = "u1", at: datetime = T0, notes: tuple[Note, ...] = (), **fields: Any) -> Card:
+def make_card(card_id: str, owner: str = U1, at: datetime = T0, notes: tuple[Note, ...] = (), **fields: Any) -> Card:
     return Card(
         id=card_id,
         owner_id=owner,
@@ -109,7 +117,7 @@ def make_card(card_id: str, owner: str = "u1", at: datetime = T0, notes: tuple[N
     )
 
 
-def make_note(note_id: str, card_id: str = "c1", owner: str = "u1", at: datetime = T0, text: str = "메모",
+def make_note(note_id: str, card_id: str = "c1", owner: str = U1, at: datetime = T0, text: str = "메모",
               source: NoteSource = NoteSource.TYPED) -> Note:
     return Note(id=note_id, card_id=card_id, owner_id=owner, text=text, source=source, created_at=at, updated_at=at)
 
@@ -151,16 +159,16 @@ def test_get_missing_returns_none(store):
 def test_list_by_owner_is_per_user_newest_first(store):
     store.cards.add(make_card("old", at=T0))
     store.cards.add(make_card("new", at=T0 + timedelta(minutes=1)))
-    store.cards.add(make_card("other", owner="u2", at=T0 + timedelta(minutes=2)))
-    assert [c.id for c in store.cards.list_by_owner("u1")] == ["new", "old"]
-    assert [c.id for c in store.cards.list_by_owner("u2")] == ["other"]
-    assert store.cards.list_by_owner("u3") == []
+    store.cards.add(make_card("other", owner=U2, at=T0 + timedelta(minutes=2)))
+    assert [c.id for c in store.cards.list_by_owner(U1)] == ["new", "old"]
+    assert [c.id for c in store.cards.list_by_owner(U2)] == ["other"]
+    assert store.cards.list_by_owner(U3) == []
 
 
 def test_same_created_at_is_ordered_by_id(store):
     for card_id in ("b", "a", "c"):
         store.cards.add(make_card(card_id, at=T0))
-    assert [c.id for c in store.cards.list_by_owner("u1")] == ["a", "b", "c"]
+    assert [c.id for c in store.cards.list_by_owner(U1)] == ["a", "b", "c"]
 
 
 def test_update_only_when_version_matches(store):
@@ -193,7 +201,7 @@ def test_delete(store):
 def test_list_by_owner_includes_notes_in_order(store):
     store.cards.add(make_card("c1", notes=(make_note("b", at=T0), make_note("a", at=T0), make_note("z", at=T0 - timedelta(1)))))
     store.cards.add(make_card("c2", at=T0 + timedelta(minutes=1)))
-    cards = {c.id: c for c in store.cards.list_by_owner("u1")}
+    cards = {c.id: c for c in store.cards.list_by_owner(U1)}
     assert [n.id for n in cards["c1"].notes] == ["z", "a", "b"]  # 만든 순서, 같으면 id 순
     assert cards["c2"].notes == ()
 
@@ -205,7 +213,7 @@ def test_add_note_if_room(store):
     assert store.cards.add_note_if_room(make_note("n3"), max_notes=2) == NoteAddResult.FULL
     assert store.cards.add_note_if_room(make_note("n4", card_id="없음"), max_notes=2) == NoteAddResult.CARD_MISSING
     # 다른 사용자의 명함에는 붙지 않는다
-    assert store.cards.add_note_if_room(make_note("n5", owner="u2"), max_notes=9) == NoteAddResult.CARD_MISSING
+    assert store.cards.add_note_if_room(make_note("n5", owner=U2), max_notes=9) == NoteAddResult.CARD_MISSING
     assert [n.id for n in store.cards.get("c1").notes] == ["n1", "n2"]
 
 
@@ -259,25 +267,25 @@ def test_save_if_absent_returns_earlier_record(store):
         CardRegistration(CardFields(name="홍길동", phones=("010-1234-5678",)), (NoteDraft("펜", NoteSource.HANDWRITING),)),
         make_card("c1", notes=(make_note("n1", source=NoteSource.HANDWRITING, text="펜"),)),
     )
-    assert store.processed.find("u1", "k1") is None
-    assert store.processed.save_if_absent("u1", "k1", first) is None
-    assert store.processed.find("u1", "k1") == first
+    assert store.processed.find(U1, "k1") is None
+    assert store.processed.save_if_absent(U1, "k1", first) is None
+    assert store.processed.find(U1, "k1") == first
     second = ProcessedRequest(registration("다른 사람"), make_card("c2"))
-    assert store.processed.save_if_absent("u1", "k1", second) == first
+    assert store.processed.save_if_absent(U1, "k1", second) == first
 
 
 def test_processed_note_addition_round_trip(store):
     record = ProcessedRequest(NoteAddition("c1", NoteDraft("메모")), make_note("n1"))
-    assert store.processed.save_if_absent("u1", "n-key", record) is None
-    assert store.processed.find("u1", "n-key") == record
+    assert store.processed.save_if_absent(U1, "n-key", record) is None
+    assert store.processed.find(U1, "n-key") == record
 
 
 def test_processed_requests_are_per_user(store):
     a = ProcessedRequest(registration("a"), make_card("c1"))
-    b = ProcessedRequest(registration("b"), make_card("c2", owner="u2"))
-    assert store.processed.save_if_absent("u1", "k1", a) is None
-    assert store.processed.save_if_absent("u2", "k1", b) is None
-    assert store.processed.save_if_absent("u2", "k1", a) == b
+    b = ProcessedRequest(registration("b"), make_card("c2", owner=U2))
+    assert store.processed.save_if_absent(U1, "k1", a) is None
+    assert store.processed.save_if_absent(U2, "k1", b) is None
+    assert store.processed.save_if_absent(U2, "k1", a) == b
 
 
 # --- 응용 흐름과 함께 ---
@@ -285,18 +293,18 @@ def test_processed_requests_are_per_user(store):
 
 def test_replay_returns_first_result_after_edit(store):
     service = store.service()
-    first = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
-    service.update("u1", first.id, {"title": "팀장"}, expected_version=1)
-    assert service.register("u1", CardFields(name="홍길동"), idempotency_key="k1") == first
-    assert len(service.list_mine("u1")) == 1
+    first = service.register(U1, CardFields(name="홍길동"), idempotency_key="k1")
+    service.update(U1, first.id, {"title": "팀장"}, expected_version=1)
+    assert service.register(U1, CardFields(name="홍길동"), idempotency_key="k1") == first
+    assert len(service.list_mine(U1)) == 1
 
 
 def test_conflicting_replay_leaves_no_extra_card(store):
     service = store.service()
-    service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
+    service.register(U1, CardFields(name="홍길동"), idempotency_key="k1")
     with pytest.raises(IdempotencyConflict):
-        service.register("u1", CardFields(name="다른 사람"), idempotency_key="k1")
-    assert [c.fields.name for c in service.list_mine("u1")] == ["홍길동"]
+        service.register(U1, CardFields(name="다른 사람"), idempotency_key="k1")
+    assert [c.fields.name for c in service.list_mine(U1)] == ["홍길동"]
 
 
 def test_concurrent_same_key_creates_one_card(store):
@@ -306,28 +314,28 @@ def test_concurrent_same_key_creates_one_card(store):
 
     def send(_: int) -> str:
         barrier.wait()
-        return service.register("u1", CardFields(name="홍길동"), idempotency_key="same").id
+        return service.register(U1, CardFields(name="홍길동"), idempotency_key="same").id
 
     with ThreadPoolExecutor(workers) as pool:
         ids = set(pool.map(send, range(workers)))
     assert len(ids) == 1
-    assert [c.id for c in service.list_mine("u1")] == list(ids)
+    assert [c.id for c in service.list_mine(U1)] == list(ids)
 
 
 def test_concurrent_same_key_note_add_creates_one_note(store):
     service = store.service()
-    card = service.register("u1", CardFields(name="홍길동"))
+    card = service.register(U1, CardFields(name="홍길동"))
     workers = 8
     barrier = threading.Barrier(workers)
 
     def send(_: int) -> str:
         barrier.wait()
-        return service.add_note("u1", card.id, NoteDraft("메모"), idempotency_key="same-note").id
+        return service.add_note(U1, card.id, NoteDraft("메모"), idempotency_key="same-note").id
 
     with ThreadPoolExecutor(workers) as pool:
         ids = set(pool.map(send, range(workers)))
     assert len(ids) == 1
-    assert [n.id for n in service.get("u1", card.id).notes] == list(ids)
+    assert [n.id for n in service.get(U1, card.id).notes] == list(ids)
 
 
 def test_concurrent_updates_with_same_version_only_one_wins(store):
@@ -354,7 +362,7 @@ def test_server_with_postgres_keeps_cards_across_restart(pg_database):
     """서버 시작·종료 절차(연결 풀 열기·닫기)를 거쳐 실제 요청으로 저장하고, 새 서버에서 다시 읽는다."""
     _empty_pg_store(pg_database)
     settings = Settings(environment="dev", database_url=_test_database_url())
-    headers = {"X-Dev-User": "u1"}
+    headers = {"X-Dev-User": U1}
     with TestClient(create_app(settings)) as client:
         created = client.post("/cards", json={"name": "홍길동", "phones": ["010-1234-5678"]}, headers=headers)
         assert created.status_code == 201
@@ -363,7 +371,39 @@ def test_server_with_postgres_keeps_cards_across_restart(pg_database):
         got = client.get(f"/cards/{card_id}", headers=headers)
         assert got.status_code == 200
         assert got.json()["phones"] == ["010-1234-5678"]
-        assert client.get(f"/cards/{card_id}", headers={"X-Dev-User": "u2"}).status_code == 404
+        assert client.get(f"/cards/{card_id}", headers={"X-Dev-User": U2}).status_code == 404
+
+
+def test_dev_user_header_creates_no_user_outside_dev(pg_database):
+    """개발 환경이 아니면 X-Dev-User를 보내도 401이고, users 표에 시험 사용자가 생기지 않는다."""
+    _empty_pg_store(pg_database)
+    with pg_database.connection() as conn:
+        before = conn.execute("SELECT count(*) AS n FROM users").fetchone()["n"]
+    settings = Settings(environment="production", database_url=_test_database_url())
+    with TestClient(create_app(settings)) as client:
+        response = client.post("/cards", json={"name": "홍길동"}, headers={"X-Dev-User": "intruder"})
+        assert response.status_code == 401
+    with pg_database.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM users").fetchone()["n"] == before
+
+
+def test_deleting_user_deletes_their_cards_and_notes(pg_database):
+    """사용자를 지우면 명함과 메모가 함께 지워진다(모듈 사이 연쇄 삭제)."""
+    store = _empty_pg_store(pg_database)
+    store.cards.add(make_card("c1", owner=U1, notes=(make_note("n1", owner=U1),)))
+    store.cards.add(make_card("c2", owner=U2))
+    assert len(store.cards.get("c1").notes) == 1
+    with pg_database.connection() as conn:
+        conn.execute("DELETE FROM users WHERE id = %s", (U1,))
+        assert conn.execute("SELECT count(*) AS n FROM card_notes").fetchone()["n"] == 0
+    assert [c.id for c in store.cards.list_by_owner(U2)] == ["c2"]
+    assert store.cards.get("c1") is None
+
+
+def test_card_owner_must_be_existing_user(pg_database):
+    store = _empty_pg_store(pg_database)
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
+        store.cards.add(make_card("c1", owner="00000000-0000-4000-8000-0000000000ff"))
 
 
 def test_failure_after_card_save_rolls_back_card(pg_database):
@@ -376,5 +416,5 @@ def test_failure_after_card_save_rolls_back_card(pg_database):
 
     service = CardService(store.cards, BrokenProcessed(), transaction=store.transaction)
     with pytest.raises(RuntimeError):
-        service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
-    assert store.cards.list_by_owner("u1") == []
+        service.register(U1, CardFields(name="홍길동"), idempotency_key="k1")
+    assert store.cards.list_by_owner(U1) == []

@@ -75,7 +75,10 @@ def test_protected_routes_need_login_outside_dev(environment):
     routes = [("get", "/cards"), ("post", "/cards"), ("get", "/cards/x"), ("delete", "/cards/x"),
               ("post", "/cards/x/notes"), ("delete", "/cards/x/notes/y")]
     for method, path in routes:
-        response = client.request(method.upper(), path, json={"name": "a", "text": "a"} if method == "post" else None)
+        response = client.request(
+            method.upper(), path, json={"name": "a", "text": "a"} if method == "post" else None,
+            headers={"X-Dev-User": "someone"},  # 개발 환경이 아니면 이 헤더는 무시된다
+        )
         assert response.status_code == 401, (environment, method, path)
         assert response.json()["error"]["code"] == "unauthorized"
 

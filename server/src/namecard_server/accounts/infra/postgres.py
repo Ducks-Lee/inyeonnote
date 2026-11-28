@@ -89,6 +89,13 @@ class PostgresAccountRepository:
                 (at, email, provider, subject, at),
             )
 
+    def ensure_user(self, user: User) -> None:
+        with self._db.connection() as conn:
+            conn.execute(
+                "INSERT INTO users (id, display_name, created_at) VALUES (%s, %s, %s) ON CONFLICT (id) DO NOTHING",
+                (user.id, user.display_name, user.created_at),
+            )
+
     def get_user(self, user_id: UUID) -> User | None:
         with self._db.connection() as conn:
             row = conn.execute("SELECT * FROM users WHERE id = %s", (user_id,)).fetchone()

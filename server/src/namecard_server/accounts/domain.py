@@ -10,7 +10,7 @@ import secrets
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
-from uuid import UUID
+from uuid import UUID, uuid5
 
 GOOGLE = "google"
 PROVIDERS = frozenset({GOOGLE})  # 로그인 수단 표의 provider 허용 목록과 같다
@@ -110,6 +110,16 @@ def clean_identity(identity: VerifiedIdentity) -> VerifiedIdentity:
     )
 
 
+# 개발용 시험 사용자 번호를 이름에서 정해진 값으로 만든다(같은 이름이면 서버를 다시 켜도 같은 사용자).
+# 실제 사용자 번호는 무작위(uuid4)라 이 이름 공간(uuid5)과 겹치지 않는다.
+DEV_USER_NAMESPACE = UUID("6f0f8e7c-2d1b-4c55-9a43-5e3b0c1d2a71")
+DEV_USER_NAME_MAX = 100
+
+
+def dev_user_id(name: str) -> UUID:
+    return uuid5(DEV_USER_NAMESPACE, name)
+
+
 class IdTokenVerifier(Protocol):
     def verify(self, id_token: str) -> VerifiedIdentity:
         """올바르면 신원을, 아니면 InvalidCredential을 던진다."""
@@ -129,6 +139,10 @@ class AccountRepository(Protocol):
         ...
 
     def get_user(self, user_id: UUID) -> User | None: ...
+
+    def ensure_user(self, user: User) -> None:
+        """같은 번호의 사용자가 없으면 저장한다. 있으면 아무것도 하지 않는다(개발용 시험 사용자 전용)."""
+        ...
 
     def identities_of(self, user_id: UUID) -> list[LoginIdentity]: ...
 

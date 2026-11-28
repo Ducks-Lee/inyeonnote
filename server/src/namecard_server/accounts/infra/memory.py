@@ -34,6 +34,10 @@ class InMemoryAccountRepository:
             if identity is not None and identity.last_login_at <= at:  # 늦게 끝난 옛 요청이 덮어쓰지 않게
                 self._identities[(provider, subject)] = replace(identity, last_login_at=at, email=email)
 
+    def ensure_user(self, user: User) -> None:
+        with self._lock:
+            self._users.setdefault(user.id, user)
+
     def get_user(self, user_id: UUID) -> User | None:
         with self._lock:
             return self._users.get(user_id)

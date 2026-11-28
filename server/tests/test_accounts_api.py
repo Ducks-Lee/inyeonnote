@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from uuid import UUID
 
 from namecard_server.accounts import AccountService, current_account_id, install_error_handlers, router
-from namecard_server.accounts.domain import GOOGLE, InvalidCredential, VerifiedIdentity
+from namecard_server.accounts.domain import GOOGLE, InvalidCredential, Unauthenticated, VerifiedIdentity
 from namecard_server.accounts.infra.memory import InMemoryAccountRepository, InMemorySessionRepository
 from namecard_server.shared.errors import install_error_handlers as install_common_error_handlers
 
@@ -128,3 +128,74 @@ def test_tokens_are_not_logged_or_echoed(client: TestClient, caplog: pytest.LogC
     assert token not in caplog.text
     assert "forged-secret-id-token" not in caplog.text
     assert token not in bad.text
+
+
+# --- 개발용 시험 사용자(X-Dev-User) ---
+
+
+def _dev_app(dev_login: bool) -> tuple[FastAPI, InMemoryAccountRepository]:
+    accounts = InMemoryAccountRepository()
+    app = _app()
+    app.state.account_service = AccountService(
+        FakeVerifier(), accounts, InMemorySessionRepository(), session_ttl=timedelta(days=30), dev_login=dev_login
+    )
+    return app, accounts
+
+
+def test_dev_user_header_creates_test_user_in_dev():
+    app, accounts = _dev_app(dev_login=True)
+    client = TestClient(app)
+    first = client.get("/protected", headers={"X-Dev-User": "alice"}).json()["user_id"]
+    again = client.get("/protected", headers={"X-Dev-User": "alice"}).json()["user_id"]
+    other = client.get("/protected", headers={"X-Dev-User": "bob"}).json()["user_id"]
+    default = client.get("/protected").json()["user_id"]  # 헤더가 없으면 dev-user
+    assert first == again != other != default
+    assert accounts.get_user(UUID(first)).display_name == "alice"
+
+
+def test_bearer_token_wins_over_dev_user_header():
+    client = TestClient(_dev_app(dev_login=True)[0])
+    body = _login(client)
+    got = client.get("/protected", headers={**_auth(body["access_token"]), "X-Dev-User": "alice"})
+    assert got.json()["user_id"] == body["user"]["id"]
+    # 틀린 토큰이면 시험 사용자로 넘어가지 않고 401
+    bad = client.get("/protected", headers={**_auth("ncs_wrong"), "X-Dev-User": "alice"})
+    assert bad.status_code == 401
+
+
+def test_dev_user_header_is_ignored_outside_dev():
+    app, accounts = _dev_app(dev_login=False)
+    client = TestClient(app)
+    response = client.get("/protected", headers={"X-Dev-User": "alice"})
+    assert response.status_code == 401
+    assert accounts._users == {}  # 시험 사용자가 만들어지지 않았다
+    with pytest.raises(Unauthenticated):
+        app.state.account_service.dev_user("alice")
+
+
+def test_empty_bearer_header_is_401_even_in_dev():
+    client = TestClient(_dev_app(dev_login=True)[0])
+    for value in ("Bearer", "Bearer ", "Basic abc"):
+        assert client.get("/protected", headers={"Authorization": value}).status_code == 401, value
+
+
+def test_long_dev_user_header_does_not_break_token_login():
+    long_name = "a" * 101
+    for dev in (True, False):
+        client = TestClient(_dev_app(dev_login=dev)[0])
+        token = _login(client)["access_token"]
+        assert client.get("/protected", headers={**_auth(token), "X-Dev-User": long_name}).status_code == 200
+    # 시험 사용자 경로에서는 여전히 길이를 검사한다
+    dev_client = TestClient(_dev_app(dev_login=True)[0])
+    assert dev_client.get("/protected", headers={"X-Dev-User": long_name}).status_code == 422
+
+
+def test_dev_user_with_deletion_requested_is_rejected():
+    from dataclasses import replace as dc_replace
+    from datetime import UTC, datetime
+
+    app, accounts = _dev_app(dev_login=True)
+    client = TestClient(app)
+    user_id = UUID(client.get("/protected", headers={"X-Dev-User": "alice"}).json()["user_id"])
+    accounts._users[user_id] = dc_replace(accounts._users[user_id], deletion_requested_at=datetime.now(UTC))
+    assert client.get("/protected", headers={"X-Dev-User": "alice"}).status_code == 401

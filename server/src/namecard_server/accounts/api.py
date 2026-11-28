@@ -6,13 +6,15 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Request, Response, status
+from fastapi import APIRouter, Depends, FastAPI, Header, Request, Response, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from namecard_server.accounts.application import AccountService
 from namecard_server.accounts.domain import (
+    DEV_USER_NAME_MAX,
     AccountDeletionPending,
     InvalidCredential,
     LoginUnavailable,
@@ -36,12 +38,30 @@ def _token(credentials: HTTPAuthorizationCredentials | None) -> str:
     return credentials.credentials
 
 
+DEV_DEFAULT_USER = "dev-user"
+
+
 def current_account_id(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    # 길이는 시험 사용자 경로 안에서만 검사한다. 여기서 검사하면 운영에서도 무시할 헤더가 422를 일으킨다
+    x_dev_user: str | None = Header(default=None),
     service: AccountService = Depends(account_service),
 ) -> UUID:
-    """보호된 주소에서 요청한 사용자 번호를 얻는다. 토큰이 없거나 틀리면 401."""
-    return service.authenticate(_token(credentials))
+    """보호된 주소에서 요청한 사용자 번호를 얻는다. 토큰이 없거나 틀리면 401.
+
+    Authorization 헤더가 있으면 언제나 토큰으로만 판단한다(값이 비었거나 형식이 틀려도 401).
+    Authorization 헤더가 아예 없을 때, 개발 환경에서만 시험 사용자를 쓴다(X-Dev-User 헤더의 이름, 없으면 dev-user).
+    개발 환경이 아니면 X-Dev-User는 무시한다. 앱에 구글 로그인을 붙이기 전까지의 임시 경로다.
+    """
+    if "authorization" in request.headers or not service.dev_login_enabled:
+        return service.authenticate(_token(credentials))
+    name = x_dev_user or DEV_DEFAULT_USER
+    if len(name) > DEV_USER_NAME_MAX:
+        raise RequestValidationError(
+            [{"type": "string_too_long", "loc": ("header", "x-dev-user"), "msg": "too long", "input": None}]
+        )
+    return service.dev_user(name)
 
 
 class GoogleLoginIn(BaseModel):

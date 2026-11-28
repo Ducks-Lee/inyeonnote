@@ -27,7 +27,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     else:
         storage = "메모리(서버를 끄면 내용이 사라짐)"
     card_service = cards.create_card_service(db)
-    account_service = accounts.create_account_service(db)
+    # 개발 환경에서만 X-Dev-User 시험 사용자를 받는다. 그 밖의 환경은 로그인 토큰만 받는다
+    account_service = accounts.create_account_service(db, dev_login=settings.environment == "dev")
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

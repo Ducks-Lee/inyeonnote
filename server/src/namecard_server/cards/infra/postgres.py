@@ -33,7 +33,7 @@ def _card_from_row(row: dict[str, Any], notes: tuple[Note, ...] = ()) -> Card:
     fields = CardFields(**{name: row[name] for name in _FIELD_NAMES if name != "phones"}, phones=tuple(row["phones"]))
     return Card(
         id=row["id"],
-        owner_id=row["owner_id"],
+        owner_id=str(row["owner_id"]),  # 표는 uuid, 명함 모듈은 사용자 번호를 글자로 다룬다
         fields=fields,
         created_at=row["created_at"],
         updated_at=row["updated_at"],
@@ -43,7 +43,7 @@ def _card_from_row(row: dict[str, Any], notes: tuple[Note, ...] = ()) -> Card:
 
 
 def _note_from_row(row: dict[str, Any]) -> Note:
-    return Note(**{**row, "source": NoteSource(row["source"])})
+    return Note(**{**row, "owner_id": str(row["owner_id"]), "source": NoteSource(row["source"])})
 
 
 def _card_params(card: Card) -> dict[str, Any]:

@@ -24,21 +24,27 @@ __all__ = [
 ]
 
 
-def create_account_service(db: PostgresDatabase | None, settings: AccountSettings | None = None) -> AccountService:
+def create_account_service(
+    db: PostgresDatabase | None, settings: AccountSettings | None = None, *, dev_login: bool = False
+) -> AccountService:
     """계정 서비스를 조립한다. db가 있으면 PostgreSQL 저장소, 없으면 메모리 저장소.
 
     구글 client ID 설정이 없으면 검증기 없이 만든다(구글 로그인 주소는 503).
+    dev_login은 개발 환경에서만 True로 준다. 그때만 X-Dev-User 시험 사용자를 받는다.
     """
     settings = settings or AccountSettings()
     client_ids = settings.client_id_list()
     verifier = GoogleIdTokenVerifier(client_ids) if client_ids else None
     ttl = timedelta(days=settings.session_ttl_days)
     if db is None:
-        return AccountService(verifier, InMemoryAccountRepository(), InMemorySessionRepository(), session_ttl=ttl)
+        return AccountService(
+            verifier, InMemoryAccountRepository(), InMemorySessionRepository(), session_ttl=ttl, dev_login=dev_login
+        )
     return AccountService(
         verifier,
         PostgresAccountRepository(db),
         PostgresSessionRepository(db),
         session_ttl=ttl,
         transaction=db.transaction,
+        dev_login=dev_login,
     )

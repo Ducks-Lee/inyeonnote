@@ -17,6 +17,7 @@ from namecard_server.accounts.domain import (
     Unauthenticated,
     User,
     clean_identity,
+    dev_user_id,
     hash_token,
     looks_like_token,
     new_token,
@@ -53,6 +54,7 @@ class AccountService:
         transaction: Callable[[], AbstractContextManager[object]] = nullcontext,
         clock: Callable[[], datetime] = _now,
         token_factory: Callable[[], str] = new_token,
+        dev_login: bool = False,
     ):
         # verifier가 None이면 구글 로그인 설정이 없는 것이다. 로그인은 막고 이미 받은 토큰 확인은 계속한다.
         self._verifier = verifier
@@ -62,6 +64,8 @@ class AccountService:
         self._transaction = transaction
         self._clock = clock
         self._new_token = token_factory
+        # 개발 환경에서만 켠다(main.py가 설정의 environment == "dev"일 때만 True로 조립한다)
+        self.dev_login_enabled = dev_login
 
     def login_with_google(self, id_token: str) -> LoginResult:
         if self._verifier is None:
@@ -100,6 +104,21 @@ class AccountService:
         if session is None or not session.is_active(self._clock()):
             raise Unauthenticated()
         user = self._accounts.get_user(session.user_id)
+        if user is None or user.deletion_requested_at is not None:
+            raise Unauthenticated()
+        return user.id
+
+    def dev_user(self, name: str) -> UUID:
+        """개발용 시험 사용자. 구글 로그인 없이 앱을 시험하기 위한 것으로, 개발 환경에서만 동작한다.
+
+        이름마다 정해진 번호의 사용자를 (없으면) 만들어 그 번호를 돌려준다. 개발 환경이 아니면 Unauthenticated.
+        """
+        if not self.dev_login_enabled:
+            raise Unauthenticated()
+        user_id = dev_user_id(name)
+        self._accounts.ensure_user(User(id=user_id, display_name=name, created_at=self._clock()))
+        user = self._accounts.get_user(user_id)
+        # 토큰 확인과 같은 규칙: 삭제를 요청한(또는 그사이 지워진) 사용자는 통과시키지 않는다
         if user is None or user.deletion_requested_at is not None:
             raise Unauthenticated()
         return user.id
