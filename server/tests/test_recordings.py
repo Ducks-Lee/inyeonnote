@@ -734,3 +734,12 @@ def test_claude_max_cost():
     summarizer = ClaudeSummarizer("키", client=object())  # type: ignore[arg-type]
     # 6만 자: 입력 (90,000 + 1,500)토큰 x 0.10 + 출력 4,000토큰 x 0.50 = 11,150마이크로달러(약 1.1센트)
     assert summarizer.max_cost_micro_usd(60_000) == 11_150
+
+
+def test_whisper_drops_made_up_words_on_near_silence():
+    from namecard_server.recordings.infra.whisper import is_real_speech
+
+    assert is_real_speech(0.1, -0.3)  # 보통 말
+    assert is_real_speech(0.8, -0.5)  # 조용해도 확신이 높으면 남김
+    assert is_real_speech(0.3, -1.5)  # 알아듣기 어려워도 말일 가능성이 높으면 남김
+    assert not is_real_speech(0.9, -1.4)  # 거의 무음에서 지어낸 말

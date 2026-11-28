@@ -82,5 +82,15 @@ class WhisperSpeechToText:
         segments, info = model.transcribe(
             _decode(audio), language=self._language, vad_filter=True, beam_size=5, condition_on_previous_text=False
         )
-        lines = [s.text.strip() for s in segments if s.text.strip()]
+        lines = [s.text.strip() for s in segments if s.text.strip() and is_real_speech(s.no_speech_prob, s.avg_logprob)]
         return Transcript(text="\n".join(lines), duration_seconds=float(info.duration))
+
+
+# Whisper가 "말이 없다"고 볼 확률이 높고 받아 적은 글의 확신도도 낮으면 버린다(Whisper 기본 기준값).
+# 폰이 소리를 거의 못 들은 녹음에서 "아멘" 같은 없는 말을 지어내는 일을 막는다
+NO_SPEECH_THRESHOLD = 0.6
+LOGPROB_THRESHOLD = -1.0
+
+
+def is_real_speech(no_speech_prob: float, avg_logprob: float) -> bool:
+    return not (no_speech_prob > NO_SPEECH_THRESHOLD and avg_logprob < LOGPROB_THRESHOLD)
