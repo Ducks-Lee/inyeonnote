@@ -258,9 +258,9 @@ li{{margin:.25rem 0}} #result{{margin-top:1rem;font-weight:600}} .err{{color:#b0
 </ul>
 <h2>언제 지워지나요</h2>
 <ul>
-<li>요청하면 바로 모든 기기에서 로그아웃되고, 30일 뒤에 완전히 지웁니다.</li>
-<li>30일 안에 앱에서 같은 구글 계정으로 로그인하고 되살리기를 고르면 그대로 돌아옵니다.</li>
-<li>같은 달에 다시 가입해 무료 한도를 다시 받는 것을 막으려고, 구글 계정을 알아볼 수 없게 바꾼 값과 그달 인식 횟수만 1년 동안 남깁니다.</li>
+<li>요청하면 바로 모든 기기에서 로그아웃되고, {grace} 뒤에 완전히 지웁니다.</li>
+<li>{grace} 안에 앱에서 같은 구글 계정으로 로그인하고 되살리기를 고르면 그대로 돌아옵니다.</li>
+<li>같은 달에 다시 가입해 무료 한도를 다시 받는 것을 막으려고, 사용자 번호, 가입일과 삭제일, 구글 계정을 알아볼 수 없게 바꾼 값, 그달 인식 횟수만 {retention} 동안 남깁니다.</li>
 <li>폰 캘린더에 쓴 일정, 폰 연락처에 저장한 명함, 내보낸 파일은 서버 밖에 있어 지워지지 않습니다.</li>
 </ul>
 <h2>앱에서 지우기</h2>
@@ -277,17 +277,30 @@ def _web_client_id(request: Request) -> str:
     return getattr(request.app.state, "account_web_client_id", "") or ""
 
 
+def _period(days: int) -> str:
+    """안내 문구용 기간. 365일 단위는 "1년"처럼 쓴다."""
+    return f"{days // 365}년" if days % 365 == 0 else f"{days}일"
+
+
+def _deletion_days(request: Request) -> tuple[int, int]:
+    """(삭제 유예 일수, 삭제 계정 기록 보관 일수). 설정을 바꾸면 안내 문구도 따라간다."""
+    return getattr(request.app.state, "account_deletion_days", (30, 365))
+
+
 @web_router.get("/account/delete", response_class=HTMLResponse, include_in_schema=False)
 def deletion_page(request: Request) -> HTMLResponse:
     client_id = _web_client_id(request)
+    grace_days, retention_days = _deletion_days(request)
+    periods = {"grace": _period(grace_days), "retention": _period(retention_days)}
     if not client_id:
-        return HTMLResponse(_PAGE.format(action=_NO_BUTTON, script=""), headers=_HEADERS)
+        return HTMLResponse(_PAGE.format(action=_NO_BUTTON, script="", **periods), headers=_HEADERS)
     action = (
         "<p>삭제할 계정의 구글 계정으로 로그인하면 한 번 더 물은 뒤 삭제를 요청합니다.</p>"
-        f'<div id="signin" data-client-id="{html.escape(client_id, quote=True)}"></div>'
+        f'<div id="signin" data-client-id="{html.escape(client_id, quote=True)}" '
+        f'data-grace="{html.escape(periods["grace"], quote=True)}"></div>'
     )
     script = f'<script src="{_GSI}/gsi/client" async></script><script src="/account/delete.js" defer></script>'
-    return HTMLResponse(_PAGE.format(action=action, script=script), headers=_HEADERS)
+    return HTMLResponse(_PAGE.format(action=action, script=script, **periods), headers=_HEADERS)
 
 
 # 버튼을 그리기 전에 일회용 번호를 받아 구글 로그인 요청에 싣는다(앱 로그인과 같은 재사용 방지)
@@ -295,18 +308,31 @@ _SCRIPT = """(function () {
   var box = document.getElementById('signin');
   var out = document.getElementById('result');
   function show(text, bad) { out.textContent = text; out.className = bad ? 'err' : ''; }
+  var waited = 0, refresh = null;
   function start() {
-    if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(start, 200); return; }
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      // 광고 차단이나 네트워크 정책으로 구글 로그인 스크립트가 막히면 10초 뒤 안내한다
+      waited += 200;
+      if (waited >= 10000) { show('구글 로그인을 불러오지 못했습니다. 다른 브라우저로 열거나 앱에서 지워 주세요.', true); return; }
+      setTimeout(start, 200);
+      return;
+    }
     fetch('/auth/nonce', { method: 'POST' }).then(function (r) {
       if (!r.ok) throw new Error('nonce');
       return r.json();
     }).then(function (n) {
       google.accounts.id.initialize({ client_id: box.dataset.clientId, nonce: n.nonce, callback: send });
+      box.textContent = '';
       google.accounts.id.renderButton(box, { text: 'continue_with', locale: 'ko' });
+      // 일회용 번호가 만료되기 30초 전에 새 번호로 버튼을 다시 그린다(페이지를 오래 열어 둔 경우)
+      clearTimeout(refresh);
+      var left = new Date(n.expires_at).getTime() - Date.now() - 30000;
+      refresh = setTimeout(start, Math.max(left, 5000));
     }).catch(function () { show('지금은 본인 확인을 시작할 수 없습니다. 잠시 뒤 다시 열어 주세요.', true); });
   }
   function send(resp) {
-    if (!window.confirm('이 구글 계정의 명함 앱 계정을 삭제할까요? 30일 뒤에 완전히 지워집니다.')) {
+    clearTimeout(refresh);
+    if (!window.confirm('이 구글 계정의 명함 앱 계정을 삭제할까요? ' + box.dataset.grace + ' 뒤에 완전히 지워집니다.')) {
       show('삭제하지 않았습니다. 다시 하려면 페이지를 새로 여세요.');
       return;
     }

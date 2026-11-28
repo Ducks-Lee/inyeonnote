@@ -9,8 +9,9 @@
 import logging
 import re
 
-_SECRET_PATHS = re.compile(r"(/c/)[^/?#\s\"]+")
-_MASK = r"\1***"
+# 바로 앞이 "/c/"인 칸을 모두 가린다. 서버를 /c 아래에 띄워 주소가 /c/c/{값}이 되어도 값이 가려진다
+_SECRET_PATHS = re.compile(r"(?<=/c/)[^/?#\s\"]+")
+_MASK = "***"
 
 
 def mask_path(path: str) -> str:

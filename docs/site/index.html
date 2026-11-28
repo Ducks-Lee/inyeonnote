@@ -67,7 +67,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </head>
 <body>
 <button id="menu" type="button">목차 열기</button>
-<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-status" data-doc="doc-status">구현 현황</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li><li><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></li><li><a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 초안 (내부 정리)</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-feasibility" data-doc="doc-research-feasibility">넣을지 정하기 전에 가능한지 조사한 결과</a></li><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
+<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-status" data-doc="doc-status">구현 현황</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li><li><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></li><li><a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 초안 (내부 정리)</a></li><li><a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">개인정보 처리방침 (공개용 초안)</a></li><li><a href="#doc-load-test" data-doc="doc-load-test">부하 시험 결과</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-feasibility" data-doc="doc-research-feasibility">넣을지 정하기 전에 가능한지 조사한 결과</a></li><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
 <main><article id="doc-README" class="doc" hidden><p class="path">docs/README.md</p><h1 id="doc-README--어디를-보나-코드와-문서-안내">어디를 보나 (코드와 문서 안내)</h1>
 <p>기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a>을 본다.</p>
 <p>경로 줄임말:
@@ -340,7 +340,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>개인정보처리방침</td>
-<td>① 사실 정리: <a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">내부 초안</a><br>② 사용자에게 보일 문안: <a href="privacy-policy-public-draft.md">공개용 초안</a><br>둘 다 법적 검토 전</td>
+<td>① 사실 정리: <a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">내부 초안</a><br>② 사용자에게 보일 문안: <a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">공개용 초안</a><br>둘 다 법적 검토 전</td>
 </tr>
 <tr>
 <td>테스트</td>
@@ -511,6 +511,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>기획서 항목별로 무엇을 만들었고 무엇이 남았나</td>
 </tr>
 <tr>
+<td><a href="#doc-load-test" data-doc="doc-load-test">부하 시험 결과</a></td>
+<td>로컬 부하 시험 방법(<code>server/scripts/load_test.py</code>)과 결과</td>
+</tr>
+<tr>
 <td><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></td>
 <td>구성 요소, 코드 구조, 보안</td>
 </tr>
@@ -547,7 +551,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>수집 항목, 외부 전송, 보관 기간, 삭제 방법 (법적 검토 전)</td>
 </tr>
 <tr>
-<td><a href="privacy-policy-public-draft.md">개인정보처리방침 공개용 초안</a></td>
+<td><a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">개인정보처리방침 공개용 초안</a></td>
 <td>사용자에게 보일 문안 (법적 검토 전)</td>
 </tr>
 <tr>
@@ -1535,7 +1539,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>개인정보처리방침</td>
 <td>일부</td>
-<td>① 사실 정리(<a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">내부 초안</a>)와 사용자에게 보일 문안(<a href="privacy-policy-public-draft.md">공개용 초안</a>)을 2026-11-29 코드 기준으로 씀<br>② 법적 검토, 운영자·연락처, 음성 인식 업체, 외부 AI 서비스의 보관 조건이 비어 있음</td>
+<td>① 사실 정리(<a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">내부 초안</a>)와 사용자에게 보일 문안(<a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">공개용 초안</a>)을 2026-11-29 코드 기준으로 씀<br>② 법적 검토, 운영자·연락처, 음성 인식 업체, 외부 AI 서비스의 보관 조건이 비어 있음</td>
 </tr>
 <tr>
 <td>계정 삭제 기능</td>
@@ -1581,8 +1585,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>⑤ 부하 시험</td>
-<td>시작 안 함</td>
-<td>합격 수치도 미정</td>
+<td>일부</td>
+<td>① 로컬 PC에서 동시 10명까지 실패 없이 초당 300–400건(<a href="#doc-load-test" data-doc="doc-load-test">결과</a>)<br>② 동시 50명에서 느려지는 원인은 이 PC의 로컬 네트워크로 보이나 확정 못 함<br>③ 배포 환경에서 다시 재야 하고 합격 수치도 미정</td>
 </tr>
 </tbody>
 </table>
@@ -1618,7 +1622,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>④ 계정 삭제</td>
 <td>완료</td>
-<td>① 사용자 칸이 있는 모든 표를 자동으로 찾아 지운 뒤 0줄인지 확인하는 시험이 있음(표가 새로 생겨도 저절로 검사)<br>② 다른 사람이 받은 사진 복사본까지 지워지는지 시험함<br>③ 웹 삭제 요청도 앱과 같은 규칙</td>
+<td>① 사용자 칸 이름이 <code>owner_id</code>나 <code>user_id</code>인 표를 모두 자동으로 찾아, 지운 뒤 0줄인지 확인하는 시험이 있음(이 이름을 쓰는 새 표는 저절로 검사됨. 교환 요청의 요청자 칸처럼 다른 이름의 칸은 따로 시험함)<br>② 다른 사람이 받은 사진 복사본까지 지워지는지 시험함<br>③ 웹 삭제 요청도 앱과 같은 규칙</td>
 </tr>
 <tr>
 <td>⑤ 실험 화면 분리와 라이브러리 취약점</td>
@@ -6903,7 +6907,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <blockquote>
 <p><strong>법적 검토 전 초안이다.</strong> 공개하기 전에 개인정보 보호법 요건(특히 국외 이전 고지, 제3자 제공, 처리 위탁)을 전문가와 확인한다.
 2026-11-29 코드 기준이다. 기능이 바뀌면 이 문서도 고친다.
-사용자에게 보일 문안은 <a href="privacy-policy-public-draft.md">공개용 초안</a>에 따로 둔다. 이 문서는 그 문안의 근거가 되는 사실 정리다.
+사용자에게 보일 문안은 <a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">공개용 초안</a>에 따로 둔다. 이 문서는 그 문안의 근거가 되는 사실 정리다.
 아직 정하지 않아 비어 있는 칸은 "확인 필요"로 표시했다.</p>
 </blockquote>
 <h2 id="doc-privacy-policy-draft--1-모으는-정보">1. 모으는 정보</h2>
@@ -6985,7 +6989,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>회의 녹음 파일</td>
-<td>글로 바꾸면 바로 지운다. 처리하지 못하고 남은 파일은 6시간 뒤 정리 작업이 지운다</td>
+<td>글로 바꾸면 바로 지운다. 처리하지 못하고 남은 파일은 6시간이 지난 뒤 1시간마다 도는 정리 작업이 지운다(처리 중인 파일은 빼고)</td>
 </tr>
 </tbody>
 </table>
@@ -7006,7 +7010,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>로그인 토큰 원문은 서버에 저장하지 않는다. 해시 값만 저장한다.</li>
 <li>사진은 서버가 다시 만들면서 위치 정보, 기기 정보 같은 사진 속 정보(EXIF)를 지운다.</li>
 <li>삭제 계정 최소 기록에는 구글 사용자 번호 원문, 이메일, 이름을 남기지 않는다. 구글 사용자 번호는 서버 비밀 키로 만든 지문(되돌려 원래 번호를 알 수 없는 값)으로만 남긴다.</li>
-<li>서버 기록(로그)에는 개인정보를 남기지 않는다.</li>
+<li>서버 접속 기록(로그)에는 접속한 IP 주소와 요청 주소가 남는다. 요청 주소 속 웹 명함 값은 ***로 가린다. 명함 내용, 메모, 회의 내용은 남기지 않는다. 접속 기록 보관 기간: 확인 필요(배포 때 정함).</li>
 </ul>
 <h2 id="doc-privacy-policy-draft--2-다른-사람에게-보이는-정보">2. 다른 사람에게 보이는 정보</h2>
 <ul>
@@ -7016,6 +7020,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>② 그 주소나 QR을 앱으로 읽은 사람의 미리보기</li>
 <li>③ 내가 교환을 요청한 상대의 받은 요청 화면</li>
 <li>④ 교환을 마친 상대의 명함 목록(교환 순간의 공개 칸 복사본)</li>
+<li>교환 요청에는 요청을 보낸 순간의 공개 칸이 복사되어 들어간다. 요청 뒤에 칸을 비공개로 바꿔도, 상대가 승인하면 요청 때의 내용이 상대에게 저장된다(같은 상대에게 다시 요청하면 그때 내용으로 바뀐다).</li>
 <li>웹 명함 주소는 추측할 수 없는 긴 값이다. [링크 새로 만들기]를 누르면 이전 주소는 바로 열리지 않는다. 검색 엔진에 나오지 않게 표시한다.</li>
 <li>교환을 마친 상대가 저장한 명함 내용은 상대의 기록이다. 내가 계정을 지워도 상대 쪽 명함 글자는 지워지지 않는다. 사진 복사본만 지워진다.</li>
 </ul>
@@ -7032,15 +7037,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>Anthropic(Claude API)</td>
-<td>① 명함 촬영 사진(긴 변 1024픽셀로 줄인 것)<br>② 회의 녹음에서 만든 글</td>
+<td>① 명함 촬영 사진(긴 변 1024픽셀로 줄인 것)<br>② 회의 제목과 녹음에서 만든 글. 긴 회의는 부분 요약들을 다시 보내 하나로 합친다</td>
 <td>① 명함 글자와 펜 글씨를 읽기 위해<br>② 회의 요약을 만들기 위해</td>
 <td>① Anthropic 쪽 보관 기간과 학습 사용 여부: 확인 필요<br>② 처리 국가(미국)와 국외 이전 고지: 확인 필요</td>
 </tr>
 <tr>
 <td>음성 인식 서비스</td>
-<td>회의 녹음 파일</td>
-<td>녹음을 글로 바꾸기 위해</td>
-<td>업체를 아직 정하지 않음(결정 기록 009의 후보). 업체, 처리 국가, 보관과 학습 사용 여부: 확인 필요</td>
+<td>지금은 보내지 않음</td>
+<td>지금 코드는 서버 안에서 녹음을 글로 바꾼다(외부 전송 없음)</td>
+<td>운영에서 외부 업체를 쓰기로 하면(결정 기록 009의 후보) 이 줄을 채운다. 업체, 처리 국가, 보관과 학습 사용 여부: 확인 필요</td>
 </tr>
 <tr>
 <td>구글(로그인)</td>
@@ -7056,7 +7061,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>구글 캘린더(사용자가 고른 경우)</td>
-<td>회의 제목, 시각, 참석자 이름. 회의 내용은 보내지 않음</td>
+<td>회의 제목, 시각, 참석자 이름. [요약도 넣기]를 고르면 회의 요약도 일정 설명에 들어간다. 회의 내용(본문)은 넣지 않음</td>
 <td>사용자가 "캘린더에도 쓰기"를 켰을 때 폰 캘린더에 일정을 쓴다. 구글 계정 캘린더면 구글 캘린더와 동기화된다</td>
 <td></td>
 </tr>
@@ -7141,7 +7146,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>회의 녹음 파일</td>
-<td>글로 바꾸면 바로. 처리하지 못하고 남은 파일은 6시간 뒤</td>
+<td>글로 바꾸면 바로. 처리하지 못하고 남은 파일은 6시간이 지난 뒤 다음 정리 작업 때(1시간마다)</td>
 </tr>
 <tr>
 <td>명함 인식 결과(이름, 연락처, 펜 글씨)</td>
@@ -7157,7 +7162,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>교환 요청</td>
-<td>7일 안에 승인하지 않으면 만료. 끝났거나 만료된 요청은 30일 뒤 지운다</td>
+<td>7일 안에 승인하지 않으면 만료. 승인·거절 여부와 상관없이 요청 기한(보낸 날부터 7일)이 지나고 30일 뒤에 지운다</td>
 </tr>
 <tr>
 <td>같은 요청을 한 번만 처리하려고 남기는 기록</td>
@@ -7202,12 +7207,282 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>폰 캘린더나 구글 캘린더에 이미 쓴 회의 일정. 캘린더 앱에서 직접 지운다.</li>
 <li>폰 연락처에 저장한 명함, 내보내기로 저장하거나 다른 앱으로 보낸 파일</li>
 <li>교환을 마친 상대가 저장한 내 명함 글자</li>
-<li>외부 AI 서비스와 음성 인식 서비스 쪽에 남은 사본(보관 기간은 3절 참고)</li>
+<li>외부 AI 서비스 쪽에 남은 사본(보관 기간은 3절 참고)</li>
 <li>명함, 메모, 회의, 녹음 기록, 명함 사진은 앱에서 하나씩 지울 수 있다.</li>
 </ul>
 <h2 id="doc-privacy-policy-draft--7-연락처">7. 연락처</h2>
 <ul>
 <li>개인정보 보호 책임자와 문의 연락처: 확인 필요</li>
+</ul></article>
+<article id="doc-privacy-policy-public-draft" class="doc" hidden><p class="path">docs/privacy-policy-public-draft.md</p><h1 id="doc-privacy-policy-public-draft--개인정보-처리방침-공개용-초안">개인정보 처리방침 (공개용 초안)</h1>
+<blockquote>
+<p><strong>법적 검토 전 초안이다.</strong> 앱 이름, 운영자, 연락처, 시행일, 음성 인식 업체는 정해지면 채운다. "(확인 필요)"는 공개 전에 반드시 채우거나 지운다.
+근거가 되는 사실 정리는 <a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">내부 초안</a>에 있다. 기능이 바뀌면 두 문서를 함께 고친다.</p>
+</blockquote>
+<hr />
+<p>(앱 이름)(이하 "앱")은 이용자의 개인정보를 소중히 다루며, 아래와 같이 처리합니다.</p>
+<h2 id="doc-privacy-policy-public-draft--1-처리하는-개인정보">1. 처리하는 개인정보</h2>
+<p>앱은 서비스에 꼭 필요한 정보만 처리합니다.</p>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>항목</th>
+<th>목적</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>계정</td>
+<td>구글 계정의 고유 번호, 이메일, 이름</td>
+<td>로그인과 본인 확인</td>
+</tr>
+<tr>
+<td>명함</td>
+<td>이용자가 저장한 명함의 이름, 회사, 부서, 직함, 전화번호, 이메일, 주소, 웹사이트, 메모, 사진</td>
+<td>명함 보관과 검색</td>
+</tr>
+<tr>
+<td>회의</td>
+<td>회의 제목, 시각, 내용, 참석자, 녹음에서 만든 글과 요약</td>
+<td>회의 기록</td>
+</tr>
+<tr>
+<td>내 전자명함</td>
+<td>이용자가 입력한 이름, 회사, 직함, 연락처, 경력, 관심사, 사진과 칸마다 공개 여부</td>
+<td>명함 교환</td>
+</tr>
+<tr>
+<td>인맥 관리</td>
+<td>연락 기록(수단, 시각), 관계 분류, 연락 알림 설정</td>
+<td>연락 알림과 통계</td>
+</tr>
+<tr>
+<td>이용 기록</td>
+<td>명함 인식 횟수, 녹음 분량, 로그인 기록</td>
+<td>무료 한도 관리와 보안</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>명함 촬영 사진은 글자를 읽은 뒤 바로 버리고 저장하지 않습니다.</li>
+<li>서버 접속 기록에는 접속한 IP 주소와 요청 주소가 남습니다. 웹 명함 주소 값은 가려서 남깁니다. 접속 기록 보관 기간: (확인 필요)</li>
+<li>회의 녹음 파일은 글로 바꾼 뒤 바로 지웁니다.</li>
+<li>앱이 다시 만든 사진에서는 위치 정보 같은 사진 속 정보를 지웁니다.</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--2-다른-사람의-정보를-저장할-때">2. 다른 사람의 정보를 저장할 때</h2>
+<ul>
+<li>명함과 회의 기록에는 다른 사람의 정보가 들어 있습니다. 이용자는 명함을 받거나 회의에 함께한 사람으로서 그 정보를 저장합니다.</li>
+<li>회의를 녹음하기 전에는 참석자에게 알리고 동의를 받아 주세요.</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--3-다른-사람에게-보이는-정보">3. 다른 사람에게 보이는 정보</h2>
+<ul>
+<li>내 전자명함에서 공개로 켠 칸만 다른 사람에게 보입니다. 메모는 공개되지 않습니다.</li>
+<li>공개한 칸은 웹 명함 주소나 QR을 받은 사람, 교환을 요청하거나 마친 상대에게 보입니다.</li>
+<li>[링크 새로 만들기]를 누르면 이전 웹 명함 주소는 바로 열리지 않습니다.</li>
+<li>교환을 요청하면 그 순간의 공개 칸이 요청에 담깁니다. 요청 뒤에 칸을 비공개로 바꿔도, 상대가 승인하면 요청 때의 내용이 저장됩니다.</li>
+<li>교환을 마치면 내 공개 칸이 상대의 명함 목록에 저장됩니다. 공개한 사진도 복사됩니다.</li>
+<li>내가 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면, 상대가 받은 내 사진도 함께 지워집니다. 상대가 저장한 명함 글자는 상대의 기록이라 지워지지 않습니다.</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--4-처리-위탁과-국외-이전">4. 처리 위탁과 국외 이전</h2>
+<table>
+<thead>
+<tr>
+<th>받는 곳</th>
+<th>보내는 정보</th>
+<th>목적</th>
+<th>처리 국가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google LLC(구글 클라우드)</td>
+<td>서버에 저장하는 정보 전부</td>
+<td>서버와 데이터 보관</td>
+<td>대한민국(서울 리전)</td>
+</tr>
+<tr>
+<td>Anthropic PBC</td>
+<td>명함 촬영 사진, 회의 제목과 녹음에서 만든 글</td>
+<td>명함 글자 읽기, 회의 요약</td>
+<td>미국 (확인 필요: 보관 기간, 이전 방법)</td>
+</tr>
+<tr>
+<td>Google LLC</td>
+<td>로그인 요청, 명함 촬영 기능의 사용 통계</td>
+<td>로그인, 명함 촬영</td>
+<td>(확인 필요)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>녹음을 글로 바꾸는 일은 서버 안에서 하며 다른 회사로 보내지 않습니다. (확인 필요: 운영에서 외부 음성 인식 업체를 쓰게 되면 위 표에 추가)</li>
+<li>이용자가 "캘린더에도 쓰기"를 켜면 회의 제목, 시각, 참석자 이름이 폰 캘린더에 들어갑니다. [요약도 넣기]를 고르면 회의 요약도 들어갑니다. 구글 계정 캘린더를 고르면 구글 캘린더와 동기화됩니다. 회의 본문은 넣지 않습니다.</li>
+<li>이용자가 공유, 문자, 전화, 이메일, 카카오톡 공유를 누르면 이용자가 고른 앱으로 내용이 넘어갑니다.</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--5-보관-기간">5. 보관 기간</h2>
+<ul>
+<li>계정과 이용자가 저장한 정보는 이용자가 지우거나 계정을 지울 때까지 보관합니다.</li>
+<li>계정 삭제를 요청하면 30일 뒤에 모두 지웁니다. 그 안에 같은 구글 계정으로 로그인하면 되살릴 수 있습니다.</li>
+<li>계정을 지운 뒤에는 같은 달 재가입으로 무료 한도를 다시 받는 것을 막고 탈퇴 현황을 파악하기 위해, 다음 항목만 1년 동안 보관한 뒤 지웁니다: 사용자 번호, 가입일, 삭제 요청일, 삭제일, 구글 계정을 알아볼 수 없게 바꾼 값, 지운 달의 명함 인식 횟수.</li>
+<li>명함 인식 결과는 1시간 뒤, 처리하지 못한 녹음 파일은 6시간이 지난 뒤 정리 때, 교환 요청은 요청 기한(7일)이 지나고 30일 뒤에 지웁니다.</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--6-이용자의-권리와-삭제-방법">6. 이용자의 권리와 삭제 방법</h2>
+<ul>
+<li>명함, 메모, 회의, 녹음 기록, 사진은 앱에서 하나씩 지울 수 있습니다.</li>
+<li>계정 전체 삭제</li>
+<li>앱: [계정] 화면에서 [계정 삭제]</li>
+<li>웹: (서버 주소)/account/delete 에서 구글 계정으로 본인 확인 뒤 요청</li>
+<li>폰 캘린더에 쓴 일정, 폰 연락처에 저장한 명함, 내보낸 파일은 앱 밖에 있어 앱이 지울 수 없습니다. 각 앱에서 직접 지워 주세요.</li>
+<li>정보 열람이나 정정, 처리 정지를 원하면 아래 연락처로 요청해 주세요.</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--7-앱이-쓰는-폰-권한">7. 앱이 쓰는 폰 권한</h2>
+<table>
+<thead>
+<tr>
+<th>권한</th>
+<th>쓰는 곳</th>
+<th>허락하지 않으면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>마이크</td>
+<td>회의 녹음</td>
+<td>녹음만 할 수 없습니다</td>
+</tr>
+<tr>
+<td>알림</td>
+<td>연락 알림, 녹음 중 표시</td>
+<td>알림만 뜨지 않습니다</td>
+</tr>
+<tr>
+<td>캘린더</td>
+<td>회의를 폰 캘린더에 쓰기</td>
+<td>회의만 저장됩니다</td>
+</tr>
+<tr>
+<td>NFC</td>
+<td>폰을 맞대 명함 주고받기</td>
+<td>QR이나 링크로 교환합니다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>카메라, 사진, 연락처 권한은 요청하지 않습니다. 명함 촬영과 QR 읽기는 구글이 제공하는 화면이 처리하고, 사진은 이용자가 고른 한 장만 앱에 넘어옵니다.</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--8-안전하게-지키는-방법">8. 안전하게 지키는 방법</h2>
+<ul>
+<li>서버와 앱 사이의 통신은 암호화합니다.</li>
+<li>로그인 정보는 원문을 저장하지 않고, 폰에는 암호화해 보관합니다.</li>
+<li>서버 접속 기록에는 명함 내용, 메모, 회의 내용을 남기지 않습니다.</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--9-개인정보-보호-책임자와-문의">9. 개인정보 보호 책임자와 문의</h2>
+<ul>
+<li>책임자: (확인 필요)</li>
+<li>연락처: (확인 필요)</li>
+</ul>
+<h2 id="doc-privacy-policy-public-draft--10-바뀌는-경우">10. 바뀌는 경우</h2>
+<ul>
+<li>이 방침을 바꾸면 시행 7일 전에 앱과 이 페이지에 알립니다.</li>
+<li>시행일: (확인 필요)</li>
+</ul></article>
+<article id="doc-load-test" class="doc" hidden><p class="path">docs/load-test.md</p><h1 id="doc-load-test--부하-시험-결과">부하 시험 결과</h1>
+<p>로컬 PC 한 대에서 서버와 부하 생성기를 함께 돌려 잰 값이다. 배포 환경(Cloud Run, Cloud SQL)의 값이 아니다.</p>
+<h2 id="doc-load-test--실행-방법">실행 방법</h2>
+<ol>
+<li>부하 시험 전용 DB를 따로 만든다. 개발 DB를 쓰면 시험 명함 수천 장이 개발 데이터에 섞인다.</li>
+<li>그 DB로 서버를 띄운다. 공용 요청 횟수 제한은 끈다.
+   - <code>NAMECARD_DATABASE_URL=&lt;전용 DB&gt; NAMECARD_ENVIRONMENT=dev NAMECARD_RATE_LIMIT_ENABLED=false uv run uvicorn namecard_server.main:app --port 8020 --no-access-log</code></li>
+<li><code>cd server; uv run --with httpx python scripts/load_test.py --base http://127.0.0.1:8020 --seconds 10</code></li>
+</ol>
+<h2 id="doc-load-test--2026-11-29-결과">2026-11-29 결과</h2>
+<ul>
+<li>환경: Windows 11 PC 한 대, uvicorn 프로세스 1개, 로컬 PostgreSQL 18, DB 연결 풀 최대 10개</li>
+<li>시험 사용자 20명, 사람마다 명함 30장으로 시작. 요청 종류마다 10초씩</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>요청</th>
+<th>동시 사용자</th>
+<th>초당 건수</th>
+<th>중간(ms)</th>
+<th>95%(ms)</th>
+<th>99%(ms)</th>
+<th>실패</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명함 목록</td>
+<td>1</td>
+<td>89.4</td>
+<td>11.2</td>
+<td>14.8</td>
+<td>16.5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>명함 목록</td>
+<td>10</td>
+<td>317.5</td>
+<td>30.0</td>
+<td>43.1</td>
+<td>62.9</td>
+<td>0</td>
+</tr>
+<tr>
+<td>명함 목록</td>
+<td>50</td>
+<td>118.2</td>
+<td>290.9</td>
+<td>1202.4</td>
+<td>1826.1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>명함 만들기</td>
+<td>1</td>
+<td>120.3</td>
+<td>8.0</td>
+<td>10.5</td>
+<td>11.9</td>
+<td>0</td>
+</tr>
+<tr>
+<td>명함 만들기</td>
+<td>10</td>
+<td>421.7</td>
+<td>22.4</td>
+<td>34.5</td>
+<td>49.8</td>
+<td>0</td>
+</tr>
+<tr>
+<td>명함 만들기</td>
+<td>50</td>
+<td>116.8</td>
+<td>292.7</td>
+<td>1267.7</td>
+<td>2171.8</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>웹 명함 열기는 접속 주소마다 1분 60번 제한이 있어, 한 PC에서는 처음 60번만 열리고 나머지는 429로 막힌다. 막힌 응답도 중간 5–11ms로 빨랐다.</li>
+<li>명함 757장인 사용자의 목록: 중간 35ms, 응답 218KB. 목록은 한 번에 전부 돌려준다. 수천 장이 되면 나눠 받기를 검토한다.</li>
+</ul>
+<h2 id="doc-load-test--알게-된-것">알게 된 것</h2>
+<ul>
+<li>동시 10명까지는 실패 없이 초당 300–400건을 처리했다.</li>
+<li>동시 50명에서는 처리량이 3분의 1로 떨어졌다. 원인을 찾아본 결과</li>
+<li>① 서버 작업 스레드 40개가 모두 쉬고 있었고 DB도 쉬고 있었다(스레드 덤프와 DB 연결 상태로 확인).</li>
+<li>② 서버 주 스레드는 소켓 보내기에서 기다리고 있었다. DB를 쓰지 않는 상태 확인 주소도 같이 느려졌다.</li>
+<li>③ 부하 생성기 프로세스를 5개로 나누면 30초 동안 응답이 없는 요청이 생겼다.</li>
+<li>그래서 이 PC의 로컬 네트워크 처리(서버와 부하 생성기가 같은 Windows PC에서 돎)가 한계로 보인다. 서버 코드나 DB의 한계라는 근거는 찾지 못했다. 다만 Windows 쪽 원인도 확정하지 못했다.</li>
+<li>배포 전에 리눅스 시험 환경(Cloud Run 시험 서비스)에서 같은 스크립트로 다시 잰다. 그때 서버 대수, 연결 풀 크기(지금 10), Cloud SQL 연결 상한을 함께 정한다.</li>
 </ul></article>
 <article id="doc-learning-00-start" class="doc" hidden><p class="path">docs/learning/00-start.md</p><h1 id="doc-learning-00-start--학습-안내">학습 안내</h1>
 <p>안드로이드 개발 경험이 없는 개발자가 이 프로젝트를 이해하고 직접 만들 수 있게 정리한 문서 묶음이다. 각 문서는 같은 순서로 되어 있다.</p>

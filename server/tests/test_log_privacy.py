@@ -11,6 +11,8 @@ def test_mask_path_hides_web_card_value():
     assert mask_path("/c/abc.vcf?x=1") == "/c/***?x=1"
     assert mask_path("/cards/123/photo") == "/cards/123/photo"
     assert mask_path("/me/card") == "/me/card"
+    # 서버를 /c 아래에 띄운 경우에도 값이 남지 않는다
+    assert "secret" not in mask_path("/c/c/secret/photo")
 
 
 def test_filter_masks_uvicorn_access_record():

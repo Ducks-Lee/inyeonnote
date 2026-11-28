@@ -195,6 +195,9 @@ def create_app(
     app.state.scan_service = scan_service
     app.state.account_service = account_service
     app.state.account_web_client_id = account_settings.google_web_client_id.strip()
+    app.state.account_deletion_days = (
+        account_settings.account_deletion_grace_days, account_settings.deleted_account_retention_days,
+    )
     app.state.meeting_service = meeting_service
     app.state.relation_service = relation_service
     app.state.exchange_service = exchange_service

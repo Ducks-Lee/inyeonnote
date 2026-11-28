@@ -111,3 +111,20 @@ def test_bad_or_replayed_token_is_401():
 def test_without_google_settings_is_503():
     client = _client(verifier=None)
     assert client.post("/account/delete", json={"id_token": "good:x|y"}).status_code == 503
+
+
+def test_page_periods_follow_settings():
+    client = _client()
+    client.app.state.account_deletion_days = (14, 730)
+    page = client.get("/account/delete").text
+    assert "14일 뒤에 완전히 지웁니다" in page
+    assert "2년 동안 남깁니다" in page
+    assert 'data-grace="14일"' in page
+    assert "30일" not in page
+
+
+def test_script_gives_up_waiting_for_google_and_refreshes_nonce():
+    script = _client().get("/account/delete.js").text
+    assert "구글 로그인을 불러오지 못했습니다" in script  # 구글 스크립트가 막히면 안내한다
+    assert "expires_at" in script  # 일회용 번호 만료 전에 새로 받는다
+    assert "30일" not in script  # 기간은 페이지에서 받는다
