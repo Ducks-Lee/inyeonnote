@@ -79,7 +79,7 @@ def test_other_user_cannot_see_update_or_delete(service):
     with pytest.raises(CardNotFound):
         service.get("u2", card.id)
     with pytest.raises(CardNotFound):
-        service.update("u2", card.id, {"name": "바꿈"})
+        service.update("u2", card.id, {"name": "바꿈"}, expected_version=card.version)
     with pytest.raises(CardNotFound):
         service.delete("u2", card.id)
     assert service.get("u1", card.id).fields.name == "홍길동"
@@ -93,7 +93,7 @@ def test_list_only_mine(service):
 
 def test_update_changes_only_given_fields(service):
     card = service.register("u1", CardFields(name="홍길동", company="가나다"))
-    updated = service.update("u1", card.id, {"phones": ["010-1234-5678"]})
+    updated = service.update("u1", card.id, {"phones": ["010-1234-5678"]}, expected_version=1)
     assert updated.fields.company == "가나다"
     assert updated.fields.phones == ("010-1234-5678",)
 
@@ -101,7 +101,7 @@ def test_update_changes_only_given_fields(service):
 def test_update_validates(service):
     card = service.register("u1", CardFields(name="홍길동"))
     with pytest.raises(CardValidationError):
-        service.update("u1", card.id, {"name": "", "company": ""})
+        service.update("u1", card.id, {"name": "", "company": ""}, expected_version=1)
 
 
 def test_delete(service):
@@ -132,7 +132,7 @@ def test_idempotency_key_is_per_user(service):
 
 def test_replay_returns_first_result_even_after_edit(service):
     first = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
-    service.update("u1", first.id, {"title": "팀장"})
+    service.update("u1", first.id, {"title": "팀장"}, expected_version=1)
     again = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
     assert again == first
 
@@ -167,11 +167,11 @@ def test_update_detects_concurrent_change(service):
     def get_then_someone_edits(card_id):
         found = original_get(card_id)
         stale_reads.get = original_get
-        service.update("u1", card_id, {"company": "다른 요청"})
+        service.update("u1", card_id, {"company": "다른 요청"}, expected_version=1)
         return found
     stale_reads.get = get_then_someone_edits
     with pytest.raises(CardChangedConcurrently):
-        service.update("u1", card.id, {"title": "팀장"})
+        service.update("u1", card.id, {"title": "팀장"}, expected_version=1)
     assert service.get("u1", card.id).fields.company == "다른 요청"
 
 
@@ -186,10 +186,28 @@ def test_update_after_concurrent_delete_does_not_revive(service):
         return found
     repo.get = get_then_someone_deletes
     with pytest.raises(CardNotFound):
-        service.update("u1", card.id, {"title": "팀장"})
+        service.update("u1", card.id, {"title": "팀장"}, expected_version=1)
     assert repo.get(card.id) is None
 
 
 def test_update_increments_version(service):
     card = service.register("u1", CardFields(name="홍길동"))
-    assert service.update("u1", card.id, {"title": "팀장"}).version == card.version + 1
+    assert service.update("u1", card.id, {"title": "팀장"}, expected_version=1).version == card.version + 1
+
+
+def test_update_with_stale_version_is_rejected(service):
+    card = service.register("u1", CardFields(name="홍길동"))
+    service.update("u1", card.id, {"company": "먼저 고침"}, expected_version=1)
+    # 판 번호 1을 보고 있던 쪽이 뒤늦게 고치려 한다
+    with pytest.raises(CardChangedConcurrently):
+        service.update("u1", card.id, {"title": "팀장"}, expected_version=1)
+    kept = service.get("u1", card.id)
+    assert kept.fields.company == "먼저 고침"
+    assert kept.fields.title == ""
+    assert kept.version == 2
+
+
+def test_stale_version_on_others_card_is_not_found(service):
+    card = service.register("u1", CardFields(name="홍길동"))
+    with pytest.raises(CardNotFound):
+        service.update("u2", card.id, {"title": "팀장"}, expected_version=99)

@@ -16,6 +16,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -68,7 +69,7 @@ private fun AppNavigation(repository: CardRepository) {
         composable<CardEditRoute> { entry ->
             val id = entry.toRoute<CardEditRoute>().id
             CardEditScreen(
-                viewModel = viewModel { CardEditViewModel(id, repository) },
+                viewModel = viewModel { CardEditViewModel(id, repository, createSavedStateHandle()) },
                 isNew = id == null,
                 onBack = { nav.popBackStack() },
                 // 새 명함은 저장 뒤 상세 화면으로, 수정은 앞의 상세 화면으로 돌아간다

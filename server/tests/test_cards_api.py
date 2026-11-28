@@ -22,7 +22,7 @@ def test_register_list_get_update_delete(client):
     assert [c["id"] for c in client.get("/cards").json()] == [card["id"]]
     assert client.get(f"/cards/{card['id']}").json()["phones"] == ["010-1234-5678"]
 
-    patched = client.patch(f"/cards/{card['id']}", json={"title": "팀장"})
+    patched = client.patch(f"/cards/{card['id']}", json={"title": "팀장", "version": card["version"]})
     assert patched.status_code == 200
     assert patched.json()["title"] == "팀장"
     assert patched.json()["name"] == "홍길동"
@@ -49,7 +49,7 @@ def test_other_users_card_is_not_found(client):
     card = client.post("/cards", json={"name": "홍길동"}).json()
     other = {"X-Dev-User": "someone-else"}
     assert client.get(f"/cards/{card['id']}", headers=other).status_code == 404
-    assert client.patch(f"/cards/{card['id']}", json={"name": "x"}, headers=other).status_code == 404
+    assert client.patch(f"/cards/{card['id']}", json={"name": "x", "version": 1}, headers=other).status_code == 404
     assert client.delete(f"/cards/{card['id']}", headers=other).status_code == 404
     assert client.get("/cards", headers=other).json() == []
 
@@ -92,10 +92,10 @@ def test_unknown_path_and_method_use_error_shape(client):
 
 def test_patch_rejects_null(client):
     card = client.post("/cards", json={"name": "홍길동", "title": "팀장"}).json()
-    response = client.patch(f"/cards/{card['id']}", json={"title": None})
+    response = client.patch(f"/cards/{card['id']}", json={"title": None, "version": 1})
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "invalid_request"
-    cleared = client.patch(f"/cards/{card['id']}", json={"title": ""})
+    cleared = client.patch(f"/cards/{card['id']}", json={"title": "", "version": 1})
     assert cleared.json()["title"] == ""
 
 
@@ -109,3 +109,21 @@ def test_openapi_documents_error_shape(client):
     responses = spec["paths"]["/cards"]["post"]["responses"]
     assert responses["422"]["content"]["application/json"]["schema"]["$ref"].endswith("/ErrorOut")
     assert "409" in responses
+
+
+def test_patch_with_stale_version_conflicts(client):
+    card = client.post("/cards", json={"name": "홍길동"}).json()
+    first = client.patch(f"/cards/{card['id']}", json={"company": "먼저 고침", "version": card["version"]})
+    assert first.json()["version"] == card["version"] + 1
+    stale = client.patch(f"/cards/{card['id']}", json={"title": "팀장", "version": card["version"]})
+    assert stale.status_code == 409
+    assert stale.json()["error"]["code"] == "card_changed"
+    assert client.get(f"/cards/{card['id']}").json()["title"] == ""
+
+
+def test_patch_requires_version(client):
+    card = client.post("/cards", json={"name": "홍길동"}).json()
+    for body in ({"title": "팀장"}, {"title": "팀장", "version": None}, {"title": "팀장", "version": "1"}, {"title": "팀장", "version": 0}):
+        response = client.patch(f"/cards/{card['id']}", json=body)
+        assert response.status_code == 422, body
+        assert response.json()["error"]["code"] == "invalid_request"

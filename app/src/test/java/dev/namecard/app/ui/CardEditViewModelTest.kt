@@ -7,7 +7,7 @@ import dev.namecard.app.domain.CardField
 import dev.namecard.app.domain.CardFields
 import dev.namecard.app.domain.CardRepository
 import dev.namecard.app.domain.FieldProblem
-import dev.namecard.app.domain.RequestKeys
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -39,10 +39,13 @@ private class FakeRepository : CardRepository {
         failIfSet()
         return Card("c${cards.size + 1}", fields, 1).also { cards[it.id] = it }
     }
-    override suspend fun update(id: String, changes: CardChanges): Card {
+    val updateVersions = mutableListOf<Int>()
+    override suspend fun update(id: String, changes: CardChanges, expectedVersion: Int): Card {
         updates += changes
+        updateVersions += expectedVersion
         failIfSet()
         val old = cards.getValue(id)
+        if (old.version != expectedVersion) throw CardError.ChangedElsewhere("먼저 고침")
         var f = old.fields
         changes.text.forEach { (k, v) -> f = f.with(k, v) }
         changes.phones?.let { f = f.copy(phones = it) }
@@ -58,9 +61,83 @@ class CardEditViewModelTest {
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun newCardViewModel(): CardEditViewModel {
-        var n = 0
-        return CardEditViewModel(null, repo, RequestKeys { "key-${++n}" })
+    private var keyCount = 0
+    private fun newCardViewModel(saved: SavedStateHandle = SavedStateHandle()): CardEditViewModel =
+        CardEditViewModel(null, repo, saved) { "key-${++keyCount}" }
+
+    @Test
+    fun request_key_and_form_survive_process_restart() {
+        val saved = SavedStateHandle()
+        val first = newCardViewModel(saved)
+        first.change(CardField.NAME, "김민수")
+        first.changePhone(0, "010-1234-5678")
+        repo.nextError = CardError.Network(RuntimeException("끊김"))
+        first.save()
+        // 앱이 정리됐다가 같은 저장 상태로 다시 뜬 상황
+        val restored = newCardViewModel(saved)
+        assertEquals("김민수", restored.state.value.form.name)
+        assertEquals(listOf("010-1234-5678"), restored.state.value.form.phones)
+        restored.save()
+        assertEquals(listOf("key-1", "key-1"), repo.createKeys)
+        assertEquals("c1", restored.state.value.savedId)
+    }
+
+    @Test
+    fun no_second_create_after_success_or_when_card_is_gone() {
+        val vm = newCardViewModel()
+        vm.change(CardField.NAME, "김민수")
+        vm.save()
+        vm.save() // 화면이 닫히기 전에 한 번 더 눌러도 다시 보내지 않는다
+        assertEquals(listOf("key-1"), repo.createKeys)
+
+        val gone = CardEditViewModel("없음", repo)
+        assertTrue(gone.state.value.gone)
+        gone.save() // 불러오지 못한 명함은 저장하지 않는다(예외 없이 무시)
+        assertTrue(repo.updates.isEmpty())
+    }
+
+    @Test
+    fun oversized_draft_is_not_kept_in_saved_state() {
+        val saved = SavedStateHandle()
+        val vm = newCardViewModel(saved)
+        vm.change(CardField.MEMO, "가".repeat(9_000))
+        assertNull(saved.get<Any>("form"))
+        vm.change(CardField.MEMO, "짧은 메모")
+        assertEquals("짧은 메모", newCardViewModel(saved).state.value.form.memo)
+    }
+
+    @Test
+    fun saved_form_is_cleared_after_successful_create() {
+        val saved = SavedStateHandle()
+        val vm = newCardViewModel(saved)
+        vm.change(CardField.NAME, "김민수")
+        vm.save()
+        assertEquals("", newCardViewModel(saved).state.value.form.name)
+    }
+
+    @Test
+    fun edit_sends_last_seen_version() {
+        repo.cards["c1"] = Card("c1", CardFields(name = "김민수"), 3)
+        val vm = CardEditViewModel("c1", repo)
+        vm.change(CardField.TITLE, "팀장")
+        vm.save()
+        assertEquals(listOf(3), repo.updateVersions)
+        assertEquals("c1", vm.state.value.savedId)
+    }
+
+    @Test
+    fun edit_on_stale_version_shows_conflict() {
+        repo.cards["c1"] = Card("c1", CardFields(name = "김민수"), 1)
+        val vm = CardEditViewModel("c1", repo)
+        // 화면이 불러온 뒤 다른 기기가 먼저 고쳤다
+        repo.cards["c1"] = Card("c1", CardFields(name = "김민수", company = "다른 기기"), 2)
+        vm.change(CardField.TITLE, "팀장")
+        vm.save()
+        assertTrue(vm.state.value.changedElsewhere)
+        assertEquals("", repo.cards.getValue("c1").fields.title)
+        vm.reload()
+        assertEquals("다른 기기", vm.state.value.form.company)
+        assertFalse(vm.state.value.changedElsewhere)
     }
 
     @Test

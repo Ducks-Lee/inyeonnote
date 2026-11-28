@@ -180,7 +180,7 @@ def test_processed_requests_are_per_user(store):
 def test_replay_returns_first_result_after_edit(store):
     service = store.service()
     first = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
-    service.update("u1", first.id, {"title": "팀장"})
+    service.update("u1", first.id, {"title": "팀장"}, expected_version=1)
     assert service.register("u1", CardFields(name="홍길동"), idempotency_key="k1") == first
     assert len(service.list_mine("u1")) == 1
 

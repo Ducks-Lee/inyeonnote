@@ -72,9 +72,15 @@ class CardService:
             raise CardNotFound()
         return card
 
-    def update(self, owner_id: str, card_id: str, changes: dict[str, Any]) -> Card:
-        """changes에 들어 있는 항목만 바꾼다."""
+    def update(self, owner_id: str, card_id: str, changes: dict[str, Any], expected_version: int) -> Card:
+        """changes에 들어 있는 항목만 바꾼다.
+
+        expected_version: 요청한 쪽이 마지막으로 본 판 번호. 지금 판 번호와 다르면 그사이 다른 곳에서 고친 것이므로
+        덮어쓰지 않고 거절한다.
+        """
         card = self.get(owner_id, card_id)
+        if card.version != expected_version:
+            raise CardChangedConcurrently()
         if "phones" in changes:
             changes = {**changes, "phones": tuple(changes["phones"])}
         cleaned = checked(replace(card.fields, **changes))

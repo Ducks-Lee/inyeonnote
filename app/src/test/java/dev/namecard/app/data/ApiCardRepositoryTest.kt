@@ -74,7 +74,7 @@ class ApiCardRepositoryTest {
     fun conflict_and_not_found_have_their_own_errors() = runTest {
         val changed = """{"error":{"code":"card_changed","message":"다른 곳에서 먼저 고쳤습니다","fields":[]}}"""
         expectError<CardError.ChangedElsewhere> {
-            repository(HttpStatusCode.Conflict, changed).update("c1", CardChanges(mapOf(CardField.NAME to "a"), null))
+            repository(HttpStatusCode.Conflict, changed).update("c1", CardChanges(mapOf(CardField.NAME to "a"), null), expectedVersion = 1)
         }
         val missing = """{"error":{"code":"card_not_found","message":"명함을 찾을 수 없습니다","fields":[]}}"""
         expectError<CardError.NotFound> { repository(HttpStatusCode.NotFound, missing).get("c9") }
@@ -82,9 +82,9 @@ class ApiCardRepositoryTest {
 
     @Test
     fun update_sends_only_changed_fields() = runTest {
-        repository(HttpStatusCode.OK, cardJson).update("c1", CardChanges(mapOf(CardField.COMPANY to "다라"), listOf("02-123-4567")))
+        repository(HttpStatusCode.OK, cardJson).update("c1", CardChanges(mapOf(CardField.COMPANY to "다라"), listOf("02-123-4567")), expectedVersion = 4)
         val sent = (requests.single().body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
-        assertEquals("""{"company":"다라","phones":["02-123-4567"]}""", sent)
+        assertEquals("""{"company":"다라","phones":["02-123-4567"],"version":4}""", sent)
     }
 
     @Test

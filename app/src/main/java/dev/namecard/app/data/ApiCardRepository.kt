@@ -106,8 +106,8 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
         }
     }.read<CardDto>().toDomain()
 
-    override suspend fun update(id: String, changes: CardChanges): Card = send {
-        client.patch("cards/$id") { jsonBody(changes.toJson()) }
+    override suspend fun update(id: String, changes: CardChanges, expectedVersion: Int): Card = send {
+        client.patch("cards/$id") { jsonBody(changes.toJson(expectedVersion)) }
     }.read<CardDto>().toDomain()
 
     override suspend fun delete(id: String) {
@@ -172,8 +172,10 @@ internal fun FieldErrorDto.toProblem(): FieldProblem {
     return FieldProblem(field, null, message)
 }
 
-internal fun CardChanges.toJson(): JsonObject {
+// version: 서버는 이 판 번호가 지금 판 번호와 다르면 409로 거절한다
+internal fun CardChanges.toJson(version: Int): JsonObject {
     val map = text.entries.associate { (field, value) -> field.key to JsonPrimitive(value) }.toMutableMap<String, JsonElement>()
     phones?.let { list -> map["phones"] = JsonArray(list.map { JsonPrimitive(it) }) }
+    map["version"] = JsonPrimitive(version)
     return JsonObject(map)
 }

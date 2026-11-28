@@ -104,7 +104,8 @@ interface CardRepository {
     suspend fun get(id: String): Card
     /** requestKey가 같은 요청은 서버가 한 번만 처리한다(응답을 못 받아 다시 보낼 때). */
     suspend fun create(fields: CardFields, requestKey: String): Card
-    suspend fun update(id: String, changes: CardChanges): Card
+    /** expectedVersion: 마지막으로 받은 판 번호. 그사이 다른 곳에서 고쳤으면 ChangedElsewhere로 실패한다. */
+    suspend fun update(id: String, changes: CardChanges, expectedVersion: Int): Card
     suspend fun delete(id: String)
 }
 
@@ -112,13 +113,37 @@ interface CardRepository {
  * 등록 요청 고유 번호. 같은 내용을 다시 보내면 같은 번호를 쓰고, 내용이 바뀌면 새 번호를 만든다.
  * 서버는 같은 번호로 다른 내용이 오면 거절하기 때문이다.
  */
-class RequestKeys(private val newKey: () -> String) {
-    private var lastFields: CardFields? = null
-    private var lastKey: String? = null
-
+class RequestKeys(
+    private val memory: RequestKeyMemory = RequestKeyMemory.InMemory(),
+    private val newKey: () -> String,
+) {
     fun forContent(fields: CardFields): String {
-        val key = lastKey
-        if (key != null && fields == lastFields) return key
-        return newKey().also { lastKey = it; lastFields = fields }
+        val tag = fields.contentTag()
+        val key = memory.key
+        if (key != null && tag == memory.contentTag) return key
+        return newKey().also { memory.key = it; memory.contentTag = tag }
+    }
+}
+
+/** 내용이 같은지만 비교하려고 만드는 요약값(SHA-256). 내용 사본을 두 벌 보관하지 않기 위해서다. */
+fun CardFields.contentTag(): String {
+    val text = (CardField.entries.map { this[it] } + phones).joinToString("\u0000")
+    return java.security.MessageDigest.getInstance("SHA-256")
+        .digest(text.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
+}
+
+/**
+ * 마지막 등록 요청 번호와 그때 보낸 내용을 기억하는 곳.
+ * 화면 계층은 앱이 정리됐다 다시 떠도 남는 곳(SavedStateHandle)에 둔다.
+ * 저장 중에 앱이 정리돼도 같은 번호로 다시 보내 명함이 두 장 생기지 않게 하기 위해서다.
+ */
+interface RequestKeyMemory {
+    var key: String?
+    var contentTag: String? // 그 번호로 보낸 내용의 요약값
+
+    class InMemory : RequestKeyMemory {
+        override var key: String? = null
+        override var contentTag: String? = null
     }
 }

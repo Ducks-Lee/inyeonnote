@@ -34,8 +34,12 @@ class CardIn(BaseModel):
 
 
 class CardPatch(BaseModel):
-    """보낸 항목만 바꾼다. 값을 지우려면 빈 문자열(전화번호는 빈 목록)을 보낸다. null은 거절한다."""
+    """보낸 항목만 바꾼다. 값을 지우려면 빈 문자열(전화번호는 빈 목록)을 보낸다. null은 거절한다.
 
+    version은 필수다. 마지막으로 받은 명함의 판 번호를 그대로 보낸다. 그사이 다른 곳에서 고쳤으면 409로 거절한다.
+    """
+
+    version: int = Field(ge=1, strict=True)
     name: str | None = None
     company: str | None = None
     department: str | None = None
@@ -116,7 +120,8 @@ def update_card(
     user: str = Depends(current_user),
     service: CardService = Depends(card_service),
 ) -> CardOut:
-    return CardOut.of(service.update(user, card_id, body.model_dump(exclude_unset=True)))
+    changes = body.model_dump(exclude_unset=True, exclude={"version"})
+    return CardOut.of(service.update(user, card_id, changes, expected_version=body.version))
 
 
 @router.delete("/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
