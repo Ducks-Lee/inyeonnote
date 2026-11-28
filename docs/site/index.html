@@ -53,6 +53,7 @@ pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-
 pre code { background: none; padding: 0; font-size: 13.5px; }
 blockquote { margin: 14px 0; padding: 4px 16px; border-left: 4px solid var(--line); color: var(--muted); }
 li { margin: 3px 0; }
+pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0; }
 #menu { display: none; }
 @media (max-width: 800px) {
   body { display: block; }
@@ -66,7 +67,7 @@ li { margin: 3px 0; }
 </head>
 <body>
 <button id="menu" type="button">목차 열기</button>
-<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li></ul></nav>
+<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li></ul></nav>
 <main><article id="doc-plan" class="doc" hidden><p class="path">docs/plan.md</p><h1 id="doc-plan--기획서">기획서</h1>
 <p>명함으로 만난 사람을 기록하는 안드로이드 앱이다. 플레이스토어에 공개한다. 앱 이름은 아직 정하지 않았다.</p>
 <h2 id="doc-plan--풀려는-불편">풀려는 불편</h2>
@@ -192,13 +193,14 @@ li { margin: 3px 0; }
 <h2 id="doc-plan--관련-문서">관련 문서</h2>
 <ul>
 <li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li>
+<li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a>: 시나리오별 흐름도와 구현 상태</li>
 <li><a href="#doc-design" data-doc="doc-design">설계 초안</a>: 흐름과 규칙의 세부</li>
 <li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a>: 기술마다 대체재와 비교한 이유</li>
 <li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li>
 </ul>
 <p>문서를 HTML 한 파일로 보려면 프로젝트 폴더에서 <code>uv run --with markdown python docs/build_html.py</code>를 실행하고 <code>docs/site/index.html</code>을 연다.</p></article>
 <article id="doc-architecture" class="doc" hidden><p class="path">docs/architecture.md</p><h1 id="doc-architecture--전체-구조">전체 구조</h1>
-<p>이 문서는 앱과 서버가 어떻게 나뉘고 연결되는지를 한눈에 보여 준다. 흐름과 규칙의 세부는 <a href="#doc-design" data-doc="doc-design">설계 초안</a>에, 기술을 고른 이유는 <a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a>에 있다.</p>
+<p>이 문서는 앱과 서버가 어떻게 나뉘고 연결되는지를 한눈에 보여 준다. 시나리오별 흐름도는 <a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a>에, 흐름과 규칙의 세부는 <a href="#doc-design" data-doc="doc-design">설계 초안</a>에, 기술을 고른 이유는 <a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a>에 있다.</p>
 <h2 id="doc-architecture--구성도">구성도</h2>
 <pre><code>[안드로이드 앱 (Kotlin)]  카메라, NFC, 기기 캘린더
     │
@@ -274,126 +276,116 @@ li { margin: 3px 0; }
 <li>실제 명함 데이터는 서버에서 받는다. QR과 NFC는 같은 서버 처리를 쓴다. 접촉은 됐는데 인터넷이 끊겼으면 교환 대기 상태로 두었다가 다시 보낸다.</li>
 <li>양쪽이 화면에서 승인해야 교환이 끝난다.</li>
 </ol>
-<h2 id="doc-architecture--데이터-모델-초안">데이터 모델 초안</h2>
-<p>아직 코드로 만들지 않은 초안이다. 칸 이름과 종류는 구현하면서 바뀔 수 있다.</p>
+<h2 id="doc-architecture--데이터-모델">데이터 모델</h2>
+<p>표 목록, ERD, 표마다의 열과 제약, 주인 모듈은 <a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a>에 있다. 지금 만들어진 표는 명함과 처리한 요청이고, 나머지(사용자, 로그인 수단, 회의 기록, 교환, 사용량 등)는 계획 단계다.</p>
+<h2 id="doc-architecture--코드-구조">코드 구조</h2>
+<p>코드는 기능 모듈로 먼저 나누고, 배포는 서버 하나로 한다(모듈러 모놀리식). 고른 이유는 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">코드 구조 결정</a>에, 다른 패턴과의 비교는 <a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a>에 있다.</p>
+<h3 id="doc-architecture--서버-serversrcnamecard_server">서버 (<code>server/src/namecard_server/</code>)</h3>
 <table>
 <thead>
 <tr>
-<th>표</th>
-<th>주요 칸</th>
-<th>설명</th>
+<th>폴더</th>
+<th>역할</th>
+<th>상태</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>사용자</td>
-<td>번호, 표시 이름, 가입 시각, 삭제 요청 시각</td>
-<td>사람 한 명</td>
+<td><code>cards/</code></td>
+<td>명함 모듈</td>
+<td>있음</td>
 </tr>
 <tr>
-<td>로그인 수단</td>
-<td>사용자 번호, 서비스 종류(지금은 구글), 그 서비스의 사용자 고유 번호</td>
-<td>사용자 한 명에 여러 줄을 연결할 수 있다. 카카오를 붙이면 줄이 늘어난다</td>
+<td><code>meetings/</code>, <code>exchange/</code>, <code>accounts/</code>, <code>usage/</code></td>
+<td>회의 기록, 교환, 계정, 사용량 한도 모듈</td>
+<td>계획</td>
 </tr>
 <tr>
-<td>명함</td>
-<td>주인 사용자 번호, 이름, 회사, 부서, 직함, 전화번호 목록, 이메일, 주소, 홈페이지, 메모, 내 명함 여부</td>
-<td>내 명함도 같은 표에 둔다</td>
+<td><code>shared/</code></td>
+<td>여러 모듈이 함께 쓰는 것: ① 설정 ② 공통 오류 형식 ③ 개발용 로그인 ④ DB 연결과 트랜잭션 ⑤ 마이그레이션 실행기 ⑥ 상태 확인</td>
+<td>있음</td>
 </tr>
 <tr>
-<td>회의 기록</td>
-<td>작성자, 제목, 시작·종료 시각, 시간대, 본문, 요약</td>
-<td>원본은 여기다</td>
-</tr>
-<tr>
-<td>회의 참석자</td>
-<td>회의 기록 번호, 명함 번호</td>
-<td>회의 하나에 여러 명함</td>
-</tr>
-<tr>
-<td>교환</td>
-<td>교환 주소 값, 보낸 사람, 받은 사람, 상태(대기·양쪽 승인·취소), 유효 기한</td>
-<td>교환 주소는 추측할 수 없는 값</td>
-</tr>
-<tr>
-<td>사용량</td>
-<td>사용자 번호, 날짜, 사용 횟수</td>
-<td>무료 한도 계산. 운영 전체 하루 예산 상한도 따로 센다</td>
-</tr>
-<tr>
-<td>처리한 요청</td>
-<td>요청 고유 번호, 사용자 번호, 결과</td>
-<td>같은 요청을 다시 받아도 한 번만 처리</td>
+<td><code>main.py</code></td>
+<td>조립: 모듈을 만들어 끼우고 주소를 등록한다. 데이터베이스 주소가 있으면 PostgreSQL, 없으면 메모리 저장소</td>
+<td>있음</td>
 </tr>
 </tbody>
 </table>
-<h2 id="doc-architecture--코드-계층">코드 계층</h2>
-<p>계층을 나눠서 규칙을 데이터베이스나 화면 없이 테스트할 수 있게 한다. 의존 방향은 <strong>표현 → 응용 → 도메인</strong>, <strong>인프라 → 도메인</strong>이다. 도메인은 다른 계층을 불러오지 않는다.</p>
-<h3 id="doc-architecture--서버-server">서버 (<code>server/</code>)</h3>
+<p>모듈 안에서는 계층을 나눈다. 명함 모듈을 예로 들면 다음과 같다. 작은 모듈은 파일 한두 개로 시작한다.</p>
 <table>
 <thead>
 <tr>
 <th>계층</th>
+<th>파일</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>공개 창구</td>
+<td><code>cards/__init__.py</code></td>
+<td>다른 모듈과 <code>main.py</code>가 쓸 것만 내보낸다</td>
+</tr>
+<tr>
+<td>표현</td>
+<td><code>cards/api.py</code></td>
+<td>HTTP 요청을 받고 형식만 검증한다</td>
+</tr>
+<tr>
+<td>응용</td>
+<td><code>cards/application.py</code></td>
+<td>한 작업(등록, 수정 등)의 순서를 조립한다</td>
+</tr>
+<tr>
+<td>도메인</td>
+<td><code>cards/domain.py</code></td>
+<td>모델, 검증 규칙, 저장소 인터페이스</td>
+</tr>
+<tr>
+<td>인프라</td>
+<td><code>cards/infra/</code></td>
+<td>PostgreSQL 저장소, 메모리 저장소</td>
+</tr>
+<tr>
+<td>표 구조</td>
+<td><code>cards/migrations/</code></td>
+<td>번호 붙은 SQL 파일</td>
+</tr>
+</tbody>
+</table>
+<p><strong>지켜야 할 규칙</strong> (어기면 <code>server/tests/test_layers.py</code>가 실패한다)
+- 모듈 안 의존 방향은 <strong>표현 → 응용 → 도메인</strong>, <strong>인프라 → 도메인</strong>이다.
+- 다른 모듈은 그 모듈의 공개 창구에서 공개 목록에 있는 것만 쓴다.
+- <code>shared/</code>는 기능 모듈을 쓰지 않는다. 도메인은 다른 모듈도 <code>shared/</code>도 쓰지 않는다.</p>
+<h3 id="doc-architecture--앱-appsrcmainjavadevnamecardapp">앱 (<code>app/src/main/java/dev/namecard/app/</code>)</h3>
+<table>
+<thead>
+<tr>
 <th>폴더</th>
 <th>역할</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>표현</td>
-<td><code>api/</code></td>
-<td>HTTP 요청을 받고 형식만 검증한다</td>
+<td><code>cards/</code></td>
+<td>명함 기능. ① <code>ui/</code> 화면과 화면 상태(ViewModel) ② <code>domain/</code> 자료 형태, 오류 종류, 저장소 인터페이스 ③ <code>data/</code> 서버 호출</td>
 </tr>
 <tr>
-<td>응용</td>
-<td><code>application/</code></td>
-<td>한 작업(명함 등록, 회의 저장, 교환)의 순서를 조립한다</td>
+<td><code>calendar/</code></td>
+<td>캘린더 기능. ① <code>ui/</code> 실험 화면 ② <code>data/</code> 기기 캘린더 읽기·쓰기</td>
 </tr>
 <tr>
-<td>도메인</td>
-<td><code>domain/</code></td>
-<td>규칙: 한도 판단, 교환 유효 기간, 명함 항목 검증</td>
+<td><code>MainActivity.kt</code></td>
+<td>화면 이동</td>
 </tr>
 <tr>
-<td>인프라</td>
-<td><code>infra/</code></td>
-<td>데이터베이스, Claude API, 음성 인식, 구글 신원 확인</td>
-</tr>
-<tr>
-<td>조립</td>
-<td><code>main.py</code></td>
-<td>설정에 따라 저장소를 골라 끼운다. 데이터베이스 주소가 있으면 PostgreSQL, 없으면 메모리</td>
+<td><code>NamecardApplication.kt</code></td>
+<td>조립: 저장소 구현을 만들어 화면에 넘긴다</td>
 </tr>
 </tbody>
 </table>
-<h3 id="doc-architecture--앱-app">앱 (<code>app/</code>)</h3>
-<table>
-<thead>
-<tr>
-<th>계층</th>
-<th>역할</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>화면</td>
-<td>Compose 화면과 화면 상태</td>
-</tr>
-<tr>
-<td>응용</td>
-<td>촬영 후 등록, 회의 기록, 교환의 흐름</td>
-</tr>
-<tr>
-<td>도메인</td>
-<td>명함, 회의 기록 같은 자료 형태와 입력 검증</td>
-</tr>
-<tr>
-<td>데이터</td>
-<td>서버 호출, 폰 안 저장소, 카메라, NFC, 기기 캘린더</td>
-</tr>
-</tbody>
-</table>
-<p>앱의 폴더 이름은 프로젝트를 만들 때 정한다.</p>
+<p>기능 패키지 안에서는 화면 → 도메인 ← 데이터 방향을 지킨다. 앞으로 촬영, 회의 기록, 교환 기능도 같은 모양의 패키지로 붙인다.</p>
 <h3 id="doc-architecture--무엇을-고치려면-어디를-보나">무엇을 고치려면 어디를 보나</h3>
 <table>
 <thead>
@@ -404,28 +396,36 @@ li { margin: 3px 0; }
 </thead>
 <tbody>
 <tr>
-<td>무료 한도 규칙, 교환 유효 기간 변경</td>
-<td><code>server/domain/</code></td>
+<td>명함 항목 검증 규칙 변경</td>
+<td><code>server/src/namecard_server/cards/domain.py</code></td>
 </tr>
 <tr>
-<td>새 API 주소 추가</td>
-<td><code>server/api/</code> + <code>server/application/</code></td>
+<td>명함 API 주소 추가</td>
+<td><code>cards/api.py</code> + <code>cards/application.py</code></td>
 </tr>
 <tr>
-<td>AI 모델이나 프롬프트 변경</td>
-<td><code>server/infra/</code></td>
+<td>새 기능 추가(회의 기록, 교환 등)</td>
+<td><code>server/src/namecard_server/</code>에 새 모듈 폴더, <code>main.py</code>에서 조립</td>
+</tr>
+<tr>
+<td>여러 모듈이 함께 쓰는 설정, 오류 형식, DB 연결</td>
+<td><code>server/src/namecard_server/shared/</code></td>
 </tr>
 <tr>
 <td>데이터베이스 표 변경</td>
-<td><code>server/src/namecard_server/infra/migrations/</code>에 번호 붙은 SQL 파일 추가</td>
+<td><code>&lt;모듈&gt;/migrations/</code>에 번호 붙은 SQL 파일 추가. 번호는 모든 모듈을 통틀어 겹치지 않게 한다</td>
+</tr>
+<tr>
+<td>AI 모델이나 프롬프트 변경</td>
+<td>해당 모듈의 <code>infra/</code> (명함 인식은 명함 모듈)</td>
 </tr>
 <tr>
 <td>화면 모양 변경</td>
-<td>앱의 화면 계층</td>
+<td>앱의 <code>&lt;기능&gt;/ui/</code></td>
 </tr>
 <tr>
 <td>NFC, 카메라, 캘린더 동작 변경</td>
-<td>앱의 데이터 계층</td>
+<td>앱의 <code>&lt;기능&gt;/data/</code></td>
 </tr>
 </tbody>
 </table>
@@ -484,6 +484,11 @@ li { margin: 3px 0; }
 <td>안드로이드 기본 로그인 기능 + 서버 직접 확인</td>
 <td><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007</a></td>
 </tr>
+<tr>
+<td>코드 구조</td>
+<td>모듈러 모놀리식. 모듈마다 공개 창구 하나</td>
+<td><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008</a></td>
+</tr>
 </tbody>
 </table>
 <h2 id="doc-architecture--확인-필요">확인 필요</h2>
@@ -491,6 +496,1443 @@ li { margin: 3px 0; }
 <li>실제 응답 시간과 한국어 손글씨 정확도</li>
 <li>폰 기종별 NFC 접촉 거리</li>
 <li>음성을 글로 바꾸는 서비스와 서버를 올릴 곳(아직 정하지 않음)</li>
+</ul></article>
+<article id="doc-flows" class="doc" hidden><p class="path">docs/flows.md</p><h1 id="doc-flows--사용자-행동과-시스템-흐름">사용자 행동과 시스템 흐름</h1>
+<p>시나리오마다 두세 개의 그림을 둔다.</p>
+<ul>
+<li><strong>사용자 행동 흐름</strong>: 사용자가 무엇을 누르고 무엇을 보는지</li>
+<li><strong>시스템 흐름</strong>: 그동안 앱, 서버, 바깥 서비스 사이에 무엇이 오가는지</li>
+</ul>
+<p>구조와 규칙의 근거는 <a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a>, <a href="#doc-design" data-doc="doc-design">설계 초안</a>, <a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a>에 있다.</p>
+<h2 id="doc-flows--구현-상태-한눈에-보기">구현 상태 한눈에 보기</h2>
+<p>2026-11-28 코드 기준이다.</p>
+<table>
+<thead>
+<tr>
+<th>시나리오</th>
+<th>상태</th>
+<th>지금 있는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 처음 설치와 로그인</td>
+<td>설계만</td>
+<td>개발용 시험 사용자로 대신한다. 개발 환경이 아닌 서버는 명함 요청을 모두 거절(401)한다</td>
+</tr>
+<tr>
+<td>2. 명함 촬영 등록</td>
+<td>설계만</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>3. 직접 입력 등록, 수정, 삭제</td>
+<td>구현됨</td>
+<td>① 앱의 목록·상세·입력 화면<br>② 서버 명함 주소 다섯 개<br>③ PostgreSQL 저장 (데이터베이스 주소가 없으면 메모리 저장)<br>④ 같은 등록 한 번만 처리<br>⑤ 판 번호로 수정 충돌 알림</td>
+</tr>
+<tr>
+<td>4. 회의 기록과 캘린더</td>
+<td>일부 구현</td>
+<td>기기 캘린더에 일정 쓰기·지우기 실험만 있다. 회의 기록은 없다</td>
+</tr>
+<tr>
+<td>5. QR·링크 교환과 NFC 교환</td>
+<td>설계만</td>
+<td>없음. NFC 실험도 아직 하지 않았다 (시험용 폰 두 대는 있다)</td>
+</tr>
+<tr>
+<td>6. 무료 한도 초과</td>
+<td>설계만</td>
+<td>없음</td>
+</tr>
+</tbody>
+</table>
+<p>그림에서 쓰는 이름은 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th>이름</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>앱</td>
+<td>사용자 폰의 안드로이드 앱</td>
+</tr>
+<tr>
+<td>서버</td>
+<td>운영자가 띄우는 FastAPI 서버</td>
+</tr>
+<tr>
+<td>데이터베이스</td>
+<td>서버 뒤의 PostgreSQL</td>
+</tr>
+<tr>
+<td>AI 모델</td>
+<td>Claude API</td>
+</tr>
+<tr>
+<td>구글</td>
+<td>구글 신원 확인 (로그인 증명 검증용 공개 키)</td>
+</tr>
+<tr>
+<td>기기 캘린더</td>
+<td>폰 안의 캘린더. 구글 계정 캘린더이고 동기화가 켜져 있으면 구글캘린더에도 보인다</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-flows--1-처음-설치와-로그인">1. 처음 설치와 로그인</h2>
+<p>상태: <strong>설계만</strong>. 지금은 디버그 빌드 앱이 개발용 시험 사용자 표시를 붙이고, 개발 환경 서버만 그 표시를 받아 준다.</p>
+<h3 id="doc-flows--사용자-행동">사용자 행동</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;앱 켜기&quot;] --&gt; B{&quot;폰에 저장된 로그인이 아직 유효한가&quot;}
+    B -- &quot;예&quot; --&gt; G[&quot;명함 목록&quot;]
+    B -- &quot;아니오 (처음이거나 만료)&quot; --&gt; C[&quot;구글 계정으로 계속하기 누르기&quot;]
+    C --&gt; D{&quot;계정 고르기&quot;}
+    D -- &quot;고름&quot; --&gt; E{&quot;서버 확인 결과&quot;}
+    D -- &quot;취소&quot; --&gt; C
+    D -- &quot;폰에 계정 없음&quot; --&gt; F[&quot;구글 계정 추가 화면&quot;] --&gt; C
+    E -- &quot;성공&quot; --&gt; G
+    E -- &quot;연결 실패&quot; --&gt; H[&quot;다시 시도 안내&quot;] --&gt; C
+</pre>
+<h3 id="doc-flows--시스템-흐름">시스템 흐름</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 앱
+    participant 서버
+    participant 구글
+    participant DB as 데이터베이스
+    앱-&gt;&gt;앱: 안드로이드 기본 로그인 기능으로 구글 신원 증명 받기
+    앱-&gt;&gt;서버: 신원 증명 보내기 (첫 로그인 때만)
+    서버-&gt;&gt;구글: 서명 확인용 공개 키 받기 (보관해 두고 재사용)
+    서버-&gt;&gt;서버: 서명, 발급자, 발급 대상, 만료 시각 확인
+    서버-&gt;&gt;DB: 서비스 종류(구글)와 구글 사용자 고유 번호로 사용자 찾기
+    alt 처음 온 사람
+        서버-&gt;&gt;DB: 사용자 한 줄과 로그인 수단 한 줄 만들기
+    end
+    서버--&gt;&gt;앱: 서버가 만든 로그인 정보 (만료가 있음)
+    Note over 앱,서버: 이후 모든 요청에 서버 로그인 정보만 붙인다. 구글에는 다시 묻지 않는다
+    앱-&gt;&gt;서버: 만료가 가까우면 로그인 정보 갱신
+    alt 갱신 실패
+        서버--&gt;&gt;앱: 401 → 앱은 로그인 화면으로
+    end
+</pre>
+<p>실패하면: 신원 증명이 틀리거나 만료됐으면 서버가 거절(401)하고 앱은 로그인 화면으로 돌아간다.</p>
+<h2 id="doc-flows--2-명함-촬영-등록">2. 명함 촬영 등록</h2>
+<p>상태: <strong>설계만</strong>. 펜으로 적은 메모를 읽어 메모 칸에 넣는 것이 이 앱의 핵심이다.</p>
+<h3 id="doc-flows--사용자-행동_1">사용자 행동</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;명함 목록에서 촬영 누르기&quot;] --&gt; P{&quot;카메라 권한&quot;}
+    P -- &quot;거부&quot; --&gt; M[&quot;직접 입력 화면 (사진 없음)&quot;]
+    P -- &quot;허용&quot; --&gt; B[&quot;명함을 화면 틀에 맞춰 찍기&quot;]
+    B --&gt; C[&quot;읽는 중 표시&quot;]
+    C --&gt; D{&quot;결과&quot;}
+    D -- &quot;성공&quot; --&gt; E[&quot;확인·수정 화면&lt;br&gt;인쇄 글자는 각 칸에, 펜 글씨는 메모 칸에&quot;]
+    D -- &quot;보내기 실패&quot; --&gt; R[&quot;다시 보내기 또는 직접 입력&quot;]
+    D -- &quot;인식 실패, 너무 느림&quot; --&gt; F[&quot;직접 입력 화면 (사진은 폰에 남음)&quot;]
+    D -- &quot;무료 한도 초과&quot; --&gt; F
+    R --&gt; C
+    E --&gt; H[&quot;필요하면 칸 고치기&lt;br&gt;메모 속 전화번호는 전화번호 칸으로 옮기기&quot;]
+    H --&gt; I[&quot;저장 누르기&quot;]
+    F --&gt; I
+    M --&gt; I
+    I --&gt; J[&quot;명함 상세 화면&quot;]
+</pre>
+<h3 id="doc-flows--시스템-흐름_1">시스템 흐름</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    participant AI as AI 모델
+    앱-&gt;&gt;앱: 명함 영역만 잘라 긴 변 1280픽셀 안팎으로 줄이기
+    앱-&gt;&gt;서버: 사진 보내기 (요청 고유 번호 포함)
+    서버-&gt;&gt;서버: 사진 크기 제한 확인
+    서버-&gt;&gt;DB: 한 묶음으로: 개인 한도 차감 + 운영 예산 예약
+    alt 한도나 예산 초과
+        서버--&gt;&gt;앱: 한도 초과 → 시나리오 6
+    else 통과
+        서버-&gt;&gt;AI: 사진과 정해진 응답 형식 보내기
+        AI--&gt;&gt;서버: 이름, 회사, 전화번호 목록, 펜 글씨 메모 등
+        서버-&gt;&gt;DB: 인식 기록 남기기, 예약을 실제 비용으로 정산
+        서버-&gt;&gt;서버: 응답이 끊기거나 거절됐는지, 전화번호·이메일 모양 확인
+        서버--&gt;&gt;앱: 인식 결과 (아직 명함으로 저장 안 함)
+    end
+    Note over 앱: 사용자가 확인·수정 화면에서 고친다
+    앱-&gt;&gt;서버: 저장 누르면 명함 등록 → 시나리오 3과 같은 처리
+</pre>
+<p>실패하면:</p>
+<ul>
+<li>AI 모델이 거절하거나 응답이 형식에 맞지 않으면 서버가 실패로 돌려주고, 앱은 직접 입력으로 넘어간다.</li>
+<li>사진 원본은 서버에 남기지 않고 인식 뒤 버리는 안을 추천한 상태다.</li>
+</ul>
+<p>아직 정하지 않은 것:</p>
+<ul>
+<li>인식에 실패했을 때 차감한 개인 한도를 돌려줄지</li>
+<li>응답이 끊겨 같은 사진을 같은 요청 번호로 다시 보낼 때, 한도를 다시 차감하거나 AI를 다시 부르지 않게 하는 규칙</li>
+</ul>
+<h2 id="doc-flows--3-직접-입력-등록-수정-삭제">3. 직접 입력 등록, 수정, 삭제</h2>
+<p>상태: <strong>구현됨</strong>. 앱 화면, 서버, PostgreSQL까지 연결돼 있다. 폰에서 직접 눌러 보는 확인은 아직 하지 않았다.</p>
+<h3 id="doc-flows--사용자-행동_2">사용자 행동</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;명함 목록&quot;] --&gt; B[&quot;명함 추가 누르기&quot;] --&gt; C[&quot;이름, 회사, 전화번호 여러 개, 메모 등 입력&quot;]
+    C --&gt; D[&quot;저장 누르기&quot;]
+    D --&gt; E{&quot;서버 응답&quot;}
+    E -- &quot;성공&quot; --&gt; F[&quot;새 명함의 상세 화면&quot;]
+    E -- &quot;입력 오류&quot; --&gt; G[&quot;틀린 칸 옆에 이유 표시&quot;] --&gt; C
+    E -- &quot;연결 실패&quot; --&gt; H[&quot;오류 문구. 저장을 다시 누르면 같은 요청으로 다시 보냄&quot;] --&gt; D
+    A --&gt; I[&quot;명함 하나 누르기&quot;] --&gt; J[&quot;상세 화면&quot;]
+    J --&gt; K[&quot;수정 누르기&quot;] --&gt; L[&quot;고치고 저장&quot;]
+    L --&gt; M{&quot;서버 응답&quot;}
+    M -- &quot;성공&quot; --&gt; J
+    M -- &quot;다른 곳에서 먼저 고침&quot; --&gt; N[&quot;다시 불러오기 안내&lt;br&gt;(고치던 내용은 사라짐)&quot;] --&gt; L
+    M -- &quot;그사이 지워짐&quot; --&gt; O[&quot;오류 문구, 수정 화면에 남음&quot;]
+    J --&gt; Q[&quot;삭제 누르기&quot;] --&gt; S{&quot;확인 창&quot;}
+    S -- &quot;삭제&quot; --&gt; T{&quot;서버 응답&quot;}
+    S -- &quot;취소&quot; --&gt; J
+    T -- &quot;성공, 이미 지워짐&quot; --&gt; A
+    T -- &quot;연결 실패&quot; --&gt; U[&quot;상세 화면에 오류 문구&quot;]
+</pre>
+<h3 id="doc-flows--시스템-흐름-등록과-다시-보내기">시스템 흐름: 등록과 다시 보내기</h3>
+<p>응답을 못 받아 저장을 다시 눌러도 명함이 두 장 생기지 않게 하는 흐름이다.</p>
+<pre class="mermaid">sequenceDiagram
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    앱-&gt;&gt;앱: 요청 고유 번호 정하기&lt;br&gt;(같은 입력 화면에서 같은 내용이면 같은 번호)
+    앱-&gt;&gt;서버: 명함 등록 (요청 고유 번호 포함)
+    서버-&gt;&gt;서버: 입력 검사 (이름이나 회사 중 하나는 필수, 전화번호·이메일 모양)
+    alt 입력 오류
+        서버--&gt;&gt;앱: 422와 틀린 칸 목록
+    else 통과
+        서버-&gt;&gt;DB: 한 묶음으로: 명함 저장 + 처리한 요청 기록
+        서버--x앱: 응답이 중간에 끊김
+        앱-&gt;&gt;서버: 같은 번호로 다시 보내기
+        서버-&gt;&gt;DB: 한 묶음으로: 명함 저장 시도 + 처리한 요청 기록 시도
+        DB--&gt;&gt;서버: 같은 번호 기록이 이미 있음 → 이번 명함은 되돌림
+        서버--&gt;&gt;앱: 처음 돌려준 명함을 그대로 돌려줌
+    end
+</pre>
+<ul>
+<li>같은 번호로 다른 내용이 오면 서버는 409로 거절한다.</li>
+<li>요청 번호는 입력 화면이 기억한다. 앱이 메모리에서 정리됐다 다시 떠도 남는다. 다만 입력 화면을 닫고 새로 등록을 시작하면 새 번호가 생기므로, 응답이 끊긴 뒤 같은 내용을 새로 등록하면 두 장이 될 수 있다.</li>
+</ul>
+<h3 id="doc-flows--시스템-흐름-수정-충돌">시스템 흐름: 수정 충돌</h3>
+<p>명함마다 판 번호가 있고, 고칠 때마다 1씩 오른다.</p>
+<pre class="mermaid">sequenceDiagram
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    앱-&gt;&gt;서버: 바뀐 칸 + 수정 화면을 열 때 본 판 번호(예: 3)
+    서버-&gt;&gt;DB: 지금 판 번호 읽기
+    alt 다른 곳에서 먼저 고쳐 지금 판 번호가 4
+        서버--&gt;&gt;앱: 409 다른 곳에서 먼저 고침
+        앱-&gt;&gt;서버: 최신 내용 다시 불러오기
+    else 판 번호가 3 그대로
+        서버-&gt;&gt;DB: 판 번호가 아직 3일 때만 덮어쓰기 (동시에 온 요청도 막음)
+        DB--&gt;&gt;서버: 판 번호 4로 저장
+        서버--&gt;&gt;앱: 고친 명함
+    end
+</pre>
+<p>없는 명함이나 다른 사용자의 명함을 조회·수정·삭제하려 하면 서버는 "없음"(404)으로 답한다. 남의 명함이 있는지조차 알려 주지 않기 위해서다.</p>
+<h2 id="doc-flows--4-회의-기록과-캘린더">4. 회의 기록과 캘린더</h2>
+<p>상태: <strong>일부 구현</strong>. 기기 캘린더 목록 읽기, 일정 쓰기·지우기는 실험 화면으로 실기기에서 확인했다(<a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">캘린더 결정 기록</a>). 회의 기록과 참석자 선택은 아직 없다.</p>
+<h3 id="doc-flows--사용자-행동_3">사용자 행동</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;명함 목록에서 참석자 고르기&quot;] --&gt; B{&quot;기록 방법&quot;}
+    B -- &quot;직접 쓰기&quot; --&gt; D[&quot;제목, 시간, 내용 입력&quot;]
+    B -- &quot;녹음&quot; --&gt; E[&quot;녹음 안내 확인&lt;br&gt;외부 서비스로 보내져 글로 바뀌고 요약됨, 보관 기간&quot;]
+    E --&gt; F[&quot;녹음 → 요약 확인·고치기&quot;]
+    D --&gt; G{&quot;캘린더에도 쓸까&quot;}
+    F --&gt; G
+    G -- &quot;아니오, 권한 거부, 쓸 캘린더 없음&quot; --&gt; I[&quot;저장 (회의 기록만)&quot;]
+    G -- &quot;예&quot; --&gt; H[&quot;캘린더 고르기&lt;br&gt;계정 이름과 캘린더 이름 표시&lt;br&gt;폰 전용 캘린더엔 '이 폰에만 저장됨'&lt;br&gt;요약 넣기는 고를 때만&quot;]
+    H --&gt; I2[&quot;저장&quot;]
+    I --&gt; J[&quot;결과 표시&quot;]
+    I2 --&gt; J2[&quot;결과 두 줄: 앱 저장, 캘린더 쓰기 각각 성공 여부&quot;]
+    J --&gt; K[&quot;명함 화면에서 그 사람과 한 회의 목록 보기&quot;]
+    J2 --&gt; K
+</pre>
+<h3 id="doc-flows--시스템-흐름_2">시스템 흐름</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    participant 캘린더 as 기기 캘린더
+    앱-&gt;&gt;서버: 회의 기록 저장 (참석자, 시작·종료 시각, 시간대, 본문, 요청 고유 번호)
+    서버-&gt;&gt;DB: 회의 기록 원본과 참석자 저장
+    서버--&gt;&gt;앱: 저장됨 (회의 기록 번호)
+    opt 캘린더에도 쓰기를 고른 경우
+        앱-&gt;&gt;캘린더: 일정 쓰기 (기본은 제목과 참석자만)
+        캘린더--&gt;&gt;앱: 일정 번호
+        앱-&gt;&gt;앱: 회의 기록 번호와 일정 번호를 폰 안에 함께 보관
+    end
+    Note over 캘린더: 구글 계정 캘린더이고 동기화가 켜져 있으면 폰이 구글캘린더로 올린다
+</pre>
+<p>실패하면:</p>
+<ul>
+<li>서버 저장이 실패하면 캘린더에는 쓰지 않고 다시 시도하게 한다.</li>
+<li>서버 저장은 됐는데 캘린더 쓰기가 실패하면, 두 결과를 따로 보여 주고 캘린더만 다시 쓸 수 있게 한다.</li>
+<li>캘린더 쪽에서 일정을 고치거나 지워도 앱의 원본은 그대로다. 처음에는 앱에서 캘린더로 한 방향만 쓴다.</li>
+</ul>
+<h2 id="doc-flows--5-qr링크-교환과-nfc-교환">5. QR·링크 교환과 NFC 교환</h2>
+<p>상태: <strong>설계만</strong>.</p>
+<h3 id="doc-flows--사용자-행동-qr">사용자 행동: QR</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;내 명함에서 내보낼 칸 고르기&lt;br&gt;(손글씨 메모는 내보내지 않음)&quot;] --&gt; B[&quot;QR 보여 주기&quot;]
+    B --&gt; C{&quot;상대 폰&quot;}
+    C -- &quot;앱 있음&quot; --&gt; D[&quot;상대가 앱으로 QR 찍고&lt;br&gt;자기 명함과 내보낼 칸 고르기&quot;]
+    C -- &quot;앱 없음&quot; --&gt; E[&quot;상대 브라우저에 웹 명함 열림&lt;br&gt;연락처로 저장만 가능&quot;]
+    D --&gt; F[&quot;양쪽 화면에 상대와 받을 내용 보여 주고 승인 요청&quot;]
+    F --&gt; G{&quot;결과&quot;}
+    G -- &quot;둘 다 승인&quot; --&gt; H[&quot;서로의 명함이 목록에 추가됨&quot;]
+    G -- &quot;한쪽이 거절&quot; --&gt; I[&quot;교환 취소&quot;]
+    G -- &quot;응답 없이 유효 기한 지남&quot; --&gt; J[&quot;교환 만료&quot;]
+</pre>
+<h3 id="doc-flows--사용자-행동-nfc">사용자 행동: NFC</h3>
+<p>양쪽 모두 앱이 설치된 안드로이드 폰이어야 한다.</p>
+<pre class="mermaid">flowchart TD
+    A[&quot;받을 사람이 받기 누르기&lt;br&gt;(누른 폰이 읽는 쪽)&quot;] --&gt; B[&quot;두 폰 뒷면 맞대기&quot;]
+    B --&gt; C{&quot;상대 폰이 카드 역할을 지원하나&quot;}
+    C -- &quot;아니오&quot; --&gt; D[&quot;QR 교환으로 안내&quot;]
+    C -- &quot;예&quot; --&gt; E[&quot;양쪽 화면에 승인 요청&quot;]
+    E --&gt; F{&quot;결과&quot;}
+    F -- &quot;둘 다 승인&quot; --&gt; G[&quot;교환 완료&quot;]
+    F -- &quot;거절이나 만료&quot; --&gt; H[&quot;교환 취소&quot;]
+</pre>
+<h3 id="doc-flows--시스템-흐름_3">시스템 흐름</h3>
+<p>QR과 NFC는 처음 교환 주소를 넘기는 방법만 다르고, 서버 처리는 같다.</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 앱 A (보내는 쪽)
+    participant 서버
+    participant B as 앱 B (받는 쪽)
+    participant DB as 데이터베이스
+    A-&gt;&gt;서버: 교환 만들기 (내보낼 칸)
+    서버-&gt;&gt;DB: 교환 주소의 해시값과 유효 기한 저장
+    서버--&gt;&gt;A: 교환 주소 → QR로 표시 (NFC면 접촉으로 전달)
+    B-&gt;&gt;서버: 받는 사람으로 참여 (로그인한 상대만, 한 번만)
+    서버-&gt;&gt;DB: 상태를 상대 확정으로
+    A-&gt;&gt;서버: 교환 상태 확인 → 승인
+    B-&gt;&gt;서버: 교환 상태 확인 → 승인
+    서버-&gt;&gt;DB: 한 묶음으로: 마지막 승인 + 서로의 명함 복사
+</pre>
+<ul>
+<li>웹 명함 "보기"는 유효 기한 안에 여러 번 된다. 메신저 링크 미리보기가 주소를 먼저 열어도 교환이 소모되지 않는다.</li>
+<li>NFC 접촉은 됐는데 인터넷이 끊겼으면, 앱이 교환 대기 상태로 두었다가 연결되면 다시 보낸다. 그사이 기한이 지났거나 취소됐으면 교환할 수 없다고 알린다.</li>
+<li>상대의 승인을 화면에 바로 알리는 방법(주기적으로 다시 묻기, 푸시 알림)은 아직 정하지 않았다.</li>
+</ul>
+<h2 id="doc-flows--6-무료-한도-초과">6. 무료 한도 초과</h2>
+<p>상태: <strong>설계만</strong>. 한도 수치는 AI 모델을 측정한 뒤 정한다.</p>
+<h3 id="doc-flows--사용자-행동_4">사용자 행동</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;명함 촬영&quot;] --&gt; B{&quot;서버 판단&quot;}
+    B -- &quot;통과&quot; --&gt; C[&quot;평소처럼 인식 결과 화면&quot;]
+    B -- &quot;개인 하루·한 달 한도를 다 씀&quot; --&gt; D[&quot;한도를 다 썼다는 안내와 다시 쓸 수 있는 날&quot;]
+    B -- &quot;운영 전체 하루 예산이 바닥남&quot; --&gt; D2[&quot;지금은 인식을 쓸 수 없다는 안내 (내일 다시)&quot;]
+    D --&gt; E[&quot;직접 입력 화면으로 이어서 등록&quot;]
+    D2 --&gt; E
+</pre>
+<h3 id="doc-flows--시스템-흐름_4">시스템 흐름</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    participant AI as AI 모델
+    앱-&gt;&gt;서버: 명함 사진 인식 요청
+    서버-&gt;&gt;DB: 한 묶음으로 처리
+    Note over DB: ① 개인 하루·한 달 사용량을 한도보다 작을 때만 1 올리기&lt;br&gt;② 운영 예산을 상한 이하일 때만 이번 예상 비용만큼 예약&lt;br&gt;하나라도 걸리면 모두 되돌림
+    alt 걸림
+        서버--&gt;&gt;앱: 한도 초과 (AI 모델은 부르지 않음)
+    else 통과
+        서버-&gt;&gt;AI: 인식 요청 → 시나리오 2
+        서버-&gt;&gt;DB: 끝나면 예약을 실제 비용으로 정산
+    end
+</pre>
+<ul>
+<li>"남았나 확인"과 "차감"을 따로 하면, 동시에 온 요청 두 개가 같은 남은 양을 보고 둘 다 통과한다. 그래서 "남았을 때만 올리기" 한 문장으로 처리한다.</li>
+<li>하루를 나누는 시간대는 아직 정하지 않았다. 추천은 개인 한도와 운영 예산 모두 한국 시간이다.</li>
+</ul></article>
+<article id="doc-database" class="doc" hidden><p class="path">docs/database.md</p><h1 id="doc-database--데이터베이스-설계">데이터베이스 설계</h1>
+<p>서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 <a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006</a>에 있다.</p>
+<ul>
+<li><strong>구현됨</strong>: 지금 실제 데이터베이스에 있는 표. 업무용 표 두 개(<code>cards</code>, <code>processed_requests</code>)는 <code>server/src/namecard_server/cards/migrations/0001_cards.sql</code>과 같고, 관리용 표 하나(<code>schema_migrations</code>)는 구조 변경 실행기(<code>shared/migrate.py</code>)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.</li>
+<li><strong>계획</strong>: 기획과 결정 기록을 바탕으로 이번에 설계한 표와 열. 만들 때 바뀔 수 있다.</li>
+</ul>
+<h2 id="doc-database--1-관계도-erd">1. 관계도 (ERD)</h2>
+<p>그림 읽는 법: 실선은 부모의 번호가 자식의 기본 키 안에 들어가는 관계, 점선은 자식이 자기 번호를 따로 가진 관계다. <code>||</code>는 정확히 하나, <code>o|</code>는 없거나 하나, <code>o{</code>는 없거나 여러 개다.</p>
+<h3 id="doc-database--지금-있는-표">지금 있는 표</h3>
+<p>업무용 표 두 개의 주요 열만 그렸다. 로그인을 아직 붙이지 않아서, 명함 주인은 사용자 표가 아니라 글자로 된 시험 사용자 값이다.</p>
+<pre class="mermaid">erDiagram
+    cards {
+        text id PK &quot;명함 번호&quot;
+        text owner_id &quot;주인 (지금은 시험 사용자 글자)&quot;
+        text name
+        text company
+        text[] phones &quot;전화번호 목록&quot;
+        text memo &quot;손글씨 메모&quot;
+        integer version &quot;판 번호&quot;
+        timestamptz created_at
+    }
+    processed_requests {
+        text owner_id PK &quot;주인&quot;
+        text idempotency_key PK &quot;요청 고유 번호&quot;
+        jsonb request_fields &quot;정리한 명함 항목 사본&quot;
+        jsonb response_card &quot;처음 만든 명함 사본&quot;
+    }
+</pre>
+<p>두 표는 일부러 서로 연결하지 않았다. 처리한 요청 표는 처음 만든 명함의 <strong>사본</strong>을 들고 있어서, 명함을 나중에 고치거나 지워도 같은 요청에는 같은 답을 돌려준다.</p>
+<h3 id="doc-database--전체-계획">전체 계획</h3>
+<pre class="mermaid">erDiagram
+    users ||..o{ login_identities : &quot;로그인 수단 여러 개&quot;
+    users ||..o{ cards : &quot;명함 여러 장&quot;
+    users ||..o{ card_scans : &quot;촬영 인식 기록&quot;
+    users ||..o{ meetings : &quot;회의 기록&quot;
+    users ||--o{ usage_counters : &quot;사용량&quot;
+    users ||..o{ exchanges : &quot;보낸 교환&quot;
+    users |o..o{ exchanges : &quot;받은 교환&quot;
+    cards |o..o{ card_scans : &quot;인식 뒤 저장한 명함&quot;
+    cards ||..o{ exchanges : &quot;보낸 사람의 내 명함&quot;
+    cards |o..o{ exchanges : &quot;받는 사람의 내 명함&quot;
+    meetings ||--o{ meeting_attendees : &quot;참석자&quot;
+    cards ||--o{ meeting_attendees : &quot;참석한 회의&quot;
+
+    users {
+        uuid id PK
+        text display_name
+        timestamptz deletion_requested_at &quot;삭제 요청 시각&quot;
+    }
+    login_identities {
+        uuid id PK
+        uuid user_id FK
+        text provider &quot;google 등&quot;
+        text subject &quot;그 서비스의 사용자 번호&quot;
+    }
+    cards {
+        text id PK
+        uuid owner_id FK &quot;계획: 글자에서 바꿈&quot;
+        boolean is_mine &quot;계획: 내 명함 여부&quot;
+        integer version
+    }
+    card_scans {
+        uuid id PK
+        uuid owner_id FK
+        text card_id FK &quot;인식 뒤 저장한 명함&quot;
+        text status
+        integer cost_micro_usd &quot;1건 실제 비용&quot;
+    }
+    meetings {
+        uuid id PK
+        uuid owner_id FK
+        text title
+        timestamptz starts_at
+        text summary
+    }
+    meeting_attendees {
+        uuid meeting_id PK, FK
+        text card_id PK, FK
+        uuid owner_id FK &quot;회의·명함 주인과 같아야 함&quot;
+    }
+    exchanges {
+        uuid id PK
+        bytea token_hash &quot;교환 주소 값의 해시&quot;
+        uuid sender_id FK
+        text sender_card_id FK
+        uuid receiver_id FK &quot;확정한 상대&quot;
+        text receiver_card_id FK
+        text status
+        timestamptz expires_at
+    }
+    usage_counters {
+        uuid user_id PK, FK
+        text kind PK &quot;scan, summary, speech&quot;
+        text period PK &quot;day, month&quot;
+        date period_start PK
+        integer count
+    }
+    daily_budget {
+        date day PK
+        bigint reserved_micro_usd &quot;호출 중 예약액&quot;
+        bigint spent_micro_usd &quot;확정 금액&quot;
+    }
+    processed_requests {
+        uuid owner_id PK
+        text idempotency_key PK
+    }
+</pre>
+<p>운영 전체 하루 예산(<code>daily_budget</code>)과 처리한 요청(<code>processed_requests</code>)은 사용자 표에 연결하지 않는다. 이유는 아래 1.1절에 있다.</p>
+<h3 id="doc-database--11-표와-주인-모듈">1.1 표와 주인 모듈</h3>
+<p>서버 코드는 기능 모듈로 나눈다 (<a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008</a>). 표마다 주인 모듈이 하나 있고, 다른 모듈은 그 표를 직접 읽거나 쓰지 않고 주인 모듈의 공개 창구를 부른다.</p>
+<table>
+<thead>
+<tr>
+<th>주인 모듈</th>
+<th>표</th>
+<th>다른 모듈을 가리키는 외래 키</th>
+<th>이 모듈을 떼어 낼 때 영향</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>계정</td>
+<td>① <code>users</code><br>② <code>login_identities</code></td>
+<td>없음</td>
+<td>다른 모든 모듈이 <code>users</code>를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다</td>
+</tr>
+<tr>
+<td>명함</td>
+<td>① <code>cards</code><br>② <code>card_scans</code></td>
+<td><code>owner_id</code> → 계정</td>
+<td>회의 참석자와 교환이 <code>cards</code>를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다</td>
+</tr>
+<tr>
+<td>회의 기록</td>
+<td>① <code>meetings</code><br>② <code>meeting_attendees</code></td>
+<td>① <code>owner_id</code> → 계정<br>② <code>card_id</code> → 명함</td>
+<td>명함 삭제 시 참석자 줄이 연쇄로 지워지던 것을 명함 삭제 알림으로 바꿔야 한다</td>
+</tr>
+<tr>
+<td>교환</td>
+<td><code>exchanges</code></td>
+<td>① <code>sender_id</code>, <code>receiver_id</code> → 계정<br>② <code>sender_card_id</code>, <code>receiver_card_id</code> → 명함</td>
+<td>완료 시 명함 복사는 이미 명함 창구로 하므로 영향이 작다. 명함 외래 키만 번호 값으로 바꾼다</td>
+</tr>
+<tr>
+<td>사용량</td>
+<td>① <code>usage_counters</code><br>② <code>daily_budget</code></td>
+<td><code>user_id</code> → 계정</td>
+<td>사용자 외래 키 하나만 바꾸면 된다. 가장 떼어 내기 쉽다</td>
+</tr>
+<tr>
+<td>공통</td>
+<td>① <code>processed_requests</code><br>② <code>schema_migrations</code></td>
+<td>없음</td>
+<td>해당 없음</td>
+</tr>
+</tbody>
+</table>
+<p><strong>처리한 요청 표를 공통에 두는 이유</strong>
+- 같은 요청을 두 번 처리하지 않는 장치는 명함 등록만이 아니라 회의 기록 저장, 교환 요청에도 필요하다. 모듈마다 같은 표를 따로 만들면 같은 동시성 처리를 다섯 번 짜게 된다.
+- 이 표는 다른 표를 가리키지 않고 결과 사본(JSON)만 들고 있어서, 어느 기능 모듈에도 묶이지 않는다.
+- 공통은 기능 모듈에 기대면 안 되므로 <code>users</code>에 외래 키를 걸지 않는다. 계정을 지울 때는 계정 모듈이 공통 창구로 그 사용자의 기록을 지운다.
+- 지금 열 이름(<code>response_card</code>)은 명함 전용이다. 다른 모듈이 쓰기 시작할 때 요청 종류 열을 추가하고 결과 열을 일반 이름으로 바꾼다 (4절 8번).</p>
+<p><strong>마이그레이션 기록 표를 공통에 두는 이유</strong>
+- 구조 변경 파일은 모듈과 상관없이 번호 하나로 순서를 매긴다. 모듈 사이 외래 키가 있어서, 예를 들어 회의 참석자 표는 명함 표보다 나중에 만들어야 한다. 순서가 하나여야 이 관계를 지킬 수 있다.
+- 실행기(<code>shared/migrate.py</code>)도 모든 모듈이 같이 쓰는 데이터베이스 연결 도구라 공통에 속한다.</p>
+<p><strong>모듈 사이 연쇄 삭제</strong>: 사용자를 지우면 데이터베이스가 모든 모듈의 줄을 연쇄로 지운다. 데이터베이스 안에서 일어나는 일이라 "다른 모듈의 표를 직접 쓰지 않는다"는 코드 규칙의 예외로 둔다. 모듈을 떼어 낼 때 위 표의 영향대로 다시 다룬다.</p>
+<h2 id="doc-database--2-표별-구조">2. 표별 구조</h2>
+<p>표기: <strong>PK</strong> 기본 키, <strong>FK</strong> 외래 키(다른 표의 줄을 가리킴). <strong>[다른 모듈: …]</strong>은 다른 모듈의 표를 가리키는 외래 키다. 열이 둘 이상인 기본 키는 "기본 키(두 열 합침)"처럼 적는다.</p>
+<h3 id="doc-database--cards-명함-구현됨">cards: 명함 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>PK. 서버가 만드는 무작위 번호(UUID를 32글자로 적은 것)</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>주인. 지금은 시험 사용자 글자</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>company</code>, <code>department</code>, <code>title</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>각 100자까지</td>
+</tr>
+<tr>
+<td><code>phones</code></td>
+<td>text[]</td>
+<td>예</td>
+<td><code>'{}'</code></td>
+<td>10개까지, 번호 하나에 30자까지</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>254자까지</td>
+</tr>
+<tr>
+<td><code>address</code>, <code>website</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>각 300자까지</td>
+</tr>
+<tr>
+<td><code>memo</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>손글씨 메모. 2000자까지. 교환할 때 내보내지 않는다</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>integer</td>
+<td>예</td>
+<td><code>1</code></td>
+<td>판 번호. CHECK <code>version &gt;= 1</code>. 고칠 때마다 1 오른다</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(owner_id, created_at DESC)</code></td>
+<td>내 명함 목록을 최근 등록 순으로 빨리 읽기</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>검사는 데이터베이스가 아니라 서버의 도메인 규칙(<code>cards/domain.py</code>)이 한다. 규칙을 한곳에서만 고치게 하기 위해서다. 규칙: ① 앞뒤 공백과 빈 전화번호를 정리한 뒤 검사 ② 이름과 회사 중 하나는 있어야 함 ③ 전화번호와 이메일 모양 검사 ④ 위 길이 상한.</li>
+<li>빈 칸은 NULL이 아니라 빈 글자(<code>''</code>)로 둔다. "값이 없다"를 나타내는 방법을 하나로 맞췄다.</li>
+<li>전화번호를 배열 한 칸에 둔 이유: 순서를 지켜야 하고, 늘 명함과 함께 읽고 쓴다. 번호로 사람을 찾는 기능이 생기면 색인을 붙이거나 표를 나눈다.</li>
+</ul>
+<p><strong>명함 표에 추가할 변경 (계획)</strong></p>
+<table>
+<thead>
+<tr>
+<th>변경</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner_id</code>를 <code>uuid</code>로 바꾸고 FK <code>users.id</code> 연결 <strong>[다른 모듈: 계정]</strong></td>
+<td>사용자를 지우면 함께 지움. 옮기는 방법은 4절 1번</td>
+</tr>
+<tr>
+<td><code>is_mine</code> boolean, 필수, 기본 <code>false</code></td>
+<td>내 명함 여부. 사용자당 <strong>최대 한 장</strong>, 없어도 된다(부분 고유 색인 <code>(owner_id) WHERE is_mine</code>)</td>
+</tr>
+<tr>
+<td><code>source</code> text, 필수, 기본 <code>'manual'</code></td>
+<td>어떻게 들어왔나. CHECK: <code>manual</code>(직접 입력), <code>scan</code>(촬영), <code>exchange</code>(교환)</td>
+</tr>
+<tr>
+<td><code>origin_exchange_id</code> uuid, 비워도 됨</td>
+<td>교환으로 받은 명함이면 그 교환 번호. 고유 <code>(owner_id, origin_exchange_id)</code>로, 완료 요청을 다시 보내도 복사본이 한 장만 생긴다. 교환 모듈을 거꾸로 가리키지 않게 외래 키는 걸지 않는다</td>
+</tr>
+<tr>
+<td>고유 <code>(owner_id, id)</code></td>
+<td>다른 표가 "같은 주인의 명함"만 가리키게 하는 복합 외래 키의 대상</td>
+</tr>
+<tr>
+<td>이름·회사·메모 글자 검색 색인 (<code>pg_trgm</code>)</td>
+<td>명함이 많아져 검색이 느려지면 잰 뒤에 붙인다. 짧은 한글 검색어에서 효과가 있는지 따로 확인한다</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-database--processed_requests-처리한-등록-요청-구현됨">processed_requests: 처리한 등록 요청 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 공통 (이유는 1.1절)</p>
+<p>앱이 응답을 못 받아 같은 등록을 다시 보내도 명함이 한 장만 생기게 한다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>기본 키(두 열 합침)</td>
+</tr>
+<tr>
+<td><code>idempotency_key</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>기본 키(두 열 합침). 앱이 등록마다 만드는 요청 고유 번호</td>
+</tr>
+<tr>
+<td><code>request_fields</code></td>
+<td>jsonb</td>
+<td>예</td>
+<td></td>
+<td>정리·검사를 마친 명함 항목 사본. 같은 번호로 다른 내용이 오면 409로 거절하는 데 쓴다</td>
+</tr>
+<tr>
+<td><code>response_card</code></td>
+<td>jsonb</td>
+<td>예</td>
+<td></td>
+<td>처음 만든 명함의 사본</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td>오래된 기록을 지울 때 기준</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>요청 고유 번호는 API에서 선택 사항이다. 번호를 보낸 등록만 기록한다. 지금 앱은 늘 보낸다.</li>
+<li>PostgreSQL 저장소에서는 명함 저장과 이 기록 저장을 한 트랜잭션으로 묶어, 하나만 남는 일이 없다.</li>
+<li>기본 키에 주인을 넣어서, 다른 사용자가 같은 요청 번호를 써도 섞이지 않는다.</li>
+<li>계획: 사용자 표를 만들 때 <code>owner_id</code>도 <code>uuid</code>로 맞춘다. 외래 키는 걸지 않는다.</li>
+</ul>
+<h3 id="doc-database--schema_migrations-적용한-구조-변경-기록-구현됨-관리용">schema_migrations: 적용한 구조 변경 기록 (구현됨, 관리용)</h3>
+<p><strong>주인 모듈</strong>: 공통</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>PK. 적용한 SQL 파일 이름 (예: <code>0001_cards.sql</code>)</td>
+</tr>
+<tr>
+<td><code>applied_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td>적용 시각</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-database--users-사용자-계획">users: 사용자 (계획)</h3>
+<p><strong>주인 모듈</strong>: 계정 (<code>accounts</code>)</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK</td>
+</tr>
+<tr>
+<td><code>display_name</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>앱에 보일 이름</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td>가입 시각</td>
+</tr>
+<tr>
+<td><code>deletion_requested_at</code></td>
+<td>timestamptz</td>
+<td>아니오</td>
+<td></td>
+<td>계정 삭제 요청 시각. 비어 있으면 정상 계정</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>이메일은 여기 두지 않는다. 로그인 판단은 로그인 수단 표의 서비스 사용자 번호로만 한다.</li>
+<li>로그인 흐름: 앱이 구글 신원 증명을 보냄 → 서버가 검증하고 그 안의 사용자 고유 번호(<code>sub</code>)로 로그인 수단 표에서 사용자를 찾음(없으면 가입) → 서버가 로그인 정보를 발급 → 이후 모든 요청은 그 정보에서 얻은 사용자 번호로 처리. 로그인 정보의 만료·갱신·로그아웃을 서버에 저장할지는 <a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007</a>의 후속으로 정한다 (4절 9번).</li>
+</ul>
+<h3 id="doc-database--login_identities-로그인-수단-계획">login_identities: 로그인 수단 (계획)</h3>
+<p><strong>주인 모듈</strong>: 계정 (<code>accounts</code>)</p>
+<p>사용자 한 명에 구글, 나중에 카카오처럼 여러 줄을 연결한다. 이유는 <a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007</a>에 있다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>FK <code>users.id</code>. 사용자를 지우면 함께 지움</td>
+</tr>
+<tr>
+<td><code>provider</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>CHECK 허용 목록 (지금은 <code>google</code>)</td>
+</tr>
+<tr>
+<td><code>subject</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>그 서비스가 준 사용자 고유 번호</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>text</td>
+<td>아니오</td>
+<td></td>
+<td>보여 주기용. 이메일은 바뀔 수 있어 로그인 판단에 쓰지 않는다</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>last_login_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(provider, subject)</code> 고유</td>
+<td>같은 구글 계정이 두 사용자에 붙지 않게. 로그인할 때 이 값으로 사용자를 찾는다</td>
+</tr>
+<tr>
+<td><code>(user_id)</code></td>
+<td>내 계정에 연결된 로그인 수단 목록</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-database--card_scans-촬영-인식-기록-계획">card_scans: 촬영 인식 기록 (계획)</h3>
+<p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
+<p>명함 사진을 AI로 읽은 한 번의 시도. 실패해도 남긴다. 모델 비교와 비용 측정에 쓴다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>card_id</code></td>
+<td>text</td>
+<td>아니오</td>
+<td></td>
+<td>사용자가 결과를 확인해 저장하면 채움. 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>로 남의 명함을 가리키지 못하게 한다. 명함을 지우면 <code>card_id</code>만 비운다</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>'pending'</code></td>
+<td>CHECK: <code>pending</code>(처리 중), <code>done</code>(성공), <code>failed</code>(실패), <code>refused</code>(모델이 응답 거절), <code>truncated</code>(응답 길이 초과)</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>사용한 모델 이름</td>
+</tr>
+<tr>
+<td><code>input_tokens</code>, <code>output_tokens</code></td>
+<td>integer</td>
+<td>아니오</td>
+<td></td>
+<td>CHECK 0 이상</td>
+</tr>
+<tr>
+<td><code>cost_micro_usd</code></td>
+<td>integer</td>
+<td>아니오</td>
+<td></td>
+<td>실제 비용(100만분의 1달러 단위). CHECK 0 이상. 정수라 더할 때 오차가 없다</td>
+</tr>
+<tr>
+<td><code>error_code</code></td>
+<td>text</td>
+<td>아니오</td>
+<td></td>
+<td>실패 이유 분류</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>finished_at</code></td>
+<td>timestamptz</td>
+<td>아니오</td>
+<td></td>
+<td>처리 중이면 비어 있음. CHECK <code>finished_at &gt;= created_at</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>사진 원본 열은 두지 않는다.</strong> 인식이 끝나면 서버에서 버리고 폰에만 남기는 안을 기준으로 했다. 보관 여부는 아직 정하지 않았다 (4절 4번).</li>
+<li>색인: ① <code>(owner_id, created_at DESC)</code> 내 인식 기록과 사용자별 집계 ② <code>(owner_id, card_id)</code> 명함을 지울 때 연결을 빨리 찾기.</li>
+</ul>
+<h3 id="doc-database--meetings-회의-기록-계획">meetings: 회의 기록 (계획)</h3>
+<p><strong>주인 모듈</strong>: 회의 기록 (<code>meetings</code>)</p>
+<p>원본은 서버에 두고, 기기 캘린더에는 사본을 쓴다 (<a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004</a>).</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK. 고유 <code>(owner_id, id)</code>도 둔다(참석자 표의 복합 외래 키 대상)</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>starts_at</code>, <code>ends_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>CHECK <code>ends_at &gt;= starts_at</code></td>
+</tr>
+<tr>
+<td><code>time_zone</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>예: <code>Asia/Seoul</code>. <code>timestamptz</code>는 시간대 이름을 남기지 않으므로 따로 둔다. 캘린더에 쓸 때 필요. 이름이 맞는지는 서버가 검사</td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>직접 쓴 글이나 녹음을 바꾼 글</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>''</code></td>
+<td>요약. 사용자가 고칠 수 있다</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>integer</td>
+<td>예</td>
+<td><code>1</code></td>
+<td>판 번호. CHECK <code>version &gt;= 1</code></td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>색인: <code>(owner_id, starts_at DESC)</code>. 내 회의 목록용.</li>
+<li>녹음 파일은 글로 바꾼 뒤 지우는 안을 기준으로, 녹음 열은 두지 않았다.</li>
+<li>기기 캘린더에 쓰는 사본에는 기본으로 제목과 참석자만 넣고, 요약은 사용자가 고를 때만 넣는다. 어느 캘린더에 썼는지와 일정 번호는 서버가 아니라 폰에 둔다 (4절 3번). 앱 저장과 캘린더 쓰기의 성공 여부는 따로 표시한다.</li>
+</ul>
+<h3 id="doc-database--meeting_attendees-회의-참석자-계획">meeting_attendees: 회의 참석자 (계획)</h3>
+<p><strong>주인 모듈</strong>: 회의 기록 (<code>meetings</code>)</p>
+<p>회의 하나에 명함 여러 장, 명함 하나에 회의 여러 개를 잇는 연결 표.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>meeting_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td>기본 키(두 열 합침)</td>
+</tr>
+<tr>
+<td><code>card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td>기본 키(두 열 합침)</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td>회의와 명함의 주인</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>외래 키</th>
+<th>지울 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(owner_id, meeting_id)</code> → <code>meetings(owner_id, id)</code></td>
+<td>회의를 지우면 함께 지움</td>
+</tr>
+<tr>
+<td><code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code> <strong>[다른 모듈: 명함]</strong></td>
+<td>명함을 지우면 이 줄만 지움</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>두 외래 키에 주인을 함께 넣어서, A의 회의에 B의 명함이 연결되는 일을 데이터베이스가 막는다.</li>
+<li>색인: <code>(owner_id, card_id)</code>. 명함 화면의 "이 사람과 한 회의 목록"용.</li>
+</ul>
+<h3 id="doc-database--exchanges-명함-교환-계획">exchanges: 명함 교환 (계획)</h3>
+<p><strong>주인 모듈</strong>: 교환 (<code>exchange</code>)</p>
+<p>QR·링크·NFC가 같은 표를 쓴다 (<a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005</a>). 양쪽이 승인해야 끝난다.</p>
+<p><strong>진행 순서</strong>: ① 보내는 사람이 교환 주소를 만든다(대기) ② 로그인한 상대가 주소로 들어와 "확정"을 누르고 자기 명함과 내보낼 항목을 고른다(상대 확정) ③ 두 사람이 각자 상대와 상대가 보낼 내용을 보고 승인한다 ④ 마지막 승인과 명함 두 장 복사가 한 트랜잭션에서 일어난다(완료).</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK</td>
+</tr>
+<tr>
+<td><code>token_hash</code></td>
+<td>bytea</td>
+<td>예</td>
+<td></td>
+<td>고유. 교환 주소 값의 SHA-256 해시만 둔다</td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>CHECK: <code>qr</code>, <code>link</code>, <code>nfc</code></td>
+</tr>
+<tr>
+<td><code>sender_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>sender_card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>보낸 사람의 내 명함. FK <code>cards.id</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
+</tr>
+<tr>
+<td><code>sender_fields</code></td>
+<td>text[]</td>
+<td>예</td>
+<td></td>
+<td>보낸 사람이 내보낼 항목. 손글씨 메모는 넣을 수 없다</td>
+</tr>
+<tr>
+<td><code>receiver_id</code></td>
+<td>uuid</td>
+<td>아니오</td>
+<td></td>
+<td>확정한 상대. FK <code>users.id</code>. 함께 지움. 한 번 채우면 바꾸지 않는다 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>receiver_card_id</code></td>
+<td>text</td>
+<td>아니오</td>
+<td></td>
+<td>상대의 내 명함. FK <code>cards.id</code>. 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
+</tr>
+<tr>
+<td><code>receiver_fields</code></td>
+<td>text[]</td>
+<td>아니오</td>
+<td></td>
+<td>상대가 내보낼 항목. 메모 제외</td>
+</tr>
+<tr>
+<td><code>sender_approved_at</code>, <code>receiver_approved_at</code></td>
+<td>timestamptz</td>
+<td>아니오</td>
+<td></td>
+<td>각자 승인한 시각</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>'waiting'</code></td>
+<td>CHECK: <code>waiting</code>(대기), <code>matched</code>(상대 확정), <code>completed</code>(완료), <code>cancelled</code>(취소), <code>expired</code>(만료)</td>
+</tr>
+<tr>
+<td><code>expires_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>유효 기한</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>completed_at</code></td>
+<td>timestamptz</td>
+<td>아니오</td>
+<td></td>
+<td>완료되면 채움</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인과 제약</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>token_hash</code> 고유</td>
+<td>교환 주소로 교환을 찾는다</td>
+</tr>
+<tr>
+<td><code>(sender_id, created_at DESC)</code></td>
+<td>내가 보낸 교환 목록, 반복 교환 요청 제한</td>
+</tr>
+<tr>
+<td><code>(receiver_id, created_at DESC)</code></td>
+<td>내가 받은 교환 목록, 사용자 삭제</td>
+</tr>
+<tr>
+<td><code>(sender_card_id)</code>, <code>(receiver_card_id)</code></td>
+<td>명함을 지울 때 연결을 빨리 찾기</td>
+</tr>
+<tr>
+<td><code>(expires_at) WHERE status = 'waiting'</code></td>
+<td>만료된 대기 교환 정리</td>
+</tr>
+<tr>
+<td>CHECK <code>receiver_id &lt;&gt; sender_id</code></td>
+<td>자기 자신과 교환 금지</td>
+</tr>
+<tr>
+<td>CHECK 승인 시각이 있으면 <code>receiver_id</code>도 있음</td>
+<td>누구와 교환하는지 정해진 뒤에만 승인</td>
+</tr>
+<tr>
+<td>CHECK 완료면 상대, 상대 명함, 두 승인 시각, 완료 시각이 모두 있음</td>
+<td>한쪽 승인만으로, 또는 상대 없이 끝나지 않게</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>승인 내용 고정</strong>: 승인한 뒤 어느 쪽이든 명함이나 내보낼 항목을 바꾸면 서버가 두 승인 시각을 비우고 다시 승인받는다.</li>
+<li><strong>상태 바꾸기</strong>: 확정, 승인, 취소, 만료는 "지금 상태와 참가자가 맞을 때만 바꾸기" 한 문장으로 처리해 동시에 온 요청이 둘 다 통과하지 않게 한다.</li>
+<li><strong>복사본 한 장</strong>: 완료 때 각자의 <code>cards</code>에 새 줄이 생긴다(<code>source</code> = 교환). 명함 표의 고유 <code>(owner_id, origin_exchange_id)</code> 덕에 인터넷이 끊겨 다시 보내도 한 장만 생긴다. 명함 복사는 명함 모듈 창구를 같은 트랜잭션 안에서 부른다.</li>
+<li><strong>각 명함이 정말 그 사람의 내 명함인지</strong>는 승인 트랜잭션 안에서 서버가 확인한다.</li>
+<li><strong>교환 주소 안전</strong>: 주소 값은 32바이트 이상의 안전한 난수로 만든다. 서버·앱의 기록에는 주소 원문을 남기지 않고, 웹 명함 페이지는 다른 사이트로 주소를 넘기지 않게(리퍼러 끄기) 한다.</li>
+<li><strong>앱 없는 상대</strong>: 웹 명함 페이지에서 보고 연락처로 저장만 한다. 이 표의 줄은 바뀌지 않는다. "보기"는 유효 기한 안에 여러 번 되고, "확정"만 로그인한 상대가 한 번 한다.</li>
+<li><strong>신고·차단</strong>은 교환 모듈이 맡는다. 표는 아직 설계하지 않았다.</li>
+</ul>
+<h3 id="doc-database--usage_counters-사용자별-사용량-계획">usage_counters: 사용자별 사용량 (계획)</h3>
+<p><strong>주인 모듈</strong>: 사용량 (<code>usage</code>)</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>기본 키(네 열 합침). FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>기본 키. CHECK: <code>scan</code>(촬영 인식), <code>summary</code>(회의 요약), <code>speech</code>(음성을 글로 바꾸기)</td>
+</tr>
+<tr>
+<td><code>period</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>기본 키. CHECK: <code>day</code>, <code>month</code></td>
+</tr>
+<tr>
+<td><code>period_start</code></td>
+<td>date</td>
+<td>예</td>
+<td></td>
+<td>기본 키. 그날, 또는 그달 1일 (한국 시간 기준, 4절 5번)</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>integer</td>
+<td>예</td>
+<td><code>0</code></td>
+<td>CHECK <code>count &gt;= 0</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>한도 확인과 차감</strong>: 하루 줄과 한 달 줄을 짧은 트랜잭션 하나에서 "한도보다 작을 때만 1 올리기"로 함께 올린다. 둘 중 하나라도 한도에 걸리면 모두 되돌린다. 한 달 사용량을 날짜 줄의 합으로 구하면, 자정 무렵 동시에 온 두 요청이 같은 합계를 읽고 둘 다 통과할 수 있어서 한 달 줄을 따로 둔다.</li>
+<li>줄이 아직 없으면 0으로 만들면서 올린다. 한도가 0이면 처음부터 거절한다.</li>
+</ul>
+<h3 id="doc-database--daily_budget-운영-전체-하루-예산-계획">daily_budget: 운영 전체 하루 예산 (계획)</h3>
+<p><strong>주인 모듈</strong>: 사용량 (<code>usage</code>)</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>day</code></td>
+<td>date</td>
+<td>예</td>
+<td></td>
+<td>PK</td>
+</tr>
+<tr>
+<td><code>reserved_micro_usd</code></td>
+<td>bigint</td>
+<td>예</td>
+<td><code>0</code></td>
+<td>지금 진행 중인 AI 호출의 예상 최대 비용 합. CHECK 0 이상</td>
+</tr>
+<tr>
+<td><code>spent_micro_usd</code></td>
+<td>bigint</td>
+<td>예</td>
+<td><code>0</code></td>
+<td>끝난 호출의 실제 비용 합. CHECK 0 이상</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>호출 전 예약</strong>: AI를 부르기 전에 "확정 금액 + 예약액 + 이번 예상 최대 비용"이 상한 이하일 때만 예약액을 올린다. 끝나면 예약을 빼고 실제 비용을 더한다. 사후 집계만 하면 동시에 온 호출이 함께 상한을 넘는다.</li>
+<li>응답이 끊겨 비용이 났는지 모르면 예상 최대 비용을 쓴 것으로 정산한다. 촬영 인식, 회의 요약, 음성을 글로 바꾸기를 모두 포함한다.</li>
+<li>상한 금액은 표가 아니라 서버 설정에 둔다. 구글 계정을 여러 개 만들어 사용자별 한도를 피해도 요금이 끝없이 늘지 않게 막는 마지막 장치다.</li>
+<li>회의 요약과 음성 변환의 호출 기록(촬영 인식 기록과 같은 표)은 4단계(음성 녹음 요약)에서 설계한다.</li>
+</ul>
+<h2 id="doc-database--3-설계-원칙">3. 설계 원칙</h2>
+<ul>
+<li><strong>시각</strong>: 모두 <code>timestamptz</code>, 서버의 데이터베이스 연결 시간대는 UTC로 고정한다. 화면에 보일 때만 사용자 시간대로 바꾼다. 날짜 단위 한도는 따로 정한 시간대로 날짜를 자른다.</li>
+<li><strong>기본 키</strong>: 지금 명함 번호는 서버가 만든 무작위 UUID를 32글자로 적은 문자열이다. 순서대로 늘어나는 번호와 달리 남의 번호를 짐작할 수 없다. 앱이 만드는 UUID는 명함 번호가 아니라 등록 요청 고유 번호다. 계획 표는 <code>uuid</code> 타입으로 적었다 (4절 2번).</li>
+<li><strong>사용자 격리</strong>: 사용자 데이터를 담는 표에는 주인 열이 있다. 지금 명함은 번호로 줄을 찾은 뒤 응용 계층이 주인을 확인하고, 남의 명함이면 "없음"(404)으로 답해 있는지조차 알려 주지 않는다. 계획: ① 사용자 표는 자기 줄만 ② 교환은 두 참가자만 ③ 웹 명함 페이지는 유효한 교환 주소가 있을 때만 볼 수 있다. 여러 표를 잇는 곳은 주인을 넣은 복합 외래 키로 데이터베이스에서도 막는다.</li>
+<li><strong>동시 수정 감지</strong>: 명함과 회의 기록에 판 번호를 둔다. 읽을 때의 판 번호가 그대로일 때만 고치고, 아니면 충돌(409)로 알린다.</li>
+<li><strong>삭제</strong>: 사용자를 지우면 그 사용자의 모든 줄이 연쇄 삭제(<code>ON DELETE CASCADE</code>)되게 외래 키를 건다. 지우는 범위는 명함, 회의 기록, 인식 기록, 교환, 사용량이다. 처리한 요청은 외래 키가 없어 계정 모듈이 따로 지운다. 데이터베이스 밖에 있는 것(임시 파일, 외부 AI·음성 서비스 쪽 보관분)은 연쇄 삭제가 닿지 않으므로 서비스별로 따로 처리한다. 기기 캘린더에 쓴 사본과 상대가 이미 저장한 명함은 지울 수 없다.</li>
+<li><strong>개인정보 최소 보관</strong>: 명함 사진 원본과 녹음 파일은 서버에 남기지 않는 안을 기준으로 했다. 교환 주소는 해시만 둔다. 서버 기록(로그)에는 접속 주소의 비밀번호, 교환 주소 원문, 개인정보를 남기지 않는다.</li>
+<li><strong>구조 변경</strong>: 주인 모듈의 <code>migrations/</code> 폴더에 번호 붙은 SQL 파일(예: <code>meetings/migrations/0002_meetings.sql</code>)을 추가하고 적용한다. 실행기는 모든 모듈의 파일을 모아 번호 순서대로 적용하므로, 번호는 모든 모듈을 통틀어 겹치지 않게 한다. 적용 명령은 <code>server</code> 폴더에서 <code>uv run python -m namecard_server.shared.migrate</code>이고, <code>NAMECARD_DATABASE_URL</code>이 설정돼 있어야 한다. 이 주소가 없으면 서버는 메모리 저장소를 쓴다. 이미 적용한 파일은 고치지 않는다.</li>
+</ul>
+<h2 id="doc-database--4-정해야-할-것">4. 정해야 할 것</h2>
+<table>
+<thead>
+<tr>
+<th>번호</th>
+<th>정할 것</th>
+<th>선택지</th>
+<th>추천</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>명함 주인을 글자에서 사용자 표 외래 키로 바꾸는 방법</td>
+<td>① 기존 주인 값마다 사용자 줄을 만들고 외래 키를 건다<br>② 개발 데이터를 지우고 새 구조로 시작한다</td>
+<td>②. 2026-11-28 확인 때 <code>cards</code>는 0줄이었다. 시험 사용자 값은 구글 계정과 이어지지 않아 옮겨도 쓸모가 없다. 보존할 데이터가 생긴 뒤라면 검증된 계정에 하나씩 연결하고, 처리한 요청 표와 그 안의 명함 사본도 함께 옮긴다</td>
+</tr>
+<tr>
+<td>2</td>
+<td>기본 키 타입</td>
+<td>① 지금처럼 32글자 문자열<br>② PostgreSQL <code>uuid</code> 타입</td>
+<td>새 사용자 표와 그 번호를 가리키는 열은 ②. 값 하나가 16바이트로 32글자 문자열보다 작고 형식이 자동으로 검사된다. 명함 번호까지 바꾸면 API 주소와 앱이 보는 번호 모양(하이픈)이 달라지므로, 명함 번호는 그 영향을 보고 따로 정한다</td>
+</tr>
+<tr>
+<td>3</td>
+<td>기기 캘린더 일정 번호를 둘 곳</td>
+<td>① 폰 안 저장소<br>② 서버 표</td>
+<td>①. 일정 번호는 그 폰에서만 뜻이 있다. 앱 계정, 회의 번호, 고른 캘린더, 일정 번호를 함께 둔다. 앱을 다시 깔거나 다른 폰에서 쓸 때 일정이 겹치지 않게 하는 규칙은 회의 기록 단계에서 정한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td>명함 사진 원본 보관</td>
+<td>① 인식 뒤 서버에서 버림<br>② 일정 기간 보관</td>
+<td>①. 운영자 서버의 장기 보관 위험과 비용을 줄인다. 외부 AI 서비스 쪽 보관 기간은 별개로 확인한다. 인식 품질 분석이 필요하면 동의한 사진만 따로 모은다</td>
+</tr>
+<tr>
+<td>5</td>
+<td>한도의 "하루"를 나누는 시간대</td>
+<td>① UTC<br>② 한국 시간</td>
+<td>②, 사용자 한도와 운영 예산 모두. 한국 사용자 대상이라 하나로 맞추면 단순하다. 자정을 넘긴 호출은 예약한 날로 정산한다</td>
+</tr>
+<tr>
+<td>6</td>
+<td>처리한 요청 기록 보관 기간</td>
+<td>① 무기한 (지금)<br>② 일정 기간 뒤 삭제</td>
+<td>②. 다만 기간은 앱의 최대 재시도 기간을 먼저 정한 뒤 그보다 길게 잡는다. 기록이 지워진 뒤 같은 번호가 오면 명함이 한 장 더 생기기 때문이다. 정리 작업을 넣을 때 <code>created_at</code> 색인을 함께 검토한다</td>
+</tr>
+<tr>
+<td>7</td>
+<td>계정 삭제 시점</td>
+<td>① 요청 즉시 완전 삭제<br>② 유예 기간 뒤 삭제</td>
+<td>②. 실수로 누른 경우 되살릴 수 있다. 기간과 함께 정할 것: ① 유예 중 로그인과 교환을 막는 범위 ② 본인 확인 뒤 철회하는 곳(앱, 웹) ③ 로그인 정보와 교환 주소를 무효로 하는 시점 ④ 삭제 작업이 중간에 실패하면 이어서 처리하는 방법</td>
+</tr>
+<tr>
+<td>8</td>
+<td>처리한 요청 표를 다른 모듈도 쓰게 할 때</td>
+<td>① 요청 종류 열을 추가해 한 표를 같이 쓴다<br>② 모듈마다 표를 따로 둔다</td>
+<td>①. 기본 키를 (주인, 요청 종류, 요청 고유 번호)로 바꾸면 모듈끼리 번호가 섞이지 않는다</td>
+</tr>
+<tr>
+<td>9</td>
+<td>서버 로그인 정보의 저장</td>
+<td>① 서버에 저장하지 않는 서명 토큰<br>② 서버 표에 저장하는 로그인 기록</td>
+<td>②. 로그아웃과 계정 삭제 때 바로 무효로 할 수 있다. 구글 로그인을 붙일 때 표를 설계한다</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-database--5-다른-문서와의-관계">5. 다른 문서와의 관계</h2>
+<ul>
+<li>전체 구조의 <a href="#doc-architecture" data-doc="doc-architecture">데이터 모델 초안</a>을 이 문서가 자세히 풀었다.</li>
+<li>명함 항목 검사 규칙의 원본은 서버 코드(<code>server/src/namecard_server/cards/domain.py</code>)다.</li>
 </ul></article>
 <article id="doc-design" class="doc" hidden><p class="path">docs/design.md</p><h1 id="doc-design--설계-초안">설계 초안</h1>
 <p>상태: 초안 (2026-11-28). Codex 교차검토 1회를 반영했다.</p>
@@ -614,40 +2056,44 @@ li { margin: 3px 0; }
 </ol>
 <p>원래 요구는 "가까이 대면 알아서 교환"이었다. 버튼 없이 역할을 번갈아 바꾸는 방식은 동작이 불확실해서, 버튼 한 번을 누르는 방식으로 정했다.</p>
 <h2 id="doc-design--5-코드-구조">5. 코드 구조</h2>
-<h3 id="doc-design--서버-server">서버 (<code>server/</code>)</h3>
+<p>서버와 앱 모두 기능 모듈로 먼저 나누고(모듈러 모놀리식), 모듈 안에서 계층을 나눈다. 고른 이유는 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a>에 있다.</p>
+<h3 id="doc-design--서버-serversrcnamecard_server">서버 (<code>server/src/namecard_server/</code>)</h3>
+<ul>
+<li>기능 모듈: 명함(<code>cards/</code>, 있음), 회의 기록, 교환, 계정, 사용량 한도(계획). 함께 쓰는 것은 <code>shared/</code>에 둔다.</li>
+<li>모듈 안 계층:</li>
+</ul>
 <table>
 <thead>
 <tr>
 <th>계층</th>
-<th>폴더</th>
 <th>역할</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>표현</td>
-<td><code>api/</code></td>
 <td>HTTP 요청을 받고 형식을 검증한다. 규칙은 두지 않는다.</td>
 </tr>
 <tr>
 <td>응용</td>
-<td><code>application/</code></td>
 <td>명함 등록, 회의 기록 저장, 교환 같은 한 작업의 순서를 조립한다.</td>
 </tr>
 <tr>
 <td>도메인</td>
-<td><code>domain/</code></td>
 <td>무료 한도 판단, 교환 주소의 유효 기간, 명함 항목 정리와 검증 규칙. 단독으로 테스트한다.</td>
 </tr>
 <tr>
 <td>인프라</td>
-<td><code>infra/</code></td>
 <td>데이터베이스, Claude API, 음성 인식 서비스, 구글 신원 확인. 도메인이 정한 인터페이스를 구현한다.</td>
 </tr>
 </tbody>
 </table>
-<p>의존 방향: 표현 → 응용 → 도메인, 인프라 → 도메인. 도메인은 다른 계층을 불러오지 않는다.</p>
-<h3 id="doc-design--앱-app">앱 (<code>app/</code>)</h3>
+<p>의존 방향: 표현 → 응용 → 도메인, 인프라 → 도메인. 다른 모듈은 공개 창구로만 부른다.</p>
+<h3 id="doc-design--앱-appsrcmainjavadevnamecardapp">앱 (<code>app/src/main/java/dev/namecard/app/</code>)</h3>
+<ul>
+<li>기능 패키지: 명함(<code>cards/</code>), 캘린더(<code>calendar/</code>). 앞으로 촬영, 회의 기록, 교환도 같은 모양으로 붙인다.</li>
+<li>패키지 안 계층:</li>
+</ul>
 <table>
 <thead>
 <tr>
@@ -657,20 +2103,16 @@ li { margin: 3px 0; }
 </thead>
 <tbody>
 <tr>
-<td>화면</td>
-<td>Compose 화면과 화면 상태</td>
+<td>화면 (<code>ui/</code>)</td>
+<td>Compose 화면과 화면 상태(ViewModel). 작업 흐름도 화면 상태가 조립한다. 흐름이 복잡해지면 응용 계층을 따로 둔다.</td>
 </tr>
 <tr>
-<td>응용</td>
-<td>촬영 후 등록, 회의 기록, 교환의 흐름</td>
+<td>도메인 (<code>domain/</code>)</td>
+<td>명함, 회의 기록 같은 자료 형태, 오류 종류, 저장소 인터페이스</td>
 </tr>
 <tr>
-<td>도메인</td>
-<td>명함, 회의 기록 같은 자료 형태와 입력 검증</td>
-</tr>
-<tr>
-<td>데이터</td>
-<td>서버 호출, 폰 안 저장소, 카메라, NFC, 기기 캘린더</td>
+<td>데이터 (<code>data/</code>)</td>
+<td>서버 호출, 기기 캘린더. 앞으로 폰 안 저장소, 카메라, NFC</td>
 </tr>
 </tbody>
 </table>
@@ -811,7 +2253,6 @@ li { margin: 3px 0; }
 <li>플레이스토어가 새 앱에 요구하는 대상 안드로이드 버전. 0단계에서 프로젝트를 만들 때 확인한다.</li>
 <li>개인정보 보호 관련 법 요건과 플레이스토어 정책 세부</li>
 <li>AI 서비스 쪽의 입출력 보관 기간</li>
-<li>Android Studio와 안드로이드 개발 도구는 설치했다. 아직 앱을 빌드해 보지는 않았다.</li>
 </ul></article>
 <article id="doc-learning-00-start" class="doc" hidden><p class="path">docs/learning/00-start.md</p><h1 id="doc-learning-00-start--학습-안내">학습 안내</h1>
 <p>안드로이드 개발 경험이 없는 개발자가 이 프로젝트를 이해하고 직접 만들 수 있게 정리한 문서 묶음이다. 각 문서는 같은 순서로 되어 있다.</p>
@@ -854,31 +2295,36 @@ li { margin: 3px 0; }
 </tr>
 <tr>
 <td>5</td>
+<td><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></td>
+<td>계층 분리 다음. 기능 모듈을 더 붙이기 전에</td>
+</tr>
+<tr>
+<td>6</td>
 <td><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></td>
 <td>0단계</td>
 </tr>
 <tr>
-<td>6</td>
+<td>7</td>
 <td><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></td>
 <td>0단계</td>
 </tr>
 <tr>
-<td>7</td>
+<td>8</td>
 <td><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></td>
 <td>1단계</td>
 </tr>
 <tr>
-<td>8</td>
+<td>9</td>
 <td><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></td>
 <td>1단계</td>
 </tr>
 <tr>
-<td>9</td>
+<td>10</td>
 <td><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></td>
 <td>2단계</td>
 </tr>
 <tr>
-<td>10</td>
+<td>11</td>
 <td><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></td>
 <td>0단계 실험, 5단계 구현</td>
 </tr>
@@ -894,6 +2340,7 @@ li { margin: 3px 0; }
 <ul>
 <li><a href="#doc-plan" data-doc="doc-plan">기획서</a>: 무엇을 왜 만드나</li>
 <li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a>: 구성과 흐름</li>
+<li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a>: 시나리오별 흐름도</li>
 <li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a>: 왜 이 기술을 골랐나</li>
 </ul></article>
 <article id="doc-learning-01-kotlin" class="doc" hidden><p class="path">docs/learning/01-kotlin.md</p><h1 id="doc-learning-01-kotlin--kotlin-기초">Kotlin 기초</h1>
@@ -1451,6 +2898,7 @@ def test_register_card_stops_when_quota_used_up():
         register_card(b&quot;&quot;, FakeReader(), 20, 20)
 </code></pre>
 <h2 id="doc-learning-10-layers--이-프로젝트의-폴더">이 프로젝트의 폴더</h2>
+<p>지금은 기능 모듈 안에서 계층을 나눈다. 명함 모듈(<code>server/src/namecard_server/cards/</code>)을 예로 들면 다음과 같다.</p>
 <table>
 <thead>
 <tr>
@@ -1460,28 +2908,179 @@ def test_register_card_stops_when_quota_used_up():
 </thead>
 <tbody>
 <tr>
-<td>규칙 변경(한도, 교환 유효 기간, 항목 검증)</td>
-<td><code>server/domain/</code></td>
+<td>규칙 변경(항목 검증 등)</td>
+<td><code>cards/domain.py</code></td>
 </tr>
 <tr>
 <td>작업 순서 변경</td>
-<td><code>server/application/</code></td>
+<td><code>cards/application.py</code></td>
 </tr>
 <tr>
 <td>API 주소 추가</td>
-<td><code>server/api/</code></td>
+<td><code>cards/api.py</code></td>
 </tr>
 <tr>
-<td>데이터베이스, AI 모델, 외부 서비스</td>
-<td><code>server/infra/</code></td>
+<td>데이터베이스</td>
+<td><code>cards/infra/</code>, 표 구조는 <code>cards/migrations/</code></td>
 </tr>
 </tbody>
 </table>
-<p>앱 쪽까지 포함한 표는 <a href="#doc-architecture--무엇을-고치려면-어디를-보나" data-doc="doc-architecture">전체 구조의 "무엇을 고치려면 어디를 보나"</a>에 있다.</p>
+<p>모듈을 나누는 이유와 모듈 사이 규칙은 <a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a>에 있다.
+앱 쪽까지 포함한 표는 <a href="#doc-architecture--무엇을-고치려면-어디를-보나" data-doc="doc-architecture">전체 구조의 "무엇을 고치려면 어디를 보나"</a>에 있다.</p>
 <h2 id="doc-learning-10-layers--더-볼-공식-문서">더 볼 공식 문서</h2>
 <ul>
 <li><a href="https://developer.android.com/topic/architecture">안드로이드 앱 아키텍처 안내</a></li>
 <li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li>
+</ul></article>
+<article id="doc-learning-11-design-patterns" class="doc" hidden><p class="path">docs/learning/11-design-patterns.md</p><h1 id="doc-learning-11-design-patterns--디자인-패턴-비교">디자인 패턴 비교</h1>
+<h2 id="doc-learning-11-design-patterns--이-프로젝트에서-어디에-쓰나">이 프로젝트에서 어디에 쓰나</h2>
+<p>코드를 어떻게 나누고(구조 패턴), 자주 생기는 문제를 어떻게 푸는지(코드 패턴) 고른 근거를 모았다. 계층 자체의 설명은 <a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a>에 있고, 구조를 고른 결정 기록은 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008</a>에 있다.</p>
+<h2 id="doc-learning-11-design-patterns--1-구조-패턴-코드-전체를-어떻게-나누나">1. 구조 패턴: 코드 전체를 어떻게 나누나</h2>
+<table>
+<thead>
+<tr>
+<th>패턴</th>
+<th>나누는 기준</th>
+<th>장점</th>
+<th>단점</th>
+<th>잘 맞는 경우</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>계층형</td>
+<td>기술 역할(표현, 응용, 도메인, 인프라)</td>
+<td>배우기 쉽고 규칙이 단순하다</td>
+<td>기능이 늘면 폴더마다 기능이 섞이고 기능 사이 경계가 없다</td>
+<td>기능이 몇 개 안 되는 작은 서비스</td>
+</tr>
+<tr>
+<td>헥사고날 (포트와 어댑터)</td>
+<td>안쪽 규칙과 바깥 연결. 안쪽이 약속(포트)을 정하고 바깥이 구현(어댑터)한다</td>
+<td>데이터베이스나 외부 서비스를 바꿔 끼우기 쉽고, 규칙을 단독으로 시험할 수 있다</td>
+<td>작은 기능에도 인터페이스가 생겨 파일이 늘어난다</td>
+<td>외부 연동이 많고 시험이 중요한 서비스</td>
+</tr>
+<tr>
+<td>클린 아키텍처</td>
+<td>헥사고날과 같은 생각에 원을 더 세분화</td>
+<td>의존 방향이 아주 분명하다</td>
+<td>계층이 많아 작은 프로젝트에는 무겁다</td>
+<td>규칙이 복잡하고 오래 유지할 시스템</td>
+</tr>
+<tr>
+<td>모듈러 모놀리식</td>
+<td>기능 모듈(명함, 회의 기록, 교환 등)로 먼저 나누고, 배포는 하나로 한다</td>
+<td>기능 사이 경계가 생기고, 나중에 모듈 하나만 떼어 내기 쉽다</td>
+<td>경계 규칙을 지키는 검사가 필요하다</td>
+<td>기능이 여러 개로 늘어날 서비스. 1인이나 작은 팀</td>
+</tr>
+<tr>
+<td>기능 단위 세로 조각</td>
+<td>작업 하나("명함 등록")마다 처리를 한곳에 모은다</td>
+<td>작업 하나를 고칠 때 볼 곳이 하나다</td>
+<td>조각끼리 규칙이 중복되기 쉽고 공통 규칙이 흩어진다</td>
+<td>작업끼리 서로 거의 관계가 없는 서비스</td>
+</tr>
+<tr>
+<td>이벤트 방식</td>
+<td>모듈끼리 직접 부르지 않고 "명함이 등록됨" 같은 알림을 주고받는다</td>
+<td>모듈끼리 서로를 몰라도 된다</td>
+<td>흐름을 따라가기 어렵고 디버깅이 힘들다</td>
+<td>한 사건에 여러 모듈이 반응해야 할 때</td>
+</tr>
+<tr>
+<td>마이크로서비스</td>
+<td>기능마다 서버를 따로 띄운다</td>
+<td>기능별로 따로 늘리고 따로 배포한다</td>
+<td>배포, 감시, 서버 사이 통신 실패 처리 부담이 크다</td>
+<td>팀이 여럿이고 사용량이 기능마다 크게 다를 때</td>
+</tr>
+</tbody>
+</table>
+<p><strong>이 프로젝트의 선택</strong>: 모듈러 모놀리식이다. 모듈 안에서는 헥사고날 방식(저장소 약속은 도메인에, 구현은 인프라에)을 쓴다.
+- 다른 모듈은 각 모듈의 공개 창구 파일 하나만 가져다 쓴다.
+- 규칙이 많은 모듈은 네 계층으로 나누고, 작은 모듈은 파일 한두 개로 시작한다.
+- 이벤트 방식과 마이크로서비스는 필요해지면 그 위에 얹는다.</p>
+<pre><code>server/src/namecard_server/
+├─ cards/      명함 모듈
+│  ├─ __init__.py       공개 창구
+│  ├─ api.py            표현
+│  ├─ application.py    응용
+│  ├─ domain.py         도메인
+│  ├─ infra/            인프라 (PostgreSQL, 메모리 저장소)
+│  └─ migrations/       표 구조 SQL
+├─ meetings/   회의 기록 모듈 (계획)
+├─ exchange/   교환 모듈 (계획)
+├─ accounts/   계정 모듈 (계획)
+├─ usage/      사용량 한도 모듈 (계획)
+├─ shared/     설정, 공통 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기
+└─ main.py     조립
+</code></pre>
+<p>모듈 경계는 테스트(<code>server/tests/test_layers.py</code>)가 검사한다. 다른 모듈의 내부 파일을 가져다 쓰거나, <code>shared/</code>가 기능 모듈을 가져다 쓰면 실패한다. 앱도 같은 원칙으로 <code>cards/</code>, <code>calendar/</code> 기능 패키지 안에서 ui, domain, data로 나눈다.</p>
+<h2 id="doc-learning-11-design-patterns--2-코드-패턴-자주-생기는-문제를-어떻게-푸나">2. 코드 패턴: 자주 생기는 문제를 어떻게 푸나</h2>
+<table>
+<thead>
+<tr>
+<th>문제</th>
+<th>이 프로젝트가 쓰는 패턴</th>
+<th>다른 선택지와 고르지 않은 이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터베이스를 바꿔도 규칙 코드는 그대로 두고 싶다</td>
+<td><strong>저장소 패턴</strong>: 도메인에 "명함 저장소" 약속을 두고, PostgreSQL과 메모리 구현을 따로 만든다</td>
+<td>ORM 모델을 규칙 코드에서 바로 쓰기. 코드는 짧지만 규칙을 시험할 때 데이터베이스가 필요해진다</td>
+</tr>
+<tr>
+<td>무엇을 끼울지 한곳에서 정하고 싶다</td>
+<td><strong>의존성 주입</strong>: <code>main.py</code>가 설정을 보고 저장소를 골라 서비스에 넘긴다</td>
+<td>각 코드가 직접 만들기. 시험용 가짜로 바꿔 끼울 수 없다</td>
+</tr>
+<tr>
+<td>둘 이상의 저장이 함께 성공하거나 함께 실패해야 한다</td>
+<td><strong>트랜잭션 묶음</strong>(작업 단위): 응용 계층은 "이 안을 한 번에"라는 약속만 받는다</td>
+<td>저장소마다 따로 저장하기. 중간에 실패하면 반쪽만 남는다</td>
+</tr>
+<tr>
+<td>앱이 응답을 못 받아 같은 등록을 다시 보낸다</td>
+<td><strong>요청 고유 번호</strong>(멱등성 키): 같은 번호로 다시 오면 처음 결과를 돌려준다</td>
+<td>이름과 회사가 같으면 중복으로 보기. 실제로 같은 사람의 명함을 두 장 받는 경우를 막아 버린다</td>
+</tr>
+<tr>
+<td>두 곳에서 같은 명함을 동시에 고친다</td>
+<td><strong>판 번호</strong>(낙관적 잠금): 마지막으로 본 판 번호가 지금과 다르면 거절(409)한다</td>
+<td>고치는 동안 잠그기(비관적 잠금). 폰 화면처럼 오래 열어 두는 수정에는 잠금이 오래 걸린다</td>
+</tr>
+<tr>
+<td>오류가 나도 앱이 꺼지지 않게 하고 싶다</td>
+<td><strong>결과 값으로 돌려주기</strong>(Result): 데이터 계층이 예외 대신 성공·실패를 값으로 돌려준다</td>
+<td>예외를 화면까지 던지기. 잡는 곳을 하나 빠뜨리면 앱이 꺼진다</td>
+</tr>
+<tr>
+<td>화면이 돌아가도 상태를 잃지 않게 하고 싶다</td>
+<td><strong>MVVM</strong>: 화면(Compose)은 그리기만 하고, 상태와 동작은 화면 상태 객체(ViewModel)가 갖는다</td>
+<td>화면 함수 안에 상태 두기. 화면을 돌리거나 다시 그리면 사라진다</td>
+</tr>
+<tr>
+<td>모든 오류를 같은 모양으로 알리고 싶다</td>
+<td><strong>공통 오류 형식</strong>: 서버의 모든 오류를 같은 JSON 모양으로 돌려준다</td>
+<td>주소마다 제각각. 앱이 오류마다 다른 처리를 해야 한다</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-learning-11-design-patterns--3-패턴을-고를-때-기준">3. 패턴을 고를 때 기준</h2>
+<ol>
+<li><strong>지금 문제가 있는가</strong>: 문제가 없는데 패턴부터 넣으면 파일과 규칙만 늘어난다.</li>
+<li><strong>시험하기 쉬워지는가</strong>: 규칙을 데이터베이스나 화면 없이 시험할 수 있으면 좋은 신호다.</li>
+<li><strong>나중에 바꾸기 쉬운가</strong>: 지금 정하지 않아도 되는 것(이벤트, 서버 분리)은 미뤄도 되는 구조인지 본다.</li>
+</ol>
+<h2 id="doc-learning-11-design-patterns--더-볼-자료">더 볼 자료</h2>
+<ul>
+<li><a href="https://developer.android.com/topic/architecture">안드로이드 앱 아키텍처 안내</a></li>
+<li><a href="https://martinfowler.com/bliki/MonolithFirst.html">마틴 파울러: 모놀리스 먼저(Monolith First)</a></li>
+<li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a>, <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a></li>
 </ul></article>
 <article id="doc-decisions-README" class="doc" hidden><p class="path">docs/decisions/README.md</p><h1 id="doc-decisions-README--기술-결정-기록">기술 결정 기록</h1>
 <p>기술스택을 정할 때마다 대체재와 비교해 왜 그것을 골랐는지 남기는 폴더다. 전체 구성과 흐름은 <a href="#doc-design" data-doc="doc-design">설계 초안</a>에 있다.</p>
@@ -1544,6 +3143,12 @@ def test_register_card_stops_when_quota_used_up():
 <td><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007</a></td>
 <td>구글 로그인 구현 방식</td>
 <td>안드로이드 기본 로그인 기능 + 서버 직접 검증. 로그인 수단 여러 개 연결 가능하게 설계</td>
+<td>확정</td>
+</tr>
+<tr>
+<td><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008</a></td>
+<td>코드 구조 패턴</td>
+<td>모듈러 모놀리식. 모듈마다 공개 창구 하나, 모듈 크기에 맞춘 계층</td>
 <td>확정</td>
 </tr>
 </tbody>
@@ -2198,16 +3803,110 @@ def test_register_card_stops_when_quota_used_up():
 <h2 id="doc-decisions-007-google-login--다시-검토할-조건">다시 검토할 조건</h2>
 <ul>
 <li>애플, 이메일, 전화번호 로그인을 붙이게 되면 외부 인증 서비스를 다시 비교한다.</li>
+</ul></article>
+<article id="doc-decisions-008-code-structure" class="doc" hidden><p class="path">docs/decisions/008-code-structure.md</p><h1 id="doc-decisions-008-code-structure--008-코드-구조-패턴">008. 코드 구조 패턴</h1>
+<ul>
+<li>상태: 확정 (2026-11-28)</li>
+<li>선택: 모듈러 모놀리식. 모듈마다 공개 창구 하나를 두고, 모듈 안의 계층 깊이는 모듈 크기에 맞춘다.</li>
+</ul>
+<h2 id="doc-decisions-008-code-structure--배경">배경</h2>
+<p>처음 구조는 서버와 앱 모두 기술 계층(표현, 응용, 도메인, 인프라)으로 폴더를 먼저 나눴다. 기능이 명함 하나일 때는 문제가 없다. 하지만 회의 기록, 교환, 계정, 사용량 한도가 붙으면 계층 폴더마다 기능 다섯 개가 섞이고, 기능 사이의 경계를 막을 장치가 없다. 예를 들어 교환 코드가 명함 표를 직접 고쳐도 검사로 잡히지 않는다.</p>
+<h2 id="doc-decisions-008-code-structure--후보-비교">후보 비교</h2>
+<table>
+<thead>
+<tr>
+<th>패턴</th>
+<th>요지</th>
+<th>지금 코드와 맞는 정도</th>
+<th>확장성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>모듈러 모놀리식 + 공개 창구 (선택)</td>
+<td>기능 모듈로 먼저 나누고, 다른 모듈은 공개 창구로만 부른다</td>
+<td>높음. 지금 코드를 명함 모듈 아래로 옮기면 된다</td>
+<td>높음. 경계를 테스트로 강제하고, 나중에 모듈 하나를 떼어 내기 쉽다</td>
+</tr>
+<tr>
+<td>계층형 유지</td>
+<td>지금 구조 그대로</td>
+<td>그대로</td>
+<td>기능이 늘수록 경계가 흐려진다</td>
+</tr>
+<tr>
+<td>기능 단위 세로 조각</td>
+<td>작업 하나마다 처리를 파일 하나에 모은다</td>
+<td>낮음. 계층과 저장소 인터페이스를 해체해야 한다</td>
+<td>중간. 조각끼리 규칙이 중복되기 쉽다</td>
+</tr>
+<tr>
+<td>모듈 사이 이벤트</td>
+<td>모듈끼리 알림을 주고받는다</td>
+<td>지금은 주고받을 일이 거의 없다</td>
+<td>높음. 필요할 때 위에 얹는다</td>
+</tr>
+<tr>
+<td>마이크로서비스</td>
+<td>기능마다 서버를 따로 띄운다</td>
+<td>낮음</td>
+<td>1인 개발 초기에는 운영 부담이 크다</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-decisions-008-code-structure--결정과-이유">결정과 이유</h2>
+<ul>
+<li>서버는 기능 모듈(명함, 회의 기록, 교환, 계정, 사용량)로 먼저 나누고, 공통 부분(오류 형식, DB 연결, 설정)은 공통 폴더에 둔다.</li>
+<li>다른 모듈은 각 모듈의 공개 창구 파일만 가져다 쓴다. 모듈 내부 파일을 직접 가져다 쓰면 검사 테스트가 실패한다.</li>
+<li>모듈 안에서는 지금 계층 규칙(표현 → 응용 → 도메인, 인프라 → 도메인)을 그대로 지킨다. 규칙이 많은 모듈은 네 계층으로 나누고, 작은 모듈은 파일 한두 개로 시작한다. 빈 껍데기 파일을 만들지 않기 위해서다.</li>
+<li>데이터베이스 표마다 주인 모듈을 정하고, 다른 모듈의 표는 직접 쓰지 않는다.</li>
+<li>모듈끼리는 지금은 직접 함수 호출로 부른다. 이벤트 방식은 필요해질 때 붙인다.</li>
+<li>앱은 Gradle 모듈까지 나누지 않고 기능별 패키지로 나눈 뒤, 그 안에서 화면, 도메인, 데이터로 나눈다.</li>
+<li>기능이 명함 하나뿐인 지금 옮기면 옮길 양이 가장 적다.</li>
+</ul>
+<h2 id="doc-decisions-008-code-structure--감수하는-단점">감수하는 단점</h2>
+<ul>
+<li>파이썬은 내부 파일 접근을 언어 차원에서 막지 못한다. 검사 테스트로만 막는다.</li>
+<li>모듈 사이 외래 키처럼 데이터베이스 안의 연결은 남는다. 모듈을 따로 떼어 낼 때 다시 다뤄야 한다.</li>
+<li>앱을 기능 패키지로 옮기면서 첫 화면(액티비티)의 이름이 바뀌었다. 배포 전이라 영향이 없지만, 배포 뒤에는 첫 화면 이름을 바꾸지 않는다. 바꾸면 사용자가 홈 화면에 둔 바로가기가 끊긴다.</li>
+</ul>
+<h2 id="doc-decisions-008-code-structure--다시-검토할-조건">다시 검토할 조건</h2>
+<ul>
+<li>한 모듈만 사용량이 크게 달라 따로 늘려야 할 때(예: 촬영 인식) 그 모듈을 별도 서버로 떼어 낼지 검토한다.</li>
+<li>앱 빌드가 느려지면 앱의 기능 패키지를 Gradle 모듈로 나눌지 검토한다.</li>
 </ul></article></main>
+<script src="mermaid.min.js"></script>
 <script>
 (function () {
   var first = "doc-plan";
+  // 그림은 문서를 열 때 그린다. 숨겨진 문서에서 그리면 크기가 0으로 잡혀 그림이 깨진다.
+  var hasMermaid = typeof mermaid !== "undefined";
+  if (hasMermaid) {
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "default" });
+  }
+  // 그리기는 한 번에 하나씩 차례로 한다. 그리는 사이 문서가 숨겨지면 원래 글로 되돌려 다음에 다시 그린다.
+  var queue = Promise.resolve();
+  function draw(article) {
+    if (!hasMermaid) return;
+    queue = queue.then(function () {
+      if (article.hidden) return;
+      var nodes = Array.prototype.slice.call(article.querySelectorAll("pre.mermaid:not([data-processed])"));
+      if (!nodes.length) return;
+      nodes.forEach(function (n) { if (n.dataset.src === undefined) n.dataset.src = n.textContent; });
+      return mermaid.run({ nodes: nodes }).catch(function (e) { console.error(e); }).then(function () {
+        if (!article.hidden) return;
+        nodes.forEach(function (n) { n.removeAttribute("data-processed"); n.textContent = n.dataset.src; });
+      });
+    });
+  }
   function show(id) {
     // id가 문서면 그 문서를, 문서 안의 제목이면 그 문서를 열고 제목으로 이동한다
     var el = id ? document.getElementById(id) : null;
     var target = el ? el.closest("article.doc") : null;
     if (!target) { target = document.getElementById(first); el = null; }
     document.querySelectorAll("article.doc").forEach(function (a) { a.hidden = a !== target; });
+    draw(target);
     document.querySelectorAll("nav a").forEach(function (a) {
       a.classList.toggle("active", a.dataset.doc === target.id);
     });

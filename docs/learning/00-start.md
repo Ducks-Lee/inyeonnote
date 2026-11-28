@@ -17,12 +17,13 @@
 | 2 | [Jetpack Compose 화면](02-compose.md) | 0단계 |
 | 3 | [안드로이드 앱 구조와 권한](03-android-app.md) | 0단계 |
 | 4 | [계층 분리](10-layers.md) | 0단계. 코드를 쓰기 전에 |
-| 5 | [FastAPI 서버](04-fastapi.md) | 0단계 |
-| 6 | [구글 로그인과 신원 증명 확인](06-google-login.md) | 0단계 |
-| 7 | [PostgreSQL과 동시 요청](05-postgresql.md) | 1단계 |
-| 8 | [Claude API로 명함 읽기](07-claude-api.md) | 1단계 |
-| 9 | [기기 캘린더에 일정 쓰기](09-calendar.md) | 2단계 |
-| 10 | [NFC 카드 역할과 읽기 역할](08-nfc.md) | 0단계 실험, 5단계 구현 |
+| 5 | [디자인 패턴 비교](11-design-patterns.md) | 계층 분리 다음. 기능 모듈을 더 붙이기 전에 |
+| 6 | [FastAPI 서버](04-fastapi.md) | 0단계 |
+| 7 | [구글 로그인과 신원 증명 확인](06-google-login.md) | 0단계 |
+| 8 | [PostgreSQL과 동시 요청](05-postgresql.md) | 1단계 |
+| 9 | [Claude API로 명함 읽기](07-claude-api.md) | 1단계 |
+| 10 | [기기 캘린더에 일정 쓰기](09-calendar.md) | 2단계 |
+| 11 | [NFC 카드 역할과 읽기 역할](08-nfc.md) | 0단계 실험, 5단계 구현 |
 
 ## 공부하는 방법
 
@@ -34,4 +35,5 @@
 
 - [기획서](../plan.md): 무엇을 왜 만드나
 - [전체 구조](../architecture.md): 구성과 흐름
+- [사용자 행동과 시스템 흐름](../flows.md): 시나리오별 흐름도
 - [기술 결정 기록](../decisions/README.md): 왜 이 기술을 골랐나

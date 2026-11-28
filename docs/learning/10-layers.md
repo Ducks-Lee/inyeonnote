@@ -66,13 +66,16 @@ def test_register_card_stops_when_quota_used_up():
 
 ## 이 프로젝트의 폴더
 
+지금은 기능 모듈 안에서 계층을 나눈다. 명함 모듈(`server/src/namecard_server/cards/`)을 예로 들면 다음과 같다.
+
 | 하려는 일 | 고칠 곳 |
 |---|---|
-| 규칙 변경(한도, 교환 유효 기간, 항목 검증) | `server/domain/` |
-| 작업 순서 변경 | `server/application/` |
-| API 주소 추가 | `server/api/` |
-| 데이터베이스, AI 모델, 외부 서비스 | `server/infra/` |
+| 규칙 변경(항목 검증 등) | `cards/domain.py` |
+| 작업 순서 변경 | `cards/application.py` |
+| API 주소 추가 | `cards/api.py` |
+| 데이터베이스 | `cards/infra/`, 표 구조는 `cards/migrations/` |
 
+모듈을 나누는 이유와 모듈 사이 규칙은 [디자인 패턴 비교](11-design-patterns.md)에 있다.
 앱 쪽까지 포함한 표는 [전체 구조의 "무엇을 고치려면 어디를 보나"](../architecture.md#무엇을-고치려면-어디를-보나)에 있다.
 
 ## 더 볼 공식 문서

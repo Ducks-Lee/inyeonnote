@@ -74,6 +74,7 @@
 ## 관련 문서
 
 - [전체 구조](architecture.md)
+- [사용자 행동과 시스템 흐름](flows.md): 시나리오별 흐름도와 구현 상태
 - [설계 초안](design.md): 흐름과 규칙의 세부
 - [기술 결정 기록](decisions/README.md): 기술마다 대체재와 비교한 이유
 - [학습 안내](learning/00-start.md)

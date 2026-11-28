@@ -4,13 +4,20 @@
     uv run --with markdown python docs/build_html.py
 
 인터넷 없이 열린다. 문서 사이의 .md 링크와 절 링크(#제목)는 HTML 안 이동으로 바뀐다.
+```mermaid 코드 블록은 그림으로 그린다. 그림 그리는 스크립트(mermaid.min.js)는 docs/site/에 함께 두며,
+없으면 처음 한 번만 npm 공개 저장소에서 정해 둔 판을 내려받고 무결성 값을 확인한다.
 """
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import html
+import io
 import posixpath
 import re
+import tarfile
+import urllib.request
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -20,9 +27,17 @@ from markdown.extensions.toc import slugify_unicode
 DOCS = Path(__file__).resolve().parent
 OUT = DOCS / "site" / "index.html"
 
+# 그림 스크립트. 판을 올릴 때는 세 값을 함께 바꾼다.
+# MERMAID_INTEGRITY는 npm 저장소의 dist.integrity 값, MERMAID_JS_SHA256은 압축을 푼 mermaid.min.js의 SHA-256이다.
+MERMAID_VERSION = "12.4.0"
+MERMAID_INTEGRITY = "sha512-j2gvsGUFeS/53WdYLl9H5G2YtMZX9G/PlCvV3E5Pf4j5XSnK19DwazU6wki7OTcKeYKed7+qujRDLhy8NV2zBg=="
+MERMAID_JS_SHA256 = "c0891e4c0413d0710ad193b431d8cbbe9d031636e51c467d11daa4721ba22094"
+MERMAID_JS = OUT.parent / "mermaid.min.js"
+MERMAID_LICENSE = OUT.parent / "mermaid-LICENSE.txt"
+
 # (목차 묶음 이름, 문서 경로 목록). 경로는 docs/ 기준.
 GROUPS: list[tuple[str, list[str]]] = [
-    ("개요", ["plan.md", "architecture.md", "design.md"]),
+    ("개요", ["plan.md", "architecture.md", "flows.md", "database.md", "design.md"]),
     ("학습", sorted(f"learning/{p.name}" for p in (DOCS / "learning").glob("*.md"))),
     ("기술 결정", ["decisions/README.md"]
      + sorted(f"decisions/{p.name}" for p in (DOCS / "decisions").glob("[0-9]*.md"))),
@@ -31,6 +46,7 @@ GROUPS: list[tuple[str, list[str]]] = [
 HREF_RE = re.compile(r'(?<![\w-])href="([^"]*)"')
 MD_LINK_RE = re.compile(r"^([^#:]+\.md)(?:#(.*))?$")
 ID_RE = re.compile(r'\sid="([^"]+)"')
+MERMAID_RE = re.compile(r'<pre(?:\s[^>]*)?><code class="language-mermaid">(.*?)</code></pre>', re.S)
 
 
 def doc_id(rel_path: str) -> str:
@@ -49,11 +65,40 @@ def to_html(text: str, did: str) -> str:
     def slug(value: str, sep: str) -> str:
         return f"{did}--{slugify_unicode(value, sep)}"
 
-    return markdown.markdown(
+    body = markdown.markdown(
         text,
         extensions=["extra", "sane_lists", "toc"],
         extension_configs={"toc": {"slugify": slug}},
     )
+    # mermaid 코드 블록은 그림 자리로 바꾼다. 글자는 이미 HTML 이스케이프돼 있어 그대로 둔다.
+    return MERMAID_RE.sub(r'<pre class="mermaid">\1</pre>', body)
+
+
+def ensure_mermaid() -> None:
+    """그림 스크립트가 없거나 내용이 다르면 정해 둔 판을 내려받아 무결성 값을 확인한 뒤 둔다."""
+    if (
+        MERMAID_JS.exists()
+        and MERMAID_LICENSE.exists()
+        and hashlib.sha256(MERMAID_JS.read_bytes()).hexdigest() == MERMAID_JS_SHA256
+    ):
+        return
+    url = f"https://registry.npmjs.org/mermaid/-/mermaid-{MERMAID_VERSION}.tgz"
+    print(f"그림 스크립트 내려받기: {url}")
+    data = urllib.request.urlopen(url, timeout=60).read()
+    digest = "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()
+    if digest != MERMAID_INTEGRITY:
+        raise SystemExit("내려받은 파일의 무결성 값이 맞지 않습니다. 중단합니다.")
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        try:
+            js = tar.extractfile("package/dist/mermaid.min.js").read()  # type: ignore[union-attr]
+            lic = tar.extractfile("package/LICENSE").read()  # type: ignore[union-attr]
+        except (KeyError, AttributeError):
+            raise SystemExit("압축 파일 안에서 mermaid.min.js나 LICENSE를 찾지 못했습니다.") from None
+    if hashlib.sha256(js).hexdigest() != MERMAID_JS_SHA256:
+        raise SystemExit("압축을 푼 mermaid.min.js의 SHA-256이 맞지 않습니다. 중단합니다.")
+    MERMAID_JS.parent.mkdir(parents=True, exist_ok=True)
+    MERMAID_LICENSE.write_bytes(lic)
+    MERMAID_JS.write_bytes(js)
 
 
 def rewrite_links(body: str, rel_path: str, ids: dict[str, set[str]]) -> str:
@@ -113,6 +158,9 @@ def build() -> None:
     page = TEMPLATE.replace("{{NAV}}", "".join(nav_parts))
     page = page.replace("{{DOCS}}", "\n".join(sections))
     page = page.replace("{{FIRST}}", first_id)
+    # 그림 스크립트를 먼저 갖춘다. 내려받기가 실패하면 HTML을 덮어쓰지 않고 멈춘다.
+    if any('class="mermaid"' in b for b in bodies.values()):
+        ensure_mermaid()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page, encoding="utf-8")
     print(f"생성: {OUT} (문서 {len(sections)}개)")
@@ -173,6 +221,7 @@ pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-
 pre code { background: none; padding: 0; font-size: 13.5px; }
 blockquote { margin: 14px 0; padding: 4px 16px; border-left: 4px solid var(--line); color: var(--muted); }
 li { margin: 3px 0; }
+pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0; }
 #menu { display: none; }
 @media (max-width: 800px) {
   body { display: block; }
@@ -188,15 +237,38 @@ li { margin: 3px 0; }
 <button id="menu" type="button">목차 열기</button>
 <nav id="nav"><div class="brand">명함 앱 문서</div>{{NAV}}</nav>
 <main>{{DOCS}}</main>
+<script src="mermaid.min.js"></script>
 <script>
 (function () {
   var first = "{{FIRST}}";
+  // 그림은 문서를 열 때 그린다. 숨겨진 문서에서 그리면 크기가 0으로 잡혀 그림이 깨진다.
+  var hasMermaid = typeof mermaid !== "undefined";
+  if (hasMermaid) {
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "default" });
+  }
+  // 그리기는 한 번에 하나씩 차례로 한다. 그리는 사이 문서가 숨겨지면 원래 글로 되돌려 다음에 다시 그린다.
+  var queue = Promise.resolve();
+  function draw(article) {
+    if (!hasMermaid) return;
+    queue = queue.then(function () {
+      if (article.hidden) return;
+      var nodes = Array.prototype.slice.call(article.querySelectorAll("pre.mermaid:not([data-processed])"));
+      if (!nodes.length) return;
+      nodes.forEach(function (n) { if (n.dataset.src === undefined) n.dataset.src = n.textContent; });
+      return mermaid.run({ nodes: nodes }).catch(function (e) { console.error(e); }).then(function () {
+        if (!article.hidden) return;
+        nodes.forEach(function (n) { n.removeAttribute("data-processed"); n.textContent = n.dataset.src; });
+      });
+    });
+  }
   function show(id) {
     // id가 문서면 그 문서를, 문서 안의 제목이면 그 문서를 열고 제목으로 이동한다
     var el = id ? document.getElementById(id) : null;
     var target = el ? el.closest("article.doc") : null;
     if (!target) { target = document.getElementById(first); el = null; }
     document.querySelectorAll("article.doc").forEach(function (a) { a.hidden = a !== target; });
+    draw(target);
     document.querySelectorAll("nav a").forEach(function (a) {
       a.classList.toggle("active", a.dataset.doc === target.id);
     });

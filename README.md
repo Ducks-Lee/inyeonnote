@@ -9,6 +9,9 @@
 | 한 화면에서 모두 읽기 | [docs/site/index.html](docs/site/index.html) (브라우저로 열기) |
 | 무엇을 왜 만드나 | [docs/plan.md](docs/plan.md) |
 | 전체 구조와 흐름 | [docs/architecture.md](docs/architecture.md) |
+| 사용자 행동과 시스템 흐름도 | [docs/flows.md](docs/flows.md) |
+| 데이터베이스 설계 (ERD, 표 구조) | [docs/database.md](docs/database.md) |
+| 디자인 패턴 비교 | [docs/learning/11-design-patterns.md](docs/learning/11-design-patterns.md) |
 | 기술을 고른 이유 | [docs/decisions/](docs/decisions/README.md) |
 | 공부 순서와 개념 | [docs/learning/00-start.md](docs/learning/00-start.md) |
 | 처음 설계 초안 (자세한 판) | [docs/design.md](docs/design.md) |
@@ -23,22 +26,21 @@ uv run --with markdown python docs/build_html.py
 
 | 폴더 | 역할 |
 |---|---|
-| `app/` | 안드로이드 앱 (Kotlin + Jetpack Compose). 화면 코드는 `app/src/main/java/dev/namecard/app/ui/` |
-| `server/src/namecard_server/api/` | 표현: HTTP 요청을 받아 검증하고 형식을 바꾼다 |
-| `server/src/namecard_server/application/` | 응용: 명함 등록·조회·수정·삭제 같은 한 작업의 흐름 |
-| `server/src/namecard_server/domain/` | 도메인: 명함 모델과 검증 규칙, 저장소 인터페이스. 다른 계층을 가져다 쓰지 않는다 |
-| `server/src/namecard_server/infra/` | 인프라: PostgreSQL 저장소, 메모리 저장소, 마이그레이션(`infra/migrations/`) |
-| `server/tests/` | 서버 테스트. 계층 의존 방향 위반도 여기서 잡는다 |
+| `server/src/namecard_server/cards/` | 명함 모듈. ① `__init__.py` 공개 창구 ② `api.py` 표현 ③ `application.py` 응용 ④ `domain.py` 도메인(모델, 검증 규칙, 저장소 인터페이스) ⑤ `infra/` PostgreSQL·메모리 저장소 ⑥ `migrations/` 표 구조 SQL |
+| `server/src/namecard_server/shared/` | 여러 모듈이 함께 쓰는 것: 설정, 공통 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기, 상태 확인 |
+| `server/src/namecard_server/main.py` | 조립: 모듈을 만들어 끼우고 주소를 등록한다 |
+| `server/tests/` | 서버 테스트. 계층 방향과 모듈 경계 위반도 여기서 잡는다 |
+| `app/src/main/java/dev/namecard/app/` | 안드로이드 앱. ① `cards/` 명함(ui, domain, data) ② `calendar/` 캘린더(ui, data) ③ 맨 위의 `MainActivity.kt`(화면 이동), `NamecardApplication.kt`(조립) |
 | `docs/` | 문서 |
 
-의존 방향은 표현 → 응용 → 도메인, 인프라 → 도메인이다. 무엇을 고치려면 어디를 볼지는 [전체 구조의 안내 표](docs/architecture.md#무엇을-고치려면-어디를-보나)에 있다.
+코드는 기능 모듈로 먼저 나누고(모듈러 모놀리식), 모듈 안에서는 표현 → 응용 → 도메인, 인프라 → 도메인 방향을 지킨다. 다른 모듈은 공개 창구로만 부른다. 무엇을 고치려면 어디를 볼지는 [전체 구조의 안내 표](docs/architecture.md#무엇을-고치려면-어디를-보나)에 있다.
 
 ## 실행
 
 | 하려는 일 | 명령 (프로젝트 맨 위에서) |
 |---|---|
 | 서버 테스트 | `cd server; uv run pytest` (시험용 데이터베이스 `namecard_test`를 씀) |
-| 데이터베이스 구조 적용 | `cd server; uv run python -m namecard_server.infra.migrate` |
+| 데이터베이스 구조 적용 | `cd server; uv run python -m namecard_server.shared.migrate` |
 | 서버 띄우기 (로그인 없이 시험) | `cd server; $env:NAMECARD_ENVIRONMENT='dev'; uv run uvicorn namecard_server.main:app --reload` |
 | 앱 빌드 | `cd app; .\gradlew.bat assembleDebug` |
 | 폰에 설치 | `cd app; .\gradlew.bat installDebug` (폰을 USB로 연결하고 USB 디버깅, USB를 통해 설치를 켠 상태) |
