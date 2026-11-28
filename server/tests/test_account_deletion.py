@@ -34,6 +34,7 @@ from namecard_server.accounts.infra.postgres import (
 from namecard_server.cards.application import CardService, ScanService
 from namecard_server.cards.domain import CardFields, CardNotFound, MergeRequest, NoteDraft
 from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
+from namecard_server.cards.infra.photos import InMemoryCardPhotoStore, PillowCardPhotoProcessor, PostgresCardPhotoStore
 from namecard_server.cards.infra.scan_store import InMemoryScanRepository, PostgresScanRepository
 from namecard_server.meetings.application import MeetingService
 from namecard_server.meetings.domain import MeetingDraft
@@ -127,7 +128,7 @@ def _build(pg: PostgresDatabase | None, tmp_path: Path) -> Stack:
         with db.connection() as conn:
             conn.execute(
                 "TRUNCATE usage_counters, daily_budget, login_sessions, login_identities, login_nonces, deleted_accounts, "
-                "my_cards, my_card_photos, exchange_requests"
+                "my_cards, my_card_photos, exchange_requests, card_photos"
             )
             # 앞 시험이 남긴 삭제 요청 계정이 정리 작업 개수를 흐리지 않게 지운다(시험 DB의 사용자 줄은 시험 사이에 남는다)
             conn.execute("DELETE FROM users WHERE deletion_requested_at IS NOT NULL")
@@ -135,7 +136,10 @@ def _build(pg: PostgresDatabase | None, tmp_path: Path) -> Stack:
         meeting_repo, meeting_requests = PostgresMeetingRepository(db), PostgresMeetingRequests(db)
         usage_repo, scan_repo = PostgresUsageRepository(db), PostgresScanRepository(db)
         account_repos = (PostgresAccountRepository(db), PostgresSessionRepository(db), PostgresNonceRepository(db))
-    cards = CardService(card_repo, processed, clock=clock, transaction=tx)
+    card_photos = InMemoryCardPhotoStore(card_repo) if db is None else PostgresCardPhotoStore(db)
+    cards = CardService(
+        card_repo, processed, clock=clock, transaction=tx, photos=card_photos, photo_processor=PillowCardPhotoProcessor()
+    )
     meetings = MeetingService(meeting_repo, meeting_requests, cards, clock=clock, transaction=tx)
     cards.attach_links(meetings)
     relation_repo = InMemoryRelationRepository() if db is None else PostgresRelationRepository(db)
@@ -189,6 +193,7 @@ def _fill(s: Stack, owner: str, tag: str) -> None:
     # 명함 교환: 내 전자명함
     s.exchanges.save_my_card(owner, CardContent(name=f"교환-{tag}", company="가"))
     s.exchanges.set_photo(owner, _photo_png())  # 내 전자명함 사진(따로 저장하는 표)
+    s.cards.set_photo(owner, c.id, _photo_png())  # 사용자가 직접 붙인 명함 사진
 
 
 def _photo_png() -> bytes:
@@ -233,6 +238,10 @@ def test_delete_account_erases_every_module_and_keeps_other_users(stack: Stack):
     _exchange(stack, u2, u1)
     _exchange(stack, u1, u3)  # u2에게 보내면 서로 요청이라 바로 교환된다
     _exchange(stack, u3, u2)
+    # u3이 u1의 요청을 승인해 u1의 공개 사진 복사본이 u3의 명함에 들어간다(보낸 사람 u1)
+    to_u3 = next(r for r in stack.exchanges.outgoing(u1) if r.owner_id == u3)
+    copy_card = stack.exchanges.approve(u3, to_u3.id).card_id
+    assert stack.cards.photo(u3, copy_card).source_user_id == u1
     if stack.db is not None:
         before = _rows_per_owner_table(stack.db, u1)
         # 시험이 모든 표를 실제로 채웠는지 먼저 확인한다(빈 표를 "지워졌다"고 보지 않게)
@@ -261,6 +270,11 @@ def test_delete_account_erases_every_module_and_keeps_other_users(stack: Stack):
     assert stack.exchanges._exchanges.get_photo(u2) is not None  # noqa: SLF001
     assert stack.exchanges.outgoing(u1) == [] and stack.exchanges.incoming(u1) == []
     assert [r.requester_id for r in stack.exchanges.incoming(u2)] == [u3]
+    # 다른 사람이 u1에게서 교환으로 받은 사진 복사본도 지워진다(명함 자체는 u3의 것이라 남는다)
+    assert stack.cards.photo_id(u3, copy_card) is None
+    assert stack.cards.get(u3, copy_card).fields.name == "교환-u1"
+    # u2가 직접 붙인 사진은 그대로다
+    assert len(stack.cards.photo_ids(u2)) == 1
     if stack.db is not None:
         others = _rows_per_owner_table(stack.db, u2)
         assert all(n > 0 for n in others.values()), others

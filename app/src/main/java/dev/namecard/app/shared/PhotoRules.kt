@@ -1,7 +1,7 @@
-package dev.namecard.app.exchange.domain
+package dev.namecard.app.shared
 
-// 도메인 계층: 내 전자명함 사진을 올리기 전에 줄이는 규칙(가운데 정사각형으로 자르기, 긴 변 512px, 200KB 안팎 JPEG).
-// 그림을 실제로 읽고 쓰는 일은 데이터 계층(PhotoImages.kt)이 이 규칙대로 한다. 서버도 한 번 더 같은 모양으로 정리한다.
+// 공용 규칙: 내 전자명함 사진과 명함 사진을 올리기 전에 줄이는 규칙(가운데 정사각형으로 자르기, 긴 변 512px, 200KB 안팎 JPEG).
+// 그림을 실제로 읽고 쓰는 일은 SquarePhoto.kt이 이 규칙대로 한다. 서버도 한 번 더 같은 모양으로 정리한다.
 
 /** 올리는 사진의 한 변(정사각형). */
 const val PHOTO_EDGE = 512

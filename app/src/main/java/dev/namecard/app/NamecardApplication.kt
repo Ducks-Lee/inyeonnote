@@ -11,6 +11,7 @@ import dev.namecard.app.accounts.domain.AuthApi
 import dev.namecard.app.accounts.domain.SessionHolder
 import dev.namecard.app.cards.data.AndroidScanImageReader
 import dev.namecard.app.cards.data.ApiCardRepository
+import dev.namecard.app.cards.data.CardPhotoCache
 import dev.namecard.app.cards.data.ExportFileStore
 import dev.namecard.app.calendar.data.DeviceCalendar
 import dev.namecard.app.cards.domain.CardRepository
@@ -114,13 +115,16 @@ class NamecardApplication : Application() {
 
     val cardRepository: CardRepository get() = apiCards
 
+    /** 명함 사진을 메모리에만 잠깐 두는 곳. 목록과 명함 화면이 같이 쓴다. */
+    val cardPhotos: CardPhotoCache by lazy { CardPhotoCache(apiCards) }
+
     /** 명함 촬영 인식. 명함 저장소와 같은 서버 통신 객체가 맡는다. */
     val cardScanner: CardScanner get() = apiCards
 
     val scanImageReader: ScanImageReader by lazy { AndroidScanImageReader(this) }
 
     /**
-     * 계정을 지운 뒤 이 폰에 남은 기록을 지운다: 내보내기 임시 파일, 구글 로그인 선택 상태, 연락 알림 예약과 시각.
+     * 계정을 지운 뒤 이 폰에 남은 기록을 지운다: 내보내기 임시 파일, 메모리의 명함 사진, 구글 로그인 선택 상태, 연락 알림 예약과 시각.
      * 회의와 캘린더 일정의 연결 기록은 남긴다. 캘린더에 쓴 일정과 저장하거나 보낸 파일도 앱 밖이라 남는다.
      */
     suspend fun clearLocalAccountData() {
@@ -130,6 +134,7 @@ class NamecardApplication : Application() {
                 clearShared()
             }
         }
+        cardPhotos.clear()
         googleSignIn.clearState()
         reminderScheduler.clear()
         cancelReminder(this)

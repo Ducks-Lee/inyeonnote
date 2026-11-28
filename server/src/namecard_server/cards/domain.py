@@ -1031,3 +1031,95 @@ def clean_reading(raw: dict) -> ScanReading:
     )
     other = "\n".join(line for line in [_clean_text(raw.get("other"), MAX_SCAN_TEXT), *other_lines] if line)
     return ScanReading(fields, _clean_text(raw.get("handwriting"), MAX_SCAN_TEXT), other[:MAX_SCAN_TEXT])
+
+
+# --- 명함 사진 ---
+# 명함 하나에 사진 한 장(얼굴이나 로고). 교환으로 받은 명함에는 상대가 공개해 둔 사진의 복사본이 들어가고,
+# 사용자가 직접 고른 사진도 붙일 수 있다. 사진은 명함 칸이 아니라 따로 저장해, 사진을 바꿔도 명함 판 번호는 오르지 않는다.
+
+CARD_PHOTO_EDGE = 512  # 저장하는 사진의 한 변(정사각형)
+MAX_CARD_PHOTO_UPLOAD_BYTES = 1024 * 1024  # 올릴 수 있는 크기
+MAX_CARD_PHOTO_PIXELS = 25_000_000  # 이보다 픽셀이 많은 그림은 풀기 전에 거절한다(압축 폭탄 방지)
+CARD_PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp")  # 받는 종류(실제 내용으로 확인한다)
+CARD_PHOTO_LINK_TAG = "card_photo"  # 합친 기록의 옮긴 연결 중 사진을 가리키는 이름
+
+
+class CardPhotoRejected(Exception):
+    """사진이 너무 크거나, JPEG·PNG·WebP가 아니거나, 읽을 수 없다. code: photo_too_large / unsupported_photo."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+class CardPhotoNotFound(Exception):
+    """명함에 사진이 없다. 404."""
+
+
+@dataclass(frozen=True)
+class CardPhoto:
+    """명함 사진 한 장.
+
+    source_user_id: 교환으로 받은 복사본이면 보낸 사람의 사용자 번호. 사용자가 직접 붙인 사진이면 None.
+    보낸 사람이 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면, 그 사람에게서 받은 복사본을 모두 지운다."""
+
+    card_id: str
+    owner_id: str
+    photo_id: str  # 사진을 붙일 때마다 바뀌는 번호. 앱이 캐시 열쇠로 쓴다
+    jpeg: bytes
+    source_user_id: str | None = None
+
+
+class CardPhotoProcessor(Protocol):
+    """올린 사진을 저장할 모양으로 바꾸는 부품(인프라)."""
+
+    def normalize(self, data: bytes) -> bytes:
+        """크기(MAX_CARD_PHOTO_UPLOAD_BYTES)와 실제 종류(JPEG·PNG·WebP)를 확인하고, 방향을 세워 가운데 정사각형
+        CARD_PHOTO_EDGE 이하 JPEG로 다시 만든다. 위치 같은 메타데이터는 모두 빠진다. 맞지 않으면 CardPhotoRejected."""
+        ...
+
+
+class CardPhotoStore(Protocol):
+    """명함 사진 저장소. 사진 줄은 명함 번호로 찾고, 명함이 있는 동안만 보인다.
+
+    합치기로 지운 명함의 사진은 되돌리기 기한까지 남아 있다가(되돌리면 그대로 다시 보인다) purge_orphans가 지운다."""
+
+    def photo_ids(self, owner_id: str) -> dict[str, str]:
+        """주인의 (지금 있는) 명함 번호 → 사진 번호."""
+        ...
+
+    def get(self, owner_id: str, card_id: str) -> CardPhoto | None:
+        """주인의 지금 있는 명함의 사진. 없으면 None."""
+        ...
+
+    def live_photo_id(self, owner_id: str, card_id: str) -> str | None:
+        """주인의 지금 있는 명함의 사진 번호(그림은 읽지 않는다). 없으면 None."""
+        ...
+
+    def put(self, photo: CardPhoto) -> None:
+        """명함 사진을 넣거나 바꾼다(명함 하나에 한 장)."""
+        ...
+
+    def delete(self, owner_id: str, card_id: str) -> None: ...
+
+    def move(self, owner_id: str, from_card_id: str, to_card_id: str, photo_id: str) -> bool:
+        """from 명함의 사진이 photo_id이고 to 명함에 사진이 없을 때만 사진을 to 명함으로 옮긴다. 옮겼으면 True.
+        명함이 지금 있는지는 보지 않는다(합치기 안에서 지울 명함의 사진을 옮길 때 쓴다)."""
+        ...
+
+    def photo_id_of(self, owner_id: str, card_id: str) -> str | None:
+        """명함이 지금 있는지와 상관없이 그 명함 번호에 붙은 사진 번호."""
+        ...
+
+    def forget_from(self, source_user_id: str) -> int:
+        """그 사람에게서 교환으로 받은 사진 복사본을 (모든 주인에게서) 지운다. 지운 개수."""
+        ...
+
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 명함 사진을 모두 지운다."""
+        ...
+
+    def purge_orphans(self) -> int:
+        """명함도 없고 그 명함을 되살릴 합친 기록도 없는 사진을 지운다. 지운 개수."""
+        ...

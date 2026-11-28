@@ -151,6 +151,8 @@ data class Card(
     val version: Int, // 서버가 명함 항목을 고칠 때마다 1씩 올린다
     val notes: List<Note> = emptyList(), // 만든 순서
     val createdAt: Instant? = null, // 서버에 처음 저장한 시각. 합칠 때 어느 명함을 남길지 미리 보여 주는 데 쓴다
+    // 명함 사진 번호. 사진이 없으면 null. 사진을 바꿀 때마다 바뀌어 사진 캐시의 열쇠로 쓴다
+    val photoId: String? = null,
 )
 
 /** 수정할 때 바뀐 항목만 보낸다. 다른 곳에서 고친 항목을 덮어쓰지 않기 위해서다. */
@@ -263,6 +265,21 @@ interface CardRepository {
     suspend fun undoMerge(mergeId: String, requestKey: String): UndoResult
     /** cardId 명함으로 합친 기록 중 아직 되돌릴 수 있는 것. 최근 것부터. */
     suspend fun undoableMerges(cardId: String): List<MergeRecord>
+
+    // --- 명함 사진 ---
+    // 교환으로 받은 명함에는 상대가 공개한 사진의 복사본이 들어 있다. 사용자가 직접 고른 사진도 붙일 수 있다.
+    // 시험용 가짜 저장소가 모두 구현하지 않아도 되게 기본 동작을 둔다(사진 없음).
+
+    /** 명함 사진. 없으면 null. 사진 번호는 서버가 실제로 보낸 사진의 번호다(명함 정보를 받은 뒤 바뀌었을 수 있다). */
+    suspend fun photo(cardId: String): CardPhotoData? = null
+
+    /** 사진을 붙이거나 바꾸고 새 사진 번호를 돌려준다. 사진이 너무 크거나 형식이 맞지 않으면 CardError.Invalid. */
+    suspend fun setPhoto(cardId: String, jpeg: ByteArray): String =
+        throw CardError.Server(0, "사진을 올릴 수 없습니다")
+
+    suspend fun deletePhoto(cardId: String) {
+        throw CardError.Server(0, "사진을 지울 수 없습니다")
+    }
 }
 
 /**
@@ -324,3 +341,6 @@ interface RequestKeyMemory {
         override var contentTag: String? = null
     }
 }
+
+/** 서버에서 받은 명함 사진 한 장. photoId가 null이면 서버가 번호를 알려 주지 않은 것이다(캐시에 넣지 않는다). */
+class CardPhotoData(val photoId: String?, val jpeg: ByteArray)

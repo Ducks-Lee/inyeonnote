@@ -4,6 +4,7 @@ import dev.namecard.app.cards.domain.Card
 import dev.namecard.app.cards.domain.CardChanges
 import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardFields
+import dev.namecard.app.cards.domain.CardPhotoData
 import dev.namecard.app.cards.domain.CardRepository
 import dev.namecard.app.cards.domain.MergeCandidate
 import dev.namecard.app.cards.domain.MergeRecord
@@ -123,6 +124,42 @@ internal class FakeCardRepository : CardRepository {
         undoableMergesError?.let { undoableMergesError = null; throw it }
         failIfSet()
         return records[cardId].orEmpty()
+    }
+
+    // --- 명함 사진 ---
+    val photos = mutableMapOf<String, ByteArray>()
+    var photoCalls = 0
+    private var photoCount = 0
+
+    override suspend fun photo(cardId: String): CardPhotoData? {
+        photoCalls++
+        failIfSet()
+        val jpeg = photos[cardId] ?: return null
+        return CardPhotoData(cards[cardId]?.photoId, jpeg)
+    }
+
+    /** 다른 기기에서 사진을 바꾼 상황을 만든다. */
+    fun replacePhotoElsewhere(cardId: String, jpeg: ByteArray): String {
+        val photoId = "p${++photoCount}"
+        photos[cardId] = jpeg
+        cards[cardId] = cards.getValue(cardId).copy(photoId = photoId)
+        return photoId
+    }
+
+    override suspend fun setPhoto(cardId: String, jpeg: ByteArray): String {
+        failIfSet()
+        val card = cards[cardId] ?: throw CardError.NotFound("없음")
+        val photoId = "p${++photoCount}"
+        photos[cardId] = jpeg
+        cards[cardId] = card.copy(photoId = photoId)
+        return photoId
+    }
+
+    override suspend fun deletePhoto(cardId: String) {
+        failIfSet()
+        val card = cards[cardId] ?: throw CardError.NotFound("없음")
+        photos.remove(cardId)
+        cards[cardId] = card.copy(photoId = null)
     }
 
     /** 다른 기기에서 메모를 고친 상황을 만든다. */

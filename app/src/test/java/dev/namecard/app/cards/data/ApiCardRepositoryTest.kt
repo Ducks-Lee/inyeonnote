@@ -209,4 +209,34 @@ class ApiCardRepositoryTest {
         assertEquals(429, e.status)
         assertEquals("오늘 쓸 수 있는 횟수를 다 썼습니다", e.message)
     }
+
+    @Test
+    fun photo_routes_send_jpeg_and_map_errors() = runTest {
+        val put = repository(HttpStatusCode.OK, """{"photo_id":"ph1"}""")
+        assertEquals("ph1", put.setPhoto("c1", byteArrayOf(1, 2, 3)))
+        val sent = requests.last()
+        assertEquals("PUT", sent.method.value)
+        assertTrue(sent.url.encodedPath.endsWith("/cards/c1/photo"))
+        assertEquals("image/jpeg", sent.body.contentType.toString())
+
+        val rejected = repository(HttpStatusCode.UnsupportedMediaType, """{"error":{"code":"unsupported_photo","message":"JPEG, PNG, WebP 사진만 올릴 수 있습니다"}}""")
+        val e = expectError<CardError.Invalid> { rejected.setPhoto("c1", byteArrayOf(1)) }
+        assertEquals("JPEG, PNG, WebP 사진만 올릴 수 있습니다", e.message)
+
+        val image = MockEngine { request ->
+            requests += request
+            respond(byteArrayOf(9, 8), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType to listOf("image/jpeg"), "X-Photo-Id" to listOf("ph7")))
+        }
+        val got = ApiCardRepository(createApiClient("http://localhost:8000", tokenProvider = { "t" }, onUnauthorized = {}, engine = image), "http://localhost:8000")
+            .photo("c1")
+        assertEquals("ph7", got?.photoId)
+        assertTrue(got!!.jpeg.contentEquals(byteArrayOf(9, 8)))
+
+        val missing = repository(HttpStatusCode.NotFound, """{"error":{"code":"photo_not_found","message":"사진이 없습니다"}}""")
+        assertEquals(null, missing.photo("c1"))
+
+        val withPhoto = repository(HttpStatusCode.OK, cardJson.replace("\"version\":1,", "\"version\":1,\"photo_id\":\"ph9\","))
+        assertEquals("ph9", withPhoto.get("c1").photoId)
+        assertEquals(null, repository(HttpStatusCode.OK, cardJson).get("c1").photoId)
+    }
 }

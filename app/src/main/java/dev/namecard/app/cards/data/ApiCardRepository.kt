@@ -4,6 +4,7 @@ import dev.namecard.app.cards.domain.Card
 import dev.namecard.app.cards.domain.CardChanges
 import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardFields
+import dev.namecard.app.cards.domain.CardPhotoData
 import dev.namecard.app.cards.domain.CardRepository
 import dev.namecard.app.cards.domain.CardScanner
 import dev.namecard.app.cards.domain.ScannedCard
@@ -24,8 +25,10 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
@@ -84,6 +87,7 @@ internal data class CardDto(
     val notes: List<NoteDto> = emptyList(),
     val version: Int,
     @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("photo_id") val photoId: String? = null,
 ) {
     fun toDomain() = Card(
         id = id,
@@ -91,8 +95,12 @@ internal data class CardDto(
         version = version,
         notes = notes.map { it.toDomain() },
         createdAt = createdAt?.let { OffsetDateTime.parse(it).toInstant() },
+        photoId = photoId,
     )
 }
+
+@Serializable
+internal data class CardPhotoDto(@SerialName("photo_id") val photoId: String? = null)
 
 @Serializable
 internal data class CandidateDto(val card: CardDto, val strength: String, val reasons: List<String> = emptyList()) {
@@ -266,6 +274,28 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
         }
     }.read<ScanOutDto>().toDomain()
 
+    override suspend fun photo(cardId: String): CardPhotoData? {
+        if (baseUrl.isBlank()) throw CardError.Server(0, "서버 주소가 설정되지 않았습니다")
+        val response = try {
+            client.get("cards/$cardId/photo")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw CardError.Network(e)
+        }
+        if (response.status.value == 404) return null
+        if (!response.status.isSuccess()) throw errorOf(response)
+        return CardPhotoData(response.headers["X-Photo-Id"], response.read<ByteArray>())
+    }
+
+    override suspend fun setPhoto(cardId: String, jpeg: ByteArray): String = send {
+        client.put("cards/$cardId/photo") { setBody(ByteArrayContent(jpeg, ContentType.Image.JPEG)) }
+    }.read<CardPhotoDto>().photoId ?: throw CardError.Server(200, "서버 응답을 읽지 못했습니다")
+
+    override suspend fun deletePhoto(cardId: String) {
+        send { client.delete("cards/$cardId/photo") }
+    }
+
     private inline fun <reified T> HttpRequestBuilder.jsonBody(body: T) {
         contentType(ContentType.Application.Json)
         setBody(body)
@@ -308,6 +338,7 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
             status == 409 && body?.code in CHANGED_CODES -> CardError.ChangedElsewhere(message)
             status == 409 && body?.code in UNDO_UNAVAILABLE_CODES -> CardError.MergeUndoUnavailable(message)
             status == 404 -> CardError.NotFound(message)
+            status == 413 || status == 415 -> CardError.Invalid(emptyList(), message) // 사진이 너무 크거나 형식이 맞지 않음
             else -> CardError.Server(status, message)
         }
     }

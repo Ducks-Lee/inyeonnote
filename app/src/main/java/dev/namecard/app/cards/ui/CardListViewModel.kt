@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
@@ -65,9 +66,13 @@ class CardListViewModel(
     fun changeQuery(query: String) = _state.update { it.copy(query = query) }
 
     /** 화면에 들어올 때마다 부른다. 다른 화면에서 등록·수정·삭제한 결과를 반영하기 위해서다. */
+    private var refreshJob: Job? = null
+
+    /** 서버에서 목록을 다시 받는다. 화면에 돌아올 때마다 불리므로, 받는 중이면 겹쳐 부르지 않는다. */
     fun refresh() {
+        if (refreshJob?.isActive == true) return
         _state.update { it.copy(loading = true, error = null) }
-        viewModelScope.launch {
+        refreshJob = viewModelScope.launch {
             try {
                 val cards = repository.list()
                 _state.update { it.copy(loading = false, cards = cards) }

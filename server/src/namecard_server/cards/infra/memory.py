@@ -217,6 +217,11 @@ class InMemoryCardRepository:
                 del self._merges[merge_id]
             return len(expired)
 
+    def revivable_card_ids(self) -> set[str]:
+        """되돌리지 않은 합친 기록의 지운 명함 번호(되돌리면 되살아날 명함). 메모리 사진 저장소의 정리가 쓴다."""
+        with self._lock:
+            return {m.source_card_id for m in self._merges.values() if m.undone_at is None}
+
     def lock_owner_cards(self, owner_id: str) -> None:
         pass  # 메모리 저장소는 트랜잭션이 없다. 각 작업이 저장소 잠금으로만 겹치지 않는다
 
