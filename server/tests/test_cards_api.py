@@ -69,7 +69,8 @@ def test_idempotency_key(client):
     assert conflict.json()["error"]["code"] == "idempotency_conflict"
 
 
-@pytest.mark.parametrize("environment", ["local", "test", "production"])
+# production은 DB 주소가 있어야 켜지므로 PostgreSQL 계약 테스트(test_dev_user_header_creates_no_user_outside_dev)에서 본다
+@pytest.mark.parametrize("environment", ["local", "test"])
 def test_protected_routes_need_login_outside_dev(environment):
     client = TestClient(create_app(Settings(environment=environment, database_url=None)))
     routes = [("get", "/cards"), ("post", "/cards"), ("get", "/cards/x"), ("delete", "/cards/x"),

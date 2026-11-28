@@ -4,6 +4,7 @@
 이벤트 루프를 막지 않는다. 연결은 연결 풀에서 빌려 쓰고 돌려준다.
 """
 
+import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -24,6 +25,43 @@ def describe_database(url: str) -> str:
     port = params.get("port")
     target = f"{host}:{port}" if port else str(host)
     return f"{target}/{params.get('dbname', '')}"
+
+
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+_LOOPBACK_ADDRS = {"127.0.0.1", "::1"}
+
+
+def is_local_database(url: str) -> bool:
+    """접속 주소가 이 PC의 DB만 가리키는지. 판단이 애매하면 이 PC가 아닌 것으로 본다(안전한 쪽).
+
+    libpq의 모든 규칙을 다시 구현하지 않고, 개발 환경에서 쓰는 단순한 주소만 통과시킨다.
+    - 읽지 못하는 주소, 서비스 파일(service, PGSERVICE)로 대상을 정하는 주소는 거부한다.
+    - hostaddr를 적었으면(빈 값 포함) 모든 항목이 루프백 숫자 주소(127.0.0.1, ::1)여야 한다.
+      hostaddr를 적지 않았으면 PGHOSTADDR 환경 변수를 같은 규칙으로 본다.
+    - 그다음 host(없으면 PGHOST, 그것도 없으면 localhost)의 모든 항목이 localhost, 127.0.0.1, ::1이거나
+      "/"로 시작하는 유닉스 소켓 경로여야 한다. 대소문자는 구분하지 않는다.
+    """
+    try:
+        params = conninfo_to_dict(url)
+    except Exception:
+        return False
+    if "service" in params or os.environ.get("PGSERVICE"):
+        return False
+    hostaddr = params["hostaddr"] if "hostaddr" in params else os.environ.get("PGHOSTADDR")
+    if hostaddr is not None:
+        # libpq는 hostaddr가 있으면 host 대신 그 주소로 접속한다. 빈 항목은 host로 돌아가는 등 해석이 갈려 거부한다
+        return all(a.strip() in _LOOPBACK_ADDRS for a in str(hostaddr).split(","))
+    hosts = str(params.get("host") or os.environ.get("PGHOST") or "localhost")
+    return all(h.strip().lower() in _LOCAL_HOSTS or h.strip().startswith("/") for h in hosts.split(","))
+
+
+def is_readable_database_url(url: str) -> bool:
+    """접속 주소를 읽을 수 있는지. 잘못된 주소를 연결 풀에 넘기면 드라이버 오류 로그에 주소 원문이 남을 수 있다."""
+    try:
+        conninfo_to_dict(url)
+    except Exception:
+        return False
+    return True
 
 
 def _configure(conn: Connection) -> None:

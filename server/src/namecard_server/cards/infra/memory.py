@@ -22,10 +22,10 @@ class InMemoryCardRepository:
             for note in card.notes:
                 self._notes[note.id] = note
 
-    def get(self, card_id: str) -> Card | None:
+    def get(self, card_id: str, *, owner_id: str) -> Card | None:
         with self._lock:
             card = self._cards.get(card_id)
-            return self._with_notes(card) if card else None
+            return self._with_notes(card) if card is not None and card.owner_id == owner_id else None
 
     def list_by_owner(self, owner_id: str) -> list[Card]:
         with self._lock:
@@ -37,14 +37,17 @@ class InMemoryCardRepository:
     def update_if_version(self, card: Card, expected_version: int) -> bool:
         with self._lock:
             current = self._cards.get(card.id)
-            if current is None or current.version != expected_version:
+            if current is None or current.owner_id != card.owner_id or current.version != expected_version:
                 return False
             self._cards[card.id] = replace(card, notes=())  # 메모는 따로 저장되어 있어 건드리지 않는다
             return True
 
-    def delete(self, card_id: str) -> None:
+    def delete(self, card_id: str, *, owner_id: str) -> None:
         with self._lock:
-            self._cards.pop(card_id, None)
+            card = self._cards.get(card_id)
+            if card is None or card.owner_id != owner_id:
+                return
+            del self._cards[card_id]
             for note_id in [n.id for n in self._notes.values() if n.card_id == card_id]:
                 del self._notes[note_id]
 
@@ -58,21 +61,24 @@ class InMemoryCardRepository:
             self._notes[note.id] = note
             return NoteAddResult.ADDED
 
-    def get_note(self, note_id: str) -> Note | None:
+    def get_note(self, note_id: str, *, owner_id: str) -> Note | None:
         with self._lock:
-            return self._notes.get(note_id)
+            note = self._notes.get(note_id)
+        return note if note is not None and note.owner_id == owner_id else None
 
     def update_note_if_version(self, note: Note, expected_version: int) -> bool:
         with self._lock:
             current = self._notes.get(note.id)
-            if current is None or current.version != expected_version:
+            if current is None or current.owner_id != note.owner_id or current.version != expected_version:
                 return False
             self._notes[note.id] = note
             return True
 
-    def delete_note(self, note_id: str) -> None:
+    def delete_note(self, note_id: str, *, owner_id: str) -> None:
         with self._lock:
-            self._notes.pop(note_id, None)
+            note = self._notes.get(note_id)
+            if note is not None and note.owner_id == owner_id:
+                del self._notes[note_id]
 
 
 class InMemoryProcessedRequests:

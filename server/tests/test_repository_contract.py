@@ -19,6 +19,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
+from namecard_server.accounts import AccountSettings
 from namecard_server.cards.application import CardService
 from namecard_server.shared.config import Settings
 from namecard_server.cards.domain import (
@@ -141,7 +142,7 @@ def test_add_then_get_returns_same_card(store):
         ),
     )
     store.cards.add(card)
-    got = store.cards.get("c1")
+    got = store.cards.get("c1", owner_id=U1)
     assert got == card
     assert got.fields.phones == ("010-1234-5678", "+82 2 555 0000")  # 순서 유지
     assert got.created_at.utcoffset() == timedelta(0)
@@ -149,11 +150,11 @@ def test_add_then_get_returns_same_card(store):
 
 def test_empty_phones_round_trip(store):
     store.cards.add(make_card("c1", phones=()))
-    assert store.cards.get("c1").fields.phones == ()
+    assert store.cards.get("c1", owner_id=U1).fields.phones == ()
 
 
 def test_get_missing_returns_none(store):
-    assert store.cards.get("없는-번호") is None
+    assert store.cards.get("없는-번호", owner_id=U1) is None
 
 
 def test_list_by_owner_is_per_user_newest_first(store):
@@ -176,23 +177,34 @@ def test_update_only_when_version_matches(store):
     store.cards.add(card)
     edited = replace(card, fields=replace(card.fields, title="팀장"), updated_at=T0 + timedelta(hours=1), version=2)
     assert store.cards.update_if_version(edited, expected_version=1) is True
-    assert store.cards.get("c1") == edited
+    assert store.cards.get("c1", owner_id=U1) == edited
     # 이미 판 번호가 2로 올랐으므로 1을 기대한 수정은 거절된다
     stale = replace(card, fields=replace(card.fields, title="과장"), version=2)
     assert store.cards.update_if_version(stale, expected_version=1) is False
-    assert store.cards.get("c1").fields.title == "팀장"
+    assert store.cards.get("c1", owner_id=U1).fields.title == "팀장"
 
 
 def test_update_missing_card_returns_false_and_does_not_create(store):
     assert store.cards.update_if_version(replace(make_card("c1"), version=2), expected_version=1) is False
-    assert store.cards.get("c1") is None
+    assert store.cards.get("c1", owner_id=U1) is None
 
 
 def test_delete(store):
     store.cards.add(make_card("c1"))
-    store.cards.delete("c1")
-    assert store.cards.get("c1") is None
-    store.cards.delete("c1")  # 없는 명함을 지워도 오류가 아니다
+    store.cards.delete("c1", owner_id=U1)
+    assert store.cards.get("c1", owner_id=U1) is None
+    store.cards.delete("c1", owner_id=U1)  # 없는 명함을 지워도 오류가 아니다
+
+
+def test_other_owner_cannot_read_update_or_delete_card(store):
+    # 서비스의 주인 확인이 빠진 경로가 생겨도 저장소에서 한 번 더 막는다
+    card = make_card("c1", notes=(make_note("n1"),))
+    store.cards.add(card)
+    assert store.cards.get("c1", owner_id=U2) is None
+    hijacked = replace(card, owner_id=U2, fields=replace(card.fields, title="가로챔"), version=2)
+    assert store.cards.update_if_version(hijacked, expected_version=1) is False
+    store.cards.delete("c1", owner_id=U2)
+    assert store.cards.get("c1", owner_id=U1) == card
 
 
 # --- 메모 ---
@@ -214,16 +226,16 @@ def test_add_note_if_room(store):
     assert store.cards.add_note_if_room(make_note("n4", card_id="없음"), max_notes=2) == NoteAddResult.CARD_MISSING
     # 다른 사용자의 명함에는 붙지 않는다
     assert store.cards.add_note_if_room(make_note("n5", owner=U2), max_notes=9) == NoteAddResult.CARD_MISSING
-    assert [n.id for n in store.cards.get("c1").notes] == ["n1", "n2"]
+    assert [n.id for n in store.cards.get("c1", owner_id=U1).notes] == ["n1", "n2"]
 
 
 def test_update_note_only_when_version_matches(store):
     store.cards.add(make_card("c1", notes=(make_note("n1"),)))
     edited = replace(make_note("n1"), text="고침", updated_at=T0 + timedelta(hours=1), version=2)
     assert store.cards.update_note_if_version(edited, expected_version=1) is True
-    assert store.cards.get_note("n1") == edited
+    assert store.cards.get_note("n1", owner_id=U1) == edited
     assert store.cards.update_note_if_version(replace(edited, text="뒤늦게"), expected_version=1) is False
-    assert store.cards.get_note("n1").text == "고침"
+    assert store.cards.get_note("n1", owner_id=U1).text == "고침"
     assert store.cards.update_note_if_version(replace(make_note("없음"), version=2), expected_version=1) is False
 
 
@@ -232,16 +244,26 @@ def test_card_update_keeps_notes(store):
     store.cards.add(card)
     edited = replace(card, fields=replace(card.fields, title="팀장"), version=2, notes=())
     assert store.cards.update_if_version(edited, expected_version=1) is True
-    assert [n.id for n in store.cards.get("c1").notes] == ["n1"]
+    assert [n.id for n in store.cards.get("c1", owner_id=U1).notes] == ["n1"]
 
 
 def test_delete_note_and_card_cascade(store):
     store.cards.add(make_card("c1", notes=(make_note("n1"), make_note("n2"))))
-    store.cards.delete_note("n1")
-    assert store.cards.get_note("n1") is None
-    store.cards.delete_note("n1")  # 없는 메모를 지워도 오류가 아니다
-    store.cards.delete("c1")
-    assert store.cards.get_note("n2") is None
+    store.cards.delete_note("n1", owner_id=U1)
+    assert store.cards.get_note("n1", owner_id=U1) is None
+    store.cards.delete_note("n1", owner_id=U1)  # 없는 메모를 지워도 오류가 아니다
+    store.cards.delete("c1", owner_id=U1)
+    assert store.cards.get_note("n2", owner_id=U1) is None
+
+
+def test_other_owner_cannot_read_update_or_delete_note(store):
+    note = make_note("n1")
+    store.cards.add(make_card("c1", notes=(note,)))
+    assert store.cards.get_note("n1", owner_id=U2) is None
+    hijacked = replace(note, owner_id=U2, text="가로챔", version=2)
+    assert store.cards.update_note_if_version(hijacked, expected_version=1) is False
+    store.cards.delete_note("n1", owner_id=U2)
+    assert store.cards.get_note("n1", owner_id=U1) == note
 
 
 def test_concurrent_note_adds_respect_limit(store):
@@ -256,7 +278,7 @@ def test_concurrent_note_adds_respect_limit(store):
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(add, range(workers)))
     assert results.count(NoteAddResult.ADDED) == 3
-    assert len(store.cards.get("c1").notes) == 3
+    assert len(store.cards.get("c1", owner_id=U1).notes) == 3
 
 
 # --- 처리한 요청 기록 ---
@@ -352,7 +374,7 @@ def test_concurrent_updates_with_same_version_only_one_wins(store):
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(try_update, range(workers)))
     assert results.count(True) == 1
-    assert store.cards.get("c1").version == 2
+    assert store.cards.get("c1", owner_id=U1).version == 2
 
 
 # --- PostgreSQL에만 해당 ---
@@ -380,7 +402,8 @@ def test_dev_user_header_creates_no_user_outside_dev(pg_database):
     with pg_database.connection() as conn:
         before = conn.execute("SELECT count(*) AS n FROM users").fetchone()["n"]
     settings = Settings(environment="production", database_url=_test_database_url())
-    with TestClient(create_app(settings)) as client:
+    account_settings = AccountSettings(google_client_ids="test-client.apps.googleusercontent.com")
+    with TestClient(create_app(settings, account_settings)) as client:
         response = client.post("/cards", json={"name": "홍길동"}, headers={"X-Dev-User": "intruder"})
         assert response.status_code == 401
     with pg_database.connection() as conn:
@@ -392,12 +415,12 @@ def test_deleting_user_deletes_their_cards_and_notes(pg_database):
     store = _empty_pg_store(pg_database)
     store.cards.add(make_card("c1", owner=U1, notes=(make_note("n1", owner=U1),)))
     store.cards.add(make_card("c2", owner=U2))
-    assert len(store.cards.get("c1").notes) == 1
+    assert len(store.cards.get("c1", owner_id=U1).notes) == 1
     with pg_database.connection() as conn:
         conn.execute("DELETE FROM users WHERE id = %s", (U1,))
         assert conn.execute("SELECT count(*) AS n FROM card_notes").fetchone()["n"] == 0
     assert [c.id for c in store.cards.list_by_owner(U2)] == ["c2"]
-    assert store.cards.get("c1") is None
+    assert store.cards.get("c1", owner_id=U1) is None
 
 
 def test_card_owner_must_be_existing_user(pg_database):

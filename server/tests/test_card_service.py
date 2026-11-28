@@ -153,8 +153,8 @@ def test_update_detects_concurrent_change(service):
     stale_reads = service._cards
     original_get = stale_reads.get
     # 수정 요청이 읽은 직후 다른 요청이 먼저 고친 상황을 흉내 낸다
-    def get_then_someone_edits(card_id):
-        found = original_get(card_id)
+    def get_then_someone_edits(card_id, *, owner_id):
+        found = original_get(card_id, owner_id=owner_id)
         stale_reads.get = original_get
         service.update("u1", card_id, {"company": "다른 요청"}, expected_version=1)
         return found
@@ -168,15 +168,15 @@ def test_update_after_concurrent_delete_does_not_revive(service):
     card = service.register("u1", CardFields(name="홍길동"))
     repo = service._cards
     original_get = repo.get
-    def get_then_someone_deletes(card_id):
-        found = original_get(card_id)
+    def get_then_someone_deletes(card_id, *, owner_id):
+        found = original_get(card_id, owner_id=owner_id)
         repo.get = original_get
-        repo.delete(card_id)
+        repo.delete(card_id, owner_id="u1")
         return found
     repo.get = get_then_someone_deletes
     with pytest.raises(CardNotFound):
         service.update("u1", card.id, {"title": "팀장"}, expected_version=1)
-    assert repo.get(card.id) is None
+    assert repo.get(card.id, owner_id="u1") is None
 
 
 def test_update_increments_version(service):
@@ -307,7 +307,7 @@ def test_deleting_card_removes_its_notes(service):
     card = service.register("u1", CardFields(name="홍길동"), notes=(NoteDraft("메모"),))
     note_id = card.notes[0].id
     service.delete("u1", card.id)
-    assert service._cards.get_note(note_id) is None
+    assert service._cards.get_note(note_id, owner_id="u1") is None
 
 
 def test_update_note_after_concurrent_delete_is_not_found(service):
@@ -316,16 +316,16 @@ def test_update_note_after_concurrent_delete_is_not_found(service):
     repo = service._cards
     original = repo.get_note
 
-    def get_then_someone_deletes(note_id):
-        found = original(note_id)
+    def get_then_someone_deletes(note_id, *, owner_id):
+        found = original(note_id, owner_id=owner_id)
         repo.get_note = original
-        repo.delete_note(note_id)
+        repo.delete_note(note_id, owner_id=owner_id)
         return found
 
     repo.get_note = get_then_someone_deletes
     with pytest.raises(NoteNotFound):
         service.update_note("u1", card.id, note.id, "고침", expected_version=1)
-    assert repo.get_note(note.id) is None
+    assert repo.get_note(note.id, owner_id="u1") is None
 
 
 def test_concurrent_replay_on_full_card_returns_first_note(service):

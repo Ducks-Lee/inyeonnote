@@ -1,14 +1,59 @@
 """설정. 환경 변수(또는 .env 파일)에서 읽는다. 비밀값은 코드에 넣지 않는다."""
 
+from typing import Literal
+
+from pydantic import field_validator
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from namecard_server.shared.db import is_local_database, is_readable_database_url
+
+Environment = Literal["local", "dev", "test", "production"]
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NAMECARD_", env_file=".env", extra="ignore")
 
-    # 실행 환경 이름: local, dev, test, production
+    # 실행 환경 이름(NAMECARD_ENVIRONMENT): local, dev, test, production 중 하나. 그 밖의 값이면 서버가 켜지지 않는다.
     # "dev"일 때만 로그인 토큰 없이 시험 사용자(X-Dev-User)로 동작한다(accounts/api.py). 기본값은 dev가 아니다.
-    environment: str = "local"
+    environment: Environment = "local"
 
     # PostgreSQL 접속 주소(NAMECARD_DATABASE_URL). 없으면 메모리 저장소를 쓴다(서버를 끄면 내용이 사라짐).
+    # production에서는 반드시 있어야 한다.
     database_url: str | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def _blank_is_none(cls, value: str | None) -> str | None:
+        # 공백뿐인 값은 "없음"으로 본다. 그대로 두면 드라이버 기본값으로 엉뚱한 DB에 접속할 수 있다
+        return value if value and value.strip() else None
+
+
+class StartupConfigError(RuntimeError):
+    """설정이 위험하거나 모자라서 서버를 켜지 않는다."""
+
+
+def startup_problems(settings: Settings, *, google_client_ids: list[str]) -> list[str]:
+    """서버를 켜면 안 되는 설정 문제 목록. 문구에 접속 주소나 비밀값을 넣지 않는다."""
+    problems = []
+    if settings.database_url and not is_readable_database_url(settings.database_url):
+        problems.append("NAMECARD_DATABASE_URL을 읽을 수 없습니다. 형식을 확인하세요")
+    if settings.environment == "production":
+        # 운영에서 주소를 빠뜨리면 메모리 저장소로 조용히 켜져, 다시 켤 때 모든 데이터가 사라진다
+        if not settings.database_url:
+            problems.append("운영 환경(production)에는 NAMECARD_DATABASE_URL이 필요합니다")
+        if not google_client_ids:
+            problems.append("운영 환경(production)에는 NAMECARD_GOOGLE_CLIENT_IDS가 필요합니다")
+    if settings.environment == "dev" and settings.database_url and not is_local_database(settings.database_url):
+        # dev는 로그인 없이 시험 사용자로 들어오는 길을 연다. 그 설정이 클라우드에 남아도 실제 데이터에 닿지 않게 한다
+        problems.append(
+            "개발 환경(dev)은 로그인 없는 시험 사용자를 받기 때문에 이 PC의 DB(localhost)에만 연결할 수 있습니다. "
+            "운영 서버라면 NAMECARD_ENVIRONMENT=production으로 두세요"
+        )
+    return problems
+
+
+def check_startup(settings: Settings, *, google_client_ids: list[str]) -> None:
+    problems = startup_problems(settings, google_client_ids=google_client_ids)
+    if problems:
+        raise StartupConfigError("서버를 켜지 않습니다. " + " / ".join(problems))

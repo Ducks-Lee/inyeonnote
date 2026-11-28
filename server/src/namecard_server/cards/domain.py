@@ -214,24 +214,29 @@ class CardRepository(Protocol):
     def add(self, card: Card) -> None:
         """명함과 card.notes를 함께 저장한다."""
         ...
-    def get(self, card_id: str) -> Card | None:
-        """메모까지 채운 명함."""
+    def get(self, card_id: str, *, owner_id: str) -> Card | None:
+        """주인이 owner_id인 명함을 메모까지 채워 돌려준다. 남의 명함이면 None."""
         ...
     def list_by_owner(self, owner_id: str) -> list[Card]: ...
     def update_if_version(self, card: Card, expected_version: int) -> bool:
-        """저장된 명함이 있고 판 번호가 expected_version일 때만 명함 항목을 덮어쓴다. 메모는 건드리지 않는다. 저장했으면 True."""
+        """저장된 명함의 주인이 card.owner_id이고 판 번호가 expected_version일 때만 명함 항목을 덮어쓴다.
+        메모는 건드리지 않는다. 저장했으면 True."""
         ...
-    def delete(self, card_id: str) -> None:
-        """명함과 그 메모를 함께 지운다."""
+    def delete(self, card_id: str, *, owner_id: str) -> None:
+        """주인이 owner_id인 명함과 그 메모를 함께 지운다. 남의 명함이면 아무것도 하지 않는다."""
         ...
     def add_note_if_room(self, note: Note, max_notes: int) -> NoteAddResult:
         """명함이 있고 메모가 max_notes개 미만일 때만 붙인다. 개수 확인과 저장을 한 번에 해야 동시에 온 추가가 상한을 넘지 않는다."""
         ...
-    def get_note(self, note_id: str) -> Note | None: ...
-    def update_note_if_version(self, note: Note, expected_version: int) -> bool:
-        """저장된 메모가 있고 판 번호가 expected_version일 때만 덮어쓴다. 저장했으면 True."""
+    def get_note(self, note_id: str, *, owner_id: str) -> Note | None:
+        """주인이 owner_id인 메모. 남의 메모면 None."""
         ...
-    def delete_note(self, note_id: str) -> None: ...
+    def update_note_if_version(self, note: Note, expected_version: int) -> bool:
+        """저장된 메모의 주인이 note.owner_id이고 판 번호가 expected_version일 때만 덮어쓴다. 저장했으면 True."""
+        ...
+    def delete_note(self, note_id: str, *, owner_id: str) -> None:
+        """주인이 owner_id인 메모를 지운다. 남의 메모면 아무것도 하지 않는다."""
+        ...
 
 
 @dataclass(frozen=True)

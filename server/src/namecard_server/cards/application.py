@@ -88,7 +88,7 @@ class CardService:
                 earlier = self._processed.save_if_absent(owner_id, idempotency_key, ProcessedRequest(request, card))
                 if earlier is not None:
                     # 같은 번호의 요청이 먼저 처리됐다. 방금 만든 명함은 지우고 처음 결과를 돌려준다.
-                    self._cards.delete(card.id)
+                    self._cards.delete(card.id, owner_id=owner_id)
                     return self._replayed(earlier, request)
         return card
 
@@ -96,7 +96,7 @@ class CardService:
         return self._cards.list_by_owner(owner_id)
 
     def get(self, owner_id: str, card_id: str) -> Card:
-        card = self._cards.get(card_id)
+        card = self._cards.get(card_id, owner_id=owner_id)
         if card is None or card.owner_id != owner_id:
             raise CardNotFound()
         return card
@@ -122,7 +122,7 @@ class CardService:
 
     def delete(self, owner_id: str, card_id: str) -> None:
         self.get(owner_id, card_id)
-        self._cards.delete(card_id)
+        self._cards.delete(card_id, owner_id=owner_id)
 
     # --- 메모 ---
 
@@ -150,7 +150,7 @@ class CardService:
             if idempotency_key:
                 earlier = self._processed.save_if_absent(owner_id, idempotency_key, ProcessedRequest(request, note))
                 if earlier is not None:
-                    self._cards.delete_note(note.id)
+                    self._cards.delete_note(note.id, owner_id=owner_id)
                     return self._replayed(earlier, request)
         return note
 
@@ -166,11 +166,11 @@ class CardService:
 
     def delete_note(self, owner_id: str, card_id: str, note_id: str) -> None:
         self._my_note(owner_id, card_id, note_id)
-        self._cards.delete_note(note_id)
+        self._cards.delete_note(note_id, owner_id=owner_id)
 
     def _my_note(self, owner_id: str, card_id: str, note_id: str) -> Note:
         self.get(owner_id, card_id)  # 명함이 없거나 남의 것이면 CardNotFound
-        note = self._cards.get_note(note_id)
+        note = self._cards.get_note(note_id, owner_id=owner_id)
         if note is None or note.card_id != card_id or note.owner_id != owner_id:
             raise NoteNotFound()
         return note

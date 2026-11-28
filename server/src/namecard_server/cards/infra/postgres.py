@@ -173,13 +173,16 @@ class PostgresCardRepository:
             for note in card.notes:
                 _insert_note(conn, note)
 
-    def get(self, card_id: str) -> Card | None:
+    def get(self, card_id: str, *, owner_id: str) -> Card | None:
         with self._db.connection() as conn:
-            row = conn.execute(f"SELECT {_CARD_COLUMNS} FROM cards WHERE id = %s", (card_id,)).fetchone()
+            row = conn.execute(
+                f"SELECT {_CARD_COLUMNS} FROM cards WHERE id = %s AND owner_id = %s", (card_id, owner_id)
+            ).fetchone()
             if row is None:
                 return None
             notes = conn.execute(
-                f"SELECT {_NOTE_COLUMNS} FROM card_notes WHERE card_id = %s ORDER BY created_at, id", (card_id,)
+                f"SELECT {_NOTE_COLUMNS} FROM card_notes WHERE card_id = %s AND owner_id = %s ORDER BY created_at, id",
+                (card_id, owner_id),
             ).fetchall()
         return _card_from_row(row, tuple(_note_from_row(n) for n in notes))
 
@@ -203,15 +206,15 @@ class PostgresCardRepository:
         with self._db.connection() as conn:
             cur = conn.execute(
                 f"UPDATE cards SET {sets}, updated_at = %(updated_at)s, version = %(version)s "
-                "WHERE id = %(id)s AND version = %(expected_version)s",
+                "WHERE id = %(id)s AND owner_id = %(owner_id)s AND version = %(expected_version)s",
                 {**_card_params(card), "expected_version": expected_version},
             )
             return cur.rowcount == 1
 
-    def delete(self, card_id: str) -> None:
-        # 메모는 외래 키의 ON DELETE CASCADE로 함께 지워진다
+    def delete(self, card_id: str, *, owner_id: str) -> None:
+        # 메모는 외래 키의 ON DELETE CASCADE로 함께 지워진다. 주인 조건은 서비스의 확인과 겹치는 이중 방어다.
         with self._db.connection() as conn:
-            conn.execute("DELETE FROM cards WHERE id = %s", (card_id,))
+            conn.execute("DELETE FROM cards WHERE id = %s AND owner_id = %s", (card_id, owner_id))
 
     def add_note_if_room(self, note: Note, max_notes: int) -> NoteAddResult:
         with self._db.connection() as conn:
@@ -227,23 +230,25 @@ class PostgresCardRepository:
             _insert_note(conn, note)
             return NoteAddResult.ADDED
 
-    def get_note(self, note_id: str) -> Note | None:
+    def get_note(self, note_id: str, *, owner_id: str) -> Note | None:
         with self._db.connection() as conn:
-            row = conn.execute(f"SELECT {_NOTE_COLUMNS} FROM card_notes WHERE id = %s", (note_id,)).fetchone()
+            row = conn.execute(
+                f"SELECT {_NOTE_COLUMNS} FROM card_notes WHERE id = %s AND owner_id = %s", (note_id, owner_id)
+            ).fetchone()
         return _note_from_row(row) if row else None
 
     def update_note_if_version(self, note: Note, expected_version: int) -> bool:
         with self._db.connection() as conn:
             cur = conn.execute(
                 "UPDATE card_notes SET text = %(text)s, updated_at = %(updated_at)s, version = %(version)s "
-                "WHERE id = %(id)s AND version = %(expected_version)s",
+                "WHERE id = %(id)s AND owner_id = %(owner_id)s AND version = %(expected_version)s",
                 {**_note_params(note), "expected_version": expected_version},
             )
             return cur.rowcount == 1
 
-    def delete_note(self, note_id: str) -> None:
+    def delete_note(self, note_id: str, *, owner_id: str) -> None:
         with self._db.connection() as conn:
-            conn.execute("DELETE FROM card_notes WHERE id = %s", (note_id,))
+            conn.execute("DELETE FROM card_notes WHERE id = %s AND owner_id = %s", (note_id, owner_id))
 
 
 class PostgresProcessedRequests:
