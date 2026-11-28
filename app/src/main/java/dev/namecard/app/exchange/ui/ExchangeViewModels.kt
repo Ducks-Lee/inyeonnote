@@ -119,7 +119,10 @@ class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase:
             try {
                 val jpeg = prepare()
                 val saved = repo.uploadPhoto(jpeg)
-                _state.update { it.copy(photoBusy = false, photoId = saved.photoId, photo = jpeg, message = "사진을 바꿨습니다") }
+                _state.update {
+                    val message = if (it.photoId == null) "사진을 붙였습니다" else "사진을 바꿨습니다"
+                    it.copy(photoBusy = false, photoId = saved.photoId, photo = jpeg, message = message)
+                }
             } catch (e: ExchangeError) {
                 _state.update { it.copy(photoBusy = false, error = e.message) }
             }

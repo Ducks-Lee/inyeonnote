@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +63,7 @@ fun CardPhotoImage(card: Card, photos: CardPhotoCache?, size: Dp, modifier: Modi
 @Composable
 fun CardPhotoSection(card: Card, state: CardDetailState, photos: CardPhotoCache?, viewModel: CardDetailViewModel) {
     val context = LocalContext.current
+    var confirmRemove by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.changePhoto { withContext(Dispatchers.IO) { squarePhotoJpeg(context, uri) } }
     }
@@ -71,7 +76,7 @@ fun CardPhotoSection(card: Card, state: CardDetailState, photos: CardPhotoCache?
                     enabled = !state.photoBusy,
                 ) { Text(if (card.photoId == null) "사진 고르기" else "사진 바꾸기") }
                 if (card.photoId != null) {
-                    TextButton(onClick = viewModel::removePhoto, enabled = !state.photoBusy) { Text("사진 지우기") }
+                    TextButton(onClick = { confirmRemove = true }, enabled = !state.photoBusy) { Text("사진 지우기") }
                 }
             }
             when {
@@ -80,5 +85,15 @@ fun CardPhotoSection(card: Card, state: CardDetailState, photos: CardPhotoCache?
                 state.photoMessage != null -> Text(state.photoMessage, style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+    // 교환으로 받은 사진은 지우면 다시 교환해야 받을 수 있어 한 번 묻는다
+    if (confirmRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            title = { Text("사진을 지울까요?") },
+            text = { Text("교환으로 받은 사진이면 다시 교환해야 받을 수 있습니다.") },
+            confirmButton = { TextButton(onClick = { confirmRemove = false; viewModel.removePhoto() }) { Text("지우기") } },
+            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("취소") } },
+        )
     }
 }

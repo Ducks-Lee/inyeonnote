@@ -136,7 +136,10 @@ class CardDetailViewModel(
                 val jpeg = prepare()
                 val photoId = repository.setPhoto(id, jpeg)
                 photoChanges++
-                _state.update { it.copy(photoBusy = false, card = it.card?.copy(photoId = photoId), photoMessage = "사진을 바꿨습니다") }
+                _state.update {
+                    val message = if (it.card?.photoId == null) "사진을 붙였습니다" else "사진을 바꿨습니다"
+                    it.copy(photoBusy = false, card = it.card?.copy(photoId = photoId), photoMessage = message)
+                }
             } catch (e: CardError) {
                 _state.update { it.copy(photoBusy = false, photoError = e.message) }
             } catch (e: CancellationException) {

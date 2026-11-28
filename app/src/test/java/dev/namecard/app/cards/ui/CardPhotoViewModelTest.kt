@@ -38,8 +38,16 @@ class CardPhotoViewModelTest {
         val state = vm.state.value
         assertEquals("p1", state.card?.photoId)
         assertArrayEquals(byteArrayOf(1, 2, 3), repo.photos["c1"])
-        assertEquals("사진을 바꿨습니다", state.photoMessage)
+        assertEquals("사진을 붙였습니다", state.photoMessage)
         assertFalse(state.photoBusy)
+    }
+
+    @Test
+    fun second_photo_says_changed() = runTest {
+        val vm = detail()
+        vm.changePhoto { byteArrayOf(1) }
+        vm.changePhoto { byteArrayOf(2) }
+        assertEquals("사진을 바꿨습니다", vm.state.value.photoMessage)
     }
 
     @Test
