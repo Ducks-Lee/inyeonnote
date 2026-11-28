@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
+    <!-- 인맥 관리: 오래 연락하지 않은 사람을 하루 한 번 알림으로 알려 준다(안드로이드 13부터 사용자 허락이 필요) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".NamecardApplication"
         android:allowBackup="false"
@@ -28,6 +31,11 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- 연락 알림의 [연락함], [1주 뒤 다시] 버튼. 이 앱의 알림에서만 불린다 -->
+        <receiver
+            android:name=".relations.data.ReminderActionReceiver"
+            android:exported="false" />
 
         <!-- 내보낸 명함 파일을 다른 앱으로 보낼 때, 그 파일 하나만 잠깐 읽게 해 준다 -->
         <provider

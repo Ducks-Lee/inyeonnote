@@ -45,6 +45,18 @@ import dev.namecard.app.meetings.ui.MeetingListScreen
 import dev.namecard.app.meetings.ui.MeetingListViewModel
 import dev.namecard.app.notices.ui.NoticeScreen
 import dev.namecard.app.notices.ui.NoticeViewModel
+import dev.namecard.app.relations.data.EXTRA_OPEN_OVERDUE
+import dev.namecard.app.relations.data.RelationNoticeBridge
+import dev.namecard.app.relations.ui.CardRelationSection
+import dev.namecard.app.relations.ui.CardRelationViewModel
+import dev.namecard.app.relations.ui.GroupFilterBar
+import dev.namecard.app.relations.ui.GroupFilterViewModel
+import dev.namecard.app.relations.ui.OverdueScreen
+import dev.namecard.app.relations.ui.OverdueViewModel
+import dev.namecard.app.relations.ui.RelationHomeScreen
+import dev.namecard.app.relations.ui.RelationHomeViewModel
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.serialization.Serializable
 
@@ -65,15 +77,22 @@ import kotlinx.serialization.Serializable
 // id가 없으면 새 회의. cardId: 명함 화면에서 들어오면 그 사람을 참석자로 미리 고른다
 @Serializable private data class MeetingEditRoute(val id: String? = null, val cardId: String? = null)
 @Serializable private data object AccountRoute
+// 인맥 관리: 알림 설정과 관계 분류 편집, "오래 연락 안 한 사람" 목록(연락 알림을 누르면 여기로 온다)
+@Serializable private data object RelationHomeRoute
+@Serializable private data object OverdueRoute
 
 class MainActivity : ComponentActivity() {
     // 앱이 이미 떠 있을 때 [보내기]로 들어온 글. 화면 쪽에서 받아 가면 비운다
     private val newShared = mutableStateOf<String?>(null)
 
+    // 연락 알림을 눌러 열렸으면 참. 화면 쪽에서 "오래 연락 안 한 사람" 화면을 연 뒤 거짓으로 돌린다
+    private val openOverdue = mutableStateOf(false)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         sharedTextOf(intent)?.let { newShared.value = it }
+        if (intent.getBooleanExtra(EXTRA_OPEN_OVERDUE, false)) openOverdue.value = true
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,6 +102,7 @@ class MainActivity : ComponentActivity() {
         val googleSource = app.googleSignIn.sourceFor(this)
         // 다른 앱에서 [보내기]로 글을 받아 열렸는지. 화면이 다시 만들어질 때는 아래 rememberSaveable이 이어서 들고 있다
         val sharedText = if (savedInstanceState == null) intent?.let(::sharedTextOf) else null
+        if (savedInstanceState == null && intent?.getBooleanExtra(EXTRA_OPEN_OVERDUE, false) == true) openOverdue.value = true
         setContent {
             // 로그인 전에 받았으면 로그인한 뒤 이어서 명함을 고르게 한다
             var incoming by rememberSaveable { mutableStateOf(sharedText) }
@@ -111,6 +131,8 @@ class MainActivity : ComponentActivity() {
                             incoming = null
                             if (finishOnCancel) finish()
                         },
+                        openOverdue = openOverdue.value,
+                        onOverdueOpened = { openOverdue.value = false },
                     ) {
                         AccountViewModel(
                             app.authApi, app.sessionHolder, app.googleSignIn::clearState, app.appScope,
@@ -135,6 +157,8 @@ private fun AppNavigation(
     incoming: String?,
     onIncomingPicked: () -> Unit,
     onIncomingCancelled: () -> Unit,
+    openOverdue: Boolean,
+    onOverdueOpened: () -> Unit,
     accountViewModel: () -> AccountViewModel,
 ) {
     val repository: CardRepository = app.cardRepository
@@ -148,8 +172,17 @@ private fun AppNavigation(
             nav.navigate(ShareToCardRoute)
         }
     }
+    // 연락 알림을 눌러 들어왔으면 "오래 연락 안 한 사람" 화면을 연다
+    LaunchedEffect(openOverdue) {
+        if (openOverdue) {
+            if (nav.currentBackStackEntry?.destination?.hasRoute<OverdueRoute>() != true) nav.navigate(OverdueRoute)
+            onOverdueOpened()
+        }
+    }
     NavHost(nav, startDestination = CardListRoute) {
         composable<CardListRoute> {
+            val filter = viewModel { GroupFilterViewModel(app.relationRepository) }
+            val filterState by filter.state.collectAsStateWithLifecycle()
             CardListScreen(
                 viewModel = viewModel { CardListViewModel(repository) },
                 onOpen = { nav.navigate(CardDetailRoute(it)) },
@@ -157,6 +190,24 @@ private fun AppNavigation(
                 onMeetings = { nav.navigate(MeetingListRoute) },
                 onAccount = { nav.navigate(AccountRoute) },
                 onNotice = { nav.navigate(NoticeRoute) },
+                extraActions = { TextButton(onClick = { nav.navigate(RelationHomeRoute) }) { Text("인맥") } },
+                filterContent = { GroupFilterBar(filter) },
+                allowedIds = filterState.allowedIds,
+            )
+        }
+        composable<RelationHomeRoute> {
+            RelationHomeScreen(
+                viewModel = viewModel { RelationHomeViewModel(app.relationRepository, app.reminderScheduler) },
+                onBack = { nav.popBackStack() },
+                onOverdue = { nav.navigate(OverdueRoute) },
+            )
+        }
+        composable<OverdueRoute> {
+            OverdueScreen(
+                viewModel = viewModel { OverdueViewModel(app.relationRepository) },
+                onBack = { if (!nav.popBackStack()) nav.navigate(CardListRoute) },
+                onOpenCard = { nav.navigate(CardDetailRoute(it)) },
+                onSettings = { nav.navigate(RelationHomeRoute) },
             )
         }
         composable<ShareToCardRoute> { entry ->
@@ -181,7 +232,10 @@ private fun AppNavigation(
             }
         }
         composable<NoticeRoute> {
-            NoticeScreen(viewModel = viewModel { NoticeViewModel(repository) }, onBack = { nav.popBackStack() })
+            NoticeScreen(
+                viewModel = viewModel { NoticeViewModel(repository, RelationNoticeBridge(app.relationRepository)) },
+                onBack = { nav.popBackStack() },
+            )
         }
         composable<CardDetailRoute> { entry ->
             val route = entry.toRoute<CardDetailRoute>()
@@ -197,6 +251,9 @@ private fun AppNavigation(
                 onEdit = { nav.navigate(CardEditRoute(id)) },
                 onMerge = { otherId -> nav.navigate(CardMergeRoute(id, otherId)) },
                 extraContent = {
+                    CardRelationSection(
+                        viewModel = viewModel(key = "relations-$id") { CardRelationViewModel(id, app.relationRepository, repository) },
+                    )
                     CardMeetingsSection(
                         viewModel = viewModel(key = "meetings-$id") { MeetingListViewModel(id, app.meetingRepository, repository) },
                         onOpen = { nav.navigate(MeetingEditRoute(id = it)) },

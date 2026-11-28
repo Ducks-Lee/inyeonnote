@@ -77,6 +77,8 @@ dependencies {
     implementation(libs.googleid)
     // 명함 촬영: 구글 문서 스캐너(명함 테두리를 찾아 잘라 주고 바로 세운다). 카메라 권한이 필요 없다
     implementation(libs.mlkit.document.scanner)
+    // 인맥 관리 알림: 하루 한 번 깨어나 연락할 사람을 계산한다
+    implementation(libs.androidx.work.runtime.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

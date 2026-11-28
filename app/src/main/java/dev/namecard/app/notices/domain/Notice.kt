@@ -92,3 +92,17 @@ data class NoticeSession(
     /** 진행 안내 한 줄. 예: "3명 중 2명에게 보냈다고 체크했습니다." */
     val progressText: String get() = "${recipients.size}명 중 ${sent.size}명에게 보냈다고 체크했습니다."
 }
+
+/** 받을 사람을 한 번에 고를 관계 분류. label: 보여 줄 이름(세부 분류는 "거래처 > 구매"). cardIds: 그 분류에 든 명함. */
+data class NoticeGroup(val id: String, val label: String, val cardIds: Set<String>)
+
+/**
+ * 인맥 관리와의 연결. 조립(MainActivity)에서 넘긴다. 공지 기능은 인맥 관리 기능을 직접 모른다.
+ * groups: 받을 사람을 고를 분류. logSent: 보냈다고 체크한 사람을 연락 기록(수단 "공지")으로 남긴다.
+ * 공지 기록은 마지막 연락일 계산에서 빠진다. entryIds는 명함 번호 → 기록 번호(다시 보내도 한 번만 남게).
+ */
+interface NoticeRelations {
+    suspend fun groups(): List<NoticeGroup>
+
+    suspend fun logSent(entryIds: Map<String, String>)
+}

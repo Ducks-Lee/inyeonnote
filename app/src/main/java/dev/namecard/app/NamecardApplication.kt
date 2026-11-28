@@ -22,6 +22,10 @@ import dev.namecard.app.meetings.data.PrefsCalendarLinkStore
 import dev.namecard.app.meetings.domain.CalendarLinkStore
 import dev.namecard.app.meetings.domain.MeetingCalendar
 import dev.namecard.app.meetings.domain.MeetingRepository
+import dev.namecard.app.relations.data.ApiRelationRepository
+import dev.namecard.app.relations.data.ReminderScheduler
+import dev.namecard.app.relations.data.cancelReminder
+import dev.namecard.app.relations.domain.RelationRepository
 import dev.namecard.app.shared.createApiClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +48,20 @@ class NamecardApplication : Application() {
         super.onCreate()
         // 계정 삭제 진행 표시가 있는 상태에서 로그아웃되면(삭제 성공, 401 등) 폰 기록을 지운다. 앱이 켜져 있는 동안 지켜본다
         appScope.launch { LocalDataCleanup(sessionHolder, deletionMarks, ::clearLocalAccountData).watch() }
+        // 인맥 관리: 하루 한 번 연락할 사람을 계산하는 검사를 예약한다(이미 예약돼 있으면 그대로 둔다)
+        reminderScheduler.ensureScheduled()
+        // 로그아웃하거나 계정이 바뀌면 이전 계정의 연락 알림을 지우고, 로그인하면 검사 예약을 다시 확인한다
+        appScope.launch {
+            var previous = sessionHolder.currentToken()
+            sessionHolder.session.collect { session ->
+                val token = session?.token
+                if (token != previous) {
+                    if (previous != null) cancelReminder(this@NamecardApplication)
+                    if (token != null) reminderScheduler.ensureScheduled()
+                    previous = token
+                }
+            }
+        }
     }
 
     // 모든 서버 요청에 로그인 토큰을 붙이고, 서버가 그 토큰을 받지 않으면(401) 로그아웃 상태로 바꾼다
@@ -68,6 +86,11 @@ class NamecardApplication : Application() {
     /** 회의와 기기 캘린더 일정의 연결(폰 안에만 둔다). */
     val calendarLinks: CalendarLinkStore by lazy { PrefsCalendarLinkStore(this) }
 
+    val relationRepository: RelationRepository by lazy { ApiRelationRepository(apiClient, BuildConfig.API_BASE_URL) }
+
+    /** 하루 한 번 검사 예약과 알림 시각(폰 안에만 둔다). */
+    val reminderScheduler: ReminderScheduler by lazy { ReminderScheduler(this) }
+
     private val apiCards by lazy { ApiCardRepository(apiClient, BuildConfig.API_BASE_URL) }
 
     val cardRepository: CardRepository get() = apiCards
@@ -78,7 +101,7 @@ class NamecardApplication : Application() {
     val scanImageReader: ScanImageReader by lazy { AndroidScanImageReader(this) }
 
     /**
-     * 계정을 지운 뒤 이 폰에 남은 기록을 지운다: 내보내기 임시 파일, 구글 로그인 선택 상태.
+     * 계정을 지운 뒤 이 폰에 남은 기록을 지운다: 내보내기 임시 파일, 구글 로그인 선택 상태, 연락 알림 예약과 시각.
      * 회의와 캘린더 일정의 연결 기록은 남긴다. 캘린더에 쓴 일정과 저장하거나 보낸 파일도 앱 밖이라 남는다.
      */
     suspend fun clearLocalAccountData() {
@@ -89,5 +112,7 @@ class NamecardApplication : Application() {
             }
         }
         googleSignIn.clearState()
+        reminderScheduler.clear()
+        cancelReminder(this)
     }
 }

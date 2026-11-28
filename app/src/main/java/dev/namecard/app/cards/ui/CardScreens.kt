@@ -93,8 +93,14 @@ fun CardListScreen(
     onMeetings: () -> Unit,
     onAccount: () -> Unit,
     onNotice: () -> Unit,
+    // 다른 기능이 위쪽에 붙이는 버튼(예: 인맥 관리). 명함 기능은 그 기능을 모른다
+    extraActions: @Composable () -> Unit = {},
+    // 다른 기능이 검색 칸 아래에 붙이는 거르기 줄(예: 관계 분류)과, 그 거르기로 보일 명함 번호(null이면 모두)
+    filterContent: @Composable () -> Unit = {},
+    allowedIds: Set<String>? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val shownCards = allowedIds?.let { ids -> state.visibleCards.filter { it.id in ids } } ?: state.visibleCards
     // 이 화면에 들어올 때마다 다시 불러온다
     LaunchedEffect(Unit) { viewModel.refresh() }
 
@@ -125,6 +131,7 @@ fun CardListScreen(
                     TextButton(onClick = { showExport = true }) { Text("내보내기") }
                     TextButton(onClick = onMeetings) { Text("회의") }
                     TextButton(onClick = onNotice) { Text("공지") }
+                    extraActions()
                     TextButton(onClick = onAccount) { Text("계정") }
                 },
             )
@@ -174,10 +181,11 @@ fun CardListScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    if (state.visibleCards.isEmpty()) {
+                    item { filterContent() }
+                    if (shownCards.isEmpty()) {
                         item { Text("찾는 명함이 없습니다.", Modifier.padding(vertical = 16.dp)) }
                     }
-                    items(state.visibleCards, key = { it.id }) { card ->
+                    items(shownCards, key = { it.id }) { card ->
                         Card(Modifier.fillMaxWidth().clickable { onOpen(card.id) }) {
                             Column(Modifier.padding(16.dp)) {
                                 Text(card.fields.displayName, style = MaterialTheme.typography.titleMedium)

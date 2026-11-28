@@ -168,7 +168,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>서버</td>
-<td>없음. 앱이 문자 앱과 카카오톡 공유 화면을 열어 줄 뿐이고, 보낸 기록은 서버에 저장하지 않는다</td>
+<td>공지 자체는 서버에 없다. 앱이 문자 앱과 카카오톡 공유 화면을 열어 준다. 보냈다고 체크한 사람은 [끝내기]를 누를 때 인맥 관리의 연락 기록(수단 "공지")으로 남긴다</td>
 </tr>
 <tr>
 <td>기획</td>
@@ -211,7 +211,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
-<h3 id="doc-README--인맥-관리-계획">인맥 관리 (계획)</h3>
+<h3 id="doc-README--인맥-관리-1차-구현됨">인맥 관리 (1차 구현됨)</h3>
 <table>
 <thead>
 <tr>
@@ -221,12 +221,16 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </thead>
 <tbody>
 <tr>
-<td>코드</td>
-<td>아직 없음. 서버 <code>relations/</code>, 앱 <code>relations/</code>로 만든다. 통화 자동 기록(발신자 표시 역할)과 하루 한 번 검사는 앱 <code>relations/data/</code></td>
+<td>서버 코드</td>
+<td>① 서버 <code>relations/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>(<code>/relations</code> 주소), 응용 <code>application.py</code>, 도메인 <code>domain.py</code>(기록, 입력 규칙, 명함별 연락 숫자), 인프라 <code>infra/</code>(메모리·PostgreSQL 저장소)<br>③ 표 구조 <code>relations/migrations/0013_relations.sql</code><br>④ 명함을 합치거나 지울 때, 계정을 지울 때: 명함 모듈이 <code>cards/domain.py</code>의 <code>CardLinks</code> 약속으로 부른다. <code>main.py</code>가 <code>attach_links(relation_service, "relations")</code>로 붙인다<br>⑤ 회의 날짜는 회의 기록 서비스의 <code>list_mine</code>으로 읽는다</td>
+</tr>
+<tr>
+<td>앱 코드</td>
+<td>① 앱 <code>relations/</code>: 도메인 <code>domain/Relation.kt</code>(기록, 저장소 약속), <code>domain/RelationRules.kt</code>(알림 대상 계산, 분류 규칙)<br>② 데이터 <code>data/ApiRelationRepository.kt</code>(서버 주소), <code>data/ReminderScheduler.kt</code>(하루 한 번 검사 예약, 알림 시각), <code>data/ReminderWorker.kt</code>(검사와 알림, 알림 버튼 처리), <code>data/RelationNoticeBridge.kt</code>(공지와의 연결)<br>③ 표현 <code>ui/CardRelationSection.kt</code>(명함 화면 칸), <code>ui/RelationScreens.kt</code>(인맥 관리 설정, 오래 연락 안 한 사람, 명함 목록 분류 거르기), 상태 <code>ui/*ViewModel*.kt</code><br>④ 공지 받을 사람을 분류로 고르기: 앱 <code>notices/domain/Notice.kt</code>의 <code>NoticeRelations</code> 약속</td>
 </tr>
 <tr>
 <td>DB 표</td>
-<td><a href="#doc-database--contact_logs-연락-기록-계획" data-doc="doc-database">contact_logs</a>, <a href="#doc-database--relation_settings-사람별-알림-설정-계획" data-doc="doc-database">relation_settings</a>, <a href="#doc-database--relation_preferences-사용자-기본-설정-계획" data-doc="doc-database">relation_preferences</a></td>
+<td><a href="#doc-database--relation_preferences-인맥-관리-기본-설정-구현됨" data-doc="doc-database">relation_preferences</a>, <a href="#doc-database--relation_groups-관계-분류-구현됨" data-doc="doc-database">relation_groups</a>, <a href="#doc-database--card_relations-명함과-분류의-연결-구현됨" data-doc="doc-database">card_relations</a>, <a href="#doc-database--contact_logs-연락-기록-구현됨" data-doc="doc-database">contact_logs</a>, <a href="#doc-database--relation_settings-사람별-알림-설정-구현됨" data-doc="doc-database">relation_settings</a></td>
 </tr>
 <tr>
 <td>흐름도</td>
@@ -234,7 +238,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>기획</td>
-<td><a href="#doc-plan--핵심-기능" data-doc="doc-plan">핵심 기능 6번</a></td>
+<td>① <a href="#doc-plan--핵심-기능" data-doc="doc-plan">핵심 기능 6번</a><br>② <a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a>(결정과 1·2·3차 순서)</td>
+</tr>
+<tr>
+<td>테스트</td>
+<td>① 서버 <code>test_relations.py</code>(메모리·PostgreSQL), 계정 삭제 <code>test_account_deletion.py</code><br>② 앱 <code>app/src/test/.../relations/</code>, <code>notices/ui/NoticeGroupPickTest.kt</code></td>
+</tr>
+<tr>
+<td>2차</td>
+<td>통화 자동 기록(발신자 표시 역할)과 전화가 올 때 명함 표시는 앱 <code>relations/data/</code>에 더한다</td>
 </tr>
 </tbody>
 </table>
@@ -461,7 +473,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></td>
-<td>관계 분류, 연락 기록, 알림, 통계를 정하기 위한 선택지와 추천안 (결정 전)</td>
+<td>관계 분류, 연락 기록, 알림, 통계의 선택지와 결정(추천안대로 정함), 나눠 만드는 순서</td>
 </tr>
 <tr>
 <td><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정</a></td>
@@ -945,7 +957,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>6. 인맥 관리 알림</td>
-<td>0/5</td>
+<td>3/5</td>
 </tr>
 <tr>
 <td>7. 파일 내보내기</td>
@@ -953,14 +965,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>합계</td>
-<td>11/24 (46%)</td>
+<td>14/24 (58%)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="doc-status--출시-전에-꼭-남은-일">출시 전에 꼭 남은 일</h3>
 <ol>
 <li>폰끼리 명함 교환: NFC, QR 코드, 웹 명함, 양쪽 승인, 내 전자명함 (3단계)</li>
-<li>인맥 관리 알림 (기획서상 회의 기록 바로 뒤)</li>
+<li>인맥 관리: 1차의 폰 확인, 2차 통화 자동 기록(폰 실험과 연락처 권한 정책 확인 뒤)</li>
 <li>회의 녹음 요약 (4단계)</li>
 <li>조사 뒤 정한 기능의 폰 확인(폰 연락처에 저장, 다른 앱에서 보낸 글을 메모로 받기, 공유 버튼, 공지)</li>
 <li>계정 삭제와 개인정보처리방침 (비공개 테스트 전에 완료)</li>
@@ -1022,8 +1034,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>관계 메뉴(동창, 거래처, 친인척, 파트너 등과 세부 분류)</td>
-<td>시작 안 함</td>
-<td>기획서에 그대로 옮김</td>
+<td>완료</td>
+<td>① 파워포인트의 분류를 기본 목록으로 만듦. 두 단계, 한 명함에 여러 개<br>② 추가, 이름 바꾸기, 지우기 가능. 폰 확인 전</td>
 </tr>
 <tr>
 <td>전화 연동(월간 통화 횟수 등)</td>
@@ -1032,8 +1044,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>문자 연동</td>
-<td>시작 안 함</td>
-<td>앱 밖에서 보낸 문자는 앱이 알 수 없어, 명함 화면의 버튼으로 연락할 때만 기록하기로 바꿈</td>
+<td>일부</td>
+<td>① 앱 밖에서 보낸 문자는 앱이 알 수 없어, 명함 화면의 [문자] 버튼으로 연락할 때 기록하기로 바꿈. 만듦(폰 확인 전)<br>② 앱 밖에서 보낸 문자는 [연락함]으로 남김</td>
 </tr>
 <tr>
 <td>SNS 연동(SNS 연락 횟수 등)</td>
@@ -1042,13 +1054,13 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>연락 알림(예: 3개월에 1회 이상 연락)</td>
-<td>시작 안 함</td>
-<td>기간을 기본값, 사람별, 관계별로 정하게 기획서에서 더함</td>
+<td>완료</td>
+<td>기본 90일. 사람별, 관계별 기간과 켬·끔을 정할 수 있음. 폰 확인 전</td>
 </tr>
 <tr>
 <td>공지(관계와 연락 정도로 골라 문자·SNS로 발송)</td>
 <td>일부</td>
-<td>① 문자는 한 명씩 문자 앱을 열고, 카카오톡은 공유 화면으로 넘기기로 바꿈. 앱 기능은 만듦(폰 확인 전)<br>② 관계와 연락 정도로 고르기는 관계 분류와 연락 기록이 생긴 뒤</td>
+<td>① 문자는 한 명씩 문자 앱을 열고, 카카오톡은 공유 화면으로 넘기기로 바꿈. 앱 기능은 만듦(폰 확인 전)<br>② 관계 분류로 고르기는 만듦(폰 확인 전)<br>③ "마지막 연락이 N일 넘은 사람"으로 고르기는 인맥 관리 2차</td>
 </tr>
 <tr>
 <td>페이지마다 광고, AI 분석 연관 광고, 인맥 내 광고</td>
@@ -1360,27 +1372,27 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>오래 연락하지 않은 사람 알림</td>
-<td>시작 안 함</td>
-<td>① 기간 설정(기본, 사람별, 관계별) 없음<br>② 하루 한 번 검사와 여러 명 묶기 없음<br>③ 알림 속 [연락함], [1주 뒤 다시] 없음</td>
+<td>완료</td>
+<td>① 기간: 사람별 &gt; 켜진 분류 중 가장 짧은 것 &gt; 기본 90일. 켬·끔 우선순위는 설계안 결정 3-3대로<br>② 하루 한 번 폰에서 계산, 알림 하나로 묶음, 알림 시각 고르기(기본 오전 9시)<br>③ 알림 속 [연락함], [1주 뒤 다시]. 알림을 누르면 "오래 연락 안 한 사람" 목록<br>④ 계산 규칙은 자동 시험으로 확인함. 실제 알림이 뜨는 것은 폰 확인 전<br>⑤ 인터넷이 없을 때 폰에 저장한 자료로 계산하기는 없음</td>
 </tr>
 <tr>
 <td>연락 기록(전화, 문자, 이메일, 카카오톡, 회의, 교환, 직접 기록)</td>
-<td>시작 안 함</td>
-<td>흐름도와 DB 설계만 있음</td>
+<td>일부</td>
+<td>① 명함 화면의 전화·문자·이메일 버튼(돌아오면 기록, [취소]), 회의(날짜가 지나면 셈), 직접 기록(전화, 문자, 이메일, 카카오톡, 만남, 기타), 공지 기록은 만듦. 폰 확인 전<br>② 교환 기록은 교환 기능 뒤(3차)<br>③ 인터넷이 없을 때 모아 두었다 보내기는 없음</td>
 </tr>
 <tr>
 <td>관계 분류</td>
-<td>시작 안 함</td>
-<td>세부 분류와 분류 추가·수정도 없음</td>
+<td>완료</td>
+<td>① 두 단계, 한 명함에 여러 개, 기본 목록과 추가·이름 바꾸기·지우기<br>② 큰 분류를 지우면 세부 분류도 지우고, 먼저 "명함 N장에서 이 분류가 빠집니다"로 물음<br>③ 명함 목록을 분류로 거르기. 폰 확인 전</td>
 </tr>
 <tr>
 <td>회의 횟수와 연락 횟수 통계</td>
-<td>시작 안 함</td>
-<td>사람별 회의 목록은 있으나 횟수 표시는 없음</td>
+<td>완료</td>
+<td>① 명함 화면에 마지막 연락일, 회의 횟수, 최근 3개월·12개월의 수단별 횟수, "앱에 기록된 연락만 셉니다"<br>② "오래 연락 안 한 사람" 목록(끈 사람, 쉬는 사람도 표시만 달리해 보임)<br>③ 전체 통계 화면은 3차. 폰 확인 전</td>
 </tr>
 <tr>
 <td>전화 자동 기록</td>
-<td>시작 안 함</td>
+<td>시작 안 함 (인맥 관리 2차)</td>
 <td>① 개발용 빌드에 통화 상대 번호와 통화 상태를 관찰하는 실험 코드만 있음<br>② 명함과 대조해 연락으로 저장하는 기능과 수신 전화의 명함 정보 표시는 없음<br>③ 연락처 읽기 권한의 플레이 정책 확인이 먼저 필요</td>
 </tr>
 </tbody>
@@ -1430,7 +1442,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>공지(문자는 한 명씩, 카카오톡은 대상 목록 복사 뒤 공유 화면, 돌아와 보낸 사람 체크)</td>
-<td>일부. 앱에서 고르기·쓰기·보내기·보낸 사람 체크까지 됨. 보낸 사람을 연락 기록에 남기는 일은 연락 기록 기능이 생기면 함. 폰 확인 전</td>
+<td>완료. 고르기(관계 분류로 한 번에 더하기 포함)·쓰기·보내기·보낸 사람 체크, [끝내기] 때 보낸 사람을 연락 기록(수단 "공지")으로 남김. 공지 기록은 마지막 연락일에 넣지 않음. 폰 확인 전</td>
 </tr>
 <tr>
 <td>NFC 출시 조건(시험 항목 여섯 가지, 삼성 폰은 테스터 모집 때)</td>
@@ -2726,7 +2738,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>일부 명함만 고르는 내보내기: 첫 판은 전체만. 고르기는 사용해 보고 필요하면 붙인다</li>
 </ol>
 <h2 id="doc-flows--9-인맥-관리-알림">9. 인맥 관리 알림</h2>
-<p>상태: <strong>설계만</strong>. 명함에 등록한 사람과 정한 기간 동안 연락하지 않으면 알림을 띄운다(<a href="#doc-plan" data-doc="doc-plan">기획</a> 핵심 기능 6번). 표 구조와 알림 계산 규칙은 <a href="#doc-database--contact_logs-연락-기록-계획" data-doc="doc-database">연락 기록</a>, <a href="#doc-database--relation_settings-사람별-알림-설정-계획" data-doc="doc-database">사람별 알림 설정</a>, <a href="#doc-database--relation_preferences-사용자-기본-설정-계획" data-doc="doc-database">사용자 기본 설정</a>에 있다.</p>
+<p>상태: <strong>1차 구현됨</strong>(관계 분류, 명함 화면 버튼과 직접 기록, 회의 연동, 공지 기록, 알림, 명함 화면 숫자, "오래 연락 안 한 사람" 목록). 통화 자동 기록과 전화가 올 때 명함 표시는 2차, 명함 교환 기록은 3차다(<a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a> 8절).</p>
+<ul>
+<li>명함에 등록한 사람과 정한 기간 동안 연락하지 않으면 알림을 띄운다(<a href="#doc-plan" data-doc="doc-plan">기획</a> 핵심 기능 6번).</li>
+<li>표 구조와 알림 계산 규칙: <a href="#doc-database--relation_groups-관계-분류-구현됨" data-doc="doc-database">관계 분류</a>, <a href="#doc-database--contact_logs-연락-기록-구현됨" data-doc="doc-database">연락 기록</a>, <a href="#doc-database--relation_settings-사람별-알림-설정-구현됨" data-doc="doc-database">사람별 알림 설정</a>, <a href="#doc-database--relation_preferences-인맥-관리-기본-설정-구현됨" data-doc="doc-database">기본 설정</a>.</li>
+<li>아래 그림 중 통화 자동 기록, 폰 저장 자료로 인터넷 없이 계산하기는 아직 만들지 않았다. 1차에서 실제로 동작하는 방식은 각 그림 아래 "1차 구현"에 적었다.</li>
+</ul>
 <p>마지막 연락일이 바뀌는 경우는 다섯 가지다.</p>
 <table>
 <thead>
@@ -2738,32 +2755,33 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </thead>
 <tbody>
 <tr>
-<td>통화</td>
+<td>통화 (2차)</td>
 <td>발신자 표시 역할로 통화 상대 번호를 받아, 등록된 사람이면 통화가 끝난 뒤 자동 기록</td>
 <td>없음. 틀리면 알림의 [취소]</td>
 </tr>
 <tr>
-<td>명함 화면의 문자·이메일·카카오톡 버튼</td>
+<td>명함 화면의 전화·문자·이메일 버튼</td>
 <td>다른 앱에서 돌아오면 연락한 것으로 기록</td>
 <td>없음. 연락하지 않았다면 [취소]</td>
 </tr>
 <tr>
-<td>회의 기록 저장</td>
-<td>참석자마다 회의 날짜로 기록. 회의를 고치거나 지우면 함께 바뀜</td>
+<td>회의 기록</td>
+<td>회의 날짜가 지나면 참석자마다 연락으로 셈. 연락 기록 표에 복사하지 않고 회의 기록에서 바로 세므로, 회의를 고치거나 지우면 저절로 바뀜</td>
 <td>없음</td>
 </tr>
 <tr>
-<td>명함 교환 완료</td>
+<td>명함 교환 완료 (3차)</td>
 <td>교환한 날로 기록</td>
 <td>없음</td>
 </tr>
 <tr>
 <td>앱 밖에서 한 연락 (카카오톡 등)</td>
-<td>기간을 넘겼다는 알림의 [연락함], 또는 명함 화면의 [연락함]</td>
+<td>알림의 [연락함], "오래 연락 안 한 사람" 목록의 [연락함], 명함 화면의 [연락함]</td>
 <td>버튼 한 번</td>
 </tr>
 </tbody>
 </table>
+<p>공지를 보내고 "보냈다"고 체크한 사람은 수단 "공지"로 기록한다. 공지 기록은 명함 화면에 횟수로 보이지만, 마지막 연락일에는 넣지 않는다(설계안 결정 6-2).</p>
 <p>이 앱은 통화 기록 권한을 요청하지 않고 통화 기록과 카카오톡 대화를 읽지 않는다.</p>
 <p><strong>통화 자동 기록이 받는 범위</strong> (안드로이드 공식 문서 기준, 실제 동작은 0단계 폰 실험 전이라 <strong>확인 필요</strong>)</p>
 <ul>
@@ -2791,6 +2809,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     G --&gt; H
 </pre>
 <ul>
+<li>1차 구현: 명함 목록 위 [인맥] → 인맥 관리 화면에서 "연락 알림"을 켠다. 켤 때 알림 권한을 묻는다(안드로이드 13 이상). 통화 자동 기록 단계(D 이후)는 없다. 기본 기간, 알림 시각(기본 오전 9시), 관계 분류도 이 화면에서 바꾼다.</li>
 <li>알림 권한을 거부하거나 인맥 관리 알림 채널을 끄면 알림이 뜨지 않는다. 이때도 앱의 인맥 관리 화면에서 "오래 연락 안 한 사람" 목록과 자동으로 기록된 통화(지우기 가능)를 볼 수 있다.</li>
 <li>발신자 표시 역할은 폰에서 앱 하나만 맡을 수 있다. 이미 다른 앱(예: 스팸 차단 앱)이 맡고 있으면 바꿀지 사용자가 고른다. 바꾸면 그 앱의 스팸 표시가 멈출 수 있다고 알린다.</li>
 <li>앱을 시작할 때마다 실제 권한과 역할 상태를 확인해 화면의 설정 표시를 맞춘다. 사용자가 시스템 설정에서 역할을 거둬 갈 수 있기 때문이다.</li>
@@ -2846,6 +2865,13 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>기억한 값은 돌아왔을 때 한 번만 쓰고 지운다. 다른 앱으로 나간 사이 앱이 메모리에서 지워져도 빠지지 않도록 폰 저장소에 둔다. 24시간 안에 돌아오지 않으면 기록하지 않고 지운다.</li>
 <li>기록 날짜는 버튼을 누른 날이다. 자정을 넘겨 돌아와도 누른 날로 기록한다.</li>
 <li>질문 창은 띄우지 않는다. 다른 앱에서 돌아오면 연락한 것으로 보고, 아니면 [취소]로 지운다.</li>
+<li>1차 구현<ul>
+<li>버튼은 전화(전화 거는 화면), 문자, 이메일이다. 카카오톡은 특정 대화방을 열 수 없어 버튼을 두지 않고 [연락함]으로 남긴다.</li>
+<li>눌러서 연 것은 화면 상태에 기억한다(화면이 다시 만들어져도 남는다). 앱이 완전히 종료됐다가 다시 켜지면 기록하지 않는다. 24시간 만료는 없다.</li>
+<li>기록 날짜는 돌아온 날이다.</li>
+<li>[취소]는 서버가 저장한 뒤에 보인다. 명함 화면의 최근 연락 기록에서도 [지우기]로 지울 수 있다(공지 기록은 빼고).</li>
+</ul>
+</li>
 </ul>
 <h3 id="doc-flows--사용자-행동-기간을-넘긴-사람-알림">사용자 행동: 기간을 넘긴 사람 알림</h3>
 <pre class="mermaid">flowchart TD
@@ -2861,6 +2887,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li>알림 문구는 실제 상황에 맞춘다. 연락 기록이 있으면 "마지막 연락 뒤 N일", 기록 없이 켠 날이나 등록일이 기준이면 "알림을 켠 뒤 N일 동안 연락 기록이 없습니다".</li>
 <li>알림 하나에 붙일 수 있는 버튼은 최대 세 개라서, 여러 명이면 요약 알림 하나와 사람별 알림을 묶음으로 띄운다. 소리는 한 번만 난다.</li>
+<li>1차 구현<ul>
+<li>알림은 하나만 띄운다. 예: "김민수 님 외 2명에게 연락한 지 오래되었습니다".</li>
+<li>알림의 [연락함]은 알림에 든 사람 모두에게 오늘 날짜, 수단 "기타"로 기록한다. [1주 뒤 다시]는 모두를 7일 동안 쉬게 한다. 인터넷이 없으면 연결될 때 다시 시도하고, 서버가 거절하면 알림을 그대로 둔다.</li>
+<li>알림을 누르면 "오래 연락 안 한 사람" 화면이 열린다. 사람마다 다르게 처리하려면 이 화면에서 한다.</li>
+<li>잠금 화면에는 이름 없이 "연락할 사람 N명"만 보인다.</li>
+<li>로그아웃하거나 다른 계정으로 바꾸면 띄워 둔 알림을 지운다.</li>
+<li>목록에는 기간을 넘긴 사람이 모두 보이고, 알림을 끈 사람과 쉬는 사람은 "알림 끔", "잠시 쉼"으로 표시만 다르다.</li>
+</ul>
+</li>
 </ul>
 <h3 id="doc-flows--시스템-흐름-하루-한-번-검사">시스템 흐름: 하루 한 번 검사</h3>
 <pre class="mermaid">sequenceDiagram
@@ -2886,17 +2921,26 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>검사 계산은 폰 안에서 한다. 서버는 계산 자료만 준다. 그래서 인터넷이 없어도 알림을 띄울 수 있다.</li>
 <li>폰에서 [연락함], [1주 뒤 다시], 끄기를 누르면 저장한 자료에 바로 반영하고, 서버에는 연결되면 보낸다. 이미 떠 있던 알림의 버튼을 누르면, 연결돼 있을 때 서버에서 그 명함이 아직 있는지 확인한다.</li>
 <li>예약 작업은 정확한 시각을 보장하지 않는다. 배터리 절약 상태에 따라 늦어지거나 그날 확인하지 못할 수 있다. 정확한 시각 알람 권한은 쓰지 않는다. 같은 한국 날짜에는 한 번만 알린다.</li>
+<li>1차 구현<ul>
+<li>안드로이드 예약 작업(WorkManager)으로 하루 한 번, 인터넷이 연결됐을 때 깨어난다. 알림 시각을 바꾸면 다음 검사부터 그 시각에 돈다.</li>
+<li>계산 자료를 폰에 저장하지 않는다. 인터넷이 없으면 연결될 때까지 미루고, 그날 못 받으면 알리지 않는다.</li>
+<li>분류별 설정과 명함마다 붙은 분류를 함께 받아, 설계안 결정 3-3의 순서로 계산한다(코드: 앱 <code>relations/domain/RelationRules.kt</code>).</li>
+<li>로그인하지 않았으면 아무것도 하지 않는다. 계정을 지우면 예약과 알림 시각을 폰에서 지운다.</li>
+</ul>
+</li>
 </ul>
 <h3 id="doc-flows--사용자-행동-명함-화면에서-직접-기록">사용자 행동: 명함 화면에서 직접 기록</h3>
 <pre class="mermaid">flowchart TD
     A[&quot;명함 화면의 [연락함]&quot;] --&gt; B[&quot;날짜 고르기 (기본 오늘, 미래 날짜는 고를 수 없음)&quot;]
-    B --&gt; C[&quot;수단 고르기: 전화, 카카오톡, 만남, 기타&quot;]
+    B --&gt; C[&quot;수단 고르기: 전화, 문자, 이메일, 카카오톡, 만남, 기타&quot;]
     C --&gt; D[&quot;저장&quot;]
     D --&gt; E[&quot;명함 화면의 마지막 연락일과 연락 기록 목록이 바뀜&quot;]
     E --&gt; F[&quot;목록에서 직접·자동 기록은 길게 눌러 지우기&lt;br&gt;회의·교환 기록은 회의 기록에서 고치라는 안내&quot;]
 </pre>
 <ul>
-<li>명함 화면에는 이 사람의 알림 기간 바꾸기, 이 사람 알림 끄기도 둔다.</li>
+<li>명함 화면에는 이 사람의 알림 기간 바꾸기, 알림 켬·끔·따름, 1주 쉬기도 둔다.</li>
+<li>1차 구현: 날짜는 글자로 입력한다(예: 2026-12-01). 지우기는 길게 누르기가 아니라 기록 옆 [지우기] 버튼이다. 회의는 연락 기록 목록에 나오지 않고 회의 횟수로 센다.</li>
+<li>명함 화면의 "인맥 관리" 칸에는 붙인 관계 분류, 마지막 연락일, 회의 횟수, 최근 3개월·12개월의 수단별 연락 횟수, "앱에 기록된 연락만 셉니다" 안내가 보인다.</li>
 </ul>
 <h3 id="doc-flows--폰-여러-대와-다시-깔기">폰 여러 대와 다시 깔기</h3>
 <table>
@@ -2921,7 +2965,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>인터넷 없이 쌓인 기록</td>
-<td>폰이 요청 고유 번호와 함께 보관했다가 보낸다. 같은 요청은 두 번 저장되지 않는다. 처리 기록 보관 기간보다 오래된 요청은 버린다</td>
+<td>계획: 폰이 기록 번호와 함께 보관했다가 보낸다. 1차 구현에서는 보관하지 않는다. 인터넷이 없으면 기록 요청이 실패했다고 알리고, 사용자가 다시 누른다</td>
 </tr>
 <tr>
 <td>명함을 지움</td>
@@ -2929,7 +2973,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>명함을 합침</td>
-<td>지운 명함의 연락 기록과 설정을 남긴 명함으로 옮긴다. 규칙은 <a href="#doc-database--contact_logs-연락-기록-계획" data-doc="doc-database">연락 기록</a>의 "명함 합치기와 함께 할 일"에 있다</td>
+<td>지운 명함의 연락 기록과 설정을 남긴 명함으로 옮기고, 두 명함의 분류를 합친다. 되돌리면 원래대로 돌린다. 규칙은 <a href="#doc-database--relation_settings-사람별-알림-설정-구현됨" data-doc="doc-database">사람별 알림 설정</a>의 "명함 합치기와 되돌리기"에 있다</td>
 </tr>
 </tbody>
 </table>
@@ -3000,6 +3044,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     users ||..o{ meetings : &quot;회의 기록&quot;
     meetings ||--o{ meeting_attendees : &quot;참석자&quot;
     cards ||--o{ meeting_attendees : &quot;참석한 회의&quot;
+    users ||..o| relation_preferences : &quot;인맥 관리 기본 설정&quot;
+    users ||..o{ relation_groups : &quot;관계 분류&quot;
+    cards ||..o{ card_relations : &quot;붙은 분류&quot;
+    relation_groups ||..o{ card_relations : &quot;분류에 든 명함&quot;
+    cards ||..o{ contact_logs : &quot;연락 기록&quot;
+    cards ||..o| relation_settings : &quot;사람별 알림 설정&quot;
     users {
         uuid id PK &quot;사용자 번호&quot;
         text display_name
@@ -3087,9 +3137,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     meetings ||--o{ meeting_attendees : &quot;참석자&quot;
     cards ||--o{ meeting_attendees : &quot;참석한 회의&quot;
     cards ||..o{ contact_logs : &quot;연락 기록&quot;
-    users ||..o{ contact_logs : &quot;내 연락 기록&quot;
     cards ||--o| relation_settings : &quot;사람별 알림 설정&quot;
     users ||--o| relation_preferences : &quot;인맥 관리 기본 설정&quot;
+    users ||..o{ relation_groups : &quot;관계 분류&quot;
+    relation_groups |o..o{ relation_groups : &quot;세부 분류&quot;
+    cards ||..o{ card_relations : &quot;붙은 분류&quot;
+    relation_groups ||..o{ card_relations : &quot;분류에 든 명함&quot;
 
     users {
         uuid id PK
@@ -3171,19 +3224,18 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         bigint spent_micro_usd &quot;확정 금액&quot;
     }
     contact_logs {
-        uuid id PK
+        uuid id PK &quot;폰이 만든 번호&quot;
         uuid owner_id FK
         text card_id FK
         date contacted_on &quot;연락한 날&quot;
-        text channel &quot;call, kakao 등&quot;
-        text source &quot;call_auto, manual 등&quot;
-        text source_ref &quot;회의·교환 번호&quot;
+        text channel &quot;call, sms, notice 등&quot;
+        text source &quot;button, manual, notice&quot;
     }
     relation_settings {
         uuid owner_id PK, FK
         text card_id PK, FK
-        integer interval_days &quot;비면 기본값&quot;
-        boolean muted
+        integer interval_days &quot;비면 분류·기본값&quot;
+        text notify &quot;follow, on, off&quot;
         date snooze_until
     }
     relation_preferences {
@@ -3191,6 +3243,19 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         boolean enabled
         integer default_interval_days
         date enabled_on
+    }
+    relation_groups {
+        uuid id PK
+        uuid owner_id FK
+        uuid parent_id FK &quot;비면 큰 분류&quot;
+        text name
+        integer interval_days
+        text notify
+    }
+    card_relations {
+        uuid owner_id PK
+        text card_id PK, FK
+        uuid group_id PK, FK
     }
     processed_requests {
         uuid owner_id PK
@@ -3236,9 +3301,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>인맥 관리</td>
-<td>① <code>contact_logs</code><br>② <code>relation_settings</code><br>③ <code>relation_preferences</code> (모두 계획)</td>
+<td>① <code>relation_preferences</code><br>② <code>relation_groups</code><br>③ <code>card_relations</code><br>④ <code>contact_logs</code><br>⑤ <code>relation_settings</code></td>
 <td>① <code>owner_id</code>, <code>user_id</code> → 계정<br>② <code>card_id</code> → 명함</td>
-<td>회의 기록·교환·명함 합치기가 이 모듈 창구를 부른다. 떼어 내면 그 호출을 모듈 사이 알림으로 바꾸고, 명함 외래 키를 번호 값으로 바꾼다</td>
+<td>① 명함을 합치거나 지울 때, 계정을 지울 때 명함 모듈이 인맥 관리 창구(명함 연결 약속)를 부른다<br>② 인맥 관리는 회의 기록 창구로 회의 날짜를 읽는다<br>③ 떼어 내면 명함 외래 키를 번호 값으로 바꾸고, 회의 날짜는 창구로 받는다</td>
 </tr>
 <tr>
 <td>사용량</td>
@@ -3518,7 +3583,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>요청 종류. CHECK: <code>register_card</code>(명함 등록), <code>add_note</code>(메모 추가), <code>merge_cards</code>(합치기), <code>undo_merge</code>(되돌리기), <code>create_meeting</code>(회의 저장, 0008). 계획: 인맥 관리의 <code>log_contact</code>, <code>delete_contact</code> 추가</td>
+<td>요청 종류. CHECK: <code>register_card</code>(명함 등록), <code>add_note</code>(메모 추가), <code>merge_cards</code>(합치기), <code>undo_merge</code>(되돌리기), <code>create_meeting</code>(회의 저장, 0008). 인맥 관리의 연락 기록은 폰이 만든 기록 번호로 중복을 막아 이 표를 쓰지 않는다</td>
 </tr>
 <tr>
 <td><code>request</code></td>
@@ -4461,7 +4526,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>회의 저장은 요청 고유 번호를 받는다(선택, 앱은 늘 보낸다). 처리한 요청 표에 <code>create_meeting</code>으로 남기고, 회의를 지우면 사본을 비운다(같은 번호로 다시 오면 410).</li>
 <li>주소: <code>POST /meetings</code>, <code>GET /meetings</code>(<code>?card_id=</code>로 그 명함이 참석한 회의만), <code>GET /meetings/{id}</code>, <code>PATCH /meetings/{id}</code>(판 번호 필수, 보낸 칸만 바꿈, <code>attendee_ids</code>는 전체 교체), <code>DELETE /meetings/{id}</code>.</li>
 <li>오류: 422 <code>invalid_meeting</code>·<code>attendee_not_found</code>, 404 <code>meeting_not_found</code>, 409 <code>meeting_changed</code>·<code>idempotency_conflict</code>, 410 <code>request_result_gone</code>.</li>
-<li>인맥 관리용 창구: 회의 기록 서비스의 <code>latest_with_card</code>(그 명함과 한 가장 최근 회의). 아직 부르는 곳은 없다.</li>
+<li>인맥 관리는 회의 기록 서비스의 <code>list_mine</code>으로 회의 날짜와 참석자를 읽어 연락 횟수와 마지막 연락일을 센다. <code>latest_with_card</code>(그 명함과 한 가장 최근 회의)는 아직 부르는 곳이 없다.</li>
 </ul>
 <h3 id="doc-database--exchanges-명함-교환-계획">exchanges: 명함 교환 (계획)</h3>
 <p><strong>주인 모듈</strong>: 교환 (<code>exchange</code>)</p>
@@ -4730,180 +4795,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>상한 금액은 표가 아니라 서버 설정(<code>NAMECARD_DAILY_BUDGET_USD</code>, 기본 2달러)에 둔다. 구글 계정을 여러 개 만들어 사용자별 한도를 피해도 요금이 끝없이 늘지 않게 막는 마지막 장치다.</li>
 <li>회의 요약과 음성 변환의 호출 기록(촬영 인식 기록과 같은 표)은 4단계(음성 녹음 요약)에서 설계한다.</li>
 </ul>
-<h3 id="doc-database--contact_logs-연락-기록-계획">contact_logs: 연락 기록 (계획)</h3>
-<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
-<p>명함에 등록한 사람과 연락한 일을 한 줄씩 남긴다. 마지막 연락일은 이 표에서 계산한다(4절 14번). 회의 기록과 명함 교환도 이 표에 한 줄씩 넣어서, 마지막 연락일을 구할 때 다른 모듈의 표를 읽지 않게 한다.</p>
-<table>
-<thead>
-<tr>
-<th>열</th>
-<th>타입</th>
-<th>필수</th>
-<th>기본값</th>
-<th>제약과 설명</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>id</code></td>
-<td>uuid</td>
-<td>예</td>
-<td></td>
-<td>PK. 통화 자동 기록, 앱 버튼 기록, 직접 기록은 폰이 만든 번호를 쓴다. 생성 요청과 취소 요청이 같은 번호를 쓰므로 순서가 바뀌어도 어느 줄인지 헷갈리지 않는다</td>
-</tr>
-<tr>
-<td><code>owner_id</code></td>
-<td>uuid</td>
-<td>예</td>
-<td></td>
-<td>FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
-</tr>
-<tr>
-<td><code>card_id</code></td>
-<td>text</td>
-<td>예</td>
-<td></td>
-<td>연락한 사람의 명함. 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
-</tr>
-<tr>
-<td><code>contacted_on</code></td>
-<td>date</td>
-<td>예</td>
-<td></td>
-<td>연락한 날(한국 시간 날짜). 알림 판단에는 날짜면 충분하다. 저장 시각 열은 두지 않는다. 저장 시각으로 통화가 끝난 무렵을 짐작할 수 있기 때문이다(4절 13번)</td>
-</tr>
-<tr>
-<td><code>channel</code></td>
-<td>text</td>
-<td>예</td>
-<td></td>
-<td>연락 수단. CHECK: <code>call</code>(전화), <code>sms</code>(문자), <code>email</code>(이메일), <code>kakao</code>(카카오톡), <code>meeting</code>(회의), <code>exchange</code>(명함 교환), <code>in_person</code>(만남), <code>other</code>(기타)</td>
-</tr>
-<tr>
-<td><code>source</code></td>
-<td>text</td>
-<td>예</td>
-<td></td>
-<td>어떻게 기록됐나. CHECK: <code>call_auto</code>(통화 자동), <code>app_button</code>(명함 화면 연락 버튼), <code>meeting</code>(회의 기록), <code>exchange</code>(교환 완료), <code>manual</code>(직접 입력)</td>
-</tr>
-<tr>
-<td><code>source_ref</code></td>
-<td>text</td>
-<td>아니오</td>
-<td></td>
-<td>회의나 교환에서 온 줄이면 그 회의·교환 번호</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>색인과 제약</th>
-<th>이유</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>(owner_id, card_id, contacted_on DESC)</code></td>
-<td>명함마다 마지막 연락일과 연락 기록 목록을 빨리 읽기</td>
-</tr>
-<tr>
-<td>고유 <code>(owner_id, card_id, source, source_ref) WHERE source_ref IS NOT NULL</code></td>
-<td>같은 회의·교환이 같은 사람에게 두 번 기록되지 않게. 한 회의에 참석자가 여럿이면 명함마다 한 줄씩 생긴다</td>
-</tr>
-<tr>
-<td><code>(owner_id, source, source_ref) WHERE source_ref IS NOT NULL</code></td>
-<td>회의를 고치거나 지울 때 그 회의에서 생긴 줄을 찾기. 실제 조회를 보고 필요할 때 만든다</td>
-</tr>
-<tr>
-<td>CHECK 출처와 수단 조합</td>
-<td>① <code>meeting</code>이면 수단 <code>meeting</code>, <code>source_ref</code> 필수<br>② <code>exchange</code>면 수단 <code>exchange</code>, <code>source_ref</code> 필수<br>③ <code>call_auto</code>면 수단 <code>call</code><br>④ <code>app_button</code>이면 수단 <code>sms</code>, <code>email</code>, <code>kakao</code> 중 하나<br>⑤ <code>manual</code>이면 수단 <code>call</code>, <code>kakao</code>, <code>in_person</code>, <code>other</code> 중 하나<br>⑥ ③④⑤는 <code>source_ref</code>가 비어 있음</td>
-</tr>
-<tr>
-<td>저장 전 서버 검사: 회의에서 온 줄이 아니면 <code>contacted_on</code>이 한국 시간 오늘보다 뒤가 아님</td>
-<td>미래 날짜 기록을 막는다. 오늘 날짜는 날마다 바뀌는 값이라 데이터베이스 CHECK로는 두지 않는다</td>
-</tr>
-</tbody>
-</table>
-<p><strong>누가 어떤 줄을 만들고 지우나</strong></p>
-<ul>
-<li><strong>사용자 API</strong>(인맥 관리 모듈 주소): <code>call_auto</code>, <code>app_button</code>, <code>manual</code> 줄만 만들고 지울 수 있다. 회의·교환 줄은 사용자 API로 만들거나 지울 수 없고, 연락 기록 목록에서 "회의 기록에서 고치세요"로 안내한다.</li>
-<li><strong>회의 기록 모듈</strong>: 회의를 저장·수정·삭제하는 트랜잭션 안에서 인맥 관리 모듈 창구를 불러 참석자 추가·제외와 날짜 변경을 그대로 반영한다. 날짜는 회의 시작 시각의 한국 날짜다. 미리 잡은 회의는 미래 날짜로 들어가고, 그날이 되기 전에는 알림 계산에서 빼고 본다. 참석 여부는 알 수 없으므로 회의 날짜가 지나면 연락으로 센다.</li>
-<li><strong>교환 모듈</strong>: 교환 완료 트랜잭션 안에서 두 계정 각자에게 복사된 상대 명함에 완료 시각의 한국 날짜로 한 줄씩 만든다. 완료를 다시 요청받거나 웹 명함을 열어 보는 것으로는 줄이 생기지 않는다. 교환 기록이 나중에 지워져도 연락 기록은 남긴다(외래 키 없음).</li>
-<li><strong>취소</strong>: "기록함 [취소]"는 서버가 저장을 확인한 뒤에만 보인다. 누르면 그 줄을 지운다. 취소 표시 열은 두지 않는다. 폰이 아직 보내지 못한 기록을 취소하면 폰의 보낼 목록에서 빼고 서버에는 아무것도 보내지 않는다.</li>
-<li><strong>같은 요청 두 번</strong>: 연락 기록을 만들고 지우는 요청은 요청 고유 번호가 필수다.<ul>
-<li>처리한 요청 표(공통)에 종류 <code>log_contact</code>, <code>delete_contact</code>를 더하고, 연락 기록 요청의 결과 사본에는 기록 번호만 둔다(개인정보를 덜 남기기).</li>
-<li>지운 뒤 같은 생성 요청이 늦게 다시 와도 처리 기록이 남아 있는 동안은 다시 만들지 않는다.</li>
-<li>폰은 처리 기록 보관 기간(4절 6번)보다 오래된 요청을 보내지 않고 버린다.</li>
-</ul>
-</li>
-<li><strong>같은 통화를 두 번 감지</strong>: 폰은 통화 하나에 요청 고유 번호를 한 번만 만든다. 서로 다른 폰이 같은 통화를 각자 감지했을 때 하나로 합치는 것은 보장하지 않는다(두 폰이 같은 통화를 감지하는지는 실험 전이라 확인 필요). 명함과 날짜만으로 막으면 같은 날 실제로 두 번 한 통화까지 사라지므로 그렇게 막지 않는다.</li>
-<li><strong>늦게 온 기록의 명함이 없어졌을 때</strong>: 서버는 명함을 먼저 잠그고(합치기와 같은 순서) 확인한다. 그 명함이 되돌리기 기한 안의 합치기로 없어졌으면 남긴 명함으로 연결해 저장한다. 그냥 지워졌으면 저장하지 않고 "명함 없음"을 돌려준다. 폰은 이 응답을 받으면 그 요청을 버린다.</li>
-<li><strong>통화 자동 기록에 남기지 않는 것</strong>: 상대 전화번호, 통화 시각, 통화 길이. 번호 대조는 폰 안에서 한다(4절 16번).</li>
-</ul>
-<p><strong>명함 합치기와 함께 할 일</strong> (합치기를 만들 때 <code>card_merges</code>에 열을 더한다)
-- 지운 명함의 연락 기록을 남긴 명함으로 옮긴다. 남긴 명함에 같은 회의·교환 줄이 이미 있으면 옮기지 않고 지우되, "원래 양쪽에 있었다"는 것을 회의 참석자와 같은 방식으로 합친 기록에 남긴다. 되돌리면 그 기록을 보고 지금의 회의 날짜와 참석 상태로 다시 만든다. 합친 뒤 사용자가 직접 지운 줄은 되살리지 않는다.
-- 사람별 알림 설정: 남긴 명함에 설정이 있으면 그대로 두고, 없으면 지운 명함의 설정을 가져온다. 합치기 전 남긴 명함의 설정을 합친 기록에 남겨 되돌릴 때 쓴다. 합친 뒤 사용자가 바꾼 설정은 되돌릴 때도 유지한다.</p>
-<h3 id="doc-database--relation_settings-사람별-알림-설정-계획">relation_settings: 사람별 알림 설정 (계획)</h3>
-<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
-<p>기본값과 다르게 정한 명함만 줄이 있다. 줄이 없으면 기본 기간, 알림 켬, 쉼 없음으로 본다.</p>
-<table>
-<thead>
-<tr>
-<th>열</th>
-<th>타입</th>
-<th>필수</th>
-<th>기본값</th>
-<th>제약과 설명</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>owner_id</code></td>
-<td>uuid</td>
-<td>예</td>
-<td></td>
-<td>기본 키(두 열 합침). FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
-</tr>
-<tr>
-<td><code>card_id</code></td>
-<td>text</td>
-<td>예</td>
-<td></td>
-<td>기본 키(두 열 합침). 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
-</tr>
-<tr>
-<td><code>interval_days</code></td>
-<td>integer</td>
-<td>아니오</td>
-<td></td>
-<td>이 사람만의 알림 기간(일). 비어 있으면 사용자 기본값. CHECK 1–3650</td>
-</tr>
-<tr>
-<td><code>muted</code></td>
-<td>boolean</td>
-<td>예</td>
-<td><code>false</code></td>
-<td>이 사람은 알림을 받지 않음</td>
-</tr>
-<tr>
-<td><code>snooze_until</code></td>
-<td>date</td>
-<td>아니오</td>
-<td></td>
-<td>[1주 뒤 다시]를 누른 날(한국 날짜)부터 7일 뒤. 이날이 되면 다시 알릴 수 있다. 비어 있으면 쉼 없음</td>
-</tr>
-<tr>
-<td><code>updated_at</code></td>
-<td>timestamptz</td>
-<td>예</td>
-<td><code>now()</code></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h3 id="doc-database--relation_preferences-사용자-기본-설정-계획">relation_preferences: 사용자 기본 설정 (계획)</h3>
-<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
+<h3 id="doc-database--relation_preferences-인맥-관리-기본-설정-구현됨">relation_preferences: 인맥 관리 기본 설정 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>). 표 구조 <code>relations/migrations/0013_relations.sql</code></p>
 <table>
 <thead>
 <tr>
@@ -4927,7 +4820,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>boolean</td>
 <td>예</td>
 <td><code>false</code></td>
-<td>인맥 관리 알림을 켰는지</td>
+<td>연락 알림을 켰는지</td>
 </tr>
 <tr>
 <td><code>default_interval_days</code></td>
@@ -4941,34 +4834,320 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>date</td>
 <td>아니오</td>
 <td></td>
-<td>마지막으로 켠 날(한국 날짜). CHECK <code>enabled</code>가 참이면 비어 있지 않음. 껐다 다시 켜면 그날로 바뀐다</td>
+<td>마지막으로 켠 날(한국 날짜). 껐다 다시 켜면 그날로 바뀐다</td>
 </tr>
 <tr>
-<td><code>updated_at</code></td>
-<td>timestamptz</td>
+<td><code>defaults_created</code></td>
+<td>boolean</td>
 <td>예</td>
-<td><code>now()</code></td>
-<td></td>
+<td><code>false</code></td>
+<td>기본 분류 목록을 만들었는지. 사용자가 지운 기본 분류를 다시 만들지 않기 위해 둔다</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>줄이 없으면 꺼진 것으로 본다. 알림을 끄면 알림 계산만 멈추고, 연락 기록은 계속 쌓인다. 통화 자동 기록은 폰의 설정이라 따로 끈다.</li>
-<li>알림 시각(예: 오전 9시 무렵)과 발신자 표시 역할 상태는 폰마다 다르므로 서버가 아니라 폰에 둔다.</li>
+<li>사용자가 인맥 관리 화면(분류 목록이나 계산 자료)을 처음 열 때 줄을 만들고, 그때 기본 분류 목록도 한 번 만든다. 이 줄을 잠근 채 만들어서 동시에 열어도 한 번만 만든다.</li>
+<li>줄이 없으면 꺼진 것으로 본다. 알림을 꺼도 연락 기록은 계속 쌓이고 "오래 연락 안 한 사람" 목록도 보인다.</li>
+<li>알림 시각(기본 오전 9시)은 폰마다 다를 수 있어 서버가 아니라 폰에 둔다.</li>
 </ul>
+<h3 id="doc-database--relation_groups-관계-분류-구현됨">relation_groups: 관계 분류 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK. 서버가 만든다</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>parent_id</code></td>
+<td>uuid</td>
+<td>아니오</td>
+<td></td>
+<td>비면 큰 분류, 있으면 세부 분류. 복합 FK <code>(owner_id, parent_id)</code> → <code>relation_groups(owner_id, id)</code>. 큰 분류를 지우면 세부 분류도 함께 지움</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>1–40자. 앞뒤 공백과 겹친 공백은 서버가 정리한다</td>
+</tr>
+<tr>
+<td><code>sort_order</code></td>
+<td>integer</td>
+<td>예</td>
+<td><code>0</code></td>
+<td>같은 단계 안의 순서. 새 분류는 맨 뒤</td>
+</tr>
+<tr>
+<td><code>interval_days</code></td>
+<td>integer</td>
+<td>아니오</td>
+<td></td>
+<td>분류별 알림 기간. 비면 위 단계(세부 분류는 큰 분류, 큰 분류는 기본 기간)를 따른다. CHECK 1–3650</td>
+</tr>
+<tr>
+<td><code>notify</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>'follow'</code></td>
+<td>분류별 알림 켜짐. CHECK <code>follow</code>(따름), <code>on</code>(켬), <code>off</code>(끔)</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인과 제약</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>고유 <code>(owner_id, id)</code></td>
+<td>명함 연결과 세부 분류가 주인을 넣은 복합 외래 키로 가리키게</td>
+</tr>
+<tr>
+<td>부분 고유 <code>(owner_id, name) WHERE parent_id IS NULL</code></td>
+<td>큰 분류끼리 이름 중복 금지</td>
+</tr>
+<tr>
+<td>부분 고유 <code>(owner_id, parent_id, name) WHERE parent_id IS NOT NULL</code></td>
+<td>같은 큰 분류 안의 세부 분류끼리 이름 중복 금지. 다른 큰 분류 아래라면 같은 이름을 쓸 수 있다</td>
+</tr>
+<tr>
+<td>저장 전 서버 검사: 부모가 큰 분류인지</td>
+<td>두 단계까지만 허용. 한 줄짜리 CHECK로는 막을 수 없어 서버가 사용자 설정 줄을 잠근 채 확인한다</td>
+</tr>
+<tr>
+<td>저장 전 서버 검사: 사용자당 200개, 명함 하나에 30개까지</td>
+<td>화면과 계산 자료가 지나치게 커지지 않게</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>기본 목록: 동창(초등, 중등, 고등, 대학, 대학원), 거래처(구매, 판매, 협의), 친인척(친가, 외가, 처가, 시가), 파트너(회사, 모임). 기획안 파워포인트의 예시다.</li>
+</ul>
+<h3 id="doc-database--card_relations-명함과-분류의-연결-구현됨">card_relations: 명함과 분류의 연결 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td>기본 키(세 열 합침)</td>
+</tr>
+<tr>
+<td><code>card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td>기본 키. 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
+</tr>
+<tr>
+<td><code>group_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td>기본 키. 복합 FK <code>(owner_id, group_id)</code> → <code>relation_groups(owner_id, id)</code>. 분류를 지우면 함께 지움</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>한 명함에 여러 분류를 붙인다. 세 열을 합친 기본 키로 같은 연결이 두 번 들어가지 않는다.</li>
+<li>분류별 명함 찾기용 색인 <code>(owner_id, group_id)</code>.</li>
+</ul>
+<h3 id="doc-database--contact_logs-연락-기록-구현됨">contact_logs: 연락 기록 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
+<p>명함에 등록한 사람과 연락한 일을 한 줄씩 남긴다. 회의는 이 표에 복사하지 않고 회의 기록에서 바로 센다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK. 폰이 만든 번호. 같은 번호를 다시 보내면 서버는 새로 만들지 않고 저장된 줄을 돌려준다</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>사용자. 명함 복합 외래 키로 주인이 맞는지도 확인된다</td>
+</tr>
+<tr>
+<td><code>card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>연락한 사람의 명함. 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
+</tr>
+<tr>
+<td><code>contacted_on</code></td>
+<td>date</td>
+<td>예</td>
+<td></td>
+<td>연락한 날. 시각은 두지 않는다(통화가 끝난 무렵을 짐작할 수 없게). 서버는 한국 날짜로 내일보다 뒤인 날을 거절한다(폰과 서버의 날짜 차이로 하루는 봐준다)</td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>연락 수단. CHECK <code>call</code>(전화), <code>sms</code>(문자), <code>email</code>(이메일), <code>kakao</code>(카카오톡), <code>meet</code>(만남), <code>other</code>(기타), <code>notice</code>(공지)</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>어떻게 기록됐나. CHECK <code>button</code>(명함 화면의 연락 버튼), <code>manual</code>([연락함]과 알림 버튼), <code>notice</code>(공지에서 보냈다고 체크함)</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>서버가 받은 시각</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인과 제약</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(owner_id, card_id, contacted_on DESC)</code></td>
+<td>명함마다 마지막 연락일과 최근 기록을 빨리 읽기</td>
+</tr>
+<tr>
+<td>CHECK 공지 수단과 공지 출처는 함께만</td>
+<td>공지는 공지 화면에서만 남는다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>마지막 연락일</strong>: 공지를 뺀 연락 기록과, 날짜가 지난 회의(회의 시작 시각을 회의 시간대의 날짜로 바꾼 값) 중 가장 늦은 날. 그때마다 계산하고 따로 저장하지 않는다.</li>
+<li><strong>명함 화면 숫자</strong>: 마지막 연락일, 날짜가 지난 회의 수, 최근 3개월(91일)과 12개월(365일)의 수단별 횟수(회의 포함), 공지 횟수. 앱 밖의 연락은 사용자가 남긴 것만 센다.</li>
+<li><strong>취소</strong>: 앱 버튼으로 다른 앱을 열었다 돌아오면 기록하고 [취소]를 보여 준다. 누르면 그 줄을 지운다(취소 표시 열은 없다).</li>
+<li><strong>처리한 요청 표를 쓰지 않는 이유</strong>: 기록 번호를 폰이 만들어 기본 키로 쓰므로, 같은 요청을 다시 보내도 줄이 하나만 남는다. 지운 뒤 같은 번호가 다시 오면 다시 생기는데, 폰은 응답을 받은 요청을 다시 보내지 않는다.</li>
+</ul>
+<h3 id="doc-database--relation_settings-사람별-알림-설정-구현됨">relation_settings: 사람별 알림 설정 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
+<p>기본값과 다르게 정한 명함만 줄이 있다. 모두 기본값(따름, 기간 없음, 쉼 없음)으로 돌리면 줄을 지운다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>기본 키(두 열 합침)</td>
+</tr>
+<tr>
+<td><code>card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>기본 키. 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
+</tr>
+<tr>
+<td><code>interval_days</code></td>
+<td>integer</td>
+<td>아니오</td>
+<td></td>
+<td>이 사람만의 알림 기간(일). 비면 분류와 기본값을 따른다. CHECK 1–3650</td>
+</tr>
+<tr>
+<td><code>notify</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>'follow'</code></td>
+<td>CHECK <code>follow</code>(따름), <code>on</code>(분류가 꺼져 있어도 알림), <code>off</code>(끔)</td>
+</tr>
+<tr>
+<td><code>snooze_until</code></td>
+<td>date</td>
+<td>아니오</td>
+<td></td>
+<td>[1주 뒤 다시]를 누르면 7일 뒤 날짜. 이 날까지 알리지 않는다</td>
+</tr>
+</tbody>
+</table>
+<p><strong>명함 합치기와 되돌리기</strong>
+- 지울 명함의 연락 기록을 남길 명함으로 옮긴다.
+- 분류는 두 명함의 분류를 합친다.
+- 사람별 설정은 남길 명함에 있으면 그대로 두고, 없으면 지울 명함의 설정을 가져온다.
+- 옮긴 기록 번호, 지울 명함의 원래 분류, 새로 붙인 분류, 지울 명함의 설정을 합친 기록(<code>card_merges.moved_links</code>)에 <code>"module": "relations"</code>로 남긴다. 되돌리면 이것으로 원래대로 돌린다. 그사이 지운 분류는 되살리지 않는다.</p>
 <p><strong>알림 대상 계산</strong> (폰이 하루 한 번, 폰 안에서 한다)
-- 서버는 계산 자료만 준다: 명함마다 명함 번호, 이름, 오늘까지의 가장 최근 연락일, 명함 등록일, 사람별 기간·끔·쉼, 그리고 사용자 기본 설정. 폰은 이 자료를 저장해 두고 계산한다. 인터넷이 없어도 계산할 수 있다.
-- 기준일 = ① 가장 최근 연락일 ② 마지막으로 켠 날 ③ 명함 등록일 중 가장 늦은 날. 켠 날을 넣었으므로 켜자마자 알림이 쏟아지지 않고, 예전 연락 기록이 있어도 켠 날부터 기간을 센다.
-- 기간 = 사람별 기간, 없으면 기본 기간.
-- 알림 대상 = 기본 설정이 켜져 있고, 끈 사람이 아니고, 쉼 날짜가 없거나 오늘이 그날 이상이고, 오늘 ≥ 기준일 + 기간인 명함. 내 명함(<code>is_mine</code>)은 뺀다. 날짜는 모두 한국 시간 기준이다.
-- 폰이 기록하거나 쉬게 하거나 끈 것은 저장한 자료에 바로 반영해서, 서버와 연결되기 전에도 같은 사람을 다시 알리지 않는다. 자료를 받은 지 7일이 넘으면 알림을 쉬고, 앱을 열거나 연결되면 다시 받는다.</p>
+- 서버는 계산 자료(<code>GET /relations/digest</code>)만 준다: 오늘(한국 날짜), 기본 설정, 분류 목록과 분류별 설정, 명함마다 이름, 회사, 등록일, 붙은 분류, 마지막 연락일, 사람별 설정.
+- 기준일 = ① 마지막 연락일 ② 마지막으로 켠 날 ③ 명함 등록일 중 가장 늦은 날. 켜자마자 알림이 쏟아지지 않는다.
+- 기간 = 사람별 기간 &gt; 켜진 분류의 기간 중 가장 짧은 것 &gt; 기본 기간. 세부 분류에 기간이 없으면 큰 분류의 기간을 쓴다.
+- 알림 여부(위가 먼저): 전체 알림 꺼짐 &gt; 쉼 날짜까지 &gt; 사람별 끔 &gt; 사람별 켬 &gt; 따름이면 붙은 분류 중 하나라도 켜짐 &gt; 붙은 분류가 모두 꺼짐. 세부 분류에 설정이 없으면 큰 분류를, 분류가 없으면 기본값(켬)을 따른다.
+- "오래 연락 안 한 사람" 목록은 기간을 넘긴 사람 모두를 보이고, 알림을 끈 사람과 쉬는 사람은 표시만 다르게 한다. 전체 알림을 꺼도 목록은 보인다.</p>
 <h2 id="doc-database--3-설계-원칙">3. 설계 원칙</h2>
 <ul>
 <li><strong>시각</strong>: 모두 <code>timestamptz</code>, 서버의 데이터베이스 연결 시간대는 UTC로 고정한다. 화면에 보일 때만 사용자 시간대로 바꾼다. 날짜 단위 한도는 따로 정한 시간대로 날짜를 자른다.</li>
 <li><strong>기본 키</strong>: 지금 명함 번호는 서버가 만든 무작위 UUID를 32글자로 적은 문자열이다. 순서대로 늘어나는 번호와 달리 남의 번호를 짐작할 수 없다. 앱이 만드는 UUID는 명함 번호가 아니라 등록 요청 고유 번호다. 계획 표는 <code>uuid</code> 타입으로 적었다 (4절 2번).</li>
 <li><strong>사용자 격리</strong>: 사용자 데이터를 담는 표에는 주인 열이 있다. 지금 명함은 번호로 줄을 찾은 뒤 응용 계층이 주인을 확인하고, 남의 명함이면 "없음"(404)으로 답해 있는지조차 알려 주지 않는다. 계획: ① 사용자 표는 자기 줄만 ② 교환은 두 참가자만 ③ 웹 명함 페이지는 유효한 교환 주소가 있을 때만 볼 수 있다. 여러 표를 잇는 곳은 주인을 넣은 복합 외래 키로 데이터베이스에서도 막는다.</li>
 <li><strong>동시 수정 감지</strong>: 명함과 회의 기록에 판 번호를 둔다. 읽을 때의 판 번호가 그대로일 때만 고치고, 아니면 충돌(409)로 알린다.</li>
-<li><strong>삭제</strong>: 사용자를 지우면 그 사용자의 모든 줄이 연쇄 삭제(<code>ON DELETE CASCADE</code>)되게 외래 키를 건다. 지우는 범위는 명함, 회의 기록, 인식 기록, 교환, 사용량, 연락 기록과 알림 설정이다. 처리한 요청은 외래 키가 없어 명함·회의 모듈의 삭제 함수가 따로 지운다. 계정 삭제(<code>DELETE /me</code>)는 연쇄 삭제에만 기대지 않고 모듈마다 자기 표를 직접 지운다(구현됨, 흐름은 <a href="#doc-flows--시스템-흐름-계정-삭제" data-doc="doc-flows">흐름도 1번</a>). 데이터베이스 밖에 있는 것(임시 파일, 외부 AI·음성 서비스 쪽 보관분)은 연쇄 삭제가 닿지 않으므로 서비스별로 따로 처리한다. 기기 캘린더에 쓴 사본과 상대가 이미 저장한 명함은 지울 수 없다.</li>
+<li><strong>삭제</strong>: 사용자를 지우면 그 사용자의 모든 줄이 연쇄 삭제(<code>ON DELETE CASCADE</code>)되게 외래 키를 건다. 지우는 범위는 명함, 회의 기록, 인식 기록, 교환, 사용량, 관계 분류, 연락 기록과 알림 설정이다. 처리한 요청은 외래 키가 없어 명함·회의 모듈의 삭제 함수가 따로 지운다. 계정 삭제(<code>DELETE /me</code>)는 연쇄 삭제에만 기대지 않고 모듈마다 자기 표를 직접 지운다(구현됨, 흐름은 <a href="#doc-flows--시스템-흐름-계정-삭제" data-doc="doc-flows">흐름도 1번</a>). 데이터베이스 밖에 있는 것(임시 파일, 외부 AI·음성 서비스 쪽 보관분)은 연쇄 삭제가 닿지 않으므로 서비스별로 따로 처리한다. 기기 캘린더에 쓴 사본과 상대가 이미 저장한 명함은 지울 수 없다.</li>
 <li><strong>개인정보 최소 보관</strong>: 명함 사진 원본과 녹음 파일은 서버에 남기지 않는 안을 기준으로 했다. 교환 주소는 해시만 둔다. 서버 기록(로그)에는 접속 주소의 비밀번호, 교환 주소 원문, 개인정보를 남기지 않는다.</li>
 <li><strong>구조 변경</strong>: 주인 모듈의 <code>migrations/</code> 폴더에 번호 붙은 SQL 파일(예: <code>meetings/migrations/0002_meetings.sql</code>)을 추가하고 적용한다.<ul>
 <li>실행기는 모든 모듈의 파일을 모아 번호 순서대로 적용하므로, 번호는 모든 모듈을 통틀어 겹치지 않게 한다.</li>

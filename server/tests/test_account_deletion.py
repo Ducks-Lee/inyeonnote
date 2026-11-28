@@ -11,7 +11,7 @@ from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import psycopg
 import pytest
@@ -36,6 +36,10 @@ from namecard_server.meetings.application import MeetingService
 from namecard_server.meetings.domain import MeetingDraft
 from namecard_server.meetings.infra.memory import InMemoryMeetingRepository, InMemoryMeetingRequests
 from namecard_server.meetings.infra.postgres import PostgresMeetingRepository, PostgresMeetingRequests
+from namecard_server.relations.application import LogEntry, RelationService
+from namecard_server.relations.domain import Channel, Source
+from namecard_server.relations.infra.memory import InMemoryRelationRepository
+from namecard_server.relations.infra.postgres import PostgresRelationRepository
 from namecard_server.shared.db import PostgresDatabase
 from namecard_server.usage.application import UsageService
 from namecard_server.usage.domain import Limits, UsageKind
@@ -68,6 +72,7 @@ class Stack:
     scan_repo: Any
     usage: UsageService
     shift: list[timedelta]  # 시계를 앞으로 돌리는 양. shift[0] += timedelta(days=30) 식으로 쓴다
+    relations: RelationService
 
     def login(self, sub: str) -> tuple[str, str]:
         """가입하고 (사용자 번호, 로그인 토큰)을 돌려준다."""
@@ -115,6 +120,9 @@ def _build(pg: PostgresDatabase | None) -> Stack:
     cards = CardService(card_repo, processed, clock=clock, transaction=tx)
     meetings = MeetingService(meeting_repo, meeting_requests, cards, clock=clock, transaction=tx)
     cards.attach_links(meetings)
+    relation_repo = InMemoryRelationRepository() if db is None else PostgresRelationRepository(db)
+    relations = RelationService(relation_repo, cards, meetings, clock=clock, transaction=tx)
+    cards.attach_links(relations, "relations")
     usage = UsageService(usage_repo, limits, 10_000_000, clock=clock, transaction=tx)
     recognizer = FakeRecognizer()
     scans = ScanService(recognizer, scan_repo, usage, clock=clock)
@@ -127,7 +135,7 @@ def _build(pg: PostgresDatabase | None) -> Stack:
         usage_snapshot=usage.month_snapshot,
         usage_carry_over=usage.carry_over_month,
     )
-    return Stack(accounts, cards, meetings, scans, usage_repo, db, recognizer, scan_repo, usage, shift)
+    return Stack(accounts, cards, meetings, scans, usage_repo, db, recognizer, scan_repo, usage, shift, relations)
 
 
 def _fill(s: Stack, owner: str, tag: str) -> None:
@@ -141,6 +149,11 @@ def _fill(s: Stack, owner: str, tag: str) -> None:
     a, b = s.cards.get(owner, a.id), s.cards.get(owner, b.id)
     s.cards.merge(owner, MergeRequest(a.id, a.version, b.id, b.version), f"{tag}-merge")
     s.scans.scan(owner, JPEG + tag.encode(), "image/jpeg")
+    # 인맥 관리: 기본 분류·기본 설정, 명함에 분류 붙이기, 연락 기록, 사람별 설정
+    view = s.relations.groups(owner)
+    s.relations.set_card_groups(owner, c.id, [view.groups[0].id])
+    s.relations.add_logs(owner, [LogEntry(str(uuid4()), c.id, T0.date(), Channel.CALL, Source.BUTTON)])
+    s.relations.update_setting(owner, c.id, interval_days=30)
 
 
 def _rows_per_owner_table(db: PostgresDatabase, owner: str) -> dict[str, int]:

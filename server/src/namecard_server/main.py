@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from namecard_server import __version__, accounts, cards, meetings, usage
+from namecard_server import __version__, accounts, cards, meetings, relations, usage
 from namecard_server.shared.config import Settings, check_startup
 from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
@@ -92,11 +92,14 @@ def create_app(
     meeting_service = meetings.create_meeting_service(db, card_service)
     # 명함을 합치거나 지울 때 회의 참석자 줄을 함께 다루도록, 회의 기록 창구를 명함 서비스에 붙인다
     card_service.attach_links(meeting_service)
+    # 인맥 관리 기록(분류 연결, 연락 기록, 사람별 설정)도 명함 합치기·삭제·계정 삭제 때 함께 다룬다
+    relation_service = relations.create_relation_service(db, card_service, meeting_service)
+    card_service.attach_links(relation_service, "relations")
     usage_service = usage.create_usage_service(db, usage_settings)
     # API 키가 없으면 인식 기능만 꺼진다(인식 주소는 503). 서버는 켜진다
     scan_service = cards.create_scan_service(db, usage_service, recognition_settings, recognizer=recognizer)
     # 개발 환경에서만 X-Dev-User 시험 사용자를 받는다. 그 밖의 환경은 로그인 토큰만 받는다
-    # 계정을 지울 때 각 모듈의 기록을 지우는 함수들. 명함 모듈은 명함을 잠근 뒤 회의 기록까지 함께 지운다
+    # 계정을 지울 때 각 모듈의 기록을 지우는 함수들. 명함 모듈은 명함을 잠근 뒤 회의 기록과 인맥 관리 기록까지 함께 지운다
     data_erasers = [scan_service.erase_owner, card_service.erase_owner, usage_service.erase_owner]
     account_service = accounts.create_account_service(
         db,
@@ -144,15 +147,18 @@ def create_app(
     app.state.scan_service = scan_service
     app.state.account_service = account_service
     app.state.meeting_service = meeting_service
+    app.state.relation_service = relation_service
     install_error_handlers(app)
     cards.install_error_handlers(app)
     usage.install_error_handlers(app)
     accounts.install_error_handlers(app)
     meetings.install_error_handlers(app)
+    relations.install_error_handlers(app)
     app.include_router(health_router)
     app.include_router(cards.router)
     app.include_router(accounts.router)
     app.include_router(meetings.router)
+    app.include_router(relations.router)
     return app
 
 

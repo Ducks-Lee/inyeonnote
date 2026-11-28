@@ -113,7 +113,8 @@ def store(request: pytest.FixtureRequest) -> Store:
 def _empty_pg_store(db: PostgresDatabase) -> Store:
     with db.connection() as conn:
         conn.execute(
-            "TRUNCATE cards, card_notes, card_merges, processed_requests, meetings, meeting_attendees, card_scans"
+            "TRUNCATE cards, card_notes, card_merges, processed_requests, meetings, meeting_attendees, card_scans, "
+            "card_relations, contact_logs, relation_settings, relation_groups, relation_preferences"
         )
         for user_id in (U1, U2, U3):
             conn.execute(

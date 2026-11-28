@@ -92,6 +92,40 @@ def _is_canonical_uuid(value: str) -> bool:
         return False
 
 
+class _AllLinks:
+    """여러 모듈의 연결 창구를 하나처럼 다룬다. 옮긴 기록에는 모듈 이름(tag)을 붙여 되돌릴 때 나눠 보낸다."""
+
+    def __init__(self) -> None:
+        self._parts: list[tuple[str | None, CardLinks]] = []
+
+    def add(self, links: CardLinks, tag: str | None) -> None:
+        if any(t == tag for t, _ in self._parts):
+            raise ValueError(f"같은 이름의 연결을 두 번 붙였습니다: {tag}")
+        self._parts.append((tag, links))
+
+    def move_card_links(self, owner_id: str, source_card_id: str, target_card_id: str) -> list[dict[str, Any]]:
+        moved: list[dict[str, Any]] = []
+        for tag, links in self._parts:
+            for item in links.move_card_links(owner_id, source_card_id, target_card_id):
+                moved.append(item if tag is None else {**item, "module": tag})
+        return moved
+
+    def move_card_links_back(
+        self, owner_id: str, source_card_id: str, target_card_id: str, moved: list[dict[str, Any]]
+    ) -> None:
+        for tag, links in self._parts:
+            mine = [m for m in moved if m.get("module") == tag]
+            links.move_card_links_back(owner_id, source_card_id, target_card_id, mine)
+
+    def forget_card_links(self, owner_id: str, card_id: str) -> None:
+        for _, links in self._parts:
+            links.forget_card_links(owner_id, card_id)
+
+    def forget_owner_links(self, owner_id: str) -> None:
+        for _, links in self._parts:
+            links.forget_owner_links(owner_id)
+
+
 class CardService:
     def __init__(
         self,
@@ -108,12 +142,20 @@ class CardService:
         self._clock = clock
         self._new_id = new_id
         self._transaction = transaction
-        # 다른 모듈이 명함에 붙인 연결(회의 참석자). 조립에서 넘긴다. 없으면 다룰 연결이 없다
-        self._links = links
+        # 다른 모듈이 명함에 붙인 연결(회의 참석자, 인맥 관리 기록). 조립에서 넘긴다. 없으면 다룰 연결이 없다
+        self._links: CardLinks | None = links
 
-    def attach_links(self, links: CardLinks) -> None:
-        """다른 모듈의 연결 창구를 붙인다. 회의 기록 모듈이 명함 서비스를 쓰므로 조립 순서상 나중에 붙인다."""
-        self._links = links
+    def attach_links(self, links: CardLinks, tag: str | None = None) -> None:
+        """다른 모듈의 연결 창구를 붙인다. 회의 기록 모듈이 명함 서비스를 쓰므로 조립 순서상 나중에 붙인다.
+        여러 모듈을 붙일 수 있다. tag는 합친 기록에 남는 옮긴 연결이 어느 모듈 것인지 가르는 이름이다.
+        처음부터 있던 회의 기록은 tag 없이 붙인다(이미 저장된 합친 기록에 이름이 없기 때문이다)."""
+        if self._links is None:
+            self._links = _AllLinks()
+        elif not isinstance(self._links, _AllLinks):
+            first = self._links
+            self._links = _AllLinks()
+            self._links.add(first, None)
+        self._links.add(links, tag)
 
     def erase_owner(self, owner_id: str) -> None:
         """계정 삭제용. 그 사용자의 명함, 메모, 합친 기록, 처리한 요청 기록을 지운다.

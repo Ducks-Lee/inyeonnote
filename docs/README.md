@@ -38,7 +38,7 @@
 | 볼 것 | 위치 |
 |---|---|
 | 앱 코드 | 앱 `notices/`: 도메인 `domain/Notice.kt`(받을 사람, 확인 규칙, 보내는 중 진행 상태), 표현 `ui/NoticeScreens.kt`, `ui/NoticeViewModel.kt` |
-| 서버 | 없음. 앱이 문자 앱과 카카오톡 공유 화면을 열어 줄 뿐이고, 보낸 기록은 서버에 저장하지 않는다 |
+| 서버 | 공지 자체는 서버에 없다. 앱이 문자 앱과 카카오톡 공유 화면을 열어 준다. 보냈다고 체크한 사람은 [끝내기]를 누를 때 인맥 관리의 연락 기록(수단 "공지")으로 남긴다 |
 | 기획 | [기획서 "조사한 뒤 정한 것"](plan.md#조사한-뒤-정한-것), [기능 가능성 조사](research/feasibility.md) |
 | 테스트 | 앱 `app/src/test/.../notices/` |
 
@@ -52,14 +52,17 @@
 | 결정 기록 | [005 폰끼리 명함 교환](decisions/005-contact-exchange.md) |
 | 학습 문서 | [08 NFC](learning/08-nfc.md) |
 
-### 인맥 관리 (계획)
+### 인맥 관리 (1차 구현됨)
 
 | 볼 것 | 위치 |
 |---|---|
-| 코드 | 아직 없음. 서버 `relations/`, 앱 `relations/`로 만든다. 통화 자동 기록(발신자 표시 역할)과 하루 한 번 검사는 앱 `relations/data/` |
-| DB 표 | [contact_logs](database.md#contact_logs-연락-기록-계획), [relation_settings](database.md#relation_settings-사람별-알림-설정-계획), [relation_preferences](database.md#relation_preferences-사용자-기본-설정-계획) |
+| 서버 코드 | ① 서버 `relations/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/relations` 주소), 응용 `application.py`, 도메인 `domain.py`(기록, 입력 규칙, 명함별 연락 숫자), 인프라 `infra/`(메모리·PostgreSQL 저장소)<br>③ 표 구조 `relations/migrations/0013_relations.sql`<br>④ 명함을 합치거나 지울 때, 계정을 지울 때: 명함 모듈이 `cards/domain.py`의 `CardLinks` 약속으로 부른다. `main.py`가 `attach_links(relation_service, "relations")`로 붙인다<br>⑤ 회의 날짜는 회의 기록 서비스의 `list_mine`으로 읽는다 |
+| 앱 코드 | ① 앱 `relations/`: 도메인 `domain/Relation.kt`(기록, 저장소 약속), `domain/RelationRules.kt`(알림 대상 계산, 분류 규칙)<br>② 데이터 `data/ApiRelationRepository.kt`(서버 주소), `data/ReminderScheduler.kt`(하루 한 번 검사 예약, 알림 시각), `data/ReminderWorker.kt`(검사와 알림, 알림 버튼 처리), `data/RelationNoticeBridge.kt`(공지와의 연결)<br>③ 표현 `ui/CardRelationSection.kt`(명함 화면 칸), `ui/RelationScreens.kt`(인맥 관리 설정, 오래 연락 안 한 사람, 명함 목록 분류 거르기), 상태 `ui/*ViewModel*.kt`<br>④ 공지 받을 사람을 분류로 고르기: 앱 `notices/domain/Notice.kt`의 `NoticeRelations` 약속 |
+| DB 표 | [relation_preferences](database.md#relation_preferences-인맥-관리-기본-설정-구현됨), [relation_groups](database.md#relation_groups-관계-분류-구현됨), [card_relations](database.md#card_relations-명함과-분류의-연결-구현됨), [contact_logs](database.md#contact_logs-연락-기록-구현됨), [relation_settings](database.md#relation_settings-사람별-알림-설정-구현됨) |
 | 흐름도 | [9. 인맥 관리 알림](flows.md#9-인맥-관리-알림) |
-| 기획 | [핵심 기능 6번](plan.md#핵심-기능) |
+| 기획 | ① [핵심 기능 6번](plan.md#핵심-기능)<br>② [인맥 관리 설계안](design-relationships.md)(결정과 1·2·3차 순서) |
+| 테스트 | ① 서버 `test_relations.py`(메모리·PostgreSQL), 계정 삭제 `test_account_deletion.py`<br>② 앱 `app/src/test/.../relations/`, `notices/ui/NoticeGroupPickTest.kt` |
+| 2차 | 통화 자동 기록(발신자 표시 역할)과 전화가 올 때 명함 표시는 앱 `relations/data/`에 더한다 |
 
 ### 계정 (구현됨)
 
@@ -127,7 +130,7 @@
 | [흐름도](flows.md) | 사용자 행동과 시스템 흐름 |
 | [DB 설계](database.md) | ERD, 표별 구조, 주인 모듈 |
 | [설계 초안](design.md) | 처음 설계의 자세한 판 |
-| [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계를 정하기 위한 선택지와 추천안 (결정 전) |
+| [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계의 선택지와 결정(추천안대로 정함), 나눠 만드는 순서 |
 | [기술 결정](decisions/README.md) | 기술을 고른 이유 |
 | [학습 시작](learning/00-start.md) | 공부 순서와 개념 |
 | [기존 명함 앱 조사](research/remember.md) | 리멤버와 경쟁 앱을 우리 불편 네 가지 기준으로 비교, 참고할 점 |

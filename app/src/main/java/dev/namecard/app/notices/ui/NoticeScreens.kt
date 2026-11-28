@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -73,11 +75,14 @@ fun NoticeScreen(viewModel: NoticeViewModel, onBack: () -> Unit) {
 
     // 단계 안에서 뒤로: 보내기 단계에서 돌아가면 보낸 사람 체크가 사라지므로 먼저 묻는다
     fun goBack() = when {
+        state.finishing -> Unit // 기록을 남기는 중에는 나가지 않는다
         state.step == NoticeStep.PICK -> onBack()
         state.step == NoticeStep.SEND && state.hasProgress -> confirmDiscard = true
         else -> viewModel.back()
     }
-    BackHandler(enabled = state.step != NoticeStep.PICK) { goBack() }
+    BackHandler(enabled = state.step != NoticeStep.PICK || state.finishing) { goBack() }
+    // [끝내기]로 보낸 사람을 공지 기록으로 남긴 뒤 닫는다
+    LaunchedEffect(state.finished) { if (state.finished) onBack() }
 
     if (confirmDiscard) {
         AlertDialog(
@@ -106,7 +111,7 @@ fun NoticeScreen(viewModel: NoticeViewModel, onBack: () -> Unit) {
                     when (state.step) {
                         NoticeStep.PICK -> TextButton(onClick = viewModel::toWrite) { Text("다음") }
                         NoticeStep.WRITE -> TextButton(onClick = viewModel::start) { Text("다음") }
-                        NoticeStep.SEND -> TextButton(onClick = onBack) { Text("끝내기") }
+                        NoticeStep.SEND -> TextButton(onClick = viewModel::finish, enabled = !state.finishing) { Text("끝내기") }
                     }
                 },
             )
@@ -143,6 +148,17 @@ private fun PickStep(state: NoticeState, viewModel: NoticeViewModel) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+        // 관계 분류로 한 번에 고르기. 고른 뒤 한 명씩 더하거나 뺄 수 있다
+        if (state.groups.isNotEmpty()) {
+            item {
+                Text("분류로 더하기", style = MaterialTheme.typography.titleSmall)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.groups.forEach { g ->
+                        AssistChip(onClick = { viewModel.addGroup(g.id) }, label = { Text("${g.label} (${g.cardIds.size})") })
+                    }
+                }
+            }
         }
         when {
             state.loading && state.cards.isEmpty() -> item { CircularProgressIndicator() }
