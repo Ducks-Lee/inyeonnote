@@ -1004,7 +1004,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>4. 폰끼리 명함 교환</td>
-<td>3/5</td>
+<td>4/5</td>
 </tr>
 <tr>
 <td>5. 같은 사람 명함 합치기</td>
@@ -1020,15 +1020,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>합계</td>
-<td>17/24 (71%)</td>
+<td>18/24 (75%)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="doc-status--출시-전에-꼭-남은-일">출시 전에 꼭 남은 일</h3>
 <ol>
-<li>폰끼리 명함 교환: 폰 두 대로 NFC 교환 시험, 내 전자명함 사진(만드는 중). QR·링크 교환은 폰에서 확인함</li>
+<li>폰끼리 명함 교환: 폰 두 대로 NFC 교환 시험. QR·링크 교환과 전자명함 사진은 폰에서 확인함</li>
 <li>인맥 관리: 1차의 폰 확인, 2차 통화 자동 기록(폰 실험과 연락처 권한 정책 확인 뒤)</li>
-<li>회의 녹음: 화면을 끈 채 오래 녹음하는 시험, 녹음 파일을 저장소로 바로 올리기, 출시용 음성 인식 방식 결정</li>
+<li>회의 녹음: 1시간 넘는 녹음 시험, 녹음 파일을 저장소로 바로 올리기, 출시용 음성 인식 방식 결정</li>
 <li>조사 뒤 정한 기능의 폰 확인(폰 연락처에 저장, 다른 앱에서 보낸 글을 메모로 받기, 공유 버튼, 공지)</li>
 <li>계정 삭제와 개인정보처리방침 (비공개 테스트 전에 완료)</li>
 <li>테스터 12명 모집과 14일 비공개 테스트</li>
@@ -1064,8 +1064,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>내 전자명함: 사진, 기본 정보, 주요 경력, 관심사</td>
-<td>시작 안 함</td>
-<td>공개할 칸을 고르는 기능을 기획서에서 더함</td>
+<td>완료</td>
+<td>① 공개할 칸을 고르는 기능을 기획서에서 더함<br>② 사진 한 장(얼굴이나 로고), 기본 공개. 공개할 때만 웹 명함, 연락처 파일, 미리보기, 받은 요청에 보임. 폰에서 확인함<br>③ 교환으로 받은 명함에는 사진이 복사되지 않음</td>
 </tr>
 <tr>
 <td>폰끼리 접촉해 전자명함 교환</td>
@@ -1259,7 +1259,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>4. 회의 녹음 요약</td>
 <td>일부, 폰에서 확인함</td>
-<td>① 폰에서 녹음, 올리기, 글로 바꾸기, 요약, [요약을 회의 내용에 넣기]까지 확인함(국회 질의 음성 2분을 폰 스피커로 틀어 녹음, 처리 20초)<br>② 한국어 받아쓰기는 고유명사와 외국어에서 틀림(예: "총리대행"을 "청리대행")<br>③ 화면을 끈 채 오래 녹음하는 시험은 아직 안 함<br>④ 시험은 이 PC의 GPU(faster-whisper, EXAONE)로 함. 출시용 요약은 Claude Haiku 5.5로 정함(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>). EXAONE은 비상업 라이선스라 개발 시험용<br>⑤ 지금은 앱이 녹음 파일을 서버로 바로 보낸다(60MB 상한). 운영 배포 전에 저장소(Cloud Storage)로 바로 올리는 방식으로 바꿔야 한다(Cloud Run 요청 크기 상한)</td>
+<td>① 폰에서 녹음, 올리기, 글로 바꾸기, 요약, [요약을 회의 내용에 넣기]까지 확인함(국회 질의 음성 2분을 폰 스피커로 틀어 녹음, 처리 20초)<br>② 한국어 받아쓰기는 고유명사와 외국어에서 틀림(예: "총리대행"을 "청리대행")<br>③ 화면을 끈 채 16분 52초 녹음해도 끊기지 않았고 녹음 길이도 맞음. 화면을 끈 동안 튼 음성도 글로 바뀌고 요약됨. 1시간 넘는 녹음과 녹음 중 전화는 시험 전<br>④ 시험은 이 PC의 GPU(faster-whisper, EXAONE)로 함. 출시용 요약은 Claude Haiku 5.5로 정함(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>). EXAONE은 비상업 라이선스라 개발 시험용<br>⑤ 지금은 앱이 녹음 파일을 서버로 바로 보낸다(60MB 상한). 운영 배포 전에 저장소(Cloud Storage)로 바로 올리는 방식으로 바꿔야 한다(Cloud Run 요청 크기 상한)</td>
 </tr>
 <tr>
 <td>5. 출시</td>
@@ -1321,7 +1321,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>녹음하면 글로 바꿔 요약</td>
 <td>일부, 폰에서 확인함</td>
-<td>화면을 켠 채로는 폰에서 끝까지 확인함. 화면을 끈 채 녹음은 시험 전. 4단계 표 참고</td>
+<td>화면을 켠 채와 끈 채 모두 폰에서 끝까지 확인함. 4단계 표 참고</td>
 </tr>
 <tr>
 <td>명함 화면에서 그 사람과 한 회의 목록 확인</td>
@@ -1384,14 +1384,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>내 전자명함(사진, 기본 정보, 경력, 관심사, 공개할 칸 선택)</td>
-<td>일부</td>
+<td>완료</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li>NFC: 코드와 단위 시험은 있고, 폰 두 대 시험은 아직이다.</li>
 <li>승인: 요청한 사람(B)은 [교환 요청]을 누르는 것이 승인이고, 명함 주인(A)이 받은 요청에서 승인하면 끝난다. 7일이 지나면 만료된다.</li>
-<li>내 전자명함: 사진은 만드는 중이다. 나머지 칸과 칸마다 공개 고르기는 있고 폰에서 확인함.</li>
+<li>내 전자명함: 사진 한 장을 올리고 공개 여부를 고른다. 폰에서 확인함. 나머지 칸과 칸마다 공개 고르기는 폰에서 확인함.</li>
 <li>받은 요청은 앱을 열 때 "받은 교환 요청 N건"으로 보인다. 푸시 알림은 없다.</li>
 <li>서로 요청: 상대가 먼저 보낸 요청이 기다리고 있으면 내 [교환 요청]이 곧 승인이 되어 바로 교환된다. 폰에서 확인함.</li>
 <li>앱 링크: 웹 명함 주소를 누르면 앱의 미리보기가 열린다. 개발용 빌드에서 폰으로 확인함. 운영 도메인이 정해지면 서버 설정(<code>NAMECARD_ANDROID_PACKAGE</code>, <code>NAMECARD_ANDROID_CERT_SHA256</code>)과 앱 빌드 설정(release의 <code>API_BASE_URL</code>, <code>appLinkHost</code>)을 넣어야 폰이 묻지 않고 앱으로 연다(<a href="#doc-flows--5-qr링크-교환과-nfc-교환" data-doc="doc-flows">흐름도 5절</a>).</li>
