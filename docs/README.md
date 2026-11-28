@@ -50,6 +50,15 @@
 | 결정 기록 | [005 폰끼리 명함 교환](decisions/005-contact-exchange.md) |
 | 학습 문서 | [08 NFC](learning/08-nfc.md) |
 
+### 인맥 관리 (계획)
+
+| 볼 것 | 위치 |
+|---|---|
+| 코드 | 아직 없음. 서버 `relations/`, 앱 `relations/`로 만든다. 통화 자동 기록(발신자 표시 역할)과 하루 한 번 검사는 앱 `relations/data/` |
+| DB 표 | [contact_logs](database.md#contact_logs-연락-기록-계획), [relation_settings](database.md#relation_settings-사람별-알림-설정-계획), [relation_preferences](database.md#relation_preferences-사용자-기본-설정-계획) |
+| 흐름도 | [9. 인맥 관리 알림](flows.md#9-인맥-관리-알림) |
+| 기획 | [핵심 기능 6번](plan.md#핵심-기능) |
+
 ### 계정 (서버 구현됨, 앱 연결 전)
 
 | 볼 것 | 위치 |
