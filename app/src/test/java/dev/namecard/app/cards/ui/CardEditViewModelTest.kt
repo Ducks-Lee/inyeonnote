@@ -1,12 +1,11 @@
 package dev.namecard.app.cards.ui
 
 import dev.namecard.app.cards.domain.Card
-import dev.namecard.app.cards.domain.CardChanges
 import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardField
 import dev.namecard.app.cards.domain.CardFields
-import dev.namecard.app.cards.domain.CardRepository
 import dev.namecard.app.cards.domain.FieldProblem
+import dev.namecard.app.cards.domain.NoteDraft
 import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,42 +20,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** 가짜 저장소: 다음에 던질 오류를 정해 두고, 받은 요청을 기록한다. */
-private class FakeRepository : CardRepository {
-    val cards = mutableMapOf<String, Card>()
-    val createKeys = mutableListOf<String>()
-    val updates = mutableListOf<CardChanges>()
-    var nextError: CardError? = null
-
-    private fun failIfSet() {
-        nextError?.let { nextError = null; throw it }
-    }
-
-    override suspend fun list() = cards.values.toList().also { failIfSet() }
-    override suspend fun get(id: String): Card { failIfSet(); return cards[id] ?: throw CardError.NotFound("없음") }
-    override suspend fun create(fields: CardFields, requestKey: String): Card {
-        createKeys += requestKey
-        failIfSet()
-        return Card("c${cards.size + 1}", fields, 1).also { cards[it.id] = it }
-    }
-    val updateVersions = mutableListOf<Int>()
-    override suspend fun update(id: String, changes: CardChanges, expectedVersion: Int): Card {
-        updates += changes
-        updateVersions += expectedVersion
-        failIfSet()
-        val old = cards.getValue(id)
-        if (old.version != expectedVersion) throw CardError.ChangedElsewhere("먼저 고침")
-        var f = old.fields
-        changes.text.forEach { (k, v) -> f = f.with(k, v) }
-        changes.phones?.let { f = f.copy(phones = it) }
-        return old.copy(fields = f, version = old.version + 1).also { cards[id] = it }
-    }
-    override suspend fun delete(id: String) { failIfSet(); cards.remove(id) }
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class CardEditViewModelTest {
-    private val repo = FakeRepository()
+    private val repo = FakeCardRepository()
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @After fun tearDown() = Dispatchers.resetMain()
@@ -100,10 +66,10 @@ class CardEditViewModelTest {
     fun oversized_draft_is_not_kept_in_saved_state() {
         val saved = SavedStateHandle()
         val vm = newCardViewModel(saved)
-        vm.change(CardField.MEMO, "가".repeat(9_000))
-        assertNull(saved.get<Any>("form"))
-        vm.change(CardField.MEMO, "짧은 메모")
-        assertEquals("짧은 메모", newCardViewModel(saved).state.value.form.memo)
+        vm.changeFirstNote("가".repeat(9_000))
+        assertNull(saved.get<Any>("form2"))
+        vm.changeFirstNote("짧은 메모")
+        assertEquals("짧은 메모", newCardViewModel(saved).state.value.firstNote)
     }
 
     @Test
@@ -240,5 +206,41 @@ class CardEditViewModelTest {
         vm.refresh()
         assertNull(vm.state.value.error)
         assertEquals(1, vm.state.value.cards.size)
+    }
+
+    @Test
+    fun first_note_is_sent_with_new_card_and_its_error_shown_next_to_it() {
+        val saved = SavedStateHandle()
+        val vm = newCardViewModel(saved)
+        vm.change(CardField.NAME, "김민수")
+        vm.changeFirstNote("  판교 세미나에서 만남  ")
+        assertEquals("  판교 세미나에서 만남  ", newCardViewModel(saved).state.value.firstNote) // 앱이 정리돼도 남는다
+        repo.nextError = CardError.Invalid(listOf(FieldProblem("notes[0]", null, "2000자를 넘을 수 없습니다")), "올바르지 않음")
+        vm.save()
+        assertEquals("2000자를 넘을 수 없습니다", vm.state.value.fieldErrors[FIRST_NOTE_ERROR_KEY])
+        vm.save()
+        assertEquals(listOf(NoteDraft("판교 세미나에서 만남")), repo.createNotes.last())
+        assertEquals("c1", vm.state.value.savedId)
+    }
+
+    @Test
+    fun blank_first_note_is_not_sent_and_note_change_gets_new_key() {
+        val vm = newCardViewModel()
+        vm.change(CardField.NAME, "김민수")
+        repo.nextError = CardError.Network(RuntimeException("끊김"))
+        vm.save()
+        vm.changeFirstNote("메모 추가") // 내용이 바뀌었으니 새 요청이다
+        vm.save()
+        assertEquals(listOf("key-1", "key-2"), repo.createKeys)
+        assertEquals(listOf(emptyList(), listOf(NoteDraft("메모 추가"))), repo.createNotes)
+    }
+
+    @Test
+    fun old_saved_form_with_memo_is_ignored() {
+        // 예전 앱이 남긴 형식: 글자 항목 9칸(마지막이 메모) 뒤에 전화번호
+        val saved = SavedStateHandle(mapOf("form" to arrayListOf("김민수", "", "", "", "", "", "", "판교 세미나", "010-1")))
+        val form = newCardViewModel(saved).state.value.form
+        assertEquals("", form.name)
+        assertEquals(listOf(""), form.phones)
     }
 }

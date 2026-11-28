@@ -15,7 +15,8 @@ def _sql(root: Path, rel: str) -> None:
 
 def test_real_package_has_cards_migration():
     names = [p.name for p in migration_files()]
-    assert names[0] == "0001_cards.sql"  # 실제 DB의 적용 기록과 같은 이름이어야 다시 적용하지 않는다
+    # 실제 DB의 적용 기록과 같은 이름이어야 다시 적용하지 않는다
+    assert names[:2] == ["0001_cards.sql", "0002_card_notes.sql"]
 
 
 def test_files_from_all_modules_sorted_by_number(tmp_path: Path):

@@ -6,6 +6,9 @@ import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.CardRepository
 import dev.namecard.app.cards.domain.FieldProblem
+import dev.namecard.app.cards.domain.Note
+import dev.namecard.app.cards.domain.NoteDraft
+import dev.namecard.app.cards.domain.NoteSource
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.HttpClientEngine
@@ -25,14 +28,46 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.time.OffsetDateTime
 
 // 데이터 계층: 서버의 /cards 주소로 명함 저장소를 구현한다.
+
+@Serializable
+internal data class NoteDto(
+    val id: String,
+    val text: String,
+    val source: String = "typed",
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("updated_at") val updatedAt: String,
+    val version: Int,
+) {
+    // 서버는 시각을 ISO 8601(UTC)로 보낸다. "Z"와 "+00:00" 두 모양을 모두 받는다.
+    fun toDomain() = Note(
+        id = id,
+        text = text,
+        source = NoteSource.of(source),
+        createdAt = OffsetDateTime.parse(createdAt).toInstant(),
+        updatedAt = OffsetDateTime.parse(updatedAt).toInstant(),
+        version = version,
+    )
+}
+
+@Serializable
+internal data class NoteInDto(val text: String, val source: String) {
+    companion object {
+        fun of(d: NoteDraft) = NoteInDto(d.text, d.source.key)
+    }
+}
+
+@Serializable
+internal data class NotePatchDto(val text: String, val version: Int)
 
 @Serializable
 internal data class CardDto(
@@ -45,10 +80,15 @@ internal data class CardDto(
     val email: String = "",
     val address: String = "",
     val website: String = "",
-    val memo: String = "",
+    val notes: List<NoteDto> = emptyList(),
     val version: Int,
 ) {
-    fun toDomain() = Card(id, CardFields(name, company, department, title, phones, email, address, website, memo), version)
+    fun toDomain() = Card(
+        id = id,
+        fields = CardFields(name, company, department, title, phones, email, address, website),
+        version = version,
+        notes = notes.map { it.toDomain() },
+    )
 }
 
 @Serializable
@@ -61,10 +101,12 @@ internal data class CardInDto(
     val email: String,
     val address: String,
     val website: String,
-    val memo: String,
+    val notes: List<NoteInDto>,
 ) {
     companion object {
-        fun of(f: CardFields) = CardInDto(f.name, f.company, f.department, f.title, f.phones, f.email, f.address, f.website, f.memo)
+        fun of(f: CardFields, notes: List<NoteDraft>) = CardInDto(
+            f.name, f.company, f.department, f.title, f.phones, f.email, f.address, f.website, notes.map { NoteInDto.of(it) },
+        )
     }
 }
 
@@ -99,10 +141,10 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
 
     override suspend fun get(id: String): Card = send { client.get("cards/$id") }.read<CardDto>().toDomain()
 
-    override suspend fun create(fields: CardFields, requestKey: String): Card = send {
+    override suspend fun create(fields: CardFields, notes: List<NoteDraft>, requestKey: String): Card = send {
         client.post("cards") {
             header("Idempotency-Key", requestKey)
-            jsonBody(CardInDto.of(fields))
+            jsonBody(CardInDto.of(fields, notes))
         }
     }.read<CardDto>().toDomain()
 
@@ -112,6 +154,21 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
 
     override suspend fun delete(id: String) {
         send { client.delete("cards/$id") }
+    }
+
+    override suspend fun addNote(cardId: String, draft: NoteDraft, requestKey: String): Note = send {
+        client.post("cards/$cardId/notes") {
+            header("Idempotency-Key", requestKey)
+            jsonBody(NoteInDto.of(draft))
+        }
+    }.read<NoteDto>().toDomain()
+
+    override suspend fun updateNote(cardId: String, noteId: String, text: String, expectedVersion: Int): Note = send {
+        client.patch("cards/$cardId/notes/$noteId") { jsonBody(NotePatchDto(text, expectedVersion)) }
+    }.read<NoteDto>().toDomain()
+
+    override suspend fun deleteNote(cardId: String, noteId: String) {
+        send { client.delete("cards/$cardId/notes/$noteId") }
     }
 
     private inline fun <reified T> HttpRequestBuilder.jsonBody(body: T) {
@@ -153,12 +210,15 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
         val message = body?.message ?: "서버 오류($status)"
         return when {
             status == 422 -> CardError.Invalid(body?.fields.orEmpty().map { it.toProblem() }, message)
-            status == 409 && body?.code == "card_changed" -> CardError.ChangedElsewhere(message)
+            status == 409 && body?.code in CHANGED_CODES -> CardError.ChangedElsewhere(message)
             status == 404 -> CardError.NotFound(message)
             else -> CardError.Server(status, message)
         }
     }
 }
+
+// 판 번호가 달라 거절된 경우의 오류 코드(명함, 메모)
+private val CHANGED_CODES = setOf("card_changed", "note_changed")
 
 // "phones[1]"(명함 검증)과 "phones.1"(요청 형식 검증) 두 모양을 모두 받는다
 private val PHONE_FIELD = Regex("""^phones(?:\[(\d+)]|\.(\d+))$""")

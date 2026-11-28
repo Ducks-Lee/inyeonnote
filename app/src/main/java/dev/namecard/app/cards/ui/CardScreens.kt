@@ -42,6 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.namecard.app.cards.domain.CardField
 import dev.namecard.app.cards.domain.CardFields
+import dev.namecard.app.cards.domain.Note
+import dev.namecard.app.cards.domain.NoteSource
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 // 화면 계층: 명함 목록, 상세, 입력·수정 화면
 
@@ -53,8 +57,15 @@ private val FIELD_LABELS = linkedMapOf(
     CardField.EMAIL to "이메일",
     CardField.ADDRESS to "주소",
     CardField.WEBSITE to "홈페이지",
-    CardField.MEMO to "메모",
 )
+
+private val NOTE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+
+private fun Note.caption(): String {
+    val source = if (source == NoteSource.HANDWRITING) "펜 글씨" else "직접 입력"
+    val time = NOTE_TIME.format(createdAt.atZone(ZoneId.systemDefault()))
+    return if (updatedAt != createdAt) "$source · $time · 고침" else "$source · $time"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,6 +142,7 @@ fun CardDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var noteToDelete by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { viewModel.refresh() }
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
 
@@ -151,10 +163,11 @@ fun CardDetailScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            val fields = state.card?.fields
-            if (fields == null) {
+            val card = state.card
+            if (card == null) {
                 if (state.loading) CircularProgressIndicator()
             } else {
+                val fields = card.fields
                 FIELD_LABELS.forEach { (field, label) ->
                     val value = fields[field]
                     if (value.isNotBlank()) LabeledValue(label, value)
@@ -162,6 +175,7 @@ fun CardDetailScreen(
                         LabeledValue("전화번호", fields.phones.joinToString("\n"))
                     }
                 }
+                NotesSection(card.notes, state.noteMessage, enabled = !state.busy, viewModel, onDelete = { noteToDelete = it })
             }
         }
     }
@@ -177,6 +191,77 @@ fun CardDetailScreen(
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("취소") } },
         )
     }
+
+    noteToDelete?.let { noteId ->
+        AlertDialog(
+            onDismissRequest = { noteToDelete = null },
+            title = { Text("메모 삭제") },
+            text = { Text("이 메모를 지울까요? 되돌릴 수 없습니다.") },
+            confirmButton = {
+                TextButton(onClick = { noteToDelete = null; viewModel.deleteNote(noteId) }) { Text("삭제") }
+            },
+            dismissButton = { TextButton(onClick = { noteToDelete = null }) { Text("취소") } },
+        )
+    }
+
+    state.editor?.let { editor -> NoteEditorDialog(editor, viewModel) }
+}
+
+@Composable
+private fun NotesSection(
+    notes: List<Note>,
+    message: String?,
+    enabled: Boolean,
+    viewModel: CardDetailViewModel,
+    onDelete: (String) -> Unit,
+) {
+    Text("메모", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    if (notes.isEmpty()) Text("메모가 없습니다.", style = MaterialTheme.typography.bodyMedium)
+    notes.forEach { note ->
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(note.text, style = MaterialTheme.typography.bodyLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(note.caption(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { viewModel.startEditNote(note) }, enabled = enabled) { Text("수정") }
+                    TextButton(onClick = { onDelete(note.id) }, enabled = enabled) { Text("삭제") }
+                }
+            }
+        }
+    }
+    OutlinedButton(onClick = viewModel::startAddNote, enabled = enabled) { Text("메모 추가") }
+}
+
+@Composable
+private fun NoteEditorDialog(editor: NoteEditor, viewModel: CardDetailViewModel) {
+    AlertDialog(
+        onDismissRequest = viewModel::cancelNote,
+        title = { Text(if (editor.noteId == null) "메모 추가" else "메모 수정") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // 다른 곳에서 먼저 고친 경우: 그 내용을 보고 내 내용을 고쳐 다시 저장한다
+                editor.latestText?.let { latest ->
+                    LabeledValue("다른 곳에서 고친 최신 내용", latest)
+                }
+                OutlinedTextField(
+                    value = editor.text,
+                    onValueChange = viewModel::changeNoteText,
+                    enabled = !editor.saving,
+                    isError = editor.error != null,
+                    supportingText = editor.error?.let { { Text(it) } },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = viewModel::saveNote, enabled = !editor.saving && editor.text.isNotBlank()) {
+                Text(if (editor.saving) "저장 중" else "저장")
+            }
+        },
+        dismissButton = { TextButton(onClick = viewModel::cancelNote, enabled = !editor.saving) { Text("취소") } },
+    )
 }
 
 @Composable
@@ -241,6 +326,20 @@ fun CardEditScreen(
             }
             if (state.loading) CircularProgressIndicator()
             CardForm(state.form, state.fieldErrors, editable, viewModel)
+            // 메모는 새 명함일 때 첫 메모만 여기서 쓴다. 이미 있는 명함의 메모는 상세 화면의 메모 목록에서 다룬다.
+            if (isNew) {
+                val error = state.fieldErrors[FIRST_NOTE_ERROR_KEY]
+                OutlinedTextField(
+                    value = state.firstNote,
+                    onValueChange = viewModel::changeFirstNote,
+                    label = { Text("메모") },
+                    enabled = editable,
+                    isError = error != null,
+                    supportingText = error?.let { { Text(it) } },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
@@ -256,8 +355,7 @@ private fun CardForm(form: CardFields, errors: Map<String, String>, enabled: Boo
             enabled = enabled,
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
-            singleLine = field != CardField.MEMO && field != CardField.ADDRESS,
-            minLines = if (field == CardField.MEMO) 3 else 1,
+            singleLine = field != CardField.ADDRESS,
             keyboardOptions = KeyboardOptions(
                 keyboardType = when (field) {
                     CardField.EMAIL -> KeyboardType.Email

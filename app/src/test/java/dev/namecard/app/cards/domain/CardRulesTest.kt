@@ -45,4 +45,17 @@ class CardRulesTest {
         assertEquals(first, keys.forContent(a))
         assertNotEquals(first, keys.forContent(a.copy(name = "김민지")))
     }
+
+    @Test
+    fun request_key_depends_on_first_notes_too() {
+        var n = 0
+        val keys = RequestKeys { "key-${++n}" }
+        val a = CardFields(name = "김민수")
+        val first = keys.forContent(a, listOf(NoteDraft("메모")))
+        assertEquals(first, keys.forContent(a, listOf(NoteDraft("메모"))))
+        assertNotEquals(first, keys.forContent(a, listOf(NoteDraft("다른 메모"))))
+        // 전화번호와 메모의 경계가 다르면 다른 내용이다
+        val phoneLike = keys.forContent(a.copy(phones = listOf("typed", "x")))
+        assertNotEquals(phoneLike, keys.forContent(a, listOf(NoteDraft("x"))))
+    }
 }

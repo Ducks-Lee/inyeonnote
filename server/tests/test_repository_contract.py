@@ -21,7 +21,18 @@ from fastapi.testclient import TestClient
 
 from namecard_server.cards.application import CardService
 from namecard_server.shared.config import Settings
-from namecard_server.cards.domain import Card, CardFields, IdempotencyConflict, ProcessedRequest
+from namecard_server.cards.domain import (
+    Card,
+    CardFields,
+    CardRegistration,
+    IdempotencyConflict,
+    Note,
+    NoteAddition,
+    NoteAddResult,
+    NoteDraft,
+    NoteSource,
+    ProcessedRequest,
+)
 from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
 from namecard_server.shared.migrate import apply_migrations
 from namecard_server.main import create_app
@@ -83,12 +94,28 @@ def store(request: pytest.FixtureRequest) -> Store:
 
 def _empty_pg_store(db: PostgresDatabase) -> Store:
     with db.connection() as conn:
-        conn.execute("TRUNCATE cards, processed_requests")
+        conn.execute("TRUNCATE cards, card_notes, processed_requests")
     return Store(PostgresCardRepository(db), PostgresProcessedRequests(db), db.transaction)
 
 
-def make_card(card_id: str, owner: str = "u1", at: datetime = T0, **fields: Any) -> Card:
-    return Card(id=card_id, owner_id=owner, fields=CardFields(**{"name": "홍길동", **fields}), created_at=at, updated_at=at)
+def make_card(card_id: str, owner: str = "u1", at: datetime = T0, notes: tuple[Note, ...] = (), **fields: Any) -> Card:
+    return Card(
+        id=card_id,
+        owner_id=owner,
+        fields=CardFields(**{"name": "홍길동", **fields}),
+        created_at=at,
+        updated_at=at,
+        notes=notes,
+    )
+
+
+def make_note(note_id: str, card_id: str = "c1", owner: str = "u1", at: datetime = T0, text: str = "메모",
+              source: NoteSource = NoteSource.TYPED) -> Note:
+    return Note(id=note_id, card_id=card_id, owner_id=owner, text=text, source=source, created_at=at, updated_at=at)
+
+
+def registration(name: str, *notes: str) -> CardRegistration:
+    return CardRegistration(CardFields(name=name), tuple(NoteDraft(n) for n in notes))
 
 
 # --- 명함 저장소 ---
@@ -100,7 +127,10 @@ def test_add_then_get_returns_same_card(store):
         company="한빛상사",
         phones=("010-1234-5678", "+82 2 555 0000"),
         email="hong@example.com",
-        memo="판교 세미나에서 만남. 다음 주 연락",
+        notes=(
+            make_note("n1", text="판교 세미나에서 만남", source=NoteSource.HANDWRITING),
+            make_note("n2", at=T0 + timedelta(minutes=5), text="다음 주 연락"),
+        ),
     )
     store.cards.add(card)
     got = store.cards.get("c1")
@@ -157,19 +187,94 @@ def test_delete(store):
     store.cards.delete("c1")  # 없는 명함을 지워도 오류가 아니다
 
 
+# --- 메모 ---
+
+
+def test_list_by_owner_includes_notes_in_order(store):
+    store.cards.add(make_card("c1", notes=(make_note("b", at=T0), make_note("a", at=T0), make_note("z", at=T0 - timedelta(1)))))
+    store.cards.add(make_card("c2", at=T0 + timedelta(minutes=1)))
+    cards = {c.id: c for c in store.cards.list_by_owner("u1")}
+    assert [n.id for n in cards["c1"].notes] == ["z", "a", "b"]  # 만든 순서, 같으면 id 순
+    assert cards["c2"].notes == ()
+
+
+def test_add_note_if_room(store):
+    store.cards.add(make_card("c1"))
+    assert store.cards.add_note_if_room(make_note("n1"), max_notes=2) == NoteAddResult.ADDED
+    assert store.cards.add_note_if_room(make_note("n2"), max_notes=2) == NoteAddResult.ADDED
+    assert store.cards.add_note_if_room(make_note("n3"), max_notes=2) == NoteAddResult.FULL
+    assert store.cards.add_note_if_room(make_note("n4", card_id="없음"), max_notes=2) == NoteAddResult.CARD_MISSING
+    # 다른 사용자의 명함에는 붙지 않는다
+    assert store.cards.add_note_if_room(make_note("n5", owner="u2"), max_notes=9) == NoteAddResult.CARD_MISSING
+    assert [n.id for n in store.cards.get("c1").notes] == ["n1", "n2"]
+
+
+def test_update_note_only_when_version_matches(store):
+    store.cards.add(make_card("c1", notes=(make_note("n1"),)))
+    edited = replace(make_note("n1"), text="고침", updated_at=T0 + timedelta(hours=1), version=2)
+    assert store.cards.update_note_if_version(edited, expected_version=1) is True
+    assert store.cards.get_note("n1") == edited
+    assert store.cards.update_note_if_version(replace(edited, text="뒤늦게"), expected_version=1) is False
+    assert store.cards.get_note("n1").text == "고침"
+    assert store.cards.update_note_if_version(replace(make_note("없음"), version=2), expected_version=1) is False
+
+
+def test_card_update_keeps_notes(store):
+    card = make_card("c1", notes=(make_note("n1"),))
+    store.cards.add(card)
+    edited = replace(card, fields=replace(card.fields, title="팀장"), version=2, notes=())
+    assert store.cards.update_if_version(edited, expected_version=1) is True
+    assert [n.id for n in store.cards.get("c1").notes] == ["n1"]
+
+
+def test_delete_note_and_card_cascade(store):
+    store.cards.add(make_card("c1", notes=(make_note("n1"), make_note("n2"))))
+    store.cards.delete_note("n1")
+    assert store.cards.get_note("n1") is None
+    store.cards.delete_note("n1")  # 없는 메모를 지워도 오류가 아니다
+    store.cards.delete("c1")
+    assert store.cards.get_note("n2") is None
+
+
+def test_concurrent_note_adds_respect_limit(store):
+    store.cards.add(make_card("c1"))
+    workers = 8
+    barrier = threading.Barrier(workers)
+
+    def add(i: int) -> NoteAddResult:
+        barrier.wait()
+        return store.cards.add_note_if_room(make_note(f"n{i}"), max_notes=3)
+
+    with ThreadPoolExecutor(workers) as pool:
+        results = list(pool.map(add, range(workers)))
+    assert results.count(NoteAddResult.ADDED) == 3
+    assert len(store.cards.get("c1").notes) == 3
+
+
 # --- 처리한 요청 기록 ---
 
 
 def test_save_if_absent_returns_earlier_record(store):
-    first = ProcessedRequest(CardFields(name="홍길동", phones=("010-1234-5678",)), make_card("c1"))
+    first = ProcessedRequest(
+        CardRegistration(CardFields(name="홍길동", phones=("010-1234-5678",)), (NoteDraft("펜", NoteSource.HANDWRITING),)),
+        make_card("c1", notes=(make_note("n1", source=NoteSource.HANDWRITING, text="펜"),)),
+    )
+    assert store.processed.find("u1", "k1") is None
     assert store.processed.save_if_absent("u1", "k1", first) is None
-    second = ProcessedRequest(CardFields(name="다른 사람"), make_card("c2"))
+    assert store.processed.find("u1", "k1") == first
+    second = ProcessedRequest(registration("다른 사람"), make_card("c2"))
     assert store.processed.save_if_absent("u1", "k1", second) == first
 
 
+def test_processed_note_addition_round_trip(store):
+    record = ProcessedRequest(NoteAddition("c1", NoteDraft("메모")), make_note("n1"))
+    assert store.processed.save_if_absent("u1", "n-key", record) is None
+    assert store.processed.find("u1", "n-key") == record
+
+
 def test_processed_requests_are_per_user(store):
-    a = ProcessedRequest(CardFields(name="a"), make_card("c1"))
-    b = ProcessedRequest(CardFields(name="b"), make_card("c2", owner="u2"))
+    a = ProcessedRequest(registration("a"), make_card("c1"))
+    b = ProcessedRequest(registration("b"), make_card("c2", owner="u2"))
     assert store.processed.save_if_absent("u1", "k1", a) is None
     assert store.processed.save_if_absent("u2", "k1", b) is None
     assert store.processed.save_if_absent("u2", "k1", a) == b
@@ -207,6 +312,22 @@ def test_concurrent_same_key_creates_one_card(store):
         ids = set(pool.map(send, range(workers)))
     assert len(ids) == 1
     assert [c.id for c in service.list_mine("u1")] == list(ids)
+
+
+def test_concurrent_same_key_note_add_creates_one_note(store):
+    service = store.service()
+    card = service.register("u1", CardFields(name="홍길동"))
+    workers = 8
+    barrier = threading.Barrier(workers)
+
+    def send(_: int) -> str:
+        barrier.wait()
+        return service.add_note("u1", card.id, NoteDraft("메모"), idempotency_key="same-note").id
+
+    with ThreadPoolExecutor(workers) as pool:
+        ids = set(pool.map(send, range(workers)))
+    assert len(ids) == 1
+    assert [n.id for n in service.get("u1", card.id).notes] == list(ids)
 
 
 def test_concurrent_updates_with_same_version_only_one_wins(store):
