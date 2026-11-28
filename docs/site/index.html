@@ -394,7 +394,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>서버 코드</td>
-<td>서버 <code>shared/</code>: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(<code>processed_requests.py</code>), 앱 링크 확인 파일(<code>app_links.py</code>)</td>
+<td>서버 <code>shared/</code>: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(<code>processed_requests.py</code>), 앱 링크 확인 파일(<code>app_links.py</code>), 사진 다시 만들기(<code>photo.py</code>), 모든 요청 앞의 요청 횟수 제한(<code>rate_limit.py</code>), 접속 기록 속 웹 명함 주소 가리기(<code>log_privacy.py</code>)</td>
 </tr>
 <tr>
 <td>앱 코드</td>
@@ -1571,8 +1571,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>③ 사용자별 요청 횟수 제한</td>
-<td>일부</td>
-<td>촬영 인식에만 하루·한 달 한도가 있음</td>
+<td>완료</td>
+<td>① 기능별 한도: 촬영 인식 하루·한 달, 녹음 분량, 교환 요청 1시간, 웹 명함 열기 1분<br>② 공용 상한(2026-11-29): 로그인 전 주소는 접속 주소마다 1분 30번, 쓰기 요청은 사용자마다 1분 120번, 사진 올리기는 10분 30번. 넘으면 429<br>③ 서버 한 대 기준 메모리라 서버를 여러 대 띄우면 대수만큼 늘어남</td>
 </tr>
 <tr>
 <td>④ 오래된 요청 기록 정리</td>

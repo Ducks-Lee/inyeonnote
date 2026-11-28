@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     android_package: str = ""
     android_cert_sha256: str = ""
 
+    # 요청 횟수 제한(NAMECARD_RATE_LIMIT_ENABLED). 기본 켬. 부하 시험처럼 일부러 많이 보낼 때만 끈다(shared/rate_limit.py)
+    rate_limit_enabled: bool = True
+
     def android_cert_list(self) -> list[str]:
         return [v.strip().upper() for v in self.android_cert_sha256.split(",") if v.strip()]
 

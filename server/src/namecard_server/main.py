@@ -15,6 +15,7 @@ from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
 from namecard_server.shared.health import router as health_router
 from namecard_server.shared.log_privacy import install_access_log_masking
+from namecard_server.shared.rate_limit import RateLimitMiddleware
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -189,6 +190,7 @@ def create_app(
         openapi_url=None if production else "/openapi.json",
     )
     app.state.settings = settings
+    app.add_middleware(RateLimitMiddleware, enabled=settings.rate_limit_enabled)
     app.state.card_service = card_service
     app.state.scan_service = scan_service
     app.state.account_service = account_service

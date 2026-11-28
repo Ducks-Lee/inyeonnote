@@ -108,7 +108,7 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(`processed_requests.py`), 앱 링크 확인 파일(`app_links.py`) |
+| 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(`processed_requests.py`), 앱 링크 확인 파일(`app_links.py`), 사진 다시 만들기(`photo.py`), 모든 요청 앞의 요청 횟수 제한(`rate_limit.py`), 접속 기록 속 웹 명함 주소 가리기(`log_privacy.py`) |
 | 앱 코드 | 앱 `shared/`: 서버 통신 클라이언트(`ApiClient.kt`, 로그인 토큰 붙이기와 401 처리) |
 | 조립 | ① 서버 `main.py`(1시간마다 오래된 기록을 지우는 정리 작업, 10분마다 인식 결과를 비우는 작업 포함)<br>② 앱 `MainActivity.kt`(로그인 여부에 따른 첫 화면, 화면 이동), `NamecardApplication.kt`(조립) |
 | DB 표 | [schema_migrations](database.md#schema_migrations-적용한-구조-변경-기록-구현됨-관리용) |
