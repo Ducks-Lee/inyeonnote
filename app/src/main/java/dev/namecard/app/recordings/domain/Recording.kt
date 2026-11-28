@@ -85,11 +85,26 @@ sealed interface SummaryInsert {
  * 붙인 결과가 칸 최대 길이를 넘으면 넣지 않는다(사용자가 줄인 뒤 다시 넣는다).
  */
 fun insertSummary(current: String, recordingSummary: String): SummaryInsert {
-    val addition = recordingSummary.trim()
+    val addition = plainSummary(recordingSummary).trim()
     if (addition.isEmpty() || current.contains(addition)) return SummaryInsert.AlreadyThere
     val merged = if (current.isBlank()) addition else current.trimEnd() + "\n\n" + addition
     return if (merged.length > MEETING_SUMMARY_MAX) SummaryInsert.TooLong else SummaryInsert.Changed(merged)
 }
+
+/** 요약 한 줄. 제목 줄(서버 요약의 "## 핵심 결정" 같은 줄)은 표시 기호를 뗀 글과 함께 heading=true다. */
+data class SummaryLine(val text: String, val heading: Boolean)
+
+private val HEADING = Regex("""^\s*#{1,6}\s+(.*)$""")
+
+/** 화면에 그릴 요약 줄. 제목은 굵게, 나머지는 그대로 보인다. */
+fun summaryLines(summary: String): List<SummaryLine> =
+    summary.trim().lines().map { line ->
+        HEADING.find(line)?.let { SummaryLine(it.groupValues[1].trim(), heading = true) } ?: SummaryLine(line, heading = false)
+    }
+
+/** 회의 요약 칸(일반 글)에 넣을 모양. 제목 줄 "## 핵심 결정"은 "[핵심 결정]"이 된다. */
+fun plainSummary(summary: String): String =
+    summaryLines(summary).joinToString("\n") { if (it.heading) "[${it.text}]" else it.text }
 
 /** 녹음 시간 표시. 예: 0:05, 12:30, 1:02:03 */
 fun elapsedText(seconds: Long): String {

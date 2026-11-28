@@ -743,3 +743,17 @@ def test_whisper_drops_made_up_words_on_near_silence():
     assert is_real_speech(0.8, -0.5)  # 조용해도 확신이 높으면 남김
     assert is_real_speech(0.3, -1.5)  # 알아듣기 어려워도 말일 가능성이 높으면 남김
     assert not is_real_speech(0.9, -1.4)  # 거의 무음에서 지어낸 말
+
+
+def test_tidy_summary_drops_no_deadline_marks():
+    from namecard_server.recordings.domain import tidy_summary
+
+    before = [
+        "## 할 일",
+        "- 정부: 국회와 소통 강화 (기한 없음)",
+        "- 외교부: 협의 (기한: 명시되지 않음)",
+        "- 김 과장: 견적 보내기 (이번 주 금요일)",
+        "- 박 과장: 정리 (기한 명시 없음).",
+    ]
+    after = ["## 할 일", "- 정부: 국회와 소통 강화", "- 외교부: 협의", "- 김 과장: 견적 보내기 (이번 주 금요일)", "- 박 과장: 정리"]
+    assert tidy_summary(chr(10).join(before)) == chr(10).join(after)

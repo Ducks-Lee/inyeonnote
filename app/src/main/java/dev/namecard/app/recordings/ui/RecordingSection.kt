@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -31,6 +32,7 @@ import dev.namecard.app.recordings.domain.RecordingStatus
 import dev.namecard.app.recordings.domain.UploadState
 import dev.namecard.app.recordings.domain.elapsedText
 import dev.namecard.app.recordings.domain.statusText
+import dev.namecard.app.recordings.domain.summaryLines
 import kotlinx.coroutines.delay
 
 // 표현 계층: 회의 화면 안의 녹음 칸. [녹음] 시작·멈춤, 올리기와 처리 상태, 요약과 전체 글, [요약을 회의 내용에 넣기].
@@ -110,7 +112,13 @@ fun RecordingSection(viewModel: RecordingViewModel, currentSummary: String, setS
             if (r.status == RecordingStatus.FAILED && r.error.isNotBlank()) Text(r.error, color = MaterialTheme.colorScheme.error)
             if (r.canRetrySummary) OutlinedButton(onClick = viewModel::retrySummary, enabled = !state.busy) { Text("요약 다시 하기") }
             if (r.summary.isNotBlank()) {
-                Text(r.summary, style = MaterialTheme.typography.bodyMedium)
+                summaryLines(r.summary).forEach { line ->
+                    if (line.heading) {
+                        Text(line.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    } else {
+                        Text(line.text, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 Button(onClick = { viewModel.insertInto(currentSummary, setSummary) }, modifier = Modifier.fillMaxWidth()) {
                     Text("요약을 회의 내용에 넣기")
                 }

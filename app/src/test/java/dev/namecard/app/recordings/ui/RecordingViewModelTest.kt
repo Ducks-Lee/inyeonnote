@@ -138,10 +138,10 @@ class RecordingViewModelTest {
         val vm = vm()
         var summary = "내 메모"
         vm.insertInto(summary) { summary = it }
-        assertEquals("내 메모\n\n## 할 일", summary)
+        assertEquals("내 메모\n\n[할 일]", summary)
         assertTrue(vm.state.value.message!!.contains("[저장]"))
         vm.insertInto(summary) { summary = it + "바뀌면 안 됨" }
-        assertEquals("내 메모\n\n## 할 일", summary)
+        assertEquals("내 메모\n\n[할 일]", summary)
     }
 
     @Test

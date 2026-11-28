@@ -5,6 +5,7 @@
 """
 
 import math
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -243,3 +244,12 @@ class RecordingRepository(Protocol):
     def ids_for_owner(self, owner_id: str) -> list[str]: ...
 
     def erase_owner(self, owner_id: str) -> None: ...
+
+
+# 기한을 말하지 않았다는 괄호. 지시문으로 막아도 요약 모델(EXAONE, Haiku 모두)이 자주 붙여서 저장 전에 지운다
+_NO_DEADLINE = re.compile(r"\s*\(\s*기한\s*[:：]?\s*(?:명시\s*)?(?:없음|명시되지\s*않음|미정|미지정)\s*\)\.?")
+
+
+def tidy_summary(summary: str) -> str:
+    """요약에서 "(기한 없음)" 같은 군더더기 괄호를 뗀다. 기한을 말한 괄호(예: "(이번 주 금요일)")는 그대로 둔다."""
+    return _NO_DEADLINE.sub("", summary).strip()

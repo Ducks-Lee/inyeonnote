@@ -10,6 +10,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from namecard_server.recordings.domain import (
+    tidy_summary,
     AUDIO_TYPES,
     MAX_DURATION_SECONDS,
     MAX_ERROR_CHARS,
@@ -298,7 +299,7 @@ class RecordingService:
             self._repo.update(recording_id, RecordingStatus.FAILED, self._clock(), error=clip(SUMMARY_FAILED, MAX_ERROR_CHARS))
             return
         self._usage.settle(counted, 0)
-        self._repo.update(recording_id, RecordingStatus.DONE, self._clock(), summary=clip(summary, MAX_SUMMARY_CHARS))
+        self._repo.update(recording_id, RecordingStatus.DONE, self._clock(), summary=clip(tidy_summary(summary), MAX_SUMMARY_CHARS))
 
     def _summary_of(self, owner_id: str, text: str, title: str) -> str:
         summarizer = self._summarizer
