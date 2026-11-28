@@ -258,6 +258,7 @@ private fun AppNavigation(
             val badge = viewModel { ExchangeBadgeViewModel(app.exchangeRepository) }
             CardListScreen(
                 viewModel = viewModel { CardListViewModel(repository) },
+                photos = app.cardPhotos,
                 onOpen = { nav.navigate(CardDetailRoute(it)) },
                 onAdd = { nav.navigate(CardEditRoute()) },
                 onMeetings = { nav.navigate(MeetingListRoute) },
@@ -366,6 +367,7 @@ private fun AppNavigation(
                 onBack = { nav.popBackStack() },
                 onEdit = { nav.navigate(CardEditRoute(id)) },
                 onMerge = { otherId -> nav.navigate(CardMergeRoute(id, otherId)) },
+                photos = app.cardPhotos,
                 extraContent = {
                     CardRelationSection(
                         viewModel = viewModel(key = "relations-$id") { CardRelationViewModel(id, app.relationRepository, repository) },

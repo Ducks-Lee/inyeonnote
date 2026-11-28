@@ -14,6 +14,10 @@ from starlette.concurrency import run_in_threadpool
 from namecard_server.accounts import current_account_id
 from namecard_server.cards.application import CardService, ScanService
 from namecard_server.cards.domain import (
+    CARD_PHOTO_TYPES,
+    MAX_CARD_PHOTO_UPLOAD_BYTES,
+    CardPhotoNotFound,
+    CardPhotoRejected,
     MAX_SCAN_IMAGE_BYTES,
     SCAN_MEDIA_TYPES,
     ScanFailed,
@@ -162,9 +166,11 @@ class CardOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     version: int  # 명함 항목의 판 번호. 메모를 추가하거나 고쳐도 오르지 않는다
+    # 명함 사진 번호. 사진이 없으면 null. 사진을 바꿀 때마다 바뀌어 앱이 캐시 열쇠로 쓴다. 그림은 GET /cards/{id}/photo
+    photo_id: str | None = None
 
     @classmethod
-    def of(cls, card: Card) -> "CardOut":
+    def of(cls, card: Card, photo_id: str | None = None) -> "CardOut":
         f = card.fields
         return cls(
             id=card.id,
@@ -180,6 +186,7 @@ class CardOut(BaseModel):
             created_at=card.created_at,
             updated_at=card.updated_at,
             version=card.version,
+            photo_id=photo_id,
         )
 
 
@@ -195,12 +202,13 @@ def register_card(
 
 @router.get("")
 def list_cards(user: str = Depends(current_owner), service: CardService = Depends(card_service)) -> list[CardOut]:
-    return [CardOut.of(c) for c in service.list_mine(user)]
+    photos = service.photo_ids(user)
+    return [CardOut.of(c, photos.get(c.id)) for c in service.list_mine(user)]
 
 
 @router.get("/{card_id}")
 def get_card(card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)) -> CardOut:
-    return CardOut.of(service.get(user, card_id))
+    return CardOut.of(service.get(user, card_id), service.photo_id(user, card_id))
 
 
 @router.patch("/{card_id}")
@@ -211,13 +219,65 @@ def update_card(
     service: CardService = Depends(card_service),
 ) -> CardOut:
     changes = body.model_dump(exclude_unset=True, exclude={"version"})
-    return CardOut.of(service.update(user, card_id, changes, expected_version=body.version))
+    return CardOut.of(service.update(user, card_id, changes, expected_version=body.version), service.photo_id(user, card_id))
 
 
 @router.delete("/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_card(card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)) -> Response:
     service.delete(user, card_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# --- 명함 사진 ---
+
+_PRIVATE_IMAGE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
+_PHOTO_BODY = {"requestBody": {"content": {t: {"schema": {"type": "string", "format": "binary"}} for t in CARD_PHOTO_TYPES}}}
+
+
+class CardPhotoOut(BaseModel):
+    photo_id: str | None  # 사진을 지웠으면 null
+
+
+async def _read_photo(request: Request) -> bytes:
+    """본문을 MAX_CARD_PHOTO_UPLOAD_BYTES까지만 읽는다. 넘으면 다 읽기 전에 거절한다."""
+    limit = MAX_CARD_PHOTO_UPLOAD_BYTES
+    too_large = CardPhotoRejected("photo_too_large", f"사진이 너무 큽니다({limit // 1024}KB까지)")
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > limit:
+        raise too_large
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise too_large
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+@router.get("/{card_id}/photo", response_class=Response, responses={200: {"content": {"image/jpeg": {}}}})
+def get_card_photo(card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)) -> Response:
+    """내 명함의 사진(JPEG). 사진이 없으면 404 photo_not_found."""
+    photo = service.photo(user, card_id)
+    # 실제로 보낸 사진의 번호. 앱은 명함 응답의 번호가 아니라 이 번호로 캐시에 넣는다(그사이 바뀌었을 수 있다)
+    headers = {**_PRIVATE_IMAGE_HEADERS, "X-Photo-Id": photo.photo_id, "ETag": f'"{photo.photo_id}"'}
+    return Response(photo.jpeg, media_type="image/jpeg", headers=headers)
+
+
+@router.put("/{card_id}/photo", openapi_extra=_PHOTO_BODY)
+async def put_card_photo(
+    card_id: str, request: Request, user: str = Depends(current_owner), service: CardService = Depends(card_service)
+) -> CardPhotoOut:
+    """사진(본문에 JPEG·PNG·WebP 바이트 그대로)을 명함에 붙이거나 바꾼다. 종류는 실제 내용으로 확인한다.
+    서버가 정사각형 512px JPEG로 다시 만들어 위치 같은 메타데이터를 지운 뒤 저장한다."""
+    data = await _read_photo(request)
+    return CardPhotoOut(photo_id=await run_in_threadpool(service.set_photo, user, card_id, data))
+
+
+@router.delete("/{card_id}/photo")
+def delete_card_photo(card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)) -> CardPhotoOut:
+    service.remove_photo(user, card_id)
+    return CardPhotoOut(photo_id=None)
 
 
 @router.post("/{card_id}/notes", status_code=status.HTTP_201_CREATED)
@@ -321,8 +381,9 @@ def merge_candidates(
     card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)
 ) -> list[CandidateOut]:
     """card_id 명함과 같은 사람으로 보이는 내 명함(최대 5장). 자동으로 합치지 않는다."""
+    photos = service.photo_ids(user)
     return [
-        CandidateOut(card=CardOut.of(c.card), strength=c.strength.value, reasons=list(c.reasons))
+        CandidateOut(card=CardOut.of(c.card, photos.get(c.card.id)), strength=c.strength.value, reasons=list(c.reasons))
         for c in service.merge_candidates(user, card_id)
     ]
 
@@ -335,7 +396,8 @@ def merge_cards(
     idempotency_key: str = _REQUIRED_KEY,
 ) -> MergeOut:
     result = service.merge(user, body.to_request(), idempotency_key)
-    return MergeOut(card=CardOut.of(result.card), merge_id=result.merge_id, undo_until=result.undo_until)
+    card = CardOut.of(result.card, service.photo_id(user, result.card.id))
+    return MergeOut(card=card, merge_id=result.merge_id, undo_until=result.undo_until)
 
 
 @router.post("/merges/{merge_id}/undo")
@@ -347,8 +409,8 @@ def undo_merge(
 ) -> UndoOut:
     result = service.undo_merge(user, merge_id, idempotency_key)
     return UndoOut(
-        target=CardOut.of(result.target),
-        restored=CardOut.of(result.restored),
+        target=CardOut.of(result.target, service.photo_id(user, result.target.id)),
+        restored=CardOut.of(result.restored, service.photo_id(user, result.restored.id)),
         target_fields_restored=result.target_fields_restored,
     )
 
@@ -453,6 +515,14 @@ async def scan_card(
 
 def install_error_handlers(app: FastAPI) -> None:
     """명함 규칙 오류를 공통 오류 형식으로 바꾸는 처리기를 등록한다."""
+
+    @app.exception_handler(CardPhotoRejected)
+    def _photo_rejected(_: Request, exc: CardPhotoRejected) -> JSONResponse:
+        return error_response(413 if exc.code == "photo_too_large" else 415, exc.code, exc.message)
+
+    @app.exception_handler(CardPhotoNotFound)
+    def _photo_missing(_: Request, __: CardPhotoNotFound) -> JSONResponse:
+        return error_response(404, "photo_not_found", "사진이 없습니다")
 
     @app.exception_handler(ScanUnavailable)
     def _scan_unavailable(_: Request, __: ScanUnavailable) -> JSONResponse:

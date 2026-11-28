@@ -1,4 +1,4 @@
-package dev.namecard.app.exchange.domain
+package dev.namecard.app.shared
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

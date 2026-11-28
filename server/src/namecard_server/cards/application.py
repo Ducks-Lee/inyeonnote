@@ -10,8 +10,13 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from namecard_server.cards.domain import (
+    CARD_PHOTO_LINK_TAG,
     MAX_NOTES,
     Card,
+    CardPhoto,
+    CardPhotoNotFound,
+    CardPhotoProcessor,
+    CardPhotoStore,
     CardChangedConcurrently,
     CardLinks,
     CardFields,
@@ -126,6 +131,40 @@ class _AllLinks:
             links.forget_owner_links(owner_id)
 
 
+class _PhotoLinks:
+    """명함 사진을 합치기·되돌리기·명함 지우기·계정 삭제에 맞춰 다룬다(다른 모듈의 연결과 같은 약속으로 붙인다).
+
+    합칠 때: 남길 명함에 사진이 없고 지울 명함에 있으면 지울 명함의 사진을 옮긴다(되돌리면 돌려보낸다).
+    남길 명함에 사진이 있으면 남길 명함의 사진을 그대로 쓰고, 지울 명함의 사진은 되돌리기 기한까지 그 번호에 남겨 둔다.
+    되돌리면 같은 번호로 명함이 되살아나 사진도 다시 보인다."""
+
+    def __init__(self, photos: CardPhotoStore):
+        self._photos = photos
+
+    def move_card_links(self, owner_id: str, source_card_id: str, target_card_id: str) -> list[dict[str, Any]]:
+        moving = self._photos.photo_id_of(owner_id, source_card_id)
+        if moving is None or self._photos.photo_id_of(owner_id, target_card_id) is not None:
+            return []
+        if not self._photos.move(owner_id, source_card_id, target_card_id, moving):
+            return []
+        return [{"photo_id": moving}]
+
+    def move_card_links_back(
+        self, owner_id: str, source_card_id: str, target_card_id: str, moved: list[dict[str, Any]]
+    ) -> None:
+        for item in moved:
+            photo_id = item.get("photo_id")
+            # 합친 뒤 남긴 명함의 사진을 바꿨으면 옮긴 사진은 이미 없다. 바뀐 사진은 남긴 명함에 그대로 둔다
+            if isinstance(photo_id, str):
+                self._photos.move(owner_id, target_card_id, source_card_id, photo_id)
+
+    def forget_card_links(self, owner_id: str, card_id: str) -> None:
+        self._photos.delete(owner_id, card_id)
+
+    def forget_owner_links(self, owner_id: str) -> None:
+        self._photos.erase_owner(owner_id)
+
+
 class CardService:
     def __init__(
         self,
@@ -135,6 +174,8 @@ class CardService:
         new_id: Callable[[], str] = _new_id,
         transaction: Callable[[], AbstractContextManager[object]] = nullcontext,
         links: CardLinks | None = None,
+        photos: CardPhotoStore | None = None,
+        photo_processor: CardPhotoProcessor | None = None,
     ):
         # transaction: 이 안에서 한 저장소 작업을 한 트랜잭션으로 묶는다. 메모리 저장소는 묶을 것이 없어 기본값을 쓴다.
         self._cards = cards
@@ -144,6 +185,68 @@ class CardService:
         self._transaction = transaction
         # 다른 모듈이 명함에 붙인 연결(회의 참석자, 인맥 관리 기록). 조립에서 넘긴다. 없으면 다룰 연결이 없다
         self._links: CardLinks | None = links
+        self._photos = photos
+        self._photo_processor = photo_processor
+        if photos is not None:
+            self.attach_links(_PhotoLinks(photos), CARD_PHOTO_LINK_TAG)
+
+    # --- 명함 사진 ---
+
+    def _photo_store(self) -> CardPhotoStore:
+        if self._photos is None:
+            raise RuntimeError("명함 사진 저장소가 연결되지 않았습니다")
+        return self._photos
+
+    def photo_ids(self, owner_id: str) -> dict[str, str]:
+        """내 명함 번호 → 사진 번호. 사진이 있는 명함만 들어 있다."""
+        return {} if self._photos is None else self._photos.photo_ids(owner_id)
+
+    def photo_id(self, owner_id: str, card_id: str) -> str | None:
+        if self._photos is None:
+            return None
+        return self._photos.live_photo_id(owner_id, card_id)
+
+    def photo(self, owner_id: str, card_id: str) -> CardPhoto:
+        """내 명함의 사진. 명함이 없거나 남의 것이면 CardNotFound, 사진이 없으면 CardPhotoNotFound."""
+        self.get(owner_id, card_id)
+        photo = self._photo_store().get(owner_id, card_id)
+        if photo is None:
+            raise CardPhotoNotFound()
+        return photo
+
+    def set_photo(self, owner_id: str, card_id: str, data: bytes) -> str:
+        """사용자가 고른 사진을 명함에 붙이거나 바꾼다. 실제 내용으로 종류와 크기를 확인하고 정사각형 JPEG로 다시 만들어
+        메타데이터를 지운다. 교환으로 받은 사진을 바꾼 것이면 이제 사용자가 붙인 사진이 된다. 새 사진 번호를 돌려준다."""
+        store = self._photo_store()
+        if self._photo_processor is None:
+            raise RuntimeError("명함 사진 처리 부품이 연결되지 않았습니다")
+        self.get(owner_id, card_id)  # 그림을 다시 만드는 일을 하기 전에 먼저 거른다
+        jpeg = self._photo_processor.normalize(data)
+        photo_id = uuid.uuid4().hex
+        with self._transaction():
+            if card_id not in self._cards.lock_cards(owner_id, (card_id,)):
+                raise CardNotFound()
+            store.put(CardPhoto(card_id, owner_id, photo_id, jpeg))
+        return photo_id
+
+    def remove_photo(self, owner_id: str, card_id: str) -> None:
+        store = self._photo_store()
+        with self._transaction():
+            if card_id not in self._cards.lock_cards(owner_id, (card_id,)):
+                raise CardNotFound()
+            store.delete(owner_id, card_id)
+
+    def attach_received_photo(self, owner_id: str, card_id: str, jpeg: bytes, source_user_id: str) -> None:
+        """교환으로 받은 명함에 상대가 공개한 사진의 복사본을 붙인다. 교환 모듈이 승인 트랜잭션 안에서 부른다.
+        jpeg는 교환 모듈이 이미 정사각형 JPEG로 다시 만들어 둔 것이다. source_user_id는 보낸 사람이다."""
+        if self._photos is None:
+            return
+        self._photos.put(CardPhoto(card_id, owner_id, uuid.uuid4().hex, jpeg, source_user_id=source_user_id))
+
+    def forget_photos_from(self, source_user_id: str) -> int:
+        """그 사람에게서 교환으로 받은 사진 복사본을 모든 사용자의 명함에서 지운다. 보낸 사람이 사진을 지우거나 바꾸거나
+        비공개로 돌리거나 계정을 지울 때 교환 모듈이 부른다. 사용자가 직접 붙인 사진은 지우지 않는다."""
+        return 0 if self._photos is None else self._photos.forget_from(source_user_id)
 
     def attach_links(self, links: CardLinks, tag: str | None = None) -> None:
         """다른 모듈의 연결 창구를 붙인다. 회의 기록 모듈이 명함 서비스를 쓰므로 조립 순서상 나중에 붙인다.
@@ -441,8 +544,12 @@ class CardService:
         return self._cards.undoable_merges(owner_id, card_id, self._clock())
 
     def purge_expired_merges(self) -> int:
-        """되돌리기 기한이 지난 합친 기록(지운 명함의 사본 포함)을 지운다. 지운 개수. 서버가 1시간마다 부른다(main.py)."""
-        return self._cards.delete_expired_merges(self._clock())
+        """되돌리기 기한이 지난 합친 기록(지운 명함의 사본 포함)을 지운다. 지운 개수. 서버가 1시간마다 부른다(main.py).
+        이어서 되살릴 수 없게 된 지운 명함의 사진도 지운다."""
+        removed = self._cards.delete_expired_merges(self._clock())
+        if self._photos is not None:
+            self._photos.purge_orphans()
+        return removed
 
     def purge_old_requests(self) -> int:
         """24시간이 지난 처리 기록을 지운다. 지운 개수. 서버가 1시간마다 부른다(main.py)."""

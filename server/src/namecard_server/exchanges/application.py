@@ -142,6 +142,9 @@ class ExchangeService:
             else:
                 saved = replace(current, content=cleaned, public_fields=public, updated_at=now, version=current.version + 1)
             self._exchanges.put_my_card(saved)
+            if current is not None and current.photo_is_public and not saved.photo_is_public:
+                # 사진을 비공개로 돌렸다. 이 사람에게서 교환으로 받은 사진 복사본을 모두 지운다
+                self._cards.forget_photos_from(user_id)
             return saved
 
     def renew_link(self, user_id: str) -> MyCard:
@@ -173,6 +176,9 @@ class ExchangeService:
             saved = replace(current, photo_id=self._new_id(), updated_at=self._clock())
             self._exchanges.put_my_card(saved)
             self._exchanges.put_photo(user_id, saved.photo_id, jpeg)
+            if current.has_photo:
+                # 사진을 바꿨다. 예전 사진의 복사본은 지우고 새 사진으로 바꿔 주지는 않는다(다시 교환하면 새로 받는다)
+                self._cards.forget_photos_from(user_id)
             return saved
 
     def remove_photo(self, user_id: str) -> MyCard:
@@ -185,6 +191,7 @@ class ExchangeService:
             saved = replace(current, photo_id=None, updated_at=self._clock())
             self._exchanges.put_my_card(saved)
             self._exchanges.delete_photo(user_id)
+            self._cards.forget_photos_from(user_id)  # 사진을 지웠다. 이 사람에게서 받은 복사본도 지운다
             return saved
 
     def my_photo(self, user_id: str) -> bytes:
@@ -306,9 +313,16 @@ class ExchangeService:
         if not _is_uuid(request_id):
             raise ExchangeNotFound()
         now = self._clock()
+        with self._transaction():  # 요청한 사람이 누구인지 먼저 읽는다(잠금은 이 짧은 트랜잭션이 끝나면 풀린다)
+            peek = self._exchanges.lock_request(owner_id, request_id)
+        if peek is None:
+            raise ExchangeNotFound()
         with self._transaction():
+            # 교환 요청(request_exchange)과 같은 잠금 순서: 두 사람의 전자명함 줄(번호 순서) → 요청 줄.
+            # 사진을 복사하는 동안 상대가 사진을 바꾸거나 지워, 지워야 할 예전 사진의 복사본이 남는 일을 막는다
+            locked = {uid: self._exchanges.lock_my_card(uid) for uid in sorted((owner_id, peek.requester_id))}
             request = self._exchanges.lock_request(owner_id, request_id)
-            if request is None:
+            if request is None or request.requester_id != peek.requester_id:
                 raise ExchangeNotFound()
             status = request.status_at(now)
             if status == Status.APPROVED and request.owner_card_id is not None:
@@ -317,7 +331,7 @@ class ExchangeService:
                 raise ExchangeClosed(status)
             if seen_expires_at is not None and seen_expires_at != request.expires_at:
                 raise ExchangeChanged()
-            owner = self._exchanges.get_my_card(owner_id)
+            owner = locked[owner_id]
             if owner is None:  # 승인하기 전에 내 전자명함을 지울 수는 없지만, 계정 삭제 중일 수 있다
                 raise ExchangeNotFound()
             return self._complete(request, owner, now)
@@ -327,6 +341,10 @@ class ExchangeService:
         owner_id = owner.user_id
         for_owner = self._save_received(owner_id, request.requester_card)
         for_requester = self._save_received(request.requester_id, owner.public_content)
+        # 상대가 지금 공개하고 있는 사진의 복사본을 받은 명함에 붙인다. 보낸 사람을 함께 남겨, 그 사람이 사진을 지우거나
+        # 바꾸거나 비공개로 돌리거나 계정을 지우면 복사본도 지운다
+        self._copy_public_photo(self._exchanges.get_my_card(request.requester_id), owner_id, for_owner)
+        self._copy_public_photo(owner, request.requester_id, for_requester)
         self._contacts.record_exchange(owner_id, for_owner)
         self._contacts.record_exchange(request.requester_id, for_requester)
         done = replace(
@@ -359,13 +377,24 @@ class ExchangeService:
     # --- 계정 삭제와 정리 ---
 
     def erase_owner(self, owner_id: str) -> None:
-        """계정 삭제용. 내 전자명함과 내가 보내거나 받은 교환 요청을 지운다."""
+        """계정 삭제용. 내 전자명함과 내가 보내거나 받은 교환 요청을 지운다.
+        다른 사람들이 나에게서 교환으로 받은 내 사진 복사본도 지운다."""
         with self._transaction():
+            # 잠금 순서를 승인·사진 바꾸기와 맞춘다: 내 전자명함 줄 → (받은 사진 복사본, 요청 줄)
+            self._exchanges.lock_my_card(owner_id)
+            self._cards.forget_photos_from(owner_id)
             self._exchanges.erase_user(owner_id)
 
     def purge_old_requests(self) -> int:
         """기한이 지나고 30일이 더 지난 요청(승인·거절된 것 포함)을 지운다."""
         return self._exchanges.purge_requests_before(self._clock() - KEEP_DECIDED_FOR)
+
+    def _copy_public_photo(self, sender: MyCard | None, receiver_id: str, card_id: str) -> None:
+        if sender is None or not sender.photo_is_public:
+            return
+        jpeg = self._exchanges.get_photo(sender.user_id, sender.photo_id)  # 공개 여부를 본 명함과 같은 사진일 때만
+        if jpeg is not None:
+            self._cards.attach_received_photo(receiver_id, card_id, jpeg, sender.user_id)
 
     def _save_received(self, owner_id: str, content: CardContent) -> str:
         note = received_note(content)

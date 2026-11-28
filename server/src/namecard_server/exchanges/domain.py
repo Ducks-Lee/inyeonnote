@@ -297,6 +297,14 @@ class CardBook(Protocol):
         """명함을 저장하고 저장된 명함(id를 가짐)을 돌려준다."""
         ...
 
+    def attach_received_photo(self, owner_id: str, card_id: str, jpeg: bytes, source_user_id: str) -> None:
+        """교환으로 받은 명함에 보낸 사람이 공개한 사진의 복사본을 붙인다(보낸 사람을 함께 남긴다)."""
+        ...
+
+    def forget_photos_from(self, source_user_id: str) -> int:
+        """그 사람에게서 교환으로 받은 사진 복사본을 모든 사용자의 명함에서 지운다."""
+        ...
+
 
 class ContactRecorder(Protocol):
     """인맥 관리 모듈 창구 중 교환이 쓰는 것."""

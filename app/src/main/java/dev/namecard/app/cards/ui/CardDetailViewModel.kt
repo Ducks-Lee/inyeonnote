@@ -11,6 +11,8 @@ import dev.namecard.app.cards.domain.MergeRecord
 import dev.namecard.app.cards.domain.Note
 import dev.namecard.app.cards.domain.NoteDraft
 import dev.namecard.app.cards.domain.RequestKeys
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -48,6 +50,11 @@ data class CardDetailState(
     val mergeMessage: String? = null,
     /** 합친 기록을 불러오지 못한 이유. 되돌리기 결과 안내를 덮지 않게 따로 둔다. */
     val mergeRecordsError: String? = null,
+    /** 사진을 올리거나 지우는 중. */
+    val photoBusy: Boolean = false,
+    /** 사진 작업 결과 안내(성공) 또는 실패 이유. */
+    val photoMessage: String? = null,
+    val photoError: String? = null,
 )
 
 /**
@@ -79,12 +86,24 @@ class CardDetailViewModel(
     }
 
     /** 화면에 들어올 때마다 부른다(수정하고 돌아온 경우 포함). */
+    private var refreshJob: Job? = null
+    private var photoChanges = 0 // 이 화면에서 사진을 바꾸거나 지운 횟수
+
+    /**
+     * 서버에서 명함을 다시 받는다. 화면에 돌아올 때마다 불리므로(상대가 사진을 거둬 갔을 수 있다) 받는 중이면 겹쳐 부르지 않는다.
+     * 사진을 올리거나 지우는 중에는 부르지 않는다. 받는 사이에 사진을 바꿨다면 받은 명함의 예전 사진 번호를 쓰지 않는다.
+     */
     fun refresh() {
+        if (refreshJob?.isActive == true || _state.value.photoBusy) return
         _state.update { it.copy(loading = true, error = null) }
-        viewModelScope.launch {
+        val changesAtStart = photoChanges
+        refreshJob = viewModelScope.launch {
             try {
-                val card = repository.get(id)
-                _state.update { it.copy(loading = false, card = card) }
+                val fetched = repository.get(id)
+                _state.update {
+                    val card = if (photoChanges == changesAtStart) fetched else fetched.copy(photoId = it.card?.photoId)
+                    it.copy(loading = false, card = card)
+                }
             } catch (e: CardError) {
                 _state.update { it.copy(loading = false, error = e.message) }
                 return@launch
@@ -100,6 +119,46 @@ class CardDetailViewModel(
             _state.update { it.copy(mergeRecords = records, mergeRecordsError = null) }
         } catch (e: CardError) {
             _state.update { it.copy(mergeRecords = emptyList(), mergeRecordsError = "합친 기록을 불러오지 못했습니다: ${e.message}") }
+        }
+    }
+
+    // --- 명함 사진 ---
+
+    /**
+     * 사용자가 고른 사진을 붙이거나 바꾼다. prepare는 고른 그림을 정사각형 JPEG로 만든다(화면 스레드 밖에서).
+     * 교환으로 받은 사진을 바꾸면 이제 사용자가 붙인 사진이 되어, 보낸 사람이 사진을 바꿔도 지워지지 않는다.
+     */
+    fun changePhoto(prepare: suspend () -> ByteArray) {
+        if (_state.value.card == null || _state.value.photoBusy) return
+        _state.update { it.copy(photoBusy = true, photoMessage = null, photoError = null) }
+        viewModelScope.launch {
+            try {
+                val jpeg = prepare()
+                val photoId = repository.setPhoto(id, jpeg)
+                photoChanges++
+                _state.update { it.copy(photoBusy = false, card = it.card?.copy(photoId = photoId), photoMessage = "사진을 바꿨습니다") }
+            } catch (e: CardError) {
+                _state.update { it.copy(photoBusy = false, photoError = e.message) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // 고른 그림을 읽지 못한 경우(공용 사진 줄이기 코드의 오류)
+                _state.update { it.copy(photoBusy = false, photoError = e.message ?: "사진을 읽을 수 없습니다") }
+            }
+        }
+    }
+
+    fun removePhoto() {
+        if (_state.value.card?.photoId == null || _state.value.photoBusy) return
+        _state.update { it.copy(photoBusy = true, photoMessage = null, photoError = null) }
+        viewModelScope.launch {
+            try {
+                repository.deletePhoto(id)
+                photoChanges++
+                _state.update { it.copy(photoBusy = false, card = it.card?.copy(photoId = null), photoMessage = "사진을 지웠습니다") }
+            } catch (e: CardError) {
+                _state.update { it.copy(photoBusy = false, photoError = e.message) }
+            }
         }
     }
 

@@ -8,6 +8,7 @@ from namecard_server.cards.application import CardService, ScanService
 from namecard_server.cards.domain import CardFields, NoteDraft, Recognizer
 from namecard_server.cards.infra.claude import ClaudeCardRecognizer
 from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
+from namecard_server.cards.infra.photos import InMemoryCardPhotoStore, PillowCardPhotoProcessor, PostgresCardPhotoStore
 from namecard_server.cards.infra.postgres import PostgresCardRepository, PostgresProcessedRequests
 from namecard_server.cards.infra.scan_store import InMemoryScanRepository, PostgresScanRepository
 from namecard_server.cards.infra.settings import RecognitionSettings
@@ -30,8 +31,20 @@ __all__ = [
 def create_card_service(db: PostgresDatabase | None) -> CardService:
     """명함 서비스를 조립한다. db가 있으면 PostgreSQL 저장소, 없으면 메모리 저장소."""
     if db is None:
-        return CardService(InMemoryCardRepository(), InMemoryProcessedRequests())
-    return CardService(PostgresCardRepository(db), PostgresProcessedRequests(db), transaction=db.transaction)
+        cards = InMemoryCardRepository()
+        return CardService(
+            cards,
+            InMemoryProcessedRequests(),
+            photos=InMemoryCardPhotoStore(cards),
+            photo_processor=PillowCardPhotoProcessor(),
+        )
+    return CardService(
+        PostgresCardRepository(db),
+        PostgresProcessedRequests(db),
+        transaction=db.transaction,
+        photos=PostgresCardPhotoStore(db),
+        photo_processor=PillowCardPhotoProcessor(),
+    )
 
 
 def create_scan_service(

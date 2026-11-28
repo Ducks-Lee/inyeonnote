@@ -9,6 +9,7 @@
     | 명함 (`cards`) | `cards`, `card_notes`, `processed_requests` | `0001_cards.sql`, `0002_card_notes.sql`, `0004_cards_owner_users.sql`(명함 주인을 사용자 번호로), `0006_processed_request_note_ids.sql` |
     | 명함 (`cards`) | `card_merges` | `0005_card_merges.sql`, `0009_card_merges_moved_links.sql` |
     | 명함 (`cards`) | `card_scans` | `0011_card_scans.sql` |
+    | 명함 (`cards`) | `card_photos` | `0018_card_photos.sql`(명함 사진) |
     | 계정 (`accounts`) | `users`, `login_identities`, `login_sessions` | `0003_accounts.sql` |
     | 계정 (`accounts`) | `login_nonces` | `0007_login_nonces.sql` |
     | 계정 (`accounts`) | `deleted_accounts` | `0012_deleted_accounts.sql` |
@@ -37,6 +38,7 @@ erDiagram
     users ||..o{ cards : "명함 여러 장"
     cards ||..o{ card_notes : "메모 여러 개"
     cards ||..o{ card_merges : "합친 기록 (남긴 명함)"
+    users ||..o{ card_photos : "명함 사진"
     users ||..o{ meetings : "회의 기록"
     meetings ||--o{ meeting_attendees : "참석자"
     cards ||--o{ meeting_attendees : "참석한 회의"
@@ -263,9 +265,9 @@ erDiagram
 | 주인 모듈 | 표 | 다른 모듈을 가리키는 외래 키 | 이 모듈을 떼어 낼 때 영향 |
 |---|---|---|---|
 | 계정 | ① `users`<br>② `login_identities`<br>③ `login_sessions`<br>④ `login_nonces` | 없음 | 다른 모든 모듈이 `users`를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다 |
-| 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans`<br>④ `card_merges` | `owner_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다 |
+| 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans`<br>④ `card_merges`<br>⑤ `card_photos` | ① `owner_id` → 계정<br>② `card_photos.source_user_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다 |
 | 회의 기록 | ① `meetings`<br>② `meeting_attendees` | ① `owner_id` → 계정<br>② `card_id` → 명함 | 명함을 지우거나 합칠 때 명함 모듈이 회의 기록 창구(명함 연결 약속)를 부른다. 데이터베이스의 연쇄 삭제도 남아 있어, 떼어 낼 때는 그 외래 키만 번호 값으로 바꾸면 된다 |
-| 교환 | ① `my_cards`<br>② `my_card_photos`<br>③ `exchange_requests` | `user_id`, `owner_id`, `requester_id` → 계정 | ① 명함 표를 가리키지 않는다. 승인할 때 명함 모듈 창구(`register`)로 양쪽 명함 목록에 저장하고, 생긴 명함 번호는 값으로만 남긴다<br>② 연락 기록은 인맥 관리 창구(`record_exchange`)로 남긴다 |
+| 교환 | ① `my_cards`<br>② `my_card_photos`<br>③ `exchange_requests` | `user_id`, `owner_id`, `requester_id` → 계정 | ① 명함 표를 가리키지 않는다. 승인할 때 명함 모듈 창구(`register`)로 양쪽 명함 목록에 저장하고, 생긴 명함 번호는 값으로만 남긴다<br>② 공개한 사진은 명함 모듈 창구(`attach_received_photo`)로 복사하고, 보낸 사람이 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면 창구(`forget_photos_from`)로 복사본을 지운다<br>③ 연락 기록은 인맥 관리 창구(`record_exchange`)로 남긴다 |
 | 회의 녹음 | `meeting_recordings` | ① `(owner_id, meeting_id)` → 회의 기록 | ① 회의를 지우면 데이터베이스가 함께 지우고, 메모리 저장소에서는 회의 기록 모듈이 삭제 알림 함수로 부른다<br>② 회의 확인은 회의 기록 창구(`title_of`)로 한다<br>③ 떼어 내면 회의 외래 키를 번호 값으로 바꾼다 |
 | 인맥 관리 | ① `relation_preferences`<br>② `relation_groups`<br>③ `card_relations`<br>④ `contact_logs`<br>⑤ `relation_settings` | ① `owner_id`, `user_id` → 계정<br>② `card_id` → 명함 | ① 명함을 합치거나 지울 때, 계정을 지울 때 명함 모듈이 인맥 관리 창구(명함 연결 약속)를 부른다<br>② 인맥 관리는 회의 기록 창구로 회의 날짜를 읽는다<br>③ 떼어 내면 명함 외래 키를 번호 값으로 바꾸고, 회의 날짜는 창구로 받는다 |
 | 사용량 | ① `usage_counters`<br>② `daily_budget` | `user_id` → 계정 | 사용자 외래 키 하나만 바꾸면 된다. 가장 떼어 내기 쉽다 |
@@ -754,8 +756,34 @@ erDiagram
     - 사진은 판 번호(`version`)를 올리지 않는다. 다른 폰에서 칸을 고치던 내용을 막지 않게 하려는 것이다.
 - **공개 규칙**: `public_fields`에 `photo`가 있을 때만 다른 사람에게 보인다(웹 명함, 연락처 파일, 앱 미리보기, 받은 교환 요청). 비공개면 사진 주소는 "없음"과 같은 404로 답한다. 나에게는 공개 여부와 상관없이 보인다.
 - **기본 공개인 이유**: 사진은 사용자가 직접 골라 올려야 생긴다. 올리는 것 자체가 보이려는 선택이라 이름, 회사, 직함처럼 기본 공개로 했다. 0017을 적용할 때 이미 있던 전자명함의 공개 칸에도 `photo`를 더했다(그때는 사진이 하나도 없어 보이는 내용은 바뀌지 않았다).
-- **교환 승인 때 복사하지 않음**: 명함 표(`cards`)에는 사진 칸이 없어, 교환으로 받은 명함에는 사진이 들어가지 않는다.
-- **계정 삭제**: 전자명함을 지울 때 사진도 함께 지운다.
+- **교환 승인 때 복사**: 사진을 공개해 두었으면 상대가 받은 명함에 사진 복사본이 들어간다([card_photos](#card_photos-명함-사진-구현됨)). 사진을 지우거나 바꾸거나 비공개로 돌리면, 다른 사람들이 받은 복사본도 모두 지운다.
+- **계정 삭제**: 전자명함을 지울 때 사진도 함께 지운다. 다른 사람들이 받은 내 사진 복사본도 지운다.
+
+### card_photos: 명함 사진 (구현됨)
+
+**주인 모듈**: 명함 (`cards`). 마이그레이션 `cards/migrations/0018_card_photos.sql`
+
+명함 한 장마다 사진 한 장(얼굴이나 로고). 교환으로 받은 명함에는 상대가 공개한 사진의 복사본이 들어가고, 사용자가 직접 고른 사진도 붙일 수 있다.
+
+| 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
+|---|---|---|---|---|
+| `card_id` | text | 예 | | PK. 명함 번호. 외래 키는 없다(아래 "합치기" 참고) |
+| `owner_id` | uuid | 예 | | FK `users.id`. 사용자를 지우면 함께 지움 |
+| `photo_id` | text | 예 | | 사진을 붙일 때마다 바뀌는 번호. 명함 응답에 실어 보내고, 앱이 사진 캐시의 열쇠로 쓴다. 명함 응답에는 그림을 읽지 않고 번호만 조회해 싣는다 |
+| `jpeg` | bytea | 예 | | 서버가 다시 만든 정사각형 JPEG(한 변 512px 이하). 1바이트부터 512KB까지(CHECK) |
+| `source_user_id` | uuid | 아니오 | | 교환으로 받은 복사본이면 보낸 사람. FK `users.id`(사용자 줄을 지우면 함께 지움). 사용자가 직접 붙인 사진이면 NULL |
+| `created_at` | timestamptz | 예 | `now()` | |
+
+- **보이는 범위**: 명함 주인에게만 보인다(`GET /cards/{id}/photo`). 명함 표와 이어 지금 있는 명함의 사진만 내보낸다.
+- **사진 번호 머리글**: 사진 응답에 실제로 보낸 사진의 번호를 `X-Photo-Id`(같은 값의 `ETag`)로 싣는다. 명함 정보를 받은 뒤 다른 기기에서 사진을 바꿨을 수 있어, 앱은 이 번호로 캐시에 넣는다.
+- **올리기**: 내 전자명함 사진과 같은 검사와 다시 만들기를 한다(`PUT /cards/{id}/photo`, 1MB까지, JPEG·PNG·WebP를 실제 내용으로 확인, 메타데이터 제거). 처리 코드는 `shared/photo.py`를 함께 쓴다.
+- **교환으로 받은 복사본**: 교환을 마칠 때(승인, 서로 요청) 상대가 그때 공개하고 있던 사진을 복사한다. 교환 순간의 사진이고, 새 사진으로 저절로 바뀌지 않는다(다시 교환하면 새로 받는다).
+    - 보낸 사람이 ① 사진을 지우거나 ② 바꾸거나 ③ 비공개로 돌리거나 ④ 계정을 지우면, 그 사람에게서 받은 복사본을 모든 사용자의 명함에서 지운다. 명함 자체는 남는다.
+    - 받은 명함의 사진을 사용자가 직접 바꿔 붙이면 `source_user_id`가 비어 사용자의 사진이 되고, 보낸 사람이 사진을 바꿔도 지우지 않는다.
+- **합치기**: 남길 명함에 사진이 없고 지울 명함에 있으면 사진을 남길 명함으로 옮긴다. 되돌리면 돌려보낸다. 남길 명함에 사진이 있으면 그 사진을 쓰고, 지울 명함의 사진은 되돌리기 기한까지 그 명함 번호에 남겨 둔다. 되돌리면 같은 번호로 명함이 되살아나 사진도 다시 보인다.
+- **정리**: 명함도 없고 되살릴 합친 기록도 없는 사진은 1시간마다 도는 합친 기록 정리 뒤에 지운다. 명함을 지우면 사진도 바로 지운다.
+- **계정 삭제**: 그 사용자의 명함 사진을 모두 지운다. 다른 사람이 그 사용자에게서 받은 복사본은 교환 모듈이 지운다(정리 순서에서 교환이 명함보다 앞).
+    - 교환 모듈은 먼저 그 사용자의 전자명함 줄을 잠그고 나서 복사본과 교환 요청을 지운다. 승인과 사진 바꾸기도 전자명함 줄을 먼저 잠그므로, 순서가 엇갈려 PostgreSQL이 교착 상태로 한쪽을 끊는 일이 없다.
 
 ### exchange_requests: 교환 요청 (구현됨)
 

@@ -44,7 +44,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.namecard.app.cards.data.CardPhotoCache
 import dev.namecard.app.cards.domain.CardField
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.NOTE_MAX_LENGTH
@@ -100,11 +103,14 @@ fun CardListScreen(
     allowedIds: Set<String>? = null,
     // 다른 기능이 목록 위에 늘 붙이는 줄(예: 명함 교환). 명함이 하나도 없을 때도 보인다
     headerContent: @Composable () -> Unit = {},
+    // 명함 사진을 받아 두는 곳. 없으면 사진 없이 보인다
+    photos: CardPhotoCache? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val shownCards = allowedIds?.let { ids -> state.visibleCards.filter { it.id in ids } } ?: state.visibleCards
     // 이 화면에 들어올 때마다 다시 불러온다
-    LaunchedEffect(Unit) { viewModel.refresh() }
+    // 처음 열 때와 앱으로 돌아올 때마다 다시 받는다(받은 사진이 지워졌을 수 있다)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
     var showExport by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -191,12 +197,19 @@ fun CardListScreen(
                     }
                     items(shownCards, key = { it.id }) { card ->
                         Card(Modifier.fillMaxWidth().clickable { onOpen(card.id) }) {
-                            Column(Modifier.padding(16.dp)) {
-                                Text(card.fields.displayName, style = MaterialTheme.typography.titleMedium)
-                                val sub = listOf(card.fields.company, card.fields.title)
-                                    .filter { it.isNotBlank() && it != card.fields.displayName }
-                                    .joinToString(" · ")
-                                if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium)
+                            Row(
+                                Modifier.padding(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                CardPhotoImage(card, photos, 40.dp)
+                                Column {
+                                    Text(card.fields.displayName, style = MaterialTheme.typography.titleMedium)
+                                    val sub = listOf(card.fields.company, card.fields.title)
+                                        .filter { it.isNotBlank() && it != card.fields.displayName }
+                                        .joinToString(" · ")
+                                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium)
+                                }
                             }
                         }
                     }
@@ -216,6 +229,7 @@ fun CardDetailScreen(
     onMerge: (String) -> Unit, // 고른 후보 명함 번호로 비교 화면을 연다
     // 다른 기능이 명함 화면 아래에 붙이는 내용(예: 이 사람과 한 회의). 명함 기능은 그 기능을 모른다
     extraContent: @Composable () -> Unit = {},
+    photos: CardPhotoCache? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -224,7 +238,8 @@ fun CardDetailScreen(
     // 연락처 앱이나 공유 창을 열지 못했을 때 안내
     var openFailure by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    LaunchedEffect(Unit) { viewModel.refresh() }
+    // 처음 열 때와 앱으로 돌아올 때마다 다시 받는다(상대가 사진을 지우거나 비공개로 돌렸을 수 있다)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
 
     Scaffold(
@@ -249,6 +264,7 @@ fun CardDetailScreen(
                 if (state.loading) CircularProgressIndicator()
             } else {
                 val fields = card.fields
+                CardPhotoSection(card, state, photos, viewModel)
                 FIELD_LABELS.forEach { (field, label) ->
                     val value = fields[field]
                     if (value.isNotBlank()) LabeledValue(label, value)
