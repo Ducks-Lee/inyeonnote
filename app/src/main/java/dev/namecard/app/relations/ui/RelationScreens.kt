@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.namecard.app.shared.withObjectParticle
 import dev.namecard.app.relations.data.canNotify
 import dev.namecard.app.relations.domain.ContactChannel
 import dev.namecard.app.relations.domain.GroupChange
@@ -223,7 +224,7 @@ fun RelationHomeScreen(viewModel: RelationHomeViewModel, onBack: () -> Unit, onO
 private fun groupSummary(g: RelationGroup, byId: Map<String, RelationGroup>, cards: Int): String {
     val parts = mutableListOf("명함 ${cards}장")
     parts += when (g.notify) {
-        NotifySetting.FOLLOW -> if (g.parentId == null) "알림 기본값" else "알림은 ${byId[g.parentId]?.name ?: "큰 분류"}를 따름"
+        NotifySetting.FOLLOW -> if (g.parentId == null) "알림 기본값" else "알림은 ${withObjectParticle(byId[g.parentId]?.name ?: "큰 분류")} 따름"
         NotifySetting.ON -> "알림 켬"
         NotifySetting.OFF -> "알림 끔"
     }

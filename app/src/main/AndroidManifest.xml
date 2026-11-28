@@ -11,6 +11,11 @@
     <!-- 인맥 관리: 오래 연락하지 않은 사람을 하루 한 번 알림으로 알려 준다(안드로이드 13부터 사용자 허락이 필요) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- 공지를 카카오톡 대화방 공유 화면으로 바로 열려면 카카오톡의 공유 화면 목록을 봐야 한다 -->
+    <queries>
+        <package android:name="com.kakao.talk" />
+    </queries>
+
     <application
         android:name=".NamecardApplication"
         android:allowBackup="false"

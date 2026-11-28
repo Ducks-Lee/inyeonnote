@@ -3,6 +3,7 @@ package dev.namecard.app.notices.ui
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -51,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.namecard.app.notices.domain.pickKakaoChatTarget
 import dev.namecard.app.notices.domain.NOTICE_MAX_LENGTH
 import dev.namecard.app.notices.domain.NoticeChannel
 import dev.namecard.app.notices.domain.NoticeRecipient
@@ -296,7 +298,7 @@ private fun SendStep(session: NoticeSession, viewModel: NoticeViewModel) {
                         Button(onClick = {
                             copyNames(context, session.kakaoNames)
                             viewModel.kakaoOpened()
-                            when (openKakao(session.text) { launcher.launch(it) }) {
+                            when (openKakao(context, session.text) { launcher.launch(it) }) {
                                 KakaoOpen.OPENED -> Unit
                                 KakaoOpen.CHOOSER -> viewModel.kakaoMissing()
                                 KakaoOpen.FAILED -> viewModel.shareFailed()
@@ -345,13 +347,13 @@ private fun openSms(recipient: NoticeRecipient, text: String, launch: (Intent) -
 private enum class KakaoOpen { OPENED, CHOOSER, FAILED }
 
 /** 카카오톡 공유 화면을 연다. 카카오톡이 없으면 다른 앱을 고르는 화면을 연다. */
-private fun openKakao(text: String, launch: (Intent) -> Unit): KakaoOpen {
+private fun openKakao(context: Context, text: String, launch: (Intent) -> Unit): KakaoOpen {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
     return try {
-        launch(Intent(send).setPackage(KAKAO_PACKAGE))
+        launch(kakaoChatIntent(context, send))
         KakaoOpen.OPENED
     } catch (e: ActivityNotFoundException) {
         try {
@@ -361,6 +363,18 @@ private fun openKakao(text: String, launch: (Intent) -> Unit): KakaoOpen {
             KakaoOpen.FAILED
         }
     }
+}
+
+/** 카카오톡의 대화방 공유 화면을 바로 여는 요청. 하나로 정해지지 않으면 카카오톡에 맡겨 고르는 창이 뜬다. */
+private fun kakaoChatIntent(context: Context, send: Intent): Intent {
+    val kakaoSend = Intent(send).setPackage(KAKAO_PACKAGE)
+    val names = try {
+        context.packageManager.queryIntentActivities(kakaoSend, 0).map { it.activityInfo.name }
+    } catch (e: RuntimeException) {
+        emptyList()
+    }
+    val target = pickKakaoChatTarget(names) ?: return kakaoSend
+    return kakaoSend.setComponent(ComponentName(KAKAO_PACKAGE, target))
 }
 
 private fun copyNames(context: Context, names: String) {
