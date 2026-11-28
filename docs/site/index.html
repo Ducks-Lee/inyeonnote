@@ -359,6 +359,11 @@ li { margin: 3px 0; }
 <td><code>infra/</code></td>
 <td>데이터베이스, Claude API, 음성 인식, 구글 신원 확인</td>
 </tr>
+<tr>
+<td>조립</td>
+<td><code>main.py</code></td>
+<td>설정에 따라 저장소를 골라 끼운다. 데이터베이스 주소가 있으면 PostgreSQL, 없으면 메모리</td>
+</tr>
 </tbody>
 </table>
 <h3 id="doc-architecture--앱-app">앱 (<code>app/</code>)</h3>
@@ -412,7 +417,7 @@ li { margin: 3px 0; }
 </tr>
 <tr>
 <td>데이터베이스 표 변경</td>
-<td><code>server/infra/</code></td>
+<td><code>server/src/namecard_server/infra/migrations/</code>에 번호 붙은 SQL 파일 추가</td>
 </tr>
 <tr>
 <td>화면 모양 변경</td>

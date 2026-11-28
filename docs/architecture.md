@@ -81,6 +81,7 @@
 | 응용 | `application/` | 한 작업(명함 등록, 회의 저장, 교환)의 순서를 조립한다 |
 | 도메인 | `domain/` | 규칙: 한도 판단, 교환 유효 기간, 명함 항목 검증 |
 | 인프라 | `infra/` | 데이터베이스, Claude API, 음성 인식, 구글 신원 확인 |
+| 조립 | `main.py` | 설정에 따라 저장소를 골라 끼운다. 데이터베이스 주소가 있으면 PostgreSQL, 없으면 메모리 |
 
 ### 앱 (`app/`)
 
@@ -100,7 +101,7 @@
 | 무료 한도 규칙, 교환 유효 기간 변경 | `server/domain/` |
 | 새 API 주소 추가 | `server/api/` + `server/application/` |
 | AI 모델이나 프롬프트 변경 | `server/infra/` |
-| 데이터베이스 표 변경 | `server/infra/` |
+| 데이터베이스 표 변경 | `server/src/namecard_server/infra/migrations/`에 번호 붙은 SQL 파일 추가 |
 | 화면 모양 변경 | 앱의 화면 계층 |
 | NFC, 카메라, 캘린더 동작 변경 | 앱의 데이터 계층 |
 

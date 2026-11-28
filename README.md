@@ -25,9 +25,9 @@ uv run --with markdown python docs/build_html.py
 |---|---|
 | `app/` | 안드로이드 앱 (Kotlin + Jetpack Compose). 화면 코드는 `app/src/main/java/dev/namecard/app/ui/` |
 | `server/src/namecard_server/api/` | 표현: HTTP 요청을 받아 검증하고 형식을 바꾼다 |
-| `server/src/namecard_server/application/` | 응용: 한 작업의 흐름을 조립한다 (아직 없음) |
-| `server/src/namecard_server/domain/` | 도메인: 한도, 교환 승인 같은 규칙. 다른 계층을 가져다 쓰지 않는다 (아직 없음) |
-| `server/src/namecard_server/infra/` | 인프라: 데이터베이스, Claude API 같은 외부 연동 (아직 없음) |
+| `server/src/namecard_server/application/` | 응용: 명함 등록·조회·수정·삭제 같은 한 작업의 흐름 |
+| `server/src/namecard_server/domain/` | 도메인: 명함 모델과 검증 규칙, 저장소 인터페이스. 다른 계층을 가져다 쓰지 않는다 |
+| `server/src/namecard_server/infra/` | 인프라: PostgreSQL 저장소, 메모리 저장소, 마이그레이션(`infra/migrations/`) |
 | `server/tests/` | 서버 테스트. 계층 의존 방향 위반도 여기서 잡는다 |
 | `docs/` | 문서 |
 
@@ -37,8 +37,9 @@ uv run --with markdown python docs/build_html.py
 
 | 하려는 일 | 명령 (프로젝트 맨 위에서) |
 |---|---|
-| 서버 테스트 | `cd server; uv run pytest` |
-| 서버 띄우기 | `cd server; uv run uvicorn namecard_server.main:app --reload` |
+| 서버 테스트 | `cd server; uv run pytest` (시험용 데이터베이스 `namecard_test`를 씀) |
+| 데이터베이스 구조 적용 | `cd server; uv run python -m namecard_server.infra.migrate` |
+| 서버 띄우기 (로그인 없이 시험) | `cd server; $env:NAMECARD_ENVIRONMENT='dev'; uv run uvicorn namecard_server.main:app --reload` |
 | 앱 빌드 | `cd app; .\gradlew.bat assembleDebug` |
 | 폰에 설치 | `cd app; .\gradlew.bat installDebug` (폰을 USB로 연결하고 USB 디버깅, USB를 통해 설치를 켠 상태) |
 
