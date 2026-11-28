@@ -17,8 +17,10 @@ data class WritableCalendar(
 
 class DeviceCalendar(private val resolver: ContentResolver) {
 
+    // 캘린더 제공자는 권한 회수 등으로 예외를 던질 수 있다. 앱이 죽지 않게 결과 값(Result)으로 돌려준다.
+
     /** 일정을 쓸 수 있는(기여자 권한 이상) 캘린더 목록. 읽기 권한이 필요하다. */
-    fun writableCalendars(): List<WritableCalendar> {
+    fun writableCalendars(): Result<List<WritableCalendar>> = runCatching {
         val projection = arrayOf(
             CalendarContract.Calendars._ID,
             CalendarContract.Calendars.ACCOUNT_NAME,
@@ -44,11 +46,11 @@ class DeviceCalendar(private val resolver: ContentResolver) {
                 )
             }
         }
-        return result
+        result
     }
 
-    /** 일정을 쓰고 일정 번호를 돌려준다. 실패하면 null. 쓰기 권한이 필요하다. */
-    fun insertEvent(calendarId: Long, title: String, startMillis: Long, endMillis: Long, timeZone: String): Long? {
+    /** 일정을 쓰고 일정 번호를 돌려준다. 쓰기 권한이 필요하다. */
+    fun insertEvent(calendarId: Long, title: String, startMillis: Long, endMillis: Long, timeZone: String): Result<Long> = runCatching {
         val values = ContentValues().apply {
             put(CalendarContract.Events.CALENDAR_ID, calendarId)
             put(CalendarContract.Events.TITLE, title)
@@ -56,10 +58,12 @@ class DeviceCalendar(private val resolver: ContentResolver) {
             put(CalendarContract.Events.DTEND, endMillis)
             put(CalendarContract.Events.EVENT_TIMEZONE, timeZone)
         }
-        return resolver.insert(CalendarContract.Events.CONTENT_URI, values)?.lastPathSegment?.toLongOrNull()
+        resolver.insert(CalendarContract.Events.CONTENT_URI, values)?.lastPathSegment?.toLongOrNull()
+            ?: error("캘린더가 일정 번호를 돌려주지 않았습니다")
     }
 
     /** 일정을 지운다. 지운 줄 수를 돌려준다. */
-    fun deleteEvent(eventId: Long): Int =
+    fun deleteEvent(eventId: Long): Result<Int> = runCatching {
         resolver.delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId), null, null)
+    }
 }

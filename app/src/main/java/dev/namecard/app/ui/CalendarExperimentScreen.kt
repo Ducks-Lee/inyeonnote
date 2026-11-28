@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,12 +49,15 @@ fun CalendarExperimentScreen(modifier: Modifier = Modifier) {
 
     var granted by remember { mutableStateOf(hasPermissions()) }
     var calendars by remember { mutableStateOf<List<WritableCalendar>>(emptyList()) }
-    var message by remember { mutableStateOf("") }
-    var lastEventId by remember { mutableStateOf<Long?>(null) }
+    var message by rememberSaveable { mutableStateOf("") }
+    // 화면을 돌려도 남도록 저장한다. 실제 회의 기록에서는 일정 번호를 저장소에 둔다.
+    var lastEventId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var busy by remember { mutableStateOf(false) }
 
     fun loadCalendars() = scope.launch {
-        calendars = withContext(Dispatchers.IO) { calendar.writableCalendars() }
-        message = "쓸 수 있는 캘린더 ${calendars.size}개"
+        withContext(Dispatchers.IO) { calendar.writableCalendars() }
+            .onSuccess { calendars = it; message = "쓸 수 있는 캘린더 ${it.size}개" }
+            .onFailure { message = "캘린더 목록을 읽지 못했습니다: ${it.message}" }
     }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -71,11 +75,16 @@ fun CalendarExperimentScreen(modifier: Modifier = Modifier) {
         }
         if (message.isNotEmpty()) Text(message)
         lastEventId?.let { id ->
-            OutlinedButton(onClick = {
+            OutlinedButton(enabled = !busy, onClick = {
+                busy = true
                 scope.launch {
-                    val n = withContext(Dispatchers.IO) { calendar.deleteEvent(id) }
-                    message = if (n > 0) "시험 일정($id)을 지웠습니다." else "시험 일정을 지우지 못했습니다."
-                    lastEventId = null
+                    val result = withContext(Dispatchers.IO) { calendar.deleteEvent(id) }
+                    message = result.fold(
+                        { n -> if (n > 0) "시험 일정($id)을 지웠습니다." else "시험 일정을 찾지 못했습니다." },
+                        { e -> "시험 일정을 지우지 못했습니다: ${e.message}" },
+                    )
+                    if (result.isSuccess && lastEventId == id) lastEventId = null
+                    busy = false
                 }
             }) { Text("방금 쓴 시험 일정 지우기") }
         }
@@ -83,15 +92,19 @@ fun CalendarExperimentScreen(modifier: Modifier = Modifier) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(calendars, key = { it.id }) { cal ->
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable {
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) {
+                        busy = true
                         scope.launch {
                             val start = System.currentTimeMillis() + 60 * 60 * 1000
                             val end = start + 30 * 60 * 1000
                             val id = withContext(Dispatchers.IO) {
                                 calendar.insertEvent(cal.id, "[실험] 명함 앱 캘린더 쓰기", start, end, ZoneId.systemDefault().id)
                             }
-                            lastEventId = id
-                            message = if (id != null) "「${cal.displayName}」에 일정 번호 $id 로 썼습니다." else "일정을 쓰지 못했습니다."
+                            id.onSuccess {
+                                lastEventId = it
+                                message = "「${cal.displayName}」에 일정 번호 $it 로 썼습니다."
+                            }.onFailure { message = "일정을 쓰지 못했습니다: ${it.message}" }
+                            busy = false
                         }
                     },
                 ) {
