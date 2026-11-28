@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from namecard_server import __version__, cards
+from namecard_server import __version__, accounts, cards
 from namecard_server.shared.config import Settings
 from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
@@ -27,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     else:
         storage = "메모리(서버를 끄면 내용이 사라짐)"
     card_service = cards.create_card_service(db)
+    account_service = accounts.create_account_service(db)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -42,10 +43,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="명함 앱 서버", version=__version__, lifespan=lifespan)
     app.state.settings = settings
     app.state.card_service = card_service
+    app.state.account_service = account_service
     install_error_handlers(app)
     cards.install_error_handlers(app)
+    accounts.install_error_handlers(app)
     app.include_router(health_router)
     app.include_router(cards.router)
+    app.include_router(accounts.router)
     return app
 
 

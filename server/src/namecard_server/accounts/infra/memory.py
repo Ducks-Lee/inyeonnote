@@ -1,0 +1,69 @@
+"""메모리 저장소. 시험과 데이터베이스 없는 개발용. 서버를 끄면 사라진다."""
+
+import threading
+from dataclasses import replace
+from datetime import datetime
+from uuid import UUID
+
+from namecard_server.accounts.domain import LoginIdentity, LoginSession, User
+
+
+class InMemoryAccountRepository:
+    def __init__(self) -> None:
+        self._users: dict[UUID, User] = {}
+        self._identities: dict[tuple[str, str], LoginIdentity] = {}
+        self._lock = threading.Lock()
+
+    def find_user_by_identity(self, provider: str, subject: str) -> User | None:
+        with self._lock:
+            identity = self._identities.get((provider, subject))
+            return self._users.get(identity.user_id) if identity else None
+
+    def get_or_create(self, user: User, identity: LoginIdentity) -> tuple[User, bool]:
+        with self._lock:
+            existing = self._identities.get((identity.provider, identity.subject))
+            if existing is not None:
+                return self._users[existing.user_id], False
+            self._users[user.id] = user
+            self._identities[(identity.provider, identity.subject)] = identity
+            return user, True
+
+    def record_login(self, provider: str, subject: str, at: datetime, email: str | None) -> None:
+        with self._lock:
+            identity = self._identities.get((provider, subject))
+            if identity is not None and identity.last_login_at <= at:  # 늦게 끝난 옛 요청이 덮어쓰지 않게
+                self._identities[(provider, subject)] = replace(identity, last_login_at=at, email=email)
+
+    def get_user(self, user_id: UUID) -> User | None:
+        with self._lock:
+            return self._users.get(user_id)
+
+    def identities_of(self, user_id: UUID) -> list[LoginIdentity]:
+        with self._lock:
+            found = [i for i in self._identities.values() if i.user_id == user_id]
+        return sorted(found, key=lambda i: (i.created_at, str(i.id)))
+
+    def request_deletion(self, user_id: UUID, at: datetime) -> None:
+        """시험용: 계정 삭제 요청 상태를 만든다(삭제 기능은 아직 없다)."""
+        with self._lock:
+            self._users[user_id] = replace(self._users[user_id], deletion_requested_at=at)
+
+
+class InMemorySessionRepository:
+    def __init__(self) -> None:
+        self._sessions: dict[bytes, LoginSession] = {}
+        self._lock = threading.Lock()
+
+    def add(self, session: LoginSession) -> None:
+        with self._lock:
+            self._sessions[session.token_hash] = session
+
+    def find(self, token_hash: bytes) -> LoginSession | None:
+        with self._lock:
+            return self._sessions.get(token_hash)
+
+    def revoke(self, token_hash: bytes, at: datetime) -> None:
+        with self._lock:
+            session = self._sessions.get(token_hash)
+            if session is not None and session.revoked_at is None:
+                self._sessions[token_hash] = replace(session, revoked_at=at)

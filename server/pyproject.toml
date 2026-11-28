@@ -15,6 +15,7 @@ description = "명함 앱 서버"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.165.0",
+    "google-auth[requests]>=2.63.1",
     "psycopg-pool>=3.3.3",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
