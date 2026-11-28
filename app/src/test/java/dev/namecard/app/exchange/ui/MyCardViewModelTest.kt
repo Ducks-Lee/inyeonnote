@@ -32,23 +32,56 @@ private class FakeRepo : ExchangeRepository {
 
     override suspend fun myCard(): MyCard? = if (failLoad) throw ExchangeError.Server(500, "오류") else serverCard
 
-    override suspend fun saveMyCard(content: CardContent, publicFields: Set<CardField>, expectedVersion: Int?): MyCard {
+    var lastPhotoPublic: Boolean? = null
+    var photo: ByteArray? = null
+    var failPhoto = false
+    var previewHasPhoto = false
+
+    override suspend fun saveMyCard(
+        content: CardContent,
+        publicFields: Set<CardField>,
+        expectedVersion: Int?,
+        photoPublic: Boolean,
+    ): MyCard {
         saves++
-        val saved = MyCard(content, publicFields, content.onlyPublic(publicFields), TOKEN_A, (serverCard?.version ?: 0) + 1)
+        lastPhotoPublic = photoPublic
+        val saved = MyCard(
+            content, publicFields, content.onlyPublic(publicFields), TOKEN_A, (serverCard?.version ?: 0) + 1,
+            serverCard?.photoId, photoPublic,
+        )
         serverCard = saved
         return saved
     }
 
+    override suspend fun myPhoto(): ByteArray? = photo
+
+    override suspend fun uploadPhoto(jpeg: ByteArray): MyCard {
+        if (failPhoto) throw ExchangeError.Invalid("JPEG, PNG, WebP 사진만 올릴 수 있습니다")
+        photo = jpeg
+        return serverCard!!.copy(photoId = "p${jpeg.size}").also { serverCard = it }
+    }
+
+    override suspend fun deletePhoto(): MyCard {
+        photo = null
+        return serverCard!!.copy(photoId = null).also { serverCard = it }
+    }
+
+    override suspend fun previewPhoto(token: String): ByteArray? = photo
+
+    override suspend fun requesterPhoto(requestId: String): ByteArray? = if (requestId == "r1") photo else null
+
     override suspend fun renewLink(): MyCard = serverCard!!.copy(linkToken = TOKEN_B, version = serverCard!!.version + 1)
         .also { serverCard = it }
 
-    override suspend fun preview(token: String): CardPreview = throw NotImplementedError()
+    override suspend fun preview(token: String): CardPreview = CardPreview(CardContent(name = "상대"), false, previewHasPhoto)
 
     var exchangedCardId: String? = null
 
     override suspend fun requestExchange(token: String, channel: ExchangeChannel): String? = exchangedCardId
 
-    override suspend fun incoming(): List<IncomingRequest> = emptyList()
+    var incomingList: List<IncomingRequest> = emptyList()
+
+    override suspend fun incoming(): List<IncomingRequest> = incomingList
 
     override suspend fun approve(requestId: String, seenExpiresAt: String?): String = "c1"
 
@@ -127,5 +160,100 @@ class MyCardViewModelTest {
         waiting.request()
         assertTrue(waiting.state.value.sent)
         assertEquals(null, waiting.state.value.exchangedCardId)
+    }
+    private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 9)
+
+    private fun savedRepo() = FakeRepo().apply {
+        val content = CardContent(name = "김교환")
+        serverCard = MyCard(content, CardField.defaultPublic, content, TOKEN_A, 1)
+    }
+
+    @Test
+    fun photo_needs_saved_card_first() {
+        val repo = FakeRepo()
+        val vm = MyCardViewModel(repo, base)
+        vm.load()
+        assertFalse(vm.state.value.canChangePhoto)
+        vm.uploadPhoto { jpeg }
+        assertEquals(null, repo.photo)
+    }
+
+    @Test
+    fun photo_upload_keeps_unsaved_edits_and_delete_clears_it() {
+        val repo = savedRepo()
+        val vm = MyCardViewModel(repo, base)
+        vm.load()
+        vm.edit { it.copy(title = "부장") }
+        vm.uploadPhoto { jpeg }
+        val s = vm.state.value
+        assertEquals("p4", s.photoId)
+        assertTrue(jpeg.contentEquals(s.photo))
+        assertEquals("부장", s.form.title) // 저장하지 않은 수정이 남아 있다
+        assertTrue(s.dirty)
+        assertEquals(1, s.version) // 사진은 판 번호를 바꾸지 않는다
+        vm.deletePhoto()
+        assertEquals(null, vm.state.value.photoId)
+        assertEquals(null, vm.state.value.photo)
+        assertEquals(null, repo.photo)
+    }
+
+    @Test
+    fun photo_error_is_shown_and_photo_is_loaded_on_open() {
+        val repo = savedRepo().apply { failPhoto = true }
+        val vm = MyCardViewModel(repo, base)
+        vm.load()
+        vm.uploadPhoto { jpeg }
+        assertEquals("JPEG, PNG, WebP 사진만 올릴 수 있습니다", vm.state.value.error)
+        assertFalse(vm.state.value.photoBusy)
+
+        val stored = savedRepo().apply {
+            serverCard = serverCard!!.copy(photoId = "p1")
+            photo = jpeg
+        }
+        val opened = MyCardViewModel(stored, base)
+        opened.load()
+        assertTrue(jpeg.contentEquals(opened.state.value.photo))
+    }
+
+    @Test
+    fun photo_public_choice_is_saved_with_card() {
+        val repo = savedRepo()
+        val vm = MyCardViewModel(repo, base)
+        vm.load()
+        assertTrue(vm.state.value.photoPublic)
+        vm.togglePhotoPublic(false)
+        assertTrue(vm.state.value.dirty)
+        // 비공개로 바꾸고 저장하기 전에는 사진을 올릴 수 없다(저장된 "공개"로 보이지 않게)
+        assertFalse(vm.state.value.canChangePhoto)
+        vm.uploadPhoto { jpeg }
+        assertEquals(null, repo.photo)
+        vm.save()
+        assertTrue(vm.state.value.canChangePhoto)
+        assertEquals(false, repo.lastPhotoPublic)
+        assertFalse(vm.state.value.photoPublic)
+    }
+
+    @Test
+    fun preview_and_incoming_show_photo_only_when_server_says_so() {
+        val repo = FakeRepo().apply { photo = jpeg }
+        val hidden = PreviewViewModel(repo, TOKEN_A, ExchangeChannel.QR)
+        hidden.load()
+        assertEquals(null, hidden.state.value.photo)
+        repo.previewHasPhoto = true
+        val shown = PreviewViewModel(repo, TOKEN_A, ExchangeChannel.QR)
+        shown.load()
+        assertTrue(jpeg.contentEquals(shown.state.value.photo))
+
+        repo.incomingList = listOf(
+            IncomingRequest("r1", CardContent(name = "이요청"), "qr", "", "", hasPhoto = true),
+            IncomingRequest("r2", CardContent(name = "박비공"), "qr", "", "", hasPhoto = false),
+        )
+        val incoming = IncomingViewModel(repo)
+        incoming.load()
+        assertEquals(setOf("r1"), incoming.state.value.photos.keys)
+        // 요청한 사람이 사진을 비공개로 바꾸면 다시 불러올 때 사라진다
+        repo.incomingList = repo.incomingList.map { it.copy(hasPhoto = false) }
+        incoming.load()
+        assertEquals(emptySet<String>(), incoming.state.value.photos.keys)
     }
 }

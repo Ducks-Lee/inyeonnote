@@ -439,13 +439,19 @@ QR, 링크, NFC는 모두 같은 것, 곧 A의 **웹 명함 주소**(`{서버 �
 ```mermaid
 flowchart TD
     A["명함 목록 위 [내 명함]"] --> B["칸 채우기<br>(이름, 회사, 부서, 직함, 전화번호, 이메일, 주소, 홈페이지, 주요 경력, 관심사)"]
-    B --> C["칸마다 공개·비공개 고르기<br>처음에는 이름, 회사, 직함만 공개"]
+    B --> C["칸마다 공개·비공개 고르기<br>처음에는 이름, 회사, 직함, 사진만 공개"]
     C --> D["[저장]"]
     D --> E["QR과 [링크 보내기], [링크 새로 만들기]가 보임"]
     E -- "링크 새로 만들기" --> F["이전 링크와 QR은 바로 열리지 않음"]
+    D --> G["[사진 고르기]로 얼굴 사진이나 로고 한 장<br>(사진 고르기 창, 저장소 권한 필요 없음)"]
+    G --> H["가운데 정사각형으로 잘라 올림<br>[사진 바꾸기], [사진 지우기]"]
 ```
 
-- 메모는 공개되지 않는다. 사진은 아직 없다.
+- 메모는 공개되지 않는다.
+- **사진**: 내 명함을 한 번 저장한 뒤 넣을 수 있다. 사진 옆의 스위치로 공개·비공개를 고르고, 다른 칸처럼 [저장]을 눌러야 바뀐다.
+    - 공개하면 웹 명함, 연락처 파일, 상대 앱의 미리보기와 받은 교환 요청에 보인다. [내 명함] 화면의 QR 위에도 "상대에게 이 사진이 함께 보입니다"와 함께 보인다.
+    - 앱이 사진을 정사각형 512px JPEG로 줄여 올리고, 서버가 한 번 더 같은 모양으로 다시 만들며 위치 같은 메타데이터를 지운다.
+    - 교환으로 받은 명함에는 사진이 들어가지 않는다(명함 목록에 사진 칸이 없다).
 - 이름이나 회사 중 하나는 공개해야 저장된다(상대 명함 목록에 저장될 수 있게).
 
 ### 사용자 행동: QR과 링크로 교환
@@ -495,7 +501,8 @@ sequenceDiagram
     서버->>DB: my_cards 저장 (처음이면 웹 명함 주소 값 생성)
     서버-->>A: 주소 값 → 앱이 QR로 그림 (NFC면 태그 흉내로 전달)
     B->>서버: POST /exchanges/preview (주소 값은 본문에)
-    서버-->>B: A의 공개 칸만
+    서버-->>B: A의 공개 칸만 (사진을 공개했으면 has_photo)
+    B->>서버: POST /exchanges/preview/photo (공개한 사진만)
     B->>서버: POST /exchanges (주소 값, 읽은 방법)
     서버->>DB: 두 사람의 줄을 같은 순서로 잠금. 주소 값이 그사이 바뀌었으면 404. 10분 안에 교환을 마쳤으면 그 결과. A가 B에게 보낸 요청이 기다리면 그것을 승인, B가 보낸 요청이 기다리면 새로 함, 없으면 만듦
     A->>서버: GET /exchanges/incoming (앱을 열 때)
@@ -503,7 +510,9 @@ sequenceDiagram
     서버->>DB: 한 묶음으로: 양쪽 명함 저장(명함 창구) + 연락 기록 "교환"(인맥 관리 창구) + 요청 승인
 ```
 
-- **웹 명함 페이지**(`GET /c/{주소 값}`, 연락처 파일 `GET /c/{주소 값}.vcf`): 로그인 없이 열린다. 공개한 칸만 보인다. 검색 엔진 수집 금지(`noindex`), 캐시 금지(`no-store`), 다른 사이트로 주소 넘기지 않기(`no-referrer`) 머리글을 붙인다. 같은 접속 주소에서 1분에 60번까지 연다(서버 한 대 기준).
+- **웹 명함 페이지**(`GET /c/{주소 값}`, 연락처 파일 `GET /c/{주소 값}.vcf`, 사진 `GET /c/{주소 값}/photo`): 로그인 없이 열린다. 공개한 칸만 보인다.
+    - 사진을 공개했으면 페이지 위에 동그랗게 보이고, 연락처 파일에도 사진(`PHOTO`)이 들어가 연락처에 저장할 때 함께 들어간다. 비공개면 사진 주소는 404다.
+    - 사진 주소도 웹 명함과 같은 머리글을 붙이고, [링크 새로 만들기]를 하면 이전 주소의 사진도 바로 막힌다. 검색 엔진 수집 금지(`noindex`), 캐시 금지(`no-store`), 다른 사이트로 주소 넘기지 않기(`no-referrer`) 머리글을 붙인다. 같은 접속 주소에서 1분에 60번까지 연다(서버 한 대 기준).
 - **주소 값 보호**: 앱 안의 미리보기와 교환 요청은 주소 값을 경로가 아니라 본문에 싣는다. 웹 명함 페이지는 주소 자체가 경로라 서버 접속 기록에 남을 수 있다(운영 전에 접속 기록 설정을 정해야 한다).
 - **다른 사이트 QR**: 앱은 이 앱의 서버 주소와 방식, 호스트, 포트가 모두 같은 `/c/{주소 값}` 주소만 받는다. 다른 주소면 "명함 앱의 명함 QR이 아닙니다"라고 알리고 아무 요청도 보내지 않는다.
 - **NFC**: 보내는 폰은 NFC Forum Type 4 태그를 흉내 내어(HCE) 웹 명함 주소 하나를 담은 NDEF 메시지를 돌려준다. 받는 폰은 읽기 모드로 그 태그를 읽는다. 읽기 모드에서는 받는 폰의 태그 흉내가 꺼지므로 두 폰이 서로를 읽지 않는다.
@@ -518,8 +527,8 @@ sequenceDiagram
     - 개발 빌드는 `http://localhost`라 폰이 자동 확인을 하지 않는다. 앱 정보에서 "지원되는 링크 열기"를 켜거나 adb로 시험한다.
 - **본 것을 승인**: 승인할 때 화면에서 본 요청의 기한을 함께 보낸다. 그사이 상대가 다시 요청해 내용이 바뀌었으면 409 `exchange_changed`를 받고 목록을 다시 불러온다.
 - **계정 삭제 유예 중**: 그 사람의 웹 명함은 열리지 않고, 그 사람이 보낸 요청은 받은 요청 목록에 보이지 않는다.
-- **주소**: `GET /.well-known/assetlinks.json`(로그인 없음), `GET /me/card`, `PUT /me/card`(판 번호를 보내면 다른 폰이 먼저 고쳤는지 확인), `POST /me/card/link`, `POST /exchanges/preview`, `POST /exchanges`(서로 요청으로 바로 교환되면 응답의 `status`가 `approved`이고 `card_id`에 내 목록에 생긴 명함 번호), `GET /exchanges/incoming`, `GET /exchanges/outgoing`, `POST /exchanges/{id}/approve`, `POST /exchanges/{id}/reject`.
-- **오류**: 404 `my_card_not_found`·`card_link_not_found`·`exchange_not_found`, 409 `my_card_required`·`my_card_changed`·`exchange_changed`·`exchange_approved`·`exchange_rejected`·`exchange_expired`, 422 `invalid_my_card`·`self_exchange`, 429 `too_many_exchanges`.
+- **주소**: `GET /.well-known/assetlinks.json`(로그인 없음), `GET /me/card`, `PUT /me/card`(판 번호를 보내면 다른 폰이 먼저 고쳤는지 확인), `POST /me/card/link`, `GET`·`PUT`·`DELETE /me/card/photo`(내 사진 보기, 올리기·바꾸기, 지우기), `POST /exchanges/preview`, `POST /exchanges/preview/photo`(상대가 공개한 사진), `POST /exchanges`(서로 요청으로 바로 교환되면 응답의 `status`가 `approved`이고 `card_id`에 내 목록에 생긴 명함 번호), `GET /exchanges/incoming`, `GET /exchanges/outgoing`, `GET /exchanges/{id}/photo`(받은 요청에서 요청한 사람이 지금 공개한 사진), `POST /exchanges/{id}/approve`, `POST /exchanges/{id}/reject`.
+- **오류**: 404 `my_card_not_found`·`card_link_not_found`·`exchange_not_found`·`photo_not_found`, 413 `photo_too_large`, 415 `unsupported_photo`, 409 `my_card_required`·`my_card_changed`·`exchange_changed`·`exchange_approved`·`exchange_rejected`·`exchange_expired`, 422 `invalid_my_card`·`self_exchange`, 429 `too_many_exchanges`.
 
 ## 6. 무료 한도 초과
 

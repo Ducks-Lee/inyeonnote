@@ -1,6 +1,7 @@
 """메모리 저장소. 개발과 테스트용이며 서버를 끄면 내용이 사라진다."""
 
 import threading
+from dataclasses import replace
 from datetime import datetime
 
 from namecard_server.exchanges.domain import ExchangeRequest, MyCard, Status
@@ -11,6 +12,7 @@ class InMemoryExchangeRepository:
         self._lock = threading.RLock()
         self._cards: dict[str, MyCard] = {}
         self._requests: dict[str, ExchangeRequest] = {}
+        self._photos: dict[str, tuple[str, bytes]] = {}  # 사용자 번호 → (사진 번호, JPEG)
 
     def transaction(self) -> threading.RLock:
         """메모리 저장소용 트랜잭션 대신: 한 흐름(예: 승인) 동안 저장소를 잠가 같은 요청을 두 번 처리하지 않게 한다."""
@@ -30,6 +32,24 @@ class InMemoryExchangeRepository:
     def my_card_by_token(self, token: str) -> MyCard | None:
         with self._lock:
             return next((c for c in self._cards.values() if c.link_token == token), None)
+
+    def get_photo(self, user_id: str, photo_id: str | None = None) -> bytes | None:
+        with self._lock:
+            found = self._photos.get(user_id)
+        if found is None or (photo_id is not None and found[0] != photo_id):
+            return None
+        return found[1]
+
+    def put_photo(self, user_id: str, photo_id: str, jpeg: bytes) -> None:
+        with self._lock:
+            self._photos[user_id] = (photo_id, jpeg)
+            self._cards[user_id] = replace(self._cards[user_id], photo_id=photo_id)
+
+    def delete_photo(self, user_id: str) -> None:
+        with self._lock:
+            self._photos.pop(user_id, None)
+            if user_id in self._cards:
+                self._cards[user_id] = replace(self._cards[user_id], photo_id=None)
 
     def count_requests_since(self, requester_id: str, since: datetime) -> int:
         with self._lock:
@@ -89,6 +109,7 @@ class InMemoryExchangeRepository:
     def erase_user(self, user_id: str) -> None:
         with self._lock:
             self._cards.pop(user_id, None)
+            self._photos.pop(user_id, None)
             for rid in [r.id for r in self._requests.values() if user_id in (r.owner_id, r.requester_id)]:
                 del self._requests[rid]
 

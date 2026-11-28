@@ -1,6 +1,7 @@
 """명함 교환 테스트: 내 전자명함과 공개 칸, 웹 명함 주소 값, 교환 요청·승인·거절·기한, 같은 두 사람 요청 합치기,
 요청 횟수 제한, 계정 삭제, 공개하지 않은 칸이 어떤 응답에도 나가지 않는지. 메모리와 PostgreSQL 저장소를 같은 시험으로 돌린다."""
 
+import io
 import re
 from collections.abc import Callable
 from contextlib import nullcontext
@@ -8,6 +9,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from PIL import Image
 from fastapi.testclient import TestClient
 from test_repository_contract import U1, U2, U3, _empty_pg_store, pg_database  # noqa: F401
 
@@ -18,7 +20,9 @@ from namecard_server.exchanges import api as exchange_api
 from namecard_server.exchanges.application import ExchangeService
 from namecard_server.exchanges.domain import (
     DEFAULT_PUBLIC,
+    MAX_PHOTO_UPLOAD_BYTES,
     MAX_REQUESTS_PER_WINDOW,
+    PHOTO_EDGE,
     CardContent,
     Channel,
     ExchangeChanged,
@@ -28,14 +32,19 @@ from namecard_server.exchanges.domain import (
     LinkNotFound,
     MyCardChanged,
     MyCardRequired,
+    PhotoNotFound,
+    PhotoRejected,
     SelfExchange,
     Status,
     TooManyRequests,
+    check_photo_upload,
     checked_public_fields,
     only_public,
+    sniff_photo_type,
     to_vcard,
 )
 from namecard_server.exchanges.infra.memory import InMemoryExchangeRepository
+from namecard_server.exchanges.infra.photo import PillowPhotoProcessor
 from namecard_server.exchanges.infra.postgres import PostgresExchangeRepository
 from namecard_server.main import create_app
 from namecard_server.meetings.application import MeetingService
@@ -107,7 +116,7 @@ def w(request: pytest.FixtureRequest) -> World:
         db = request.getfixturevalue("pg_database")
         store = _empty_pg_store(db)
         with db.connection() as conn:
-            conn.execute("TRUNCATE my_cards, exchange_requests")
+            conn.execute("TRUNCATE my_cards, my_card_photos, exchange_requests")
         cards = CardService(store.cards, store.processed, clock=clock, transaction=db.transaction)
         meetings = MeetingService(
             PostgresMeetingRepository(db), PostgresMeetingRequests(db), cards, clock=clock, transaction=db.transaction
@@ -117,7 +126,7 @@ def w(request: pytest.FixtureRequest) -> World:
         tx = db.transaction
     cards.attach_links(meetings)
     cards.attach_links(relations, "relations")
-    ex = ExchangeService(repo, cards, relations, clock=clock, transaction=tx)
+    ex = ExchangeService(repo, cards, relations, clock=clock, transaction=tx, photos=PillowPhotoProcessor())
     return World(ex, cards, relations, clock)
 
 
@@ -553,3 +562,235 @@ def test_web_card_rate_limit(client: TestClient):
     for _ in range(3):
         assert client.get(f"/c/{'a' * 40}").status_code == 404
     assert client.get(f"/c/{'a' * 40}").status_code == 429
+
+
+# --- 내 전자명함 사진 ---
+
+SECRET_MAKE = "SecretCameraMaker"  # 원본 사진의 메타데이터. 저장된 사진에 남으면 안 된다
+
+
+def _image(fmt: str = "JPEG", size: tuple[int, int] = (800, 600), mode: str = "RGB", exif: bool = False) -> bytes:
+    picture = Image.new(mode, size, (200, 30, 30, 128) if mode == "RGBA" else (200, 30, 30))
+    buf = io.BytesIO()
+    if exif:
+        data = Image.Exif()
+        data[0x010F] = SECRET_MAKE  # 기기 제조사
+        data[0x0112] = 6  # 방향: 90도 돌려 찍음
+        data.get_ifd(0x8825)[1] = "N"  # 위치(GPS) 정보
+        picture.save(buf, format=fmt, exif=data)
+    else:
+        picture.save(buf, format=fmt)
+    return buf.getvalue()
+
+
+def _opened(jpeg: bytes) -> Image.Image:
+    picture = Image.open(io.BytesIO(jpeg))
+    picture.load()
+    return picture
+
+
+def test_photo_type_comes_from_content_not_from_name():
+    assert sniff_photo_type(_image("JPEG")) == "JPEG"
+    assert sniff_photo_type(_image("PNG")) == "PNG"
+    assert sniff_photo_type(_image("WEBP")) == "WEBP"
+    assert sniff_photo_type(_image("GIF")) is None
+    assert sniff_photo_type(b"<svg></svg>") is None
+    with pytest.raises(PhotoRejected) as e:
+        check_photo_upload(b"\xff\xd8\xff" + b"0" * MAX_PHOTO_UPLOAD_BYTES)
+    assert e.value.code == "photo_too_large"
+    with pytest.raises(PhotoRejected) as e:
+        check_photo_upload(_image("GIF"))
+    assert e.value.code == "unsupported_photo"
+
+
+def test_vcard_photo_is_folded_base64():
+    text = to_vcard(CardContent(name="홍길동"), b"\xff\xd8\xff" + bytes(200))
+    lines = text.split("\r\n")
+    start = next(i for i, line in enumerate(lines) if line.startswith("PHOTO;ENCODING=b;TYPE=JPEG:"))
+    assert len(lines[start]) == 75 and lines[start + 1].startswith(" ")
+    assert all(len(line) <= 75 for line in lines)
+    assert "PHOTO" not in to_vcard(CardContent(name="홍길동"))
+
+
+def test_photo_is_squared_shrunk_and_stripped_of_metadata(w: World):
+    w.ex.save_my_card(U1, A_CARD)
+    saved = w.ex.set_photo(U1, _image("JPEG", (1600, 1200), exif=True))
+    assert saved.has_photo and saved.version == 1  # 사진은 판 번호를 올리지 않는다
+    jpeg = w.ex.my_photo(U1)
+    picture = _opened(jpeg)
+    assert picture.format == "JPEG" and picture.size == (PHOTO_EDGE, PHOTO_EDGE)
+    assert len(jpeg) <= 200 * 1024
+    assert SECRET_MAKE.encode() not in jpeg
+    assert dict(picture.getexif()) == {}
+    # 투명한 PNG 로고와 작은 WebP도 받는다(작은 그림은 키우지 않는다)
+    w.ex.set_photo(U1, _image("PNG", (300, 200), mode="RGBA"))
+    assert _opened(w.ex.my_photo(U1)).size == (200, 200)
+    w.ex.set_photo(U1, _image("WEBP", (100, 100)))
+    assert _opened(w.ex.my_photo(U1)).size == (100, 100)
+
+
+def test_photo_rejects_fakes_and_needs_my_card(w: World):
+    with pytest.raises(MyCardRequired):
+        w.ex.set_photo(U1, _image())
+    w.ex.save_my_card(U1, A_CARD)
+    with pytest.raises(PhotoRejected):  # JPEG 머리만 붙인 가짜
+        w.ex.set_photo(U1, b"\xff\xd8\xff" + b"not really a jpeg" * 10)
+    with pytest.raises(PhotoRejected):  # 실제 내용은 PNG인데 앞에 JPEG 머리를 붙임
+        w.ex.set_photo(U1, b"\xff\xd8\xff" + _image("PNG"))
+    with pytest.raises(PhotoRejected):
+        w.ex.set_photo(U1, _image("GIF"))
+    assert not w.ex.my_card(U1).has_photo
+    with pytest.raises(PhotoNotFound):
+        w.ex.my_photo(U1)
+
+
+def test_photo_follows_public_choice_link_reset_and_deletion(w: World):
+    token = w.ex.save_my_card(U1, A_CARD).link_token
+    w.ex.set_photo(U1, _image())
+    assert w.ex.card_by_link(token).photo_is_public  # 기본 공개
+    assert w.ex.photo_by_link(token)[:3] == b"\xff\xd8\xff"
+    # 비공개로 바꾸면 다른 사람에게는 안 보이고 나에게는 보인다
+    w.ex.save_my_card(U1, A_CARD, ["name", "company", "title"])
+    with pytest.raises(PhotoNotFound):
+        w.ex.photo_by_link(token)
+    assert w.ex.my_photo(U1)
+    # 다시 공개한 뒤 링크를 새로 만들면 이전 주소로는 사진도 열리지 않는다
+    w.ex.save_my_card(U1, A_CARD, list(DEFAULT_PUBLIC))
+    new = w.ex.renew_link(U1).link_token
+    with pytest.raises(LinkNotFound):
+        w.ex.photo_by_link(token)
+    assert w.ex.photo_by_link(new)
+    # 칸을 고쳐도 사진은 남는다
+    w.ex.save_my_card(U1, replace(A_CARD, title="부장"))
+    assert w.ex.my_card(U1).has_photo
+    # 지우기
+    removed = w.ex.remove_photo(U1)
+    assert not removed.has_photo and not w.ex.my_card(U1).has_photo
+    with pytest.raises(PhotoNotFound):
+        w.ex.photo_by_link(new)
+    assert w.ex.remove_photo(U1) == removed  # 두 번 지워도 된다
+    # 계정 삭제(전자명함 지우기) 때 사진도 지워진다
+    w.ex.set_photo(U1, _image())
+    w.ex.erase_owner(U1)
+    assert w.ex._exchanges.get_photo(U1) is None  # noqa: SLF001
+    if not isinstance(w.ex._exchanges, InMemoryExchangeRepository):
+        with w.ex._exchanges._db.connection() as conn:  # noqa: SLF001
+            assert conn.execute("SELECT count(*) AS n FROM my_card_photos").fetchone()["n"] == 0
+
+
+def test_requester_photo_only_for_pending_request_and_when_public(w: World):
+    token, _ = _both_cards(w)
+    w.ex.set_photo(U2, _image())
+    r = w.ex.request_exchange(U2, token, Channel.QR)
+    assert w.ex.shows_requester_photo(r)
+    assert w.ex.requester_photo(U1, r.id)
+    with pytest.raises(PhotoNotFound):  # 받은 사람만 볼 수 있다
+        w.ex.requester_photo(U3, r.id)
+    w.ex.save_my_card(U2, B_CARD, ["name", "company", "title"])  # 요청한 사람이 사진을 비공개로 바꿈
+    assert not w.ex.shows_requester_photo(r)
+    with pytest.raises(PhotoNotFound):
+        w.ex.requester_photo(U1, r.id)
+    w.ex.save_my_card(U2, B_CARD, list(DEFAULT_PUBLIC))
+    w.ex.approve(U1, r.id)
+    with pytest.raises(PhotoNotFound):  # 끝난 요청으로는 볼 수 없다
+        w.ex.requester_photo(U1, r.id)
+    with pytest.raises(PhotoNotFound):
+        w.ex.requester_photo(U1, "not-a-uuid")
+
+
+def _put_photo(client: TestClient, h: dict, data: bytes) -> dict:
+    res = client.put("/me/card/photo", content=data, headers={**h, "Content-Type": "image/jpeg"})
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+PRIVATE = ["name", "company", "title"]  # 사진을 뺀 공개 칸
+
+
+def test_api_private_photo_never_leaks(client: TestClient):
+    token = _put(client, HA, A_CARD, PRIVATE)["link_token"]
+    mine = _put_photo(client, HA, _image(exif=True))
+    assert mine["photo_id"] and "photo" not in mine["public_fields"]
+    own = client.get("/me/card/photo", headers=HA)
+    assert own.status_code == 200 and own.headers["content-type"] == "image/jpeg"
+    assert "no-store" in own.headers["cache-control"]
+    assert SECRET_MAKE.encode() not in own.content
+    _put(client, HB, B_CARD, PRIVATE)
+    _put_photo(client, HB, _image())
+
+    # 웹 명함, 연락처 파일, 사진 주소
+    page = client.get(f"/c/{token}")
+    assert "<img" not in page.text and "/photo" not in page.text
+    assert "PHOTO" not in client.get(f"/c/{token}.vcf").text
+    assert client.get(f"/c/{token}/photo").status_code == 404
+    # 앱 미리보기
+    pv = client.post("/exchanges/preview", json={"token": token}, headers=HB)
+    assert pv.json()["has_photo"] is False
+    assert client.post("/exchanges/preview/photo", json={"token": token}, headers=HB).status_code == 404
+    # 받은 교환 요청(B의 사진도 비공개)
+    created = client.post("/exchanges", json={"token": token, "channel": "qr"}, headers=HB)
+    assert "photo" not in created.text
+    inc = client.get("/exchanges/incoming", headers=HA).json()["requests"][0]
+    assert inc["has_photo"] is False
+    assert client.get(f"/exchanges/{inc['id']}/photo", headers=HA).status_code == 404
+    # 남의 사진은 내 주소로 볼 수 없다
+    assert client.get("/me/card/photo", headers={"X-Dev-User": U3}).status_code == 404
+
+
+def test_api_public_photo_shows_everywhere_with_web_protections(client: TestClient):
+    token = _put(client, HA, A_CARD)["link_token"]
+    assert "photo" in client.get("/me/card", headers=HA).json()["public_fields"]  # 기본 공개
+    _put_photo(client, HA, _image())
+    _put(client, HB, B_CARD)
+    _put_photo(client, HB, _image("PNG"))
+
+    page = client.get(f"/c/{token}")
+    assert f'<img class="photo" src="{token}/photo"' in page.text
+    assert "img-src 'self'" in page.headers["content-security-policy"]
+    photo = client.get(f"/c/{token}/photo")
+    assert photo.status_code == 200 and photo.headers["content-type"] == "image/jpeg"
+    assert "noindex" in photo.headers["x-robots-tag"]
+    assert "no-store" in photo.headers["cache-control"]
+    assert photo.headers["referrer-policy"] == "no-referrer"
+    assert photo.headers["x-content-type-options"] == "nosniff"
+    assert "PHOTO;ENCODING=b;TYPE=JPEG:" in client.get(f"/c/{token}.vcf").text
+
+    assert client.post("/exchanges/preview", json={"token": token}, headers=HB).json()["has_photo"] is True
+    assert client.post("/exchanges/preview/photo", json={"token": token}, headers=HB).content == photo.content
+    client.post("/exchanges", json={"token": token, "channel": "qr"}, headers=HB)
+    inc = client.get("/exchanges/incoming", headers=HA).json()["requests"][0]
+    assert inc["has_photo"] is True
+    assert client.get(f"/exchanges/{inc['id']}/photo", headers=HA).status_code == 200
+    assert client.get(f"/exchanges/{inc['id']}/photo", headers={"X-Dev-User": U3}).status_code == 404
+
+    # 링크를 새로 만들면 이전 주소의 사진도 바로 막힌다
+    client.post("/me/card/link", headers=HA)
+    assert client.get(f"/c/{token}/photo").status_code == 404
+    # 지우면 어디에도 없다
+    assert client.delete("/me/card/photo", headers=HA).json()["photo_id"] is None
+    assert client.get("/me/card/photo", headers=HA).status_code == 404
+
+
+def test_api_photo_upload_errors(client: TestClient):
+    assert client.put("/me/card/photo", content=_image(), headers=HA).json()["error"]["code"] == "my_card_required"
+    _put(client, HA, A_CARD)
+    big = client.put("/me/card/photo", content=b"\xff\xd8\xff" + bytes(MAX_PHOTO_UPLOAD_BYTES), headers=HA)
+    assert big.status_code == 413 and big.json()["error"]["code"] == "photo_too_large"
+    gif = client.put("/me/card/photo", content=_image("GIF"), headers=HA)
+    assert gif.status_code == 415 and gif.json()["error"]["code"] == "unsupported_photo"
+    fake = client.put("/me/card/photo", content=b"\xff\xd8\xff" + b"x" * 100, headers=HA)
+    assert fake.status_code == 415
+    assert client.put("/me/card/photo", content=_image(), headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+
+def test_photo_is_given_only_when_number_matches_checked_card(w: World):
+    """공개 여부를 확인한 명함 줄과 다른(그사이 새로 올린) 사진은 내보내지 않는다."""
+    w.ex.save_my_card(U1, A_CARD)
+    first = w.ex.set_photo(U1, _image())
+    repo = w.ex._exchanges  # noqa: SLF001
+    assert repo.get_photo(U1, first.photo_id) is not None
+    second = w.ex.set_photo(U1, _image("PNG"))
+    assert repo.get_photo(U1, first.photo_id) is None
+    assert repo.get_photo(U1, second.photo_id) is not None
+    with pytest.raises(PhotoNotFound):  # 예전 명함 줄을 들고 있던 요청은 새 사진을 받지 못한다
+        w.ex._public_or_own_photo(first, own=False)  # noqa: SLF001

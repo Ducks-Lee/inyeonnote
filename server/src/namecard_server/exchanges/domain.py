@@ -1,5 +1,6 @@
 """명함 교환의 규칙: 내 전자명함, 공개할 칸, 웹 명함 주소 값, 교환 요청의 상태와 기한. 다른 모듈을 모른다."""
 
+import base64
 from dataclasses import dataclass, fields, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
@@ -9,7 +10,11 @@ from typing import Any, Protocol
 CARD_FIELDS = ("name", "company", "department", "title", "phones", "email", "address", "website")
 EXTRA_FIELDS = ("career", "interests")
 ALL_FIELDS = CARD_FIELDS + EXTRA_FIELDS
-DEFAULT_PUBLIC = ("name", "company", "title")  # 처음 만들 때 공개하는 칸. 나머지는 사용자가 켠다
+PHOTO = "photo"  # 공개 칸 목록에서 사진을 가리키는 이름. 사진은 명함 칸이 아니라 따로 저장한다
+PUBLIC_CHOICES = ALL_FIELDS + (PHOTO,)  # 공개/비공개를 고를 수 있는 것
+# 처음 만들 때 공개하는 것. 나머지는 사용자가 켠다.
+# 사진은 사용자가 직접 올려야 생기므로(올리는 것 자체가 보이려는 선택) 이름·회사·직함처럼 기본 공개다
+DEFAULT_PUBLIC = ("name", "company", "title", PHOTO)
 
 MAX_CAREER = 1000
 MAX_INTERESTS = 500
@@ -22,6 +27,12 @@ MAX_REQUESTS_PER_WINDOW = 30  # 한 사람이 한 시간에 보낼 수 있는 �
 # (응답을 못 받은 앱이 다시 보내 명함이 두 벌 생기는 일을 막는다)
 RECENT_EXCHANGE_WINDOW = timedelta(minutes=10)
 KEEP_DECIDED_FOR = timedelta(days=30)  # 끝났거나 기한이 지난 요청을 지우기까지 남겨 두는 기간
+
+# 내 전자명함 사진: 앱이 정사각형 JPEG(긴 변 512px, 200KB 안팎)로 줄여 올리고, 서버가 다시 한 번 정리해 저장한다
+MAX_PHOTO_UPLOAD_BYTES = 1024 * 1024  # 올릴 수 있는 크기(앱이 줄이지 못한 경우까지 받아 준다)
+PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp")  # 받는 종류(실제 내용으로 확인한다)
+PHOTO_EDGE = 512  # 저장하는 사진의 한 변(정사각형)
+MAX_PHOTO_PIXELS = 25_000_000  # 이보다 픽셀이 많은 그림은 풀기 전에 거절한다(압축 폭탄 방지)
 
 
 class Channel(StrEnum):
@@ -79,6 +90,19 @@ class ExchangeChanged(Exception):
     """승인 화면을 연 뒤 요청한 사람이 다시 요청해 내용이 바뀌었다. 목록을 다시 불러와 보고 승인해야 한다."""
 
 
+class PhotoRejected(Exception):
+    """사진이 너무 크거나, JPEG·PNG·WebP가 아니거나, 읽을 수 없다. code: photo_too_large / unsupported_photo."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+class PhotoNotFound(Exception):
+    """사진이 없거나 공개하지 않았다. 둘을 구분하지 않고 같은 답을 준다."""
+
+
 class ExchangeClosed(Exception):
     """이미 거절됐거나 기한이 지난 요청을 승인하려 함."""
 
@@ -110,11 +134,11 @@ def only_public(content: CardContent, public: tuple[str, ...]) -> CardContent:
 
 
 def checked_public_fields(names: list[str] | tuple[str, ...]) -> tuple[str, ...]:
-    """공개할 칸 이름을 확인하고 정해진 순서로 정리한다."""
-    unknown = sorted(set(names) - set(ALL_FIELDS))
+    """공개할 칸 이름(사진 포함)을 확인하고 정해진 순서로 정리한다."""
+    unknown = sorted(set(names) - set(PUBLIC_CHOICES))
     if unknown:
         raise ExchangeValidationError([FieldError("public_fields", f"모르는 칸입니다: {', '.join(unknown)}")])
-    return tuple(n for n in ALL_FIELDS if n in names)
+    return tuple(n for n in PUBLIC_CHOICES if n in names)
 
 
 def extra_errors(content: CardContent) -> list[FieldError]:
@@ -146,10 +170,41 @@ class MyCard:
     created_at: datetime
     updated_at: datetime
     version: int = 1
+    photo_id: str | None = None  # 사진이 있으면 올릴 때마다 바뀌는 번호, 없으면 None
 
     @property
     def public_content(self) -> CardContent:
         return only_public(self.content, self.public_fields)
+
+    @property
+    def has_photo(self) -> bool:
+        return self.photo_id is not None
+
+    @property
+    def photo_is_public(self) -> bool:
+        """다른 사람(웹 명함, 미리보기, 받은 요청, 연락처 파일)에게 사진을 보여도 되는지."""
+        return self.has_photo and PHOTO in self.public_fields
+
+
+# 실제 내용으로 그림 종류를 알아낸다. 올린 사람이 알려 준 종류(Content-Type)는 믿지 않는다
+def sniff_photo_type(data: bytes) -> str | None:
+    if data[:3] == b"\xff\xd8\xff":
+        return "JPEG"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "PNG"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "WEBP"
+    return None
+
+
+def check_photo_upload(data: bytes) -> str:
+    """올린 사진의 크기와 종류를 확인하고 종류 이름을 돌려준다. 맞지 않으면 PhotoRejected."""
+    if len(data) > MAX_PHOTO_UPLOAD_BYTES:
+        raise PhotoRejected("photo_too_large", f"사진이 너무 큽니다({MAX_PHOTO_UPLOAD_BYTES // 1024}KB까지)")
+    kind = sniff_photo_type(data)
+    if kind is None:
+        raise PhotoRejected("unsupported_photo", "JPEG, PNG, WebP 사진만 올릴 수 있습니다")
+    return kind
 
 
 def received_note(content: CardContent) -> str | None:
@@ -198,8 +253,13 @@ def _vcard_text(value: str) -> str:
     )
 
 
-def to_vcard(content: CardContent) -> str:
-    """공개 내용만 넣은 사본을 받는다. 빈 칸은 쓰지 않는다."""
+def _folded(line: str) -> list[str]:
+    """vCard 규칙대로 긴 줄을 75자마다 접는다. 이어지는 줄은 공백 하나로 시작한다(사진처럼 ASCII만 있는 줄에 쓴다)."""
+    return [line[:75]] + [" " + line[i : i + 74] for i in range(75, len(line), 74)]
+
+
+def to_vcard(content: CardContent, photo_jpeg: bytes | None = None) -> str:
+    """공개 내용만 넣은 사본을 받는다. 빈 칸은 쓰지 않는다. photo_jpeg는 공개한 사진일 때만 넘긴다."""
     c = content
     display = c.name or c.company
     lines = ["BEGIN:VCARD", "VERSION:3.0", f"FN:{_vcard_text(display)}", f"N:{_vcard_text(c.name)};;;;"]
@@ -217,6 +277,8 @@ def to_vcard(content: CardContent) -> str:
     note = [f"주요 경력: {c.career}"] * bool(c.career) + [f"관심사: {c.interests}"] * bool(c.interests)
     if note:
         lines.append(f"NOTE:{_vcard_text(chr(10).join(note))}")
+    if photo_jpeg:
+        lines += _folded("PHOTO;ENCODING=b;TYPE=JPEG:" + base64.b64encode(photo_jpeg).decode("ascii"))
     lines.append("END:VCARD")
     return "\r\n".join(lines) + "\r\n"
 
@@ -242,6 +304,15 @@ class ContactRecorder(Protocol):
     def record_exchange(self, owner_id: str, card_id: str) -> Any: ...
 
 
+class PhotoProcessor(Protocol):
+    """올린 사진을 저장할 모양으로 바꾸는 부품(인프라)."""
+
+    def normalize(self, data: bytes, kind: str) -> bytes:
+        """방향 정보를 반영해 세우고, 가운데를 정사각형으로 잘라 PHOTO_EDGE 이하 JPEG로 다시 만든다.
+        다시 만들면서 위치(GPS) 같은 메타데이터가 모두 빠진다. 읽을 수 없거나 실제 종류가 kind와 다르면 PhotoRejected."""
+        ...
+
+
 class ExchangeRepository(Protocol):
     """모두 바깥 트랜잭션 안에서 불릴 수 있다."""
 
@@ -254,6 +325,19 @@ class ExchangeRepository(Protocol):
     def put_my_card(self, card: MyCard) -> None: ...
 
     def my_card_by_token(self, token: str) -> MyCard | None: ...
+
+    def get_photo(self, user_id: str, photo_id: str | None = None) -> bytes | None:
+        """저장된 사진(JPEG). 없으면 None. photo_id를 주면 그 번호의 사진일 때만 준다
+        (공개 여부를 확인한 뒤 그사이 새 사진으로 바뀌었으면 내보내지 않게)."""
+        ...
+
+    def put_photo(self, user_id: str, photo_id: str, jpeg: bytes) -> None:
+        """사진을 저장하고 내 전자명함의 사진 번호를 바꾼다. 내 전자명함 줄을 잠근 트랜잭션 안에서 부른다."""
+        ...
+
+    def delete_photo(self, user_id: str) -> None:
+        """사진을 지우고 내 전자명함의 사진 번호를 비운다."""
+        ...
 
     def count_requests_since(self, requester_id: str, since: datetime) -> int: ...
 
@@ -282,7 +366,7 @@ class ExchangeRepository(Protocol):
         ...
 
     def erase_user(self, user_id: str) -> None:
-        """내 전자명함과 내가 보내거나 받은 요청을 모두 지운다."""
+        """내 전자명함(사진 포함)과 내가 보내거나 받은 요청을 모두 지운다."""
         ...
 
     def purge_requests_before(self, before: datetime) -> int:

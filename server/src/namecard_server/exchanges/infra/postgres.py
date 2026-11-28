@@ -11,7 +11,7 @@ from namecard_server.shared.db import PostgresDatabase
 
 _CARD_COLUMNS = (
     "user_id, name, company, department, title, phones, email, address, website, career, interests, "
-    "public_fields, link_token, version, created_at, updated_at"
+    "public_fields, link_token, version, created_at, updated_at, photo_id"
 )
 _REQUEST_COLUMNS = (
     "id, owner_id, requester_id, requester_card, channel, status, created_at, expires_at, decided_at, "
@@ -48,6 +48,7 @@ def _my_card(row: dict[str, Any]) -> MyCard:
         created_at=row["created_at"],
         updated_at=row["updated_at"],
         version=row["version"],
+        photo_id=row["photo_id"],
     )
 
 
@@ -94,12 +95,13 @@ class PostgresExchangeRepository:
         with self._db.connection() as conn:
             conn.execute(
                 f"INSERT INTO my_cards ({_CARD_COLUMNS}) VALUES "
-                "(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                "(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
                 "ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name, company = EXCLUDED.company, "
                 "department = EXCLUDED.department, title = EXCLUDED.title, phones = EXCLUDED.phones, "
                 "email = EXCLUDED.email, address = EXCLUDED.address, website = EXCLUDED.website, "
                 "career = EXCLUDED.career, interests = EXCLUDED.interests, public_fields = EXCLUDED.public_fields, "
-                "link_token = EXCLUDED.link_token, version = EXCLUDED.version, updated_at = EXCLUDED.updated_at",
+                "link_token = EXCLUDED.link_token, version = EXCLUDED.version, updated_at = EXCLUDED.updated_at, "
+                "photo_id = EXCLUDED.photo_id",
                 (
                     card.user_id,
                     c.name,
@@ -117,6 +119,7 @@ class PostgresExchangeRepository:
                     card.version,
                     card.created_at,
                     card.updated_at,
+                    card.photo_id,
                 ),
             )
 
@@ -129,6 +132,29 @@ class PostgresExchangeRepository:
                 (token,),
             ).fetchone()
         return _my_card(row) if row else None
+
+    def get_photo(self, user_id: str, photo_id: str | None = None) -> bytes | None:
+        with self._db.connection() as conn:
+            row = conn.execute(
+                "SELECT jpeg FROM my_card_photos WHERE user_id = %s AND (%s::text IS NULL OR photo_id = %s)",
+                (user_id, photo_id, photo_id),
+            ).fetchone()
+        return bytes(row["jpeg"]) if row else None
+
+    def put_photo(self, user_id: str, photo_id: str, jpeg: bytes) -> None:
+        with self._db.connection() as conn:
+            conn.execute(
+                "INSERT INTO my_card_photos (user_id, photo_id, jpeg, updated_at) VALUES (%s, %s, %s, now()) "
+                "ON CONFLICT (user_id) DO UPDATE SET photo_id = EXCLUDED.photo_id, jpeg = EXCLUDED.jpeg, "
+                "updated_at = EXCLUDED.updated_at",
+                (user_id, photo_id, jpeg),
+            )
+            conn.execute("UPDATE my_cards SET photo_id = %s WHERE user_id = %s", (photo_id, user_id))
+
+    def delete_photo(self, user_id: str) -> None:
+        with self._db.connection() as conn:
+            conn.execute("DELETE FROM my_card_photos WHERE user_id = %s", (user_id,))
+            conn.execute("UPDATE my_cards SET photo_id = NULL WHERE user_id = %s", (user_id,))
 
     def count_requests_since(self, requester_id: str, since: datetime) -> int:
         with self._db.connection() as conn:
@@ -214,6 +240,7 @@ class PostgresExchangeRepository:
     def erase_user(self, user_id: str) -> None:
         with self._db.connection() as conn:
             conn.execute("DELETE FROM exchange_requests WHERE owner_id = %s OR requester_id = %s", (user_id, user_id))
+            conn.execute("DELETE FROM my_card_photos WHERE user_id = %s", (user_id,))
             conn.execute("DELETE FROM my_cards WHERE user_id = %s", (user_id,))
 
     def purge_requests_before(self, before: datetime) -> int:

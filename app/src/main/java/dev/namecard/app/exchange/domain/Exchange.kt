@@ -25,6 +25,9 @@ enum class CardField(val wire: String, val label: String) {
     }
 }
 
+/** 공개 칸 목록에서 사진을 가리키는 이름. 사진은 글 칸이 아니라 따로 올린다. 기본 공개(올리는 것 자체가 보이려는 선택). */
+const val PHOTO_WIRE = "photo"
+
 const val MAX_CAREER = 1000
 const val MAX_INTERESTS = 500
 
@@ -86,17 +89,22 @@ fun checkMyCard(content: CardContent, public: Set<CardField>): String? {
     return null
 }
 
-/** 내 전자명함. linkToken: 웹 명함 주소 값(비밀번호처럼 다룬다). */
+/**
+ * 내 전자명함. linkToken: 웹 명함 주소 값(비밀번호처럼 다룬다).
+ * photoId: 사진을 올릴 때마다 바뀌는 번호(없으면 null). photoPublic: 사진을 다른 사람에게 보일지.
+ */
 data class MyCard(
     val content: CardContent,
     val publicFields: Set<CardField>,
     val publicContent: CardContent,
     val linkToken: String,
     val version: Int,
+    val photoId: String? = null,
+    val photoPublic: Boolean = true,
 )
 
-/** 웹 명함 미리보기. isMe: 내 명함 QR을 내가 읽음. */
-data class CardPreview(val card: CardContent, val isMe: Boolean)
+/** 웹 명함 미리보기. isMe: 내 명함 QR을 내가 읽음. hasPhoto: 상대가 공개한 사진이 있음. */
+data class CardPreview(val card: CardContent, val isMe: Boolean, val hasPhoto: Boolean = false)
 
 /** 교환 요청이 어떻게 시작됐는지. */
 enum class ExchangeChannel(val wire: String) { QR("qr"), LINK("link"), NFC("nfc") }
@@ -108,6 +116,7 @@ data class IncomingRequest(
     val channel: String,
     val createdAt: String,
     val expiresAt: String,
+    val hasPhoto: Boolean = false, // 요청한 사람이 지금 사진을 공개하고 있음
 )
 
 sealed class ExchangeError(message: String, cause: Throwable? = null) : Exception(message, cause) {
@@ -125,8 +134,27 @@ interface ExchangeRepository {
     /** 내 전자명함. 아직 없으면 null. */
     suspend fun myCard(): MyCard?
 
-    /** 내 전자명함 저장. expectedVersion이 지금 판과 다르면 Conflict(my_card_changed). */
-    suspend fun saveMyCard(content: CardContent, publicFields: Set<CardField>, expectedVersion: Int?): MyCard
+    /** 내 전자명함 저장. expectedVersion이 지금 판과 다르면 Conflict(my_card_changed). photoPublic: 사진 공개 여부. */
+    suspend fun saveMyCard(
+        content: CardContent,
+        publicFields: Set<CardField>,
+        expectedVersion: Int?,
+        photoPublic: Boolean = true,
+    ): MyCard
+
+    /** 내 사진(공개 여부와 상관없이 나에게는 보인다). 없으면 null. */
+    suspend fun myPhoto(): ByteArray?
+
+    /** 사진 올리기·바꾸기(정사각형 JPEG). 내 전자명함이 먼저 있어야 한다. 사진 번호만 바뀌고 판 번호는 그대로다. */
+    suspend fun uploadPhoto(jpeg: ByteArray): MyCard
+
+    suspend fun deletePhoto(): MyCard
+
+    /** 상대 웹 명함의 사진(공개한 경우만). 없으면 null. */
+    suspend fun previewPhoto(token: String): ByteArray?
+
+    /** 받은 교환 요청의 요청한 사람 사진(공개한 경우만). 없으면 null. */
+    suspend fun requesterPhoto(requestId: String): ByteArray?
 
     /** [링크 새로 만들기]: 이전 주소와 QR은 바로 열리지 않는다. */
     suspend fun renewLink(): MyCard

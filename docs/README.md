@@ -59,13 +59,13 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `exchanges/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/me/card`, `/exchanges` 주소와 로그인 없이 열리는 웹 명함 `/c/{주소 값}`), 응용 `application.py`(교환 흐름, 승인 트랜잭션), 도메인 `domain.py`(공개 칸 규칙, 요청 상태와 기한, 연락처 파일), 인프라 `infra/`(메모리·PostgreSQL 저장소)<br>③ 표 구조 `exchanges/migrations/0014_exchanges.sql`. 연락 기록에 수단 "교환"을 더하는 변경은 표 주인인 인맥 관리 모듈의 `relations/migrations/0016_contact_log_exchange.sql`<br>④ 승인하면 명함 모듈 창구(`check_fields`, `register`)로 양쪽 명함 목록에 저장하고, 인맥 관리 창구(`record_exchange`)로 연락 기록을 남긴다. `main.py`가 조립하고 계정 삭제 목록과 주기 정리에 붙인다 |
-| 앱 코드 | ① 앱 `exchange/`: 도메인 `domain/Exchange.kt`(내 전자명함, 공개 칸, 저장소 약속), `domain/WebCardLink.kt`(웹 명함 주소 만들기·읽기, 다른 사이트 주소 거르기), `domain/NfcTag.kt`(NFC 태그 흉내와 읽기의 바이트 규칙)<br>② 데이터 `data/ApiExchangeRepository.kt`(서버 주소), `data/NfcExchange.kt`(NFC 태그 흉내 서비스, 읽기 모드), `data/QrCodes.kt`(QR 그리기, 구글 코드 스캐너)<br>③ 표현 `ui/ExchangeScreens.kt`(명함 목록 위 교환 줄, 내 명함, 미리보기, 받은 교환 요청, NFC로 받기), 상태 `ui/ExchangeViewModels.kt`<br>④ NFC 설정 `res/xml/apdu_service.xml`, `AndroidManifest.xml`의 서비스 |
-| DB 표 | [my_cards](database.md#my_cards-내-전자명함-구현됨), [exchange_requests](database.md#exchange_requests-교환-요청-구현됨) |
+| 서버 코드 | ① 서버 `exchanges/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/me/card`, `/exchanges` 주소와 로그인 없이 열리는 웹 명함 `/c/{주소 값}`), 응용 `application.py`(교환 흐름, 승인 트랜잭션), 도메인 `domain.py`(공개 칸 규칙, 사진 종류·크기 확인, 요청 상태와 기한, 연락처 파일), 인프라 `infra/`(메모리·PostgreSQL 저장소, `photo.py` 사진 다시 만들기)<br>③ 표 구조 `exchanges/migrations/0014_exchanges.sql`, `0017_my_card_photos.sql`(내 전자명함 사진). 연락 기록에 수단 "교환"을 더하는 변경은 표 주인인 인맥 관리 모듈의 `relations/migrations/0016_contact_log_exchange.sql`<br>④ 승인하면 명함 모듈 창구(`check_fields`, `register`)로 양쪽 명함 목록에 저장하고, 인맥 관리 창구(`record_exchange`)로 연락 기록을 남긴다. `main.py`가 조립하고 계정 삭제 목록과 주기 정리에 붙인다 |
+| 앱 코드 | ① 앱 `exchange/`: 도메인 `domain/Exchange.kt`(내 전자명함, 공개 칸, 저장소 약속), `domain/Photo.kt`(사진 자르기·줄이기 규칙), `domain/WebCardLink.kt`(웹 명함 주소 만들기·읽기, 다른 사이트 주소 거르기), `domain/NfcTag.kt`(NFC 태그 흉내와 읽기의 바이트 규칙)<br>② 데이터 `data/ApiExchangeRepository.kt`(서버 주소), `data/PhotoImages.kt`(고른 사진을 정사각형 JPEG로), `data/NfcExchange.kt`(NFC 태그 흉내 서비스, 읽기 모드), `data/QrCodes.kt`(QR 그리기, 구글 코드 스캐너)<br>③ 표현 `ui/ExchangeScreens.kt`(명함 목록 위 교환 줄, 내 명함, 미리보기, 받은 교환 요청, NFC로 받기), 상태 `ui/ExchangeViewModels.kt`<br>④ NFC 설정 `res/xml/apdu_service.xml`, `AndroidManifest.xml`의 서비스 |
+| DB 표 | [my_cards](database.md#my_cards-내-전자명함-구현됨), [my_card_photos](database.md#my_card_photos-내-전자명함-사진-구현됨), [exchange_requests](database.md#exchange_requests-교환-요청-구현됨) |
 | 흐름도 | [5. QR·링크 교환과 NFC 교환](flows.md#5-qr링크-교환과-nfc-교환) |
 | 결정 기록 | [005 폰끼리 명함 교환](decisions/005-contact-exchange.md) |
 | 학습 문서 | [08 NFC](learning/08-nfc.md) |
-| 테스트 | ① 서버 `test_exchanges.py`(메모리·PostgreSQL, 공개하지 않은 칸이 응답에 나가지 않는지 포함)<br>② 앱 `app/src/test/.../exchange/` |
+| 테스트 | ① 서버 `test_exchanges.py`(메모리·PostgreSQL, 공개하지 않은 칸과 비공개 사진이 응답에 나가지 않는지 포함)<br>② 앱 `app/src/test/.../exchange/` |
 
 ### 인맥 관리 (1차 구현됨)
 

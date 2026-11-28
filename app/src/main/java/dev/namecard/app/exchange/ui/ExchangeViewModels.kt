@@ -29,6 +29,11 @@ data class MyCardState(
     val form: CardContent = CardContent(),
     val phonesText: String = "",
     val publicFields: Set<CardField> = CardField.defaultPublic,
+    val photoPublic: Boolean = true, // 사진은 기본 공개(올리는 것 자체가 보이려는 선택). 화면의 스위치 값
+    val savedPhotoPublic: Boolean = true, // 서버에 저장된 사진 공개 여부
+    val photoId: String? = null, // 서버에 있는 사진 번호. 없으면 null
+    val photo: ByteArray? = null, // 화면에 그릴 내 사진(JPEG)
+    val photoBusy: Boolean = false,
     val version: Int? = null, // null이면 아직 저장한 적 없음
     val webLink: String? = null,
     val saving: Boolean = false,
@@ -39,6 +44,12 @@ data class MyCardState(
     val content: CardContent get() = form.copy(phones = phonesOf(phonesText))
 
     val canSave: Boolean get() = loaded && !saving && !loading
+
+    /** 사진 공개 스위치를 바꾸고 아직 저장하지 않음. 이때 사진을 올리면 저장된 이전 설정(예: 공개)으로 보이므로 막는다. */
+    val photoChoiceUnsaved: Boolean get() = photoPublic != savedPhotoPublic
+
+    /** 사진은 내 전자명함을 한 번 저장한 뒤에 올릴 수 있다(서버가 전자명함에 붙여 저장한다). */
+    val canChangePhoto: Boolean get() = canSave && version != null && !photoBusy && !photoChoiceUnsaved
 }
 
 class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase: String) : ViewModel() {
@@ -54,6 +65,7 @@ class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase:
                     val base = if (card == null) it else it.applied(card)
                     base.copy(loading = false, loaded = true)
                 }
+                refreshPhotoIfNeeded()
             } catch (e: ExchangeError) {
                 _state.update { it.copy(loading = false, error = e.message) }
             }
@@ -65,6 +77,10 @@ class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase:
         form = card.content,
         phonesText = card.content.phones.joinToString(", "),
         publicFields = card.publicFields,
+        photoPublic = card.photoPublic,
+        savedPhotoPublic = card.photoPublic,
+        photoId = card.photoId,
+        photo = if (card.photoId == photoId) photo else null, // 다른 폰에서 사진을 바꿨으면 새로 받는다
         version = card.version,
         webLink = WebCardLink.build(apiBase, card.linkToken),
         dirty = false,
@@ -75,6 +91,53 @@ class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase:
         _state.update { if (it.saving) it else it.copy(form = change(it.form), dirty = true) }
 
     fun editPhones(text: String) = _state.update { if (it.saving) it else it.copy(phonesText = text, dirty = true) }
+
+    fun togglePhotoPublic(on: Boolean) = _state.update { if (it.saving) it else it.copy(photoPublic = on, dirty = true) }
+
+    /** 서버에 사진이 있는데 화면에 아직 없으면 받아 온다. 받지 못해도 다른 기능은 막지 않는다. */
+    private suspend fun refreshPhotoIfNeeded() {
+        val s = _state.value
+        val wanted = s.photoId ?: return
+        if (s.photo != null) return
+        val photo = try {
+            repo.myPhoto()
+        } catch (e: ExchangeError) {
+            return
+        }
+        // 받는 사이 사진을 새로 올리거나 지웠으면 늦게 온 이전 사진으로 덮어쓰지 않는다
+        _state.update { if (it.photoId == wanted && it.photo == null) it.copy(photo = photo) else it }
+    }
+
+    /**
+     * 사진 올리기·바꾸기. prepare: 고른 그림을 정사각형 JPEG로 만드는 일(화면이 넘겨 준다).
+     * 글 칸의 저장하지 않은 수정은 그대로 둔다(사진은 칸과 따로 저장된다).
+     */
+    fun uploadPhoto(prepare: suspend () -> ByteArray) {
+        if (!_state.value.canChangePhoto) return
+        _state.update { it.copy(photoBusy = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val jpeg = prepare()
+                val saved = repo.uploadPhoto(jpeg)
+                _state.update { it.copy(photoBusy = false, photoId = saved.photoId, photo = jpeg, message = "사진을 바꿨습니다") }
+            } catch (e: ExchangeError) {
+                _state.update { it.copy(photoBusy = false, error = e.message) }
+            }
+        }
+    }
+
+    fun deletePhoto() {
+        if (!_state.value.canChangePhoto || _state.value.photoId == null) return
+        _state.update { it.copy(photoBusy = true, error = null) }
+        viewModelScope.launch {
+            try {
+                repo.deletePhoto()
+                _state.update { it.copy(photoBusy = false, photoId = null, photo = null, message = "사진을 지웠습니다") }
+            } catch (e: ExchangeError) {
+                _state.update { it.copy(photoBusy = false, error = e.message) }
+            }
+        }
+    }
 
     fun togglePublic(field: CardField, on: Boolean) = _state.update {
         if (it.saving) it else it.copy(publicFields = if (on) it.publicFields + field else it.publicFields - field, dirty = true)
@@ -87,8 +150,9 @@ class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase:
         _state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             try {
-                val saved = repo.saveMyCard(s.content, s.publicFields, s.version)
+                val saved = repo.saveMyCard(s.content, s.publicFields, s.version, s.photoPublic)
                 _state.update { it.applied(saved).copy(saving = false, message = "저장했습니다") }
+                refreshPhotoIfNeeded()
             } catch (e: ExchangeError) {
                 val msg = if (e is ExchangeError.Conflict) "${e.message} [다시 불러오기]를 눌러 주세요" else e.message
                 _state.update { it.copy(saving = false, error = msg) }
@@ -107,6 +171,7 @@ class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase:
                 _state.update {
                     it.applied(saved).copy(saving = false, message = "새 링크를 만들었습니다. 이전 링크와 QR은 더 열리지 않습니다")
                 }
+                refreshPhotoIfNeeded()
             } catch (e: ExchangeError) {
                 _state.update { it.copy(saving = false, error = e.message) }
             }
@@ -119,6 +184,7 @@ class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase:
 data class PreviewState(
     val loading: Boolean = true,
     val preview: CardPreview? = null,
+    val photo: ByteArray? = null, // 상대가 공개한 사진
     val sending: Boolean = false,
     val sent: Boolean = false,
     val exchangedCardId: String? = null, // 상대가 먼저 요청해 두어 바로 교환됐을 때 내 명함 목록에 생긴 명함
@@ -140,6 +206,14 @@ class PreviewViewModel(
             try {
                 val preview = repo.preview(token)
                 _state.update { it.copy(loading = false, preview = preview) }
+                if (preview.hasPhoto) {
+                    val photo = try {
+                        repo.previewPhoto(token)
+                    } catch (e: ExchangeError) {
+                        null // 사진을 못 받아도 명함과 [교환 요청]은 그대로 보인다
+                    }
+                    _state.update { it.copy(photo = photo) }
+                }
             } catch (e: ExchangeError) {
                 _state.update { it.copy(loading = false, error = e.message) }
             }
@@ -164,6 +238,7 @@ class PreviewViewModel(
 data class IncomingState(
     val loading: Boolean = true,
     val requests: List<IncomingRequest> = emptyList(),
+    val photos: Map<String, ByteArray> = emptyMap(), // 요청 번호별 요청한 사람 사진(공개한 경우만)
     val busyId: String? = null,
     val error: String? = null,
     val message: String? = null,
@@ -179,7 +254,16 @@ class IncomingViewModel(private val repo: ExchangeRepository) : ViewModel() {
         viewModelScope.launch {
             try {
                 val list = repo.incoming()
-                _state.update { it.copy(loading = false, requests = list) }
+                // 사진은 요청한 사람의 지금 공개 상태를 따른다. 다시 불러올 때마다 새로 받는다(비공개로 바꾼 사진이 남지 않게)
+                _state.update { it.copy(loading = false, requests = list, photos = emptyMap()) }
+                for (r in list.filter { it.hasPhoto }) {
+                    val photo = try {
+                        repo.requesterPhoto(r.id)
+                    } catch (e: ExchangeError) {
+                        null
+                    } ?: continue
+                    _state.update { it.copy(photos = it.photos + (r.id to photo)) }
+                }
             } catch (e: ExchangeError) {
                 _state.update { it.copy(loading = false, error = e.message) }
             }

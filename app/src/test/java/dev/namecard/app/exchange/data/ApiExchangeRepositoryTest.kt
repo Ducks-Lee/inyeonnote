@@ -61,15 +61,16 @@ class ApiExchangeRepositoryTest {
         assertEquals(HttpMethod.Put, requests.last().method)
         assertEquals("/me/card", requests.last().url.encodedPath)
         val body = sentBody()
-        assertTrue(body, body.contains(""""public_fields":["name","title"]"""))
+        assertTrue(body, body.contains(""""public_fields":["name","title","photo"]"""))
         assertTrue(body, body.contains(""""expected_version":3"""))
     }
 
     @Test
     fun token_goes_in_body_not_path() = runTest {
-        val repo = repository(HttpStatusCode.OK, """{"card":{"name":"김"},"is_me":false}""")
+        val repo = repository(HttpStatusCode.OK, """{"card":{"name":"김"},"is_me":false,"has_photo":true}""")
         val preview = repo.preview(token)
         assertEquals("김", preview.card.name)
+        assertTrue(preview.hasPhoto)
         assertEquals("/exchanges/preview", requests.last().url.encodedPath)
         assertFalse(requests.last().url.toString().contains(token))
         assertTrue(sentBody().contains(token))
@@ -114,5 +115,72 @@ class ApiExchangeRepositoryTest {
         val conflict = errorOf(HttpStatusCode.Conflict, "exchange_expired")
         assertTrue(conflict is ExchangeError.Conflict && conflict.code == "exchange_expired")
         assertTrue(errorOf(HttpStatusCode.TooManyRequests, "too_many_exchanges") is ExchangeError.Server)
+    }
+    private fun photoRepository(status: HttpStatusCode, bytes: ByteArray): ApiExchangeRepository {
+        val engine = MockEngine { request ->
+            requests += request
+            respond(bytes, status, headersOf(HttpHeaders.ContentType, "image/jpeg"))
+        }
+        val client = createApiClient("http://localhost:8000", tokenProvider = { "ncs_test-token" }, onUnauthorized = {}, engine = engine)
+        return ApiExchangeRepository(client, "http://localhost:8000")
+    }
+
+    @Test
+    fun photo_public_choice_goes_with_public_fields() = runTest {
+        val withPhoto = myCardJson.replace(""""public_fields":["name","company","title"]""", """"public_fields":["name","photo"]""")
+            .replace(""""version":3""", """"version":3,"photo_id":"p1"""")
+        val card = repository(HttpStatusCode.OK, withPhoto).myCard()!!
+        assertEquals("p1", card.photoId)
+        assertTrue(card.photoPublic)
+        assertEquals(setOf(CardField.NAME), card.publicFields)
+        val plain = repository(HttpStatusCode.OK, myCardJson).myCard()!!
+        assertEquals(null, plain.photoId)
+        assertFalse(plain.photoPublic)
+
+        val repo = repository(HttpStatusCode.OK, myCardJson)
+        repo.saveMyCard(CardContent(name = "김교환"), setOf(CardField.NAME), 3, photoPublic = true)
+        assertTrue(sentBody(), sentBody().contains(""""public_fields":["name","photo"]"""))
+        repo.saveMyCard(CardContent(name = "김교환"), setOf(CardField.NAME), 3, photoPublic = false)
+        assertTrue(sentBody(), sentBody().contains(""""public_fields":["name"]"""))
+    }
+
+    @Test
+    fun photo_upload_download_and_missing() = runTest {
+        val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 1, 2, 3)
+        assertTrue(jpeg.contentEquals(photoRepository(HttpStatusCode.OK, jpeg).myPhoto()))
+        assertEquals("/me/card/photo", requests.last().url.encodedPath)
+        assertNull(repository(HttpStatusCode.NotFound, """{"error":{"code":"photo_not_found","message":"없음","fields":[]}}""").myPhoto())
+
+        repository(HttpStatusCode.OK, myCardJson).uploadPhoto(jpeg)
+        assertEquals(HttpMethod.Put, requests.last().method)
+        assertEquals("/me/card/photo", requests.last().url.encodedPath)
+        val sent = requests.last().body as OutgoingContent.ByteArrayContent
+        assertEquals("image/jpeg", sent.contentType.toString())
+        assertTrue(jpeg.contentEquals(sent.bytes()))
+
+        repository(HttpStatusCode.OK, myCardJson).deletePhoto()
+        assertEquals(HttpMethod.Delete, requests.last().method)
+
+        // 상대 사진도 주소 값은 경로가 아니라 본문에 싣는다
+        photoRepository(HttpStatusCode.OK, jpeg).previewPhoto(token)
+        assertEquals("/exchanges/preview/photo", requests.last().url.encodedPath)
+        assertFalse(requests.last().url.toString().contains(token))
+        assertTrue(sentBody().contains(token))
+        photoRepository(HttpStatusCode.OK, jpeg).requesterPhoto("r1")
+        assertEquals("/exchanges/r1/photo", requests.last().url.encodedPath)
+    }
+
+    @Test
+    fun too_large_or_wrong_photo_is_invalid() = runTest {
+        val error = try {
+            repository(HttpStatusCode.UnsupportedMediaType, """{"error":{"code":"unsupported_photo","message":"JPEG만","fields":[]}}""")
+                .uploadPhoto(byteArrayOf(1, 2, 3))
+            fail("예외가 나야 한다")
+            throw IllegalStateException()
+        } catch (e: ExchangeError) {
+            e
+        }
+        assertTrue(error is ExchangeError.Invalid)
+        assertEquals("JPEG만", error.message)
     }
 }
