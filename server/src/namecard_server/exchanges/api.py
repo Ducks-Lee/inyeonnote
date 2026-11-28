@@ -435,7 +435,11 @@ def _not_found_page() -> HTMLResponse:
 
 
 def _limited(request: Request) -> bool:
-    client = request.client.host if request.client else "unknown"
+    limiter = getattr(request.app.state, "rate_limiter", None)
+    if limiter is not None:
+        client = limiter.address_of(request)  # 프록시 뒤에서도 실제 접속 주소로 센다
+    else:
+        client = request.client.host if request.client else "unknown"
     return not web_limiter.allow(client)
 
 

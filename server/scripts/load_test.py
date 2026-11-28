@@ -5,6 +5,7 @@
 웹 명함 열기에는 따로 접속 주소마다 1분 60번 제한이 있어, 넘은 요청은 "막힘"으로 따로 센다.
 
 실행: uv run --with httpx python scripts/load_test.py --base http://127.0.0.1:8020 --seconds 15
+로그인 토큰을 쓰는 방식은 아직 없어 배포 환경(dev가 아닌 서버)에는 그대로 쓸 수 없다.
 결과 기록: docs/load-test.md
 """
 
@@ -47,8 +48,13 @@ async def worker(c, kind, user, token, stop, lat, counts):
             status = r.status_code
         except httpx.HTTPError:
             status = 0
-        lat.append((time.perf_counter() - t) * 1000)
-        counts["막힘" if status == 429 else "실패" if status == 0 or status >= 400 else "성공"] += 1
+        end = time.perf_counter()
+        if end > stop:  # 마감 뒤에 끝난 요청은 세지 않는다(처리량을 부풀리지 않게)
+            break
+        result = "막힘" if status == 429 else "실패" if status == 0 or status >= 400 else "성공"
+        counts[result] += 1
+        if result == "성공":  # 응답 시간은 성공한 요청만 모은다(빠른 429가 섞이지 않게)
+            lat.append((end - t) * 1000)
 
 
 async def scenario(base, kind, conc, seconds, users, tokens):
@@ -62,11 +68,11 @@ async def scenario(base, kind, conc, seconds, users, tokens):
         ))
     lat.sort()
 
-    def p(q: float) -> float:
-        return lat[min(len(lat) - 1, int(len(lat) * q))]
+    def p(q: float) -> str:
+        return f"{lat[min(len(lat) - 1, int(len(lat) * q))]:.1f}" if lat else "-"
 
     print(
-        f"| {kind} | {conc} | {len(lat) / seconds:.1f} | {p(0.5):.1f} | {p(0.95):.1f} | {p(0.99):.1f} "
+        f"| {kind} | {conc} | {counts['성공'] / seconds:.1f} | {p(0.5)} | {p(0.95)} | {p(0.99)} "
         f"| {counts['성공']} | {counts['막힘']} | {counts['실패']} |"
     )
 
@@ -82,7 +88,7 @@ async def main() -> None:
     async with httpx.AsyncClient(base_url=args.base, timeout=30) as c:
         tokens = await setup(c, users, args.cards)
     print(f"준비: 사용자 {args.users}명, 명함 {args.cards}장씩\n")
-    print("| 요청 | 동시 사용자 | 초당 건수 | 중간(ms) | 95%(ms) | 99%(ms) | 성공 | 막힘(429) | 실패 |")
+    print("| 요청 | 동시 사용자 | 초당 성공 건수 | 중간(ms) | 95%(ms) | 99%(ms) | 성공 | 막힘(429) | 실패 |")
     print("|---|---|---|---|---|---|---|---|---|")
     for kind in ["목록", "만들기", "웹 명함"]:
         for conc in [1, 10, 50]:

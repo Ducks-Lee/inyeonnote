@@ -168,6 +168,8 @@ Cloud Run 무료 구간: 서울은 요금이 높은 2등급 리전이다. 무료
   - `NAMECARD_RECORDING_BUCKET`: 녹음 버킷 이름
   - `NAMECARD_RECORDING_SIGNER_EMAIL`: 서버 실행 서비스 계정 주소
   - `NAMECARD_RECORDING_DIR`: 처리 중에 녹음 한 건을 잠깐 둘 폴더(예: `/tmp/recordings`)
+- 요청 횟수 제한: `NAMECARD_TRUSTED_PROXY_HOPS=1`을 넣는다. 넣지 않으면 모든 사용자가 Cloud Run 앞단 주소 하나로 보여 로그인 전 주소 한도(1분 30번)를 모두가 함께 쓴다. uvicorn의 `--forwarded-allow-ips='*'`는 쓰지 않는다(맨 왼쪽 주소를 위조할 수 있다).
+- 접속 기록: 서버 프로그램 기록에서는 웹 명함 주소 값을 가린다. Cloud Run 요청 기록에서도 `/c/` 주소를 빼거나 열람 권한을 좁힌다.
 
 ## 첫 배포(비공개 테스트 직전)에서 잴 것
 

@@ -1576,7 +1576,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>③ 사용자별 요청 횟수 제한</td>
 <td>완료</td>
-<td>① 기능별 한도: 촬영 인식 하루·한 달, 녹음 분량, 교환 요청 1시간, 웹 명함 열기 1분<br>② 공용 상한(2026-11-29): 로그인 전 주소는 접속 주소마다 1분 30번, 쓰기 요청은 사용자마다 1분 120번, 사진 올리기는 10분 30번. 넘으면 429<br>③ 서버 한 대 기준 메모리라 서버를 여러 대 띄우면 대수만큼 늘어남</td>
+<td>① 기능별 한도: 촬영 인식 하루·한 달, 녹음 분량, 교환 요청 1시간, 웹 명함 열기 1분<br>② 공용 상한(2026-11-29): 로그인 확인 전에는 접속 주소로(로그인 전 주소 1분 30번, 모든 쓰기 1분 600번), 로그인 확인 뒤에는 사용자 번호로(쓰기 1분 120번, 사진 올리기 10분 30번) 센다. 넘으면 429<br>④ Cloud Run 배포 때 <code>NAMECARD_TRUSTED_PROXY_HOPS=1</code>을 넣어야 실제 접속 주소로 센다<br>③ 서버 한 대 기준 메모리라 서버를 여러 대 띄우면 대수만큼 늘어남</td>
 </tr>
 <tr>
 <td>④ 오래된 요청 기록 정리</td>
@@ -1586,7 +1586,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>⑤ 부하 시험</td>
 <td>일부</td>
-<td>① 로컬 PC에서 동시 10명까지 실패 없이 초당 300–400건(<a href="#doc-load-test" data-doc="doc-load-test">결과</a>)<br>② 동시 50명에서 느려지는 원인은 이 PC의 로컬 네트워크로 보이나 확정 못 함<br>③ 배포 환경에서 다시 재야 하고 합격 수치도 미정</td>
+<td>① 로컬 PC에서 동시 10명까지 실패 없이 초당 350–450건(<a href="#doc-load-test" data-doc="doc-load-test">결과</a>)<br>② 동시 50명에서 느려지는 원인은 이 PC의 로컬 네트워크로 보이나 확정 못 함<br>③ 배포 환경에서 다시 재야 하고 합격 수치도 미정</td>
 </tr>
 </tbody>
 </table>
@@ -7035,7 +7035,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>로그인 토큰 원문은 서버에 저장하지 않는다. 해시 값만 저장한다.</li>
 <li>사진은 서버가 다시 만들면서 위치 정보, 기기 정보 같은 사진 속 정보(EXIF)를 지운다.</li>
 <li>삭제 계정 최소 기록에는 구글 사용자 번호 원문, 이메일, 이름을 남기지 않는다. 구글 사용자 번호는 서버 비밀 키로 만든 지문(되돌려 원래 번호를 알 수 없는 값)으로만 남긴다.</li>
-<li>서버 접속 기록(로그)에는 접속한 IP 주소와 요청 주소가 남는다. 요청 주소 속 웹 명함 값은 ***로 가린다. 명함 내용, 메모, 회의 내용은 남기지 않는다. 접속 기록 보관 기간: 확인 필요(배포 때 정함).</li>
+<li>서버 접속 기록(로그)에는 접속한 IP 주소와 요청 주소가 남는다. 서버 프로그램이 남기는 기록에서는 요청 주소 속 웹 명함 값을 ***로 가린다. Cloud Run 앞단 요청 기록은 배포 때 따로 막아야 한다. 명함 내용, 메모, 회의 내용은 남기지 않는다. 접속 기록 보관 기간: 확인 필요(배포 때 정함).</li>
 </ul>
 <h2 id="doc-privacy-policy-draft--2-다른-사람에게-보이는-정보">2. 다른 사람에게 보이는 정보</h2>
 <ul>
@@ -7291,7 +7291,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <ul>
 <li>명함 촬영 사진은 글자를 읽은 뒤 바로 버리고 저장하지 않습니다.</li>
-<li>서버 접속 기록에는 접속한 IP 주소와 요청 주소가 남습니다. 웹 명함 주소 값은 가려서 남깁니다. 접속 기록 보관 기간: (확인 필요)</li>
+<li>서버 접속 기록에는 접속한 IP 주소와 요청 주소가 남습니다. 서버 프로그램이 남기는 기록에서는 웹 명함 주소 값을 가립니다. (확인 필요: 클라우드 앞단이 남기는 요청 기록에서도 가리거나 빼는 설정, 접속 기록 보관 기간)</li>
 <li>회의 녹음 파일은 글로 바꾼 뒤 바로 지웁니다.</li>
 <li>앱이 다시 만든 사진에서는 위치 정보 같은 사진 속 정보를 지웁니다.</li>
 </ul>
@@ -7415,23 +7415,28 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <article id="doc-load-test" class="doc" hidden><p class="path">docs/load-test.md</p><h1 id="doc-load-test--부하-시험-결과">부하 시험 결과</h1>
 <p>로컬 PC 한 대에서 서버와 부하 생성기를 함께 돌려 잰 값이다. 배포 환경(Cloud Run, Cloud SQL)의 값이 아니다.</p>
 <h2 id="doc-load-test--실행-방법">실행 방법</h2>
+<p>PowerShell 기준이다.</p>
 <ol>
 <li>부하 시험 전용 DB를 따로 만든다. 개발 DB를 쓰면 시험 명함 수천 장이 개발 데이터에 섞인다.</li>
-<li>그 DB로 서버를 띄운다. 공용 요청 횟수 제한은 끈다.
-   - <code>NAMECARD_DATABASE_URL=&lt;전용 DB&gt; NAMECARD_ENVIRONMENT=dev NAMECARD_RATE_LIMIT_ENABLED=false uv run uvicorn namecard_server.main:app --port 8020 --no-access-log</code></li>
-<li><code>cd server; uv run --with httpx python scripts/load_test.py --base http://127.0.0.1:8020 --seconds 10</code></li>
+<li>표를 만든다.
+   - <code>cd server; $env:NAMECARD_DATABASE_URL="&lt;전용 DB 주소&gt;"; uv run python -m namecard_server.shared.migrate</code></li>
+<li>같은 창에서 서버를 띄운다. 공용 요청 횟수 제한은 끈다.
+   - <code>$env:NAMECARD_ENVIRONMENT="dev"; $env:NAMECARD_RATE_LIMIT_ENABLED="false"; uv run uvicorn namecard_server.main:app --port 8020 --no-access-log</code></li>
+<li>다른 창에서 <code>cd server; uv run --with httpx python scripts/load_test.py --base http://127.0.0.1:8020 --seconds 10</code></li>
+<li>끝나면 전용 DB를 지운다.</li>
 </ol>
 <h2 id="doc-load-test--2026-11-29-결과">2026-11-29 결과</h2>
 <ul>
 <li>환경: Windows 11 PC 한 대, uvicorn 프로세스 1개, 로컬 PostgreSQL 18, DB 연결 풀 최대 10개</li>
 <li>시험 사용자 20명, 사람마다 명함 30장으로 시작. 요청 종류마다 10초씩</li>
+<li>초당 성공 건수는 마감 안에 성공한 요청만 센다. 응답 시간도 성공한 요청만 모은다.</li>
 </ul>
 <table>
 <thead>
 <tr>
 <th>요청</th>
 <th>동시 사용자</th>
-<th>초당 건수</th>
+<th>초당 성공 건수</th>
 <th>중간(ms)</th>
 <th>95%(ms)</th>
 <th>99%(ms)</th>
@@ -7442,72 +7447,72 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>명함 목록</td>
 <td>1</td>
-<td>89.4</td>
-<td>11.2</td>
-<td>14.8</td>
-<td>16.5</td>
+<td>95.3</td>
+<td>10.3</td>
+<td>14.6</td>
+<td>15.9</td>
 <td>0</td>
 </tr>
 <tr>
 <td>명함 목록</td>
 <td>10</td>
-<td>317.5</td>
-<td>30.0</td>
-<td>43.1</td>
-<td>62.9</td>
+<td>353.6</td>
+<td>27.7</td>
+<td>35.2</td>
+<td>39.2</td>
 <td>0</td>
 </tr>
 <tr>
 <td>명함 목록</td>
 <td>50</td>
-<td>118.2</td>
-<td>290.9</td>
-<td>1202.4</td>
-<td>1826.1</td>
+<td>206.5</td>
+<td>141.5</td>
+<td>760.5</td>
+<td>1305.6</td>
 <td>0</td>
 </tr>
 <tr>
 <td>명함 만들기</td>
 <td>1</td>
-<td>120.3</td>
-<td>8.0</td>
-<td>10.5</td>
-<td>11.9</td>
+<td>129.6</td>
+<td>7.6</td>
+<td>9.0</td>
+<td>9.9</td>
 <td>0</td>
 </tr>
 <tr>
 <td>명함 만들기</td>
 <td>10</td>
-<td>421.7</td>
-<td>22.4</td>
-<td>34.5</td>
-<td>49.8</td>
+<td>456.9</td>
+<td>21.6</td>
+<td>27.8</td>
+<td>34.4</td>
 <td>0</td>
 </tr>
 <tr>
 <td>명함 만들기</td>
 <td>50</td>
-<td>116.8</td>
-<td>292.7</td>
-<td>1267.7</td>
-<td>2171.8</td>
+<td>207.3</td>
+<td>131.6</td>
+<td>806.5</td>
+<td>1446.3</td>
 <td>0</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>웹 명함 열기는 접속 주소마다 1분 60번 제한이 있어, 한 PC에서는 처음 60번만 열리고 나머지는 429로 막힌다. 막힌 응답도 중간 5–11ms로 빨랐다.</li>
+<li>웹 명함 열기는 접속 주소마다 1분 60번 제한이 있어, 한 PC에서는 처음 60번만 열리고(중간 5.0ms) 나머지는 429로 막힌다.</li>
 <li>명함 757장인 사용자의 목록: 중간 35ms, 응답 218KB. 목록은 한 번에 전부 돌려준다. 수천 장이 되면 나눠 받기를 검토한다.</li>
 </ul>
 <h2 id="doc-load-test--알게-된-것">알게 된 것</h2>
 <ul>
-<li>동시 10명까지는 실패 없이 초당 300–400건을 처리했다.</li>
-<li>동시 50명에서는 처리량이 3분의 1로 떨어졌다. 원인을 찾아본 결과</li>
+<li>동시 10명까지는 실패 없이 초당 350–450건을 처리했다.</li>
+<li>동시 50명에서는 처리량이 절반쯤으로 떨어지고 응답이 느려졌다. 원인을 찾아본 결과</li>
 <li>① 서버 작업 스레드 40개가 모두 쉬고 있었고 DB도 쉬고 있었다(스레드 덤프와 DB 연결 상태로 확인).</li>
 <li>② 서버 주 스레드는 소켓 보내기에서 기다리고 있었다. DB를 쓰지 않는 상태 확인 주소도 같이 느려졌다.</li>
 <li>③ 부하 생성기 프로세스를 5개로 나누면 30초 동안 응답이 없는 요청이 생겼다.</li>
 <li>그래서 이 PC의 로컬 네트워크 처리(서버와 부하 생성기가 같은 Windows PC에서 돎)가 한계로 보인다. 서버 코드나 DB의 한계라는 근거는 찾지 못했다. 다만 Windows 쪽 원인도 확정하지 못했다.</li>
-<li>배포 전에 리눅스 시험 환경(Cloud Run 시험 서비스)에서 같은 스크립트로 다시 잰다. 그때 서버 대수, 연결 풀 크기(지금 10), Cloud SQL 연결 상한을 함께 정한다.</li>
+<li>배포 전에 리눅스 시험 환경(Cloud Run 시험 서비스)에서 다시 잰다. 지금 스크립트는 개발용 시험 사용자로만 로그인하므로, 그 전에 시험 계정의 로그인 토큰으로 요청하는 방식을 스크립트에 넣어야 한다. 그때 서버 대수, 연결 풀 크기(지금 10), Cloud SQL 연결 상한을 함께 정한다.</li>
 </ul></article>
 <article id="doc-learning-00-start" class="doc" hidden><p class="path">docs/learning/00-start.md</p><h1 id="doc-learning-00-start--학습-안내">학습 안내</h1>
 <p>안드로이드 개발 경험이 없는 개발자가 이 프로젝트를 이해하고 직접 만들 수 있게 정리한 문서 묶음이다. 각 문서는 같은 순서로 되어 있다.</p>
@@ -10975,7 +10980,9 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
   - <code>NAMECARD_RECORDING_STORAGE=gcs</code>
   - <code>NAMECARD_RECORDING_BUCKET</code>: 녹음 버킷 이름
   - <code>NAMECARD_RECORDING_SIGNER_EMAIL</code>: 서버 실행 서비스 계정 주소
-  - <code>NAMECARD_RECORDING_DIR</code>: 처리 중에 녹음 한 건을 잠깐 둘 폴더(예: <code>/tmp/recordings</code>)</p>
+  - <code>NAMECARD_RECORDING_DIR</code>: 처리 중에 녹음 한 건을 잠깐 둘 폴더(예: <code>/tmp/recordings</code>)
+- 요청 횟수 제한: <code>NAMECARD_TRUSTED_PROXY_HOPS=1</code>을 넣는다. 넣지 않으면 모든 사용자가 Cloud Run 앞단 주소 하나로 보여 로그인 전 주소 한도(1분 30번)를 모두가 함께 쓴다. uvicorn의 <code>--forwarded-allow-ips='*'</code>는 쓰지 않는다(맨 왼쪽 주소를 위조할 수 있다).
+- 접속 기록: 서버 프로그램 기록에서는 웹 명함 주소 값을 가린다. Cloud Run 요청 기록에서도 <code>/c/</code> 주소를 빼거나 열람 권한을 좁힌다.</p>
 <h2 id="doc-decisions-010-server-hosting--첫-배포비공개-테스트-직전에서-잴-것">첫 배포(비공개 테스트 직전)에서 잴 것</h2>
 <ul>
 <li>서울 리전 월 총액(DB 인스턴스, 저장 공간, 백업, 네트워크, 서버, 구조 변경 작업, 녹음 저장소, 녹음 변환을 맡는 작업)</li>

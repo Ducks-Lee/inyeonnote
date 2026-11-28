@@ -126,5 +126,6 @@ def test_page_periods_follow_settings():
 def test_script_gives_up_waiting_for_google_and_refreshes_nonce():
     script = _client().get("/account/delete.js").text
     assert "구글 로그인을 불러오지 못했습니다" in script  # 구글 스크립트가 막히면 안내한다
-    assert "expires_at" in script  # 일회용 번호 만료 전에 새로 받는다
+    assert "REFRESH_MS" in script and "Date.now()" not in script  # 브라우저 시계와 상관없이 만료 전에 새로 받는다
+    assert "Math.pow(2, failures - 1)" in script  # 실패하면 간격을 늘려 다시 받는다
     assert "30일" not in script  # 기간은 페이지에서 받는다

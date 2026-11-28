@@ -26,6 +26,7 @@ from namecard_server.accounts.domain import (
     Unauthenticated,
 )
 from namecard_server.shared.errors import ERROR_RESPONSES, ErrorOut, error_response
+from namecard_server.shared.rate_limit import enforce_user_limits
 
 router = APIRouter(tags=["accounts"], responses=ERROR_RESPONSES)
 _bearer = HTTPBearer(auto_error=False)  # 헤더가 없을 때 직접 공통 오류 형식으로 401을 낸다
@@ -60,13 +61,17 @@ def current_account_id(
     개발 환경이 아니면 X-Dev-User는 무시한다. 앱에 구글 로그인을 붙이기 전까지의 임시 경로다.
     """
     if "authorization" in request.headers or not service.dev_login_enabled:
-        return service.authenticate(_token(credentials))
-    name = x_dev_user or DEV_DEFAULT_USER
-    if len(name) > DEV_USER_NAME_MAX:
-        raise RequestValidationError(
-            [{"type": "string_too_long", "loc": ("header", "x-dev-user"), "msg": "too long", "input": None}]
-        )
-    return service.dev_user(name)
+        user = service.authenticate(_token(credentials))
+    else:
+        name = x_dev_user or DEV_DEFAULT_USER
+        if len(name) > DEV_USER_NAME_MAX:
+            raise RequestValidationError(
+                [{"type": "string_too_long", "loc": ("header", "x-dev-user"), "msg": "too long", "input": None}]
+            )
+        user = service.dev_user(name)
+    # 확인된 사용자 번호로 쓰기 횟수를 센다(기기가 여러 대여도 한 사람). 넘으면 429
+    enforce_user_limits(request, str(user))
+    return user
 
 
 class GoogleLoginIn(BaseModel):
@@ -260,7 +265,7 @@ li{{margin:.25rem 0}} #result{{margin-top:1rem;font-weight:600}} .err{{color:#b0
 <ul>
 <li>요청하면 바로 모든 기기에서 로그아웃되고, {grace} 뒤에 완전히 지웁니다.</li>
 <li>{grace} 안에 앱에서 같은 구글 계정으로 로그인하고 되살리기를 고르면 그대로 돌아옵니다.</li>
-<li>같은 달에 다시 가입해 무료 한도를 다시 받는 것을 막으려고, 사용자 번호, 가입일과 삭제일, 구글 계정을 알아볼 수 없게 바꾼 값, 그달 인식 횟수만 {retention} 동안 남깁니다.</li>
+<li>같은 달에 다시 가입해 무료 한도를 다시 받는 것을 막으려고, 사용자 번호, 가입일, 삭제 요청일, 삭제일, 구글 계정을 알아볼 수 없게 바꾼 값, 그달 인식 횟수만 {retention} 동안 남깁니다.</li>
 <li>폰 캘린더에 쓴 일정, 폰 연락처에 저장한 명함, 내보낸 파일은 서버 밖에 있어 지워지지 않습니다.</li>
 </ul>
 <h2>앱에서 지우기</h2>
@@ -308,7 +313,8 @@ _SCRIPT = """(function () {
   var box = document.getElementById('signin');
   var out = document.getElementById('result');
   function show(text, bad) { out.textContent = text; out.className = bad ? 'err' : ''; }
-  var waited = 0, refresh = null;
+  // 일회용 번호는 10분 유효하다. 브라우저 시계는 틀릴 수 있어 받은 때부터 9분 뒤에 새로 받는다
+  var REFRESH_MS = 9 * 60 * 1000, waited = 0, refresh = null, failures = 0;
   function start() {
     if (!window.google || !google.accounts || !google.accounts.id) {
       // 광고 차단이나 네트워크 정책으로 구글 로그인 스크립트가 막히면 10초 뒤 안내한다
@@ -321,14 +327,22 @@ _SCRIPT = """(function () {
       if (!r.ok) throw new Error('nonce');
       return r.json();
     }).then(function (n) {
+      failures = 0;
       google.accounts.id.initialize({ client_id: box.dataset.clientId, nonce: n.nonce, callback: send });
       box.textContent = '';
       google.accounts.id.renderButton(box, { text: 'continue_with', locale: 'ko' });
-      // 일회용 번호가 만료되기 30초 전에 새 번호로 버튼을 다시 그린다(페이지를 오래 열어 둔 경우)
+      if (out.className === 'err') show('');
+      // 페이지를 오래 열어 둔 경우를 위해 만료 전에 새 번호로 버튼을 다시 그린다
       clearTimeout(refresh);
-      var left = new Date(n.expires_at).getTime() - Date.now() - 30000;
-      refresh = setTimeout(start, Math.max(left, 5000));
-    }).catch(function () { show('지금은 본인 확인을 시작할 수 없습니다. 잠시 뒤 다시 열어 주세요.', true); });
+      refresh = setTimeout(start, REFRESH_MS);
+    }).catch(function () {
+      // 실패하면 만료될 번호가 실린 버튼을 지우고, 간격을 늘려 가며(5초부터 1분까지) 다시 받는다
+      box.textContent = '';
+      show('지금은 본인 확인을 시작할 수 없습니다. 잠시 뒤 다시 시도합니다.', true);
+      failures += 1;
+      clearTimeout(refresh);
+      refresh = setTimeout(start, Math.min(5000 * Math.pow(2, failures - 1), 60000));
+    });
   }
   function send(resp) {
     clearTimeout(refresh);

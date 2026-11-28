@@ -3,7 +3,7 @@
 import re
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -37,6 +37,10 @@ class Settings(BaseSettings):
 
     # 요청 횟수 제한(NAMECARD_RATE_LIMIT_ENABLED). 기본 켬. 부하 시험처럼 일부러 많이 보낼 때만 끈다(shared/rate_limit.py)
     rate_limit_enabled: bool = True
+
+    # 믿을 프록시 수(NAMECARD_TRUSTED_PROXY_HOPS). 접속 주소를 X-Forwarded-For 끝에서 이만큼 떨어진 값으로 읽는다.
+    # 0이면 소켓 주소를 쓴다(로컬). Cloud Run은 1. 잘못 넣으면 모든 사용자가 한 주소로 보이거나 주소를 위조할 수 있다
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     def android_cert_list(self) -> list[str]:
         return [v.strip().upper() for v in self.android_cert_sha256.split(",") if v.strip()]
