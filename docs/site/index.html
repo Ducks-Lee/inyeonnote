@@ -67,7 +67,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </head>
 <body>
 <button id="menu" type="button">목차 열기</button>
-<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
+<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
 <main><article id="doc-README" class="doc" hidden><p class="path">docs/README.md</p><h1 id="doc-README--어디를-보나-코드와-문서-안내">어디를 보나 (코드와 문서 안내)</h1>
 <p>기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a>을 본다.</p>
 <p>경로 줄임말:
@@ -94,11 +94,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>DB 표</td>
-<td><a href="#doc-database--cards-명함-구현됨" data-doc="doc-database">cards</a>, <a href="#doc-database--card_notes-명함-메모-구현됨" data-doc="doc-database">card_notes</a>, <a href="#doc-database--processed_requests-처리한-요청-구현됨" data-doc="doc-database">processed_requests</a></td>
+<td>① <a href="#doc-database--cards-명함-구현됨" data-doc="doc-database">cards</a>, <a href="#doc-database--card_notes-명함-메모-구현됨" data-doc="doc-database">card_notes</a>, <a href="#doc-database--processed_requests-처리한-요청-구현됨" data-doc="doc-database">processed_requests</a><br>② 계획: <a href="#doc-database--card_merges-명함-합친-기록-계획" data-doc="doc-database">card_merges</a></td>
 </tr>
 <tr>
 <td>흐름도</td>
-<td><a href="#doc-flows--2-명함-촬영-등록" data-doc="doc-flows">2. 명함 촬영 등록</a>, <a href="#doc-flows--3-직접-입력-등록-수정-삭제" data-doc="doc-flows">3. 직접 입력 등록, 수정, 삭제</a></td>
+<td>① <a href="#doc-flows--2-명함-촬영-등록" data-doc="doc-flows">2. 명함 촬영 등록</a>, <a href="#doc-flows--3-직접-입력-등록-수정-삭제" data-doc="doc-flows">3. 직접 입력 등록, 수정, 삭제</a><br>② 계획: <a href="#doc-flows--7-같은-사람-명함-합치기" data-doc="doc-flows">7. 같은 사람 명함 합치기</a>, <a href="#doc-flows--8-파일-내보내기" data-doc="doc-flows">8. 파일 내보내기</a></td>
 </tr>
 <tr>
 <td>결정 기록</td>
@@ -200,6 +200,33 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>학습 문서</td>
 <td><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">08 NFC</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-README--인맥-관리-계획">인맥 관리 (계획)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>코드</td>
+<td>아직 없음. 서버 <code>relations/</code>, 앱 <code>relations/</code>로 만든다. 통화 자동 기록(발신자 표시 역할)과 하루 한 번 검사는 앱 <code>relations/data/</code></td>
+</tr>
+<tr>
+<td>DB 표</td>
+<td><a href="#doc-database--contact_logs-연락-기록-계획" data-doc="doc-database">contact_logs</a>, <a href="#doc-database--relation_settings-사람별-알림-설정-계획" data-doc="doc-database">relation_settings</a>, <a href="#doc-database--relation_preferences-사용자-기본-설정-계획" data-doc="doc-database">relation_preferences</a></td>
+</tr>
+<tr>
+<td>흐름도</td>
+<td><a href="#doc-flows--9-인맥-관리-알림" data-doc="doc-flows">9. 인맥 관리 알림</a></td>
+</tr>
+<tr>
+<td>기획</td>
+<td><a href="#doc-plan--핵심-기능" data-doc="doc-plan">핵심 기능 6번</a></td>
 </tr>
 </tbody>
 </table>
@@ -419,6 +446,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li><strong>캘린더 연동</strong>: 회의 기록을 기기 캘린더에 일정으로 쓴다. 기본으로 제목과 참석자만 넣고, 요약은 사용자가 고를 때만 넣는다.</li>
 <li><strong>폰끼리 교환</strong>: 기본은 QR 코드다. NFC 접촉(폰 뒷면 맞대기)은 추가 기능이다. 양쪽이 화면에서 승인해야 교환이 끝난다. 상대에게 앱이 없으면 웹 명함 페이지가 열린다.</li>
 <li><strong>같은 사람 명함 합치기</strong>: 같은 사람의 명함을 새로 등록하면(회사를 옮긴 경우 포함) 합칠지 묻는다. 대표번호나 공용 이메일은 여러 사람이 같을 수 있으니 자동으로 합치지 않고 후보만 보여 준다. 합칠 때 예전 회사 정보, 메모, 회의 연결을 어떻게 남길지는 기능을 만들 때 정한다.</li>
+<li><strong>인맥 관리 알림</strong>: 명함에 등록한 사람과 정한 기간(기본값은 설정에서, 사람마다 따로 정할 수도 있음) 동안 연락하지 않으면 알림을 띄운다. 검사는 하루 한 번 폰 안에서 한다.
+   - 마지막 연락일은 ① 통화 ② 앱의 문자·이메일·카카오톡 버튼 ③ 회의 기록 ④ 명함 교환 ⑤ "연락함" 버튼으로 갱신한다.
+   - 통화: 사용자가 허락하면 앱이 "발신자 표시 앱" 역할을 맡는다. 등록된 사람과 통화하면(수신·발신 모두) 통화가 끝난 뒤 자동으로 기록하고 "기록함 [취소]" 알림만 띄운다. 덤으로 전화가 올 때 명함 정보를 띄운다. 안드로이드 10 이상에서 숨기지 않은 번호의 통화만 받고, 폰 연락처에 저장된 번호는 연락처 읽기 권한이 있어야 받으므로, 이 권한도 함께 요청한다. 통화 번호는 폰 안에서 명함과 맞춰 보고, 서버에는 날짜·수단·출처만 보낸다. 만들기 전에 폰 실험으로 확인한다(아래 0단계).
+   - 문자·이메일·카카오톡: 명함 화면의 버튼으로 연 경우에만 묻지 않고 바로 기록하고, 화면 아래에 "기록함 [취소]"를 잠깐 띄운다. 평소에 카카오톡을 쓸 때는 아무것도 뜨지 않는다.
+   - 앱 밖에서 한 카카오톡 연락은 앱이 알 수 없다. 기간을 넘겼다는 알림에 [연락함]과 [1주 뒤 다시] 버튼을 넣어 앱을 열지 않고 한 번에 처리하게 한다. 알림은 하루 한 번, 여러 명이면 하나로 묶는다.
+   - 명함 화면의 [연락함] 버튼으로 날짜(기본은 오늘)와 수단(전화, 카카오톡, 만남, 기타)을 골라 직접 기록할 수도 있다.
+   - 주간 점검 알림은 넣지 않는다. 알림이 잦으면 사용자가 앱 알림을 꺼 버리기 쉽다.
+   - 통화 기록과 카카오톡 대화는 읽지 않는다. 이 앱은 통화 기록 권한을 요청하지 않는다(Google Play 정책상 이 앱의 용도로는 허용되지 않는다), 카카오톡은 대화 기록을 읽는 공식 기능도, 다른 앱에 보내는 신호도 없다.
+   - 2단계(회의 기록) 바로 뒤에 만든다.</li>
 <li><strong>파일 내보내기</strong>: 저장한 명함을 엑셀(CSV)과 연락처 파일(VCF)로 내보낸다. 개인 메모를 넣을지는 내보낼 때 사용자가 고른다.</li>
 </ol>
 <h2 id="doc-plan--확정한-요구사항">확정한 요구사항</h2>
@@ -449,7 +485,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>0</td>
 <td>개발 환경, 뼈대, 어려운 기능의 작은 실험</td>
-<td>① 빈 앱이 실제 폰에서 켜지고 구글 로그인 후 서버와 통신한다<br>② 폰 두 대로 NFC 접촉 교환을 확인했다<br>③ 기기 캘린더에 쓴 일정이 구글캘린더 웹에 보인다</td>
+<td>① 빈 앱이 실제 폰에서 켜지고 구글 로그인 후 서버와 통신한다<br>② 폰 두 대로 NFC 접촉 교환을 확인했다<br>③ 기기 캘린더에 쓴 일정이 구글캘린더 웹에 보인다<br>④ 발신자 표시 역할: 허락 화면이 뜨고, 수신·발신 번호를 받고, 연락처 읽기 권한을 허락한 경우 폰 연락처에 저장된 번호도 받고, 통화가 실제로 연결됐는지와 끝난 시점을 알 수 있는지 확인했다</td>
 </tr>
 <tr>
 <td>1</td>
@@ -494,6 +530,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>④ 사용자별 요청 횟수 제한</li>
 <li>⑤ 오래된 요청 처리 기록을 지우는 정리 작업</li>
 <li>⑥ 부하 시험으로 동시 사용자 수에 따른 응답 시간과 오류율을 잰다. 합격 수치는 측정 전에 함께 정한다. 시험은 로컬에서 하고, 클라우드 수치는 아래 통합 시험에서 다시 확인한다.</li>
+<li>보안 점검은 기능이 생길 때마다 그 부분을 다시 한다. 1차 점검(2026-11-28)에서 높음 위험은 없었다.</li>
+<li>① 앱 로그인 화면: 일회용 번호(nonce), 정식 빌드에서 시험 사용자 헤더가 빠졌는지, 앱과 서버의 구글 client ID 일치</li>
+<li>② 클라우드 배포 설정: 환경 이름, DB 계정 분리(앱은 읽기·쓰기만, 구조 변경은 별도 계정), HTTPS, 비밀값 보관, 요청 횟수·본문 크기 제한</li>
+<li>③ 사진 업로드: 파일 종류·크기 검증, 다른 사용자 사진 접근</li>
+<li>④ 웹 명함 페이지와 교환: 공개 링크를 짐작할 수 있는지, 공개 범위에 메모가 섞이지 않는지</li>
+<li>⑤ 녹음 업로드와 외부 음성 인식: 보내는 개인정보 범위, 동의, 보관 기간</li>
+<li>⑥ 계정 삭제: 요청 처리 기록까지 지우는지, "모든 기기에서 로그아웃"</li>
+<li>⑦ 비공개 테스트 전: 캘린더 실험 화면과 권한을 개발용 빌드로만 옮기기, 앱 라이브러리의 알려진 취약점 점검</li>
 <li>클라우드에는 서비스 직전까지 올리지 않는다. 개발 중 시험은 모두 로컬(이 PC의 서버와 PostgreSQL, USB로 연결한 폰)에서 한다.</li>
 <li>클라우드 배포는 비공개 테스트 직전에 처음 하고, 그때 실제 환경 통합 시험을 한다. 테스터의 폰은 이 PC의 서버에 접속할 수 없기 때문에, 비공개 테스트부터는 클라우드 서버가 필요하다.</li>
 <li>외부 AI 서비스(명함 인식, 음성 인식)를 호출하는 측정은 로컬 서버에서 한다.</li>
@@ -835,6 +879,21 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>설계만</td>
 <td>없음</td>
 </tr>
+<tr>
+<td>7. 같은 사람 명함 합치기</td>
+<td>설계만</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>8. 파일 내보내기</td>
+<td>설계만</td>
+<td>없음. 앱에서 만들 계획이고, 이미 있는 명함 목록 주소를 쓴다</td>
+</tr>
+<tr>
+<td>9. 인맥 관리 알림</td>
+<td>설계만</td>
+<td>없음. 발신자 표시 역할은 0단계 폰 실험 전이다</td>
+</tr>
 </tbody>
 </table>
 <p>그림에서 쓰는 이름은 다음과 같다.</p>
@@ -869,6 +928,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>기기 캘린더</td>
 <td>폰 안의 캘린더. 구글 계정 캘린더이고 동기화가 켜져 있으면 구글캘린더에도 보인다</td>
+</tr>
+<tr>
+<td>폰의 전화 기능</td>
+<td>안드로이드 통신 기능. 발신자 표시 역할을 맡은 앱에 새 통화 신호와 상대 번호를 준다</td>
 </tr>
 </tbody>
 </table>
@@ -1183,7 +1246,426 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li>"남았나 확인"과 "차감"을 따로 하면, 동시에 온 요청 두 개가 같은 남은 양을 보고 둘 다 통과한다. 그래서 "남았을 때만 올리기" 한 문장으로 처리한다.</li>
 <li>하루를 나누는 시간대는 아직 정하지 않았다. 추천은 개인 한도와 운영 예산 모두 한국 시간이다.</li>
-</ul></article>
+</ul>
+<h2 id="doc-flows--7-같은-사람-명함-합치기">7. 같은 사람 명함 합치기</h2>
+<p>상태: <strong>설계만</strong>. 표 구조와 서버 처리 순서는 <a href="#doc-database--card_merges-명함-합친-기록-계획" data-doc="doc-database">card_merges</a>에 있다.</p>
+<p><strong>언제 묻나</strong>: 새 명함을 저장한 직후, 그리고 상세 화면의 "다른 명함과 합치기"에서. 저장은 먼저 끝내고 그다음 후보를 묻는다. 그래서 후보 찾기나 합치기가 실패해도 방금 찍은 명함은 남고, 명함 등록은 지금처럼 한 번만 처리하는 단순한 요청으로 남는다. 교환으로 받은 명함도 같은 합치기를 쓴다.</p>
+<p><strong>후보를 찾는 기준</strong> (내 명함첩 안에서만 찾고, 자동으로 합치지 않는다)</p>
+<table>
+<thead>
+<tr>
+<th>강도</th>
+<th>기준</th>
+<th>화면에 보일 이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>강함</td>
+<td>휴대폰 번호가 같음 (숫자만 남기고, <code>+82 10</code>은 <code>010</code>으로 바꿔 비교)</td>
+<td>"휴대폰 번호가 같아요"</td>
+</tr>
+<tr>
+<td>강함</td>
+<td>개인 이메일이 같음 (대소문자 무시)</td>
+<td>"이메일이 같아요"</td>
+</tr>
+<tr>
+<td>중간</td>
+<td>이름과 회사가 모두 같음 (공백 무시). 둘 다 비어 있지 않을 때만 비교한다</td>
+<td>"이름과 회사가 같아요"</td>
+</tr>
+<tr>
+<td>후보로 보이지 않음</td>
+<td>① 대표번호(휴대폰이 아닌 번호)만 같음<br>② 공용 이메일만 같음 (예: <code>info@</code>, <code>contact@</code>, <code>sales@</code>, <code>support@</code>, <code>help@</code>, <code>admin@</code>, <code>office@</code>)<br>③ 이름만 같음</td>
+<td>같은 회사 사람끼리, 또는 동명이인끼리 겹치기 쉬워서</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>이름이 다른데 휴대폰 번호만 같으면 번호를 넘겨받은 다른 사람일 수 있다. 후보로는 보이되 이유에 "이름은 달라요"를 함께 적는다.</li>
+<li>방금 저장한 명함 자신과 내 명함(<code>is_mine</code>)은 후보에서 뺀다.</li>
+<li>후보는 강한 기준부터, 같은 강도에서는 최근에 고친 명함부터 최대 5장까지 보인다.</li>
+<li>이메일 대소문자 무시와 공용 이메일 목록은 후보를 추천하기 위한 어림 규칙이다. 이메일 규격상 <code>@</code> 앞부분은 대소문자를 구분할 수 있지만, 합치기는 사람이 확인하므로 추천에는 이 정도로 충분하다.</li>
+<li>명함이 많아져 후보 찾기가 느려지면, 숫자만 남긴 전화번호를 따로 저장하고 색인을 붙인다. 지금은 내 명함만 훑으므로 재 보고 정한다.</li>
+<li>공용 이메일 목록은 서버 설정이 아니라 도메인 규칙에 둔다. 처음 목록은 위 예시이고, 실제 명함에서 잘못 잡히는 경우를 보고 늘린다.</li>
+</ul>
+<h3 id="doc-flows--사용자-행동_5">사용자 행동</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;새 명함 저장 끝&quot;] --&gt; B{&quot;같은 사람으로 보이는 명함이 있나&quot;}
+    B -- &quot;없음, 후보 찾기 실패&quot; --&gt; Z[&quot;새 명함 상세 화면&quot;]
+    B -- &quot;있음&quot; --&gt; C[&quot;후보 목록과 이유&lt;br&gt;예: 휴대폰 번호가 같아요&quot;]
+    C -- &quot;따로 두기&quot; --&gt; Z
+    C -- &quot;후보 하나 고르기&quot; --&gt; D[&quot;비교 화면: 두 명함을 칸마다 나란히&lt;br&gt;기본은 새 명함 값, 칸마다 바꿀 수 있음&lt;br&gt;전화번호는 둘 다 남김 (합쳐 10개가 넘으면 남길 번호 고르기)&quot;]
+    D --&gt; E[&quot;합치기 누르기&quot;]
+    E --&gt; F{&quot;서버 응답&quot;}
+    F -- &quot;성공&quot; --&gt; G[&quot;합친 명함 상세 화면&lt;br&gt;고르지 않은 예전 값은 「예전 정보」 메모로&lt;br&gt;되돌리기 버튼 (기한 안)&quot;]
+    F -- &quot;다른 곳에서 먼저 고치거나 합침&quot; --&gt; H[&quot;최신 내용으로 다시 비교하기 안내&quot;] --&gt; D
+    F -- &quot;한쪽이 이미 지워지거나 합쳐짐&quot; --&gt; I[&quot;합칠 수 없다는 안내&quot;] --&gt; Y[&quot;명함 목록&quot;]
+    F -- &quot;메모가 50개를 넘음&quot; --&gt; J[&quot;지울 메모를 고르라는 안내&quot;]
+    F -- &quot;연결 실패&quot; --&gt; K[&quot;다시 누르면 같은 요청으로 다시 보냄&quot;] --&gt; E
+    G --&gt; L[&quot;되돌리기 누르기&quot;] --&gt; M[&quot;두 명함으로 돌아감&lt;br&gt;합친 뒤 고친 칸은 그대로라는 안내 (해당할 때만)&quot;]
+    L -- &quot;기한이 지남, 이미 되돌림&quot; --&gt; N[&quot;되돌릴 수 없다는 안내&quot;]
+</pre>
+<h3 id="doc-flows--시스템-흐름_5">시스템 흐름</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    앱-&gt;&gt;서버: 명함 등록 → 시나리오 3과 같은 처리
+    서버--&gt;&gt;앱: 새 명함
+    앱-&gt;&gt;서버: 이 명함의 합치기 후보 요청
+    서버-&gt;&gt;DB: 내 명함 안에서 휴대폰, 개인 이메일, 이름과 회사로 찾기
+    서버--&gt;&gt;앱: 후보와 이유 (최대 5장)
+    Note over 앱: 사용자가 후보와 칸 값을 고른다
+    앱-&gt;&gt;서버: 합치기 (두 명함, 두 판 번호, 칸마다 어느 명함 값인지, 요청 고유 번호)
+    서버-&gt;&gt;DB: 한 묶음 시작, 같은 요청 고유 번호로 처리한 기록이 있나
+    alt 이미 처리함
+        서버--&gt;&gt;앱: 처음 결과 그대로
+    end
+    서버-&gt;&gt;DB: 두 명함을 번호 순서로 잠금
+    alt 한쪽이 없음, 남의 명함
+        서버--&gt;&gt;앱: 404
+    else 내 명함을 합치려 함, 최종 메모가 50개 초과
+        서버--&gt;&gt;앱: 422와 이유
+    else 판 번호가 다름 (다른 곳에서 먼저 고침)
+        서버--&gt;&gt;앱: 409
+    else 통과
+        서버-&gt;&gt;서버: 고른 칸 값으로 새 명함 값을 만들고 도메인 검사
+        서버-&gt;&gt;DB: 남긴 명함 칸 바꾸기(판 번호 +1), 메모(판 번호 +1)·인식 기록 옮기기
+        서버-&gt;&gt;서버: 회의 참석자 옮기기 (회의 기록 모듈 창구, 같은 묶음 안)
+        서버-&gt;&gt;DB: 예전 정보 메모, 합친 기록(지운 명함 사본), 지운 명함 삭제, 처리한 요청 기록
+        서버--&gt;&gt;앱: 합친 명함과 합친 기록 번호
+    end
+</pre>
+<p><strong>동시에 일어나는 경우</strong>
+- 두 폰에서 같은 두 장을 동시에 합치면, 먼저 잠근 쪽만 성공한다. 늦은 쪽은 두 장 중 한 장이 이미 없으므로 404를 받는다. 서버는 명함이 있는지를 판 번호보다 먼저 확인한다.
+- 폰 A는 "X를 Y로", 폰 B는 "Y를 X로" 동시에 합쳐도 잠그는 순서가 명함 번호 순서로 같아서 서로 기다리다 멈추지 않는다. 늦은 쪽은 404를 받는다.
+- 409는 두 장이 모두 남아 있는데 그사이 다른 곳에서 한 장을 고친 경우다.
+- 합치는 동안 다른 폰에서 지울 명함에 메모를 추가하면, 메모 추가가 먼저 끝났으면 메모도 함께 옮겨지고, 합치기가 먼저 끝났으면 메모 추가가 404를 받는다. 메모 추가는 이미 명함 줄을 잠근다.
+- 옮긴 메모는 판 번호가 1 오르므로, 예전 화면에서 보낸 메모 수정은 409를 받는다.
+- 응답을 못 받아 합치기를 다시 보내면, 같은 요청 고유 번호라 명함을 확인하기 전에 처음 결과를 그대로 돌려준다.
+- 되돌리기와 명함 삭제가 동시에 오면, 둘 다 명함을 먼저 잠그므로 차례로 처리된다. 삭제가 먼저면 합친 기록도 함께 지워져 되돌리기는 404를 받는다.</p>
+<p><strong>개인정보</strong>
+- 후보 찾기는 내 명함첩 안에서만 한다. 다른 사용자의 명함으로 칸을 채우거나 후보를 찾지 않는다.
+- 지운 명함의 사본은 되돌리기 기한까지만 둔다. 하루 한 번 정리 작업이 지우므로 길어야 기한보다 하루 더 남는다. 되돌리면 바로 비운다.
+- 처리 순서, 잠금, 되돌리기 규칙의 자세한 내용은 <a href="#doc-database--card_merges-명함-합친-기록-계획" data-doc="doc-database">card_merges</a>에 있다.</p>
+<h2 id="doc-flows--8-파일-내보내기">8. 파일 내보내기</h2>
+<p>상태: <strong>설계만</strong>. 저장한 명함을 엑셀에서 여는 표 파일(CSV)이나 연락처 파일(VCF)로 내보낸다.</p>
+<p><strong>파일을 어디서 만드나</strong></p>
+<table>
+<thead>
+<tr>
+<th>기준</th>
+<th>앱에서 만들기 (추천)</th>
+<th>서버에서 만들기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>개인정보</td>
+<td>명함 앱이 파일을 만든다. 우리 서버에는 파일도 내려받기 주소도 생기지 않는다</td>
+<td>파일 응답이 서버를 지난다. 기록(로그), 캐시, 내려받기 주소가 새는 곳이 늘어난다</td>
+</tr>
+<tr>
+<td>인터넷</td>
+<td>지금 앱은 명함을 폰에 저장하지 않으므로 명함 목록을 받을 때 인터넷이 필요하다. 어느 쪽이든 같다</td>
+<td>필요하다</td>
+</tr>
+<tr>
+<td>서버 부담</td>
+<td>이미 있는 명함 목록 주소(메모 포함)를 그대로 쓴다. 새 주소가 필요 없다</td>
+<td>명함이 많은 사용자의 파일 만들기가 요청 처리를 오래 붙잡는다</td>
+</tr>
+<tr>
+<td>구현 부담</td>
+<td>앱에 CSV·VCF 만드는 코드와 단위 테스트</td>
+<td>서버에 같은 코드. 웹에서도 쓸 수 있다</td>
+</tr>
+</tbody>
+</table>
+<p>앱에서 만든다. 지금은 웹에서 내보낼 계획이 없고, 파일이 서버를 거치지 않는 쪽이 개인정보에 안전하다. 다만 사용자가 클라우드 저장소를 고르거나 다른 앱으로 보내면 그 사본은 앱이 회수할 수 없다. 이 점을 내보내기 화면과 계정 삭제 안내에 적는다. 명함이 아주 많아져 목록을 한 번에 받기 어려워지면, 그때 목록 주소를 여러 번에 나눠 받게 바꾼다.</p>
+<p><strong>무엇을 내보내나</strong>
+- 저장한 남의 명함 전체. 내 명함(<code>is_mine</code>)은 빼고, 내 명함 공유는 교환 기능을 쓴다.
+- 개인 메모는 기본으로 넣지 않는다. 내보낼 때 "메모 포함"을 켜면 넣는다. 켤 때 "이 파일을 다른 사람에게 보내면 메모도 함께 보입니다"를 보여 준다. 연락처 파일은 남에게 보내기 쉬워서 메모가 함께 새기 쉽다. CSV와 VCF 모두 같은 선택지를 둔다.
+- 메모를 빼도 지금 명함 목록 주소는 메모까지 폰으로 보낸다. "메모 빼기"는 파일에서만 빼는 것이다. 폰은 이미 그 사용자의 메모를 보여 주고 있으므로 새로 드러나는 정보는 없다.</p>
+<h3 id="doc-flows--사용자-행동_6">사용자 행동</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;명함 목록의 메뉴에서 내보내기&quot;] --&gt; B[&quot;형식 고르기: 엑셀용 표(CSV) 또는 연락처(VCF)&quot;]
+    B --&gt; C[&quot;메모 포함 여부 (기본 끔)&lt;br&gt;켜면 메모가 함께 보인다는 안내&quot;]
+    C --&gt; D[&quot;저장 위치 고르기 또는 다른 앱으로 보내기&quot;]
+    D --&gt; E{&quot;결과&quot;}
+    E -- &quot;성공&quot; --&gt; F[&quot;몇 장을 내보냈는지 안내&quot;]
+    E -- &quot;목록 받기 실패&quot; --&gt; G[&quot;다시 시도 안내&quot;]
+    E -- &quot;쓰기 실패 (저장 공간 부족 등)&quot; --&gt; H[&quot;실패 안내. 반쯤 쓴 파일은 지움&quot;]
+    E -- &quot;저장 취소&quot; --&gt; A
+</pre>
+<h3 id="doc-flows--시스템-흐름_6">시스템 흐름</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 사용자
+    participant 앱
+    participant 서버
+    participant 폰 as 폰의 저장 위치
+    사용자-&gt;&gt;앱: 형식과 메모 포함 여부 고르기
+    앱-&gt;&gt;서버: 내 명함 목록 (지금 있는 주소)
+    서버--&gt;&gt;앱: 명함과 메모
+    앱-&gt;&gt;앱: 파일 만들기 (내 명함 빼기, 메모는 고른 대로)
+    앱-&gt;&gt;폰: 저장은 위치 고르기 화면(ACTION_CREATE_DOCUMENT)으로 쓰기&lt;br&gt;공유는 읽기 권한을 잠깐 주는 content 주소로 넘기기
+    Note over 앱: 공유용 임시 파일은 받는 앱이 다 읽을 시간을 두고&lt;br&gt;다음 내보내기나 앱 시작 때 지운다
+</pre>
+<p><strong>실무 함정과 대응</strong></p>
+<table>
+<thead>
+<tr>
+<th>함정</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>엑셀에서 CSV의 한글이 깨짐</td>
+<td>파일 맨 앞에 UTF-8 표시(BOM, 3바이트)를 붙인다. 구글 시트와 다른 프로그램에서도 문제없는지 실제로 열어 본다</td>
+</tr>
+<tr>
+<td>엑셀이 칸 값을 수식으로 실행함 (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, 탭, 줄바꿈으로 시작하는 값. 남이 만든 명함 값이 들어오므로 보안 문제)</td>
+<td>그런 값 앞에 작은따옴표(<code>'</code>)를 붙인다. 이 방법은 엑셀에서 저장했다 다시 열 때까지 막아 준다고 장담할 수 없어서, 전각 기호로 시작하는 값까지 넣은 시험 파일로 엑셀과 구글 시트에서 확인한다. <code>+82</code>로 시작하는 전화번호도 해당하므로 어떻게 보이는지 확인 필요</td>
+</tr>
+<tr>
+<td>엑셀이 <code>010</code>의 맨 앞 0을 지움</td>
+<td>CSV만으로는 글자 칸으로 고정하는 방법이 마땅치 않다. 엑셀의 "텍스트 가져오기"로 전화번호 열을 텍스트로 지정하면 지켜진다. 아래 정할 것 1번</td>
+</tr>
+<tr>
+<td>쉼표, 큰따옴표, 줄바꿈이 든 값 (주소, 메모)</td>
+<td>모든 칸을 큰따옴표로 감싸고, 값 안의 큰따옴표는 두 번 쓴다. 줄 끝은 CRLF</td>
+</tr>
+<tr>
+<td>열 구성</td>
+<td>열 이름과 순서를 고정한다: 이름, 회사, 부서, 직함, 전화1부터 전화10까지, 이메일, 주소, 홈페이지, (메모 포함일 때만) 메모. 메모 여러 개는 한 칸에 줄바꿈으로 잇는다. 열을 고정해 두면 다시 가져오기 기능을 만들 때 그대로 쓸 수 있다</td>
+</tr>
+<tr>
+<td>VCF 판 번호와 한글</td>
+<td>판 번호에 따라 규칙이 다르다. 3.0은 전체 이름(<code>FN</code>)과 나눈 이름(<code>N</code>)이 모두 필수다. 4.0은 <code>FN</code>만 필수이고 글자 인코딩이 UTF-8로 정해져 있다. 안드로이드 연락처 앱과 구글 연락처 가져오기가 어느 판을 한글 깨짐 없이 읽는지 실기기에서 확인한 뒤 고른다 (아래 정할 것 2번)</td>
+</tr>
+<tr>
+<td>VCF 이름 칸</td>
+<td>한국 이름을 성과 이름으로 자동으로 나누면 틀리기 쉽다. 전체 이름 칸(<code>FN</code>)에 그대로 넣고, 나눈 이름 칸(<code>N</code>)을 어떻게 채울지는 실기기 가져오기 결과를 보고 정한다. 이름 없이 회사만 있는 명함은 <code>FN</code>에 회사 이름을 넣는다</td>
+</tr>
+<tr>
+<td>VCF 특수 문자와 긴 줄</td>
+<td>역슬래시, 쉼표, 세미콜론, 줄바꿈을 속성별 규칙대로 바꿔 적는다. 줄 끝은 CRLF. 75바이트에서 줄을 접을 때 한글 한 글자(UTF-8 3바이트)를 중간에서 자르지 않는다. 전화번호 여러 개는 <code>TEL</code> 여러 줄, 메모는 <code>NOTE</code>. 명함 여러 장을 한 파일에 이어 쓴다</td>
+</tr>
+</tbody>
+</table>
+<p><strong>정할 것</strong> (기능을 만들 때 사용자와 함께 정한다)</p>
+<ol>
+<li>CSV를 엑셀에서 바로 열 때 전화번호 앞자리 0: 정함 ① (2026-11-28)
+   - ① 바로 열면 0이 사라질 수 있음을 감수하고, 엑셀 "텍스트 가져오기" 방법을 내보내기 화면에 안내한다 (추천: 수식 실행 막기와 충돌하지 않는다)
+   - ② 전화번호를 수식 모양(<code>="010…"</code>)으로 적어 바로 열어도 0을 지킨다. 수식 실행 막기 규칙과 부딪히고 구글 시트에서 다르게 보일 수 있다</li>
+<li>VCF 판 번호: 실기기에서 3.0과 4.0 가져오기를 시험한 뒤 한글이 깨지지 않는 쪽으로 고른다. 둘 다 되면 4.0(UTF-8로 정해져 있어 문자 집합 문제가 적다)</li>
+<li>일부 명함만 고르는 내보내기: 첫 판은 전체만. 고르기는 사용해 보고 필요하면 붙인다</li>
+</ol>
+<h2 id="doc-flows--9-인맥-관리-알림">9. 인맥 관리 알림</h2>
+<p>상태: <strong>설계만</strong>. 명함에 등록한 사람과 정한 기간 동안 연락하지 않으면 알림을 띄운다(<a href="#doc-plan" data-doc="doc-plan">기획</a> 핵심 기능 6번). 표 구조와 알림 계산 규칙은 <a href="#doc-database--contact_logs-연락-기록-계획" data-doc="doc-database">연락 기록</a>, <a href="#doc-database--relation_settings-사람별-알림-설정-계획" data-doc="doc-database">사람별 알림 설정</a>, <a href="#doc-database--relation_preferences-사용자-기본-설정-계획" data-doc="doc-database">사용자 기본 설정</a>에 있다.</p>
+<p>마지막 연락일이 바뀌는 경우는 다섯 가지다.</p>
+<table>
+<thead>
+<tr>
+<th>경우</th>
+<th>기록 방법</th>
+<th>사용자가 할 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>통화</td>
+<td>발신자 표시 역할로 통화 상대 번호를 받아, 등록된 사람이면 통화가 끝난 뒤 자동 기록</td>
+<td>없음. 틀리면 알림의 [취소]</td>
+</tr>
+<tr>
+<td>명함 화면의 문자·이메일·카카오톡 버튼</td>
+<td>다른 앱에서 돌아오면 연락한 것으로 기록</td>
+<td>없음. 연락하지 않았다면 [취소]</td>
+</tr>
+<tr>
+<td>회의 기록 저장</td>
+<td>참석자마다 회의 날짜로 기록. 회의를 고치거나 지우면 함께 바뀜</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>명함 교환 완료</td>
+<td>교환한 날로 기록</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>앱 밖에서 한 연락 (카카오톡 등)</td>
+<td>기간을 넘겼다는 알림의 [연락함], 또는 명함 화면의 [연락함]</td>
+<td>버튼 한 번</td>
+</tr>
+</tbody>
+</table>
+<p>이 앱은 통화 기록 권한을 요청하지 않고 통화 기록과 카카오톡 대화를 읽지 않는다.</p>
+<p><strong>통화 자동 기록이 받는 범위</strong> (안드로이드 공식 문서 기준, 실제 동작은 0단계 폰 실험 전이라 <strong>확인 필요</strong>)
+- 발신자 표시 역할은 안드로이드 10(API 29) 이상에서만 있다. 앱의 최소 지원판은 8.0(API 26)이므로, 9 이하 폰에서는 통화 자동 기록을 켤 수 없고 [연락함]으로 기록한다.
+- 일반 전화번호 통화만 받는다. 번호 표시를 막은 전화나 번호를 알 수 없는 전화는 오지 않는다.
+- 폰 연락처에 저장된 번호는 연락처 읽기 권한을 허락해야 받는다. 앱 명함에 등록된 것과 폰 연락처에 저장된 것은 별개다.
+- 통화 시작 신호는 오지만, 그 통화가 실제로 연결됐는지와 언제 끝났는지는 이 역할만으로 알 수 없다. 전화 상태 읽기 권한(안드로이드 12 이상에서 쓰는 방식)은 폰 전체가 통화 중인지 대기 중인지만 알려 주고, "통화 중" 상태에는 거는 중과 보류 중도 섞여 있다. 그래서 실험에서 연결·종료를 믿을 만하게 알 수 있는 조합에서만 묻지 않는 자동 기록을 켠다. 나머지는 <a href="#doc-database--4-정해야-할-것" data-doc="doc-database">DB 설계 4절 17번</a>의 대안으로 처리한다.
+- 실험 항목: ① 화면 꺼짐 ② 앱이 종료된 상태 ③ 듀얼 SIM ④ 통화 대기 ⑤ 걸었는데 받지 않음 ⑥ 받지 않은 수신 ⑦ 역할 철회 ⑧ 연락처 읽기 권한 허락·거부 ⑨ 같은 계정의 다른 폰이 같은 통화를 감지하는지</p>
+<h3 id="doc-flows--사용자-행동-처음-켜기">사용자 행동: 처음 켜기</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;설정에서 인맥 관리 알림 켜기&quot;] --&gt; B[&quot;기본 기간 고르기 (기본 90일)&quot;]
+    B --&gt; C[&quot;알림 권한 허락 (안드로이드 13 이상)&quot;]
+    C --&gt; D{&quot;통화 자동 기록도 켤까&lt;br&gt;(안드로이드 10 이상)&quot;}
+    D -- &quot;예&quot; --&gt; E[&quot;시스템 화면: 발신자 표시 앱으로 지정할까요?&quot;]
+    E -- &quot;허락&quot; --&gt; E2[&quot;연락처 읽기 권한 허락 여부&lt;br&gt;거부하면 폰 연락처에 저장된 번호는 기록 안 됨&quot;]
+    E2 --&gt; F[&quot;통화 자동 기록 켜짐&quot;]
+    E -- &quot;거부, 또는 다른 앱이 이미 맡고 있어 바꾸지 않음&quot; --&gt; G[&quot;통화는 [연락함]으로 기록한다는 안내&lt;br&gt;설정에서 다시 켤 수 있음&quot;]
+    D -- &quot;아니오&quot; --&gt; G
+    F --&gt; H[&quot;완료. 오늘부터 기간을 센다&quot;]
+    G --&gt; H
+</pre>
+<ul>
+<li>알림 권한을 거부하거나 인맥 관리 알림 채널을 끄면 알림이 뜨지 않는다. 이때도 앱의 인맥 관리 화면에서 "오래 연락 안 한 사람" 목록과 자동으로 기록된 통화(지우기 가능)를 볼 수 있다.</li>
+<li>발신자 표시 역할은 폰에서 앱 하나만 맡을 수 있다. 이미 다른 앱(예: 스팸 차단 앱)이 맡고 있으면 바꿀지 사용자가 고른다. 바꾸면 그 앱의 스팸 표시가 멈출 수 있다고 알린다.</li>
+<li>앱을 시작할 때마다 실제 권한과 역할 상태를 확인해 화면의 설정 표시를 맞춘다. 사용자가 시스템 설정에서 역할을 거둬 갈 수 있기 때문이다.</li>
+</ul>
+<h3 id="doc-flows--시스템-흐름-통화-자동-기록">시스템 흐름: 통화 자동 기록</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 전화 as 폰의 전화 기능
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    전화-&gt;&gt;앱: 새 통화 신호와 상대 번호 (발신자 표시 역할)
+    앱--&gt;&gt;전화: 통화 허용 응답 (서버를 기다리지 않고 곧바로)
+    앱-&gt;&gt;앱: 폰 안의 대조 목록에서 번호 찾기
+    alt 등록된 사람이 아님, 또는 같은 번호의 명함이 여러 장
+        앱-&gt;&gt;앱: 아무것도 남기지 않음
+    else 등록된 사람 한 명
+        앱-&gt;&gt;앱: 이 통화의 요청 고유 번호와 기록 번호를 한 번만 만들어 저장
+        전화-&gt;&gt;앱: 통화 끝 (판단 방법은 실험으로 정함)
+        앱-&gt;&gt;서버: 연락 기록 (기록 번호, 명함 번호, 날짜, 전화, 통화 자동, 요청 고유 번호)
+        서버-&gt;&gt;DB: 명함 먼저 잠그고 확인한 뒤 한 줄 저장
+        서버--&gt;&gt;앱: 저장됨
+        앱-&gt;&gt;앱: 알림 &quot;김OO님 통화 기록함 [취소]&quot;
+    end
+</pre>
+<ul>
+<li><strong>수신 전화 응답</strong>: 시스템은 수신 전화에 몇 초 안에 응답하라고 요구한다. 앱은 통화를 막지 않으므로 곧바로 허용으로 답하고, 번호 대조와 서버 전송은 그 뒤에 한다.</li>
+<li><strong>폰 안의 대조 목록</strong>: 명함의 전화번호를 같은 모양으로 정리한 값과 명함 번호만 둔다. 명함 목록을 받을 때 함께 갱신하고 받은 시각을 둔다. 계정별로 나눠 두고, 로그아웃하면 지우고, 기기 백업에서 뺀다. 등록하지 않은 사람의 번호는 서버로 보내지 않는다.</li>
+<li><strong>잠금 화면</strong>: 통화 기록 알림과 인맥 관리 알림은 잠금 화면에서 이름을 가린다.</li>
+<li><strong>인터넷이 없을 때</strong>: 폰이 요청을 보관했다가 연결되면 같은 요청 고유 번호로 보낸다. 서버는 한 줄만 만든다. 그사이 그 명함이 합쳐졌으면 서버가 남긴 명함으로 연결하고, 지워졌으면 "명함 없음"을 돌려주며 폰은 그 요청을 버린다.</li>
+<li><strong>[취소]</strong>: 서버 저장을 확인한 뒤에만 보인다. 같은 기록 번호로 삭제를 요청한다. 이미 지워졌으면 성공으로 본다.</li>
+</ul>
+<h3 id="doc-flows--시스템-흐름-명함-화면의-연락-버튼">시스템 흐름: 명함 화면의 연락 버튼</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 사용자
+    participant 앱
+    participant 다른 as 문자·메일·카카오톡 앱
+    participant 서버
+    사용자-&gt;&gt;앱: 김OO 명함에서 카카오톡 버튼
+    앱-&gt;&gt;다른: 카카오톡 열기 (특정 대화방은 열 수 없음)
+    alt 열기 실패 (앱이 없음 등)
+        앱-&gt;&gt;사용자: 실패 안내. 기록하지 않음
+    else 열림
+        앱-&gt;&gt;앱: 김OO, 카카오톡, 누른 날짜를 폰 저장소에 기억
+        사용자-&gt;&gt;다른: 대화
+        사용자-&gt;&gt;앱: 앱으로 돌아옴
+        앱-&gt;&gt;서버: 연락 기록 (누른 날짜, 카카오톡, 앱 버튼, 요청 고유 번호)
+        서버--&gt;&gt;앱: 저장됨
+        앱-&gt;&gt;사용자: 화면 아래 &quot;다른 앱에서 돌아와 연락한 것으로 기록했습니다. 연락하지 않았다면 [취소]&quot;
+    end
+</pre>
+<ul>
+<li>문자와 이메일은 받는 사람이 채워진 화면으로 연다. 카카오톡은 첫 화면만 열 수 있다.</li>
+<li>기억한 값은 돌아왔을 때 한 번만 쓰고 지운다. 다른 앱으로 나간 사이 앱이 메모리에서 지워져도 빠지지 않도록 폰 저장소에 둔다. 24시간 안에 돌아오지 않으면 기록하지 않고 지운다.</li>
+<li>기록 날짜는 버튼을 누른 날이다. 자정을 넘겨 돌아와도 누른 날로 기록한다.</li>
+<li>질문 창은 띄우지 않는다. 다른 앱에서 돌아오면 연락한 것으로 보고, 아니면 [취소]로 지운다.</li>
+</ul>
+<h3 id="doc-flows--사용자-행동-기간을-넘긴-사람-알림">사용자 행동: 기간을 넘긴 사람 알림</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;하루 한 번 오전 9시 무렵 (늦어지거나 그날 건너뛸 수 있음)&quot;] --&gt; B{&quot;기간을 넘긴 사람&quot;}
+    B -- &quot;없음&quot; --&gt; Z[&quot;알림 없음&quot;]
+    B -- &quot;한 명&quot; --&gt; C[&quot;김OO님과 마지막 연락 뒤 92일이 지났습니다&lt;br&gt;[연락함] [1주 뒤 다시]&quot;]
+    B -- &quot;여러 명&quot; --&gt; D[&quot;묶음 알림: 3명과 연락이 오래됐습니다&lt;br&gt;펼치면 사람마다 알림 하나씩, 각각 [연락함] [1주 뒤 다시]&quot;]
+    C -- &quot;[연락함]&quot; --&gt; E[&quot;오늘 날짜, 수단 기타로 기록. 앱은 열리지 않음&quot;]
+    C -- &quot;[1주 뒤 다시]&quot; --&gt; F[&quot;누른 날부터 7일 뒤가 되면 다시 알릴 수 있음&quot;]
+    C -- &quot;알림 누르기&quot; --&gt; G[&quot;그 사람 명함 화면. 바로 전화나 카카오톡&quot;]
+    D -- &quot;묶음 알림 누르기&quot; --&gt; H[&quot;인맥 관리 화면: 오래 연락 안 한 사람 목록&quot;]
+</pre>
+<ul>
+<li>알림 문구는 실제 상황에 맞춘다. 연락 기록이 있으면 "마지막 연락 뒤 N일", 기록 없이 켠 날이나 등록일이 기준이면 "알림을 켠 뒤 N일 동안 연락 기록이 없습니다".</li>
+<li>알림 하나에 붙일 수 있는 버튼은 최대 세 개라서, 여러 명이면 요약 알림 하나와 사람별 알림을 묶음으로 띄운다. 소리는 한 번만 난다.</li>
+</ul>
+<h3 id="doc-flows--시스템-흐름-하루-한-번-검사">시스템 흐름: 하루 한 번 검사</h3>
+<pre class="mermaid">sequenceDiagram
+    participant 작업 as 폰의 예약 작업
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    작업-&gt;&gt;앱: 하루 한 번 깨움
+    opt 인터넷이 있음
+        앱-&gt;&gt;서버: 알림 계산 자료 받기
+        서버-&gt;&gt;DB: 명함마다 오늘까지의 마지막 연락일, 설정 읽기
+        서버--&gt;&gt;앱: 계산 자료 (명함 번호, 이름, 마지막 연락일, 등록일, 기간, 끔, 쉼, 기본 설정)
+        앱-&gt;&gt;앱: 폰에 저장 (받은 시각 함께)
+    end
+    앱-&gt;&gt;앱: 폰 안에서 대상 계산 (아직 못 보낸 기록, 쉼, 끔도 반영)
+    alt 자료를 받은 지 7일이 넘음
+        앱-&gt;&gt;앱: 알림 쉼. 앱을 열거나 연결되면 다시 받음
+    else 대상이 있음
+        앱-&gt;&gt;앱: 오늘 아직 알리지 않았으면 알림 띄우기
+    end
+</pre>
+<ul>
+<li>검사 계산은 폰 안에서 한다. 서버는 계산 자료만 준다. 그래서 인터넷이 없어도 알림을 띄울 수 있다.</li>
+<li>폰에서 [연락함], [1주 뒤 다시], 끄기를 누르면 저장한 자료에 바로 반영하고, 서버에는 연결되면 보낸다. 이미 떠 있던 알림의 버튼을 누르면, 연결돼 있을 때 서버에서 그 명함이 아직 있는지 확인한다.</li>
+<li>예약 작업은 정확한 시각을 보장하지 않는다. 배터리 절약 상태에 따라 늦어지거나 그날 확인하지 못할 수 있다. 정확한 시각 알람 권한은 쓰지 않는다. 같은 한국 날짜에는 한 번만 알린다.</li>
+</ul>
+<h3 id="doc-flows--사용자-행동-명함-화면에서-직접-기록">사용자 행동: 명함 화면에서 직접 기록</h3>
+<pre class="mermaid">flowchart TD
+    A[&quot;명함 화면의 [연락함]&quot;] --&gt; B[&quot;날짜 고르기 (기본 오늘, 미래 날짜는 고를 수 없음)&quot;]
+    B --&gt; C[&quot;수단 고르기: 전화, 카카오톡, 만남, 기타&quot;]
+    C --&gt; D[&quot;저장&quot;]
+    D --&gt; E[&quot;명함 화면의 마지막 연락일과 연락 기록 목록이 바뀜&quot;]
+    E --&gt; F[&quot;목록에서 직접·자동 기록은 길게 눌러 지우기&lt;br&gt;회의·교환 기록은 회의 기록에서 고치라는 안내&quot;]
+</pre>
+<ul>
+<li>명함 화면에는 이 사람의 알림 기간 바꾸기, 이 사람 알림 끄기도 둔다.</li>
+</ul>
+<h3 id="doc-flows--폰-여러-대와-다시-깔기">폰 여러 대와 다시 깔기</h3>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>동작</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>같은 계정으로 폰 두 대</td>
+<td>연락 기록과 알림 설정은 서버에 있어, 둘 다 인터넷에 연결돼 있으면 같은 결과를 본다. 통화 자동 기록은 통화를 감지한 폰에서 생긴다. 한 폰이 인터넷 없이 옛 자료로 계산하면 다른 폰에서 이미 처리한 사람을 다시 알릴 수 있다. 연결되면 새 자료를 받아 바로잡는다</td>
+</tr>
+<tr>
+<td>앱을 다시 깔거나 폰을 바꿈</td>
+<td>연락 기록과 설정은 서버에서 다시 받는다. 발신자 표시 역할, 알림 권한, 알림 시각, 대조 목록은 폰에 있던 것이다. 앱이 실제 상태를 확인하고, 없으면 다시 허락받는다(복원 때 알림 권한이 자동으로 살아나는 경우도 있다)</td>
+</tr>
+<tr>
+<td>로그아웃이나 계정 바꾸기</td>
+<td>그 계정의 대조 목록, 보내지 못한 요청, 알림 계산 자료를 폰에서 지운다</td>
+</tr>
+<tr>
+<td>인터넷 없이 쌓인 기록</td>
+<td>폰이 요청 고유 번호와 함께 보관했다가 보낸다. 같은 요청은 두 번 저장되지 않는다. 처리 기록 보관 기간보다 오래된 요청은 버린다</td>
+</tr>
+<tr>
+<td>명함을 지움</td>
+<td>그 사람의 연락 기록과 알림 설정도 함께 지워진다. 폰의 대조 목록은 다음 갱신 때 빠진다</td>
+</tr>
+<tr>
+<td>명함을 합침</td>
+<td>지운 명함의 연락 기록과 설정을 남긴 명함으로 옮긴다. 규칙은 <a href="#doc-database--contact_logs-연락-기록-계획" data-doc="doc-database">연락 기록</a>의 "명함 합치기와 함께 할 일"에 있다</td>
+</tr>
+</tbody>
+</table></article>
 <article id="doc-database" class="doc" hidden><p class="path">docs/database.md</p><h1 id="doc-database--데이터베이스-설계">데이터베이스 설계</h1>
 <p>서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 <a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006</a>에 있다.</p>
 <ul>
@@ -1248,6 +1730,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     users ||..o{ login_sessions : &quot;서버 로그인 기록&quot;
     users ||..o{ cards : &quot;명함 여러 장&quot;
     cards ||..o{ card_notes : &quot;메모 여러 개&quot;
+    cards ||..o{ card_merges : &quot;합친 기록 (남긴 명함)&quot;
     users ||..o{ card_scans : &quot;촬영 인식 기록&quot;
     users ||..o{ meetings : &quot;회의 기록&quot;
     users ||--o{ usage_counters : &quot;사용량&quot;
@@ -1258,6 +1741,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     cards |o..o{ exchanges : &quot;받는 사람의 내 명함&quot;
     meetings ||--o{ meeting_attendees : &quot;참석자&quot;
     cards ||--o{ meeting_attendees : &quot;참석한 회의&quot;
+    cards ||..o{ contact_logs : &quot;연락 기록&quot;
+    users ||..o{ contact_logs : &quot;내 연락 기록&quot;
+    cards ||--o| relation_settings : &quot;사람별 알림 설정&quot;
+    users ||--o| relation_preferences : &quot;인맥 관리 기본 설정&quot;
 
     users {
         uuid id PK
@@ -1287,6 +1774,13 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         text card_id FK
         uuid owner_id FK
         text source
+    }
+    card_merges {
+        uuid id PK
+        uuid owner_id FK
+        text target_card_id FK &quot;남긴 명함&quot;
+        jsonb source_snapshot &quot;지운 명함 사본&quot;
+        timestamptz undo_until &quot;되돌리기 기한&quot;
     }
     card_scans {
         uuid id PK
@@ -1329,6 +1823,28 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         bigint reserved_micro_usd &quot;호출 중 예약액&quot;
         bigint spent_micro_usd &quot;확정 금액&quot;
     }
+    contact_logs {
+        uuid id PK
+        uuid owner_id FK
+        text card_id FK
+        date contacted_on &quot;연락한 날&quot;
+        text channel &quot;call, kakao 등&quot;
+        text source &quot;call_auto, manual 등&quot;
+        text source_ref &quot;회의·교환 번호&quot;
+    }
+    relation_settings {
+        uuid owner_id PK, FK
+        text card_id PK, FK
+        integer interval_days &quot;비면 기본값&quot;
+        boolean muted
+        date snooze_until
+    }
+    relation_preferences {
+        uuid user_id PK, FK
+        boolean enabled
+        integer default_interval_days
+        date enabled_on
+    }
     processed_requests {
         uuid owner_id PK
         text idempotency_key PK
@@ -1355,9 +1871,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>명함</td>
-<td>① <code>cards</code><br>② <code>card_notes</code><br>③ <code>card_scans</code></td>
+<td>① <code>cards</code><br>② <code>card_notes</code><br>③ <code>card_scans</code><br>④ <code>card_merges</code> (계획)</td>
 <td><code>owner_id</code> → 계정</td>
-<td>회의 참석자와 교환이 <code>cards</code>를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다</td>
+<td>회의 참석자와 교환이 <code>cards</code>를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다</td>
 </tr>
 <tr>
 <td>회의 기록</td>
@@ -1370,6 +1886,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td><code>exchanges</code></td>
 <td>① <code>sender_id</code>, <code>receiver_id</code> → 계정<br>② <code>sender_card_id</code>, <code>receiver_card_id</code> → 명함</td>
 <td>완료 시 명함 복사는 이미 명함 창구로 하므로 영향이 작다. 명함 외래 키만 번호 값으로 바꾼다</td>
+</tr>
+<tr>
+<td>인맥 관리</td>
+<td>① <code>contact_logs</code><br>② <code>relation_settings</code><br>③ <code>relation_preferences</code> (모두 계획)</td>
+<td>① <code>owner_id</code>, <code>user_id</code> → 계정<br>② <code>card_id</code> → 명함</td>
+<td>회의 기록·교환·명함 합치기가 이 모듈 창구를 부른다. 떼어 내면 그 호출을 모듈 사이 알림으로 바꾸고, 명함 외래 키를 번호 값으로 바꾼다</td>
 </tr>
 <tr>
 <td>사용량</td>
@@ -1573,7 +2095,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>CHECK: <code>handwriting</code>(펜 글씨, 촬영 인식), <code>typed</code>(직접 입력)</td>
+<td>CHECK: <code>handwriting</code>(펜 글씨, 촬영 인식), <code>typed</code>(직접 입력). 계획: 명함을 합칠 때 만드는 "예전 정보" 메모용 <code>merged</code> 추가</td>
 </tr>
 <tr>
 <td><code>created_at</code>, <code>updated_at</code></td>
@@ -1617,6 +2139,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>메모는 개인 기록이라 교환할 때 내보내지 않는다.</li>
 </ul>
 <h3 id="doc-database--processed_requests-처리한-요청-구현됨">processed_requests: 처리한 요청 (구현됨)</h3>
+<blockquote>
+<p>정함(2026-11-28): 명함을 지우면 그 명함이 담긴 처리 기록도 같은 트랜잭션에서 지우고, 지운 뒤 같은 요청이 오면 사본 대신 "이미 지운 명함"으로 답한다. 나머지 기록은 24시간 뒤 정리한다. 구현 중.</p>
+</blockquote>
 <p><strong>주인 모듈</strong>: 공통 (이유는 1.1절)</p>
 <p>앱이 응답을 못 받아 같은 요청을 다시 보내도 명함이나 메모가 하나만 생기게 한다. 지금은 명함 등록과 메모 추가가 쓴다.</p>
 <table>
@@ -1649,7 +2174,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>요청 종류. CHECK: <code>register_card</code>(명함 등록), <code>add_note</code>(메모 추가)</td>
+<td>요청 종류. CHECK: <code>register_card</code>(명함 등록), <code>add_note</code>(메모 추가). 계획: 인맥 관리의 <code>log_contact</code>, <code>delete_contact</code> 추가</td>
 </tr>
 <tr>
 <td><code>request</code></td>
@@ -1908,6 +2433,178 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>데이터베이스가 유출돼도 해시만으로는 로그인할 수 없다.</li>
 <li>만료되거나 폐기된 줄을 지우는 정리 작업은 아직 없다.</li>
 </ul>
+<h3 id="doc-database--card_merges-명함-합친-기록-계획">card_merges: 명함 합친 기록 (계획)</h3>
+<p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
+<p>같은 사람의 명함 두 장을 한 장으로 합친 기록이다. 합치는 방식은 "한 장을 남기고, 다른 한 장의 메모와 연결을 옮긴 뒤 지운다"이다. 지운 명함의 사본은 이 표에 두고, 되돌리기 기한(4절 10번)이 지나면 이 줄을 지운다. 흐름은 <a href="#doc-flows--7-같은-사람-명함-합치기" data-doc="doc-flows">흐름도 7번</a>에 있다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>target_card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>남긴 명함. 복합 FK <code>(owner_id, target_card_id)</code> → <code>cards(owner_id, id)</code>. 남긴 명함을 지우면 이 기록도 함께 지운다</td>
+</tr>
+<tr>
+<td><code>source_card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>지운 명함의 번호. 명함이 이미 지워졌으므로 외래 키는 없다. 되돌릴 때 같은 번호로 되살린다</td>
+</tr>
+<tr>
+<td><code>source_snapshot</code></td>
+<td>jsonb</td>
+<td>아니오</td>
+<td></td>
+<td>지운 명함의 모든 칸, 판 번호, 만든 시각, 들어온 경로(<code>source</code>, <code>origin_exchange_id</code>). 되돌리면 비운다</td>
+</tr>
+<tr>
+<td><code>target_before</code></td>
+<td>jsonb</td>
+<td>아니오</td>
+<td></td>
+<td>합치기 전 남긴 명함의 칸 값. 되돌릴 때 쓰고, 되돌리면 비운다</td>
+</tr>
+<tr>
+<td><code>target_version_after</code></td>
+<td>integer</td>
+<td>예</td>
+<td></td>
+<td>합친 직후 남긴 명함의 판 번호. 되돌릴 때 그사이 고쳤는지 확인한다</td>
+</tr>
+<tr>
+<td><code>moved_note_ids</code></td>
+<td>text[]</td>
+<td>예</td>
+<td><code>'{}'</code></td>
+<td>지운 명함에서 옮긴 메모 번호. 되돌릴 때 돌려보낸다</td>
+</tr>
+<tr>
+<td><code>past_info_note_id</code></td>
+<td>text</td>
+<td>아니오</td>
+<td></td>
+<td>합칠 때 만든 "예전 정보" 메모 번호 (4절 11번)</td>
+</tr>
+<tr>
+<td><code>moved_scan_ids</code></td>
+<td>uuid[]</td>
+<td>예</td>
+<td><code>'{}'</code></td>
+<td>옮긴 촬영 인식 기록 번호</td>
+</tr>
+<tr>
+<td><code>moved_meetings</code></td>
+<td>jsonb</td>
+<td>예</td>
+<td><code>'[]'</code></td>
+<td>회의마다 회의 번호와 "새로 붙인 줄인지, 원래부터 있던 줄인지". 회의 기록 모듈이 생긴 뒤 채운다</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td>합친 시각</td>
+</tr>
+<tr>
+<td><code>undo_until</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>되돌리기 기한</td>
+</tr>
+<tr>
+<td><code>undone_at</code></td>
+<td>timestamptz</td>
+<td>아니오</td>
+<td></td>
+<td>되돌린 시각. 값이 있으면 다시 되돌릴 수 없다</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인과 제약</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(owner_id, created_at DESC)</code></td>
+<td>내 합친 기록 목록</td>
+</tr>
+<tr>
+<td><code>(undo_until)</code></td>
+<td>기한이 지난 기록을 지우는 정리 작업</td>
+</tr>
+<tr>
+<td><code>(owner_id, target_card_id)</code></td>
+<td>남긴 명함 화면에서 "되돌리기" 버튼을 보일지 확인</td>
+</tr>
+</tbody>
+</table>
+<p><strong>남길 명함과 칸 값</strong>
+- 남기는 쪽은 먼저 저장한 명함(예전 명함)이다. 회의와 촬영 기록이 이미 그 명함에 붙어 있을 가능성이 커서 옮길 양이 적다. 칸 값의 기본은 새 명함 값이고, 사용자가 칸마다 바꾼다. 앱에는 "어느 번호를 남기는지"가 보이지 않으므로 사용자가 고를 필요가 없다.
+- 앱은 칸마다 "어느 명함의 값"인지만 보낸다. 서버는 잠근 두 명함에서 그 값을 꺼내 새 칸 값을 만들고, 명함 등록과 같은 도메인 검사를 다시 한다.
+- 전화번호: 두 명함의 번호를 합쳐 중복을 뺀다. 10개를 넘으면 비교 화면에서 남길 10개를 고르게 하고, 빠진 번호는 "예전 정보" 메모에 적는다.</p>
+<p><strong>합칠 때 서버가 하는 일</strong> (한 트랜잭션)
+1. 요청 고유 번호부터 본다. 같은 사용자의 같은 번호로 이미 처리한 합치기가 있으면, 명함이 있는지 보기 전에 처음 결과를 그대로 돌려준다. 그래야 성공한 합치기의 응답만 끊긴 뒤 다시 보내도 404가 나지 않는다. 같은 번호로 다른 내용이 오면 지금 규칙대로 409다. 합치기와 되돌리기는 요청 고유 번호가 필수다. 요청 종류에 <code>merge_cards</code>, <code>undo_merge</code>를 추가한다.
+2. 두 명함을 번호 순서로 잠근다(<code>SELECT … FOR UPDATE</code>). 순서를 고정해서, 두 폰이 같은 두 장을 반대 방향으로 동시에 합쳐도 서로 기다리다 멈추지 않는다.
+3. 확인 순서: ① 둘 다 있고 요청한 사용자의 명함(아니면 404) ② 서로 다른 명함 ③ 둘 다 내 명함(<code>is_mine</code>)이 아님(아니면 422) ④ 앱이 보낸 두 판 번호가 지금과 같음(아니면 409) ⑤ 최종 메모 개수 확인(아래 6번에서 만들 메모까지 센다. 50개를 넘으면 422, 4절 12번)
+4. 남긴 명함의 칸을 바꾸고 판 번호를 1 올린다.
+5. 지운 명함의 메모와 촬영 인식 기록을 남긴 명함으로 옮긴다. 옮기는 메모의 판 번호를 1 올려서, 예전 화면에서 보낸 메모 수정이 409를 받게 한다. 회의 참석자 줄은 회의 기록 모듈 창구로 옮긴다. 회의마다 "남긴 명함에 새로 붙인 줄"인지 "남긴 명함이 원래부터 그 회의에 있었는지"를 기록에 남긴다(되돌리기에 필요).
+6. 고르지 않은 예전 값이 있으면 "예전 정보" 메모를 하나 만든다 (4절 11번). 칸 길이 상한을 모두 더해도(이름·회사·부서·직함 각 100자, 이메일 254자, 주소·홈페이지 각 300자, 전화번호 10개×30자) 설명 글자를 포함해 메모 상한 2000자 안에 들어간다.
+7. 이 표에 기록을 남기고 지운 명함을 지운다. 처리한 요청 기록도 같은 트랜잭션에 쓴다. 처리한 요청 기록의 응답 사본에는 합친 명함과 합친 기록 번호만 넣고, 지운 명함 사본은 넣지 않는다.</p>
+<p><strong>되돌리기</strong>
+1. 요청 고유 번호부터 본다(합치기와 같은 규칙).
+2. 잠금 순서는 모든 경로에서 "명함 먼저, 합친 기록 나중"으로 맞춘다. 되돌리기는 남긴 명함을 먼저 잠그고 합친 기록을 잠근다. 명함 삭제도 명함을 먼저 잠그고 연쇄 삭제로 기록을 지우므로 같은 순서다.
+3. 잠근 뒤 다시 확인: ① 기록과 남긴 명함이 요청한 사용자의 것(남긴 명함이 지워졌으면 기록도 이미 없어 404) ② <code>undone_at</code>이 비어 있음(아니면 409) ③ 기한이 지나지 않음. 기한은 트랜잭션 시작 시각(<code>now()</code>)이 아니라 잠근 뒤의 실제 시각(<code>clock_timestamp()</code>)으로 판정한다(지났으면 409)
+4. 지운 명함을 사본으로 같은 번호에 되살린다. 판 번호는 사본의 판 번호보다 1 크게 해서, 합치기 전에 열어 둔 수정 화면이 409를 받게 한다. 같은 번호의 명함이 이미 있으면(있을 수 없지만) 전체를 되돌리고 409다.
+5. 옮긴 메모 중 아직 남긴 명함에 붙어 있는 것만 돌려보낸다. 그사이 지운 메모는 되살리지 않는다. 합친 뒤 새로 붙인 메모는 남긴 명함에 남는다.
+6. 회의 참석자: 새로 붙인 줄은 되살린 명함으로 돌려보내고, 원래부터 있던 줄은 그대로 두고 되살린 명함 줄을 하나 더한다. 회의가 지워졌거나 사용자가 그 참석자 줄을 지웠으면 건너뛴다.
+7. 남긴 명함의 칸은 합친 뒤 고친 적이 없을 때(판 번호가 <code>target_version_after</code>와 같을 때)만 합치기 전 값으로 되돌리고 판 번호를 1 올린다. 고쳤으면 칸은 그대로 두고, 앱이 그 사실을 알린다.
+8. "예전 정보" 메모는 만든 뒤 고친 적이 없으면(메모 판 번호가 1) 지우고, 고쳤으면 남긴다.
+9. <code>undone_at</code>을 채우고 지운 명함 사본을 비운다(<code>source_snapshot</code>, <code>target_before</code>를 빈 값으로).</p>
+<p><strong>이어서 합치기</strong>: A를 B로 합친 뒤 B를 C로 합치면 B가 지워지면서 첫 기록도 연쇄로 지워져, 첫 합치기는 더 이상 되돌릴 수 없다. 첫 판에서는 이것을 허용하고, 되돌리기 기한 안의 기록이 있는 명함을 다시 합치거나 지울 때 앱이 "이전 합치기는 되돌릴 수 없게 됩니다"를 보여 준다. 여러 단계를 차례로 되돌리는 기능은 만들지 않는다.</p>
+<p><strong>보관과 정리</strong>
+- 정리 작업이 하루 한 번 기한이 지난 기록을 지운다. 그래서 지운 명함 사본은 길어야 "기한 + 하루"까지 남는다.
+- 처리한 요청 기록의 보관 기간은 4절 6번을 따른다. 위 7번처럼 응답 사본에 지운 명함 내용을 넣지 않으므로, 기한이 지난 뒤 사본이 처리한 요청 기록에 남지 않는다.
+- "예전 정보" 메모는 사용자의 메모이므로 기한과 상관없이 남는다. 사용자가 지울 수 있다.
+- 계정을 지우면 기록도 연쇄로 지워진다. 백업에서 되살릴 때의 처리는 백업 방식을 정할 때 함께 정한다.</p>
+<p><strong>구현할 때 함께 고칠 지금 코드</strong>
+- 메모 수정·삭제는 지금 "메모가 그 명함 것인지"를 먼저 읽고, 실제 쓰기에서는 명함 번호를 다시 확인하지 않는다. 합치기가 그 사이 메모를 옮기면 예전 명함 주소로 보낸 수정이 옮긴 메모를 고칠 수 있다. 쓰기 조건에 주인과 명함 번호를 넣는다.
+- 명함 목록은 지금 명함과 메모를 두 번에 나눠 읽는다. 그 사이 합치기가 끝나면 한 응답에 합치기 전 명함과 합친 뒤 메모가 섞일 수 있다. 두 읽기를 같은 시점으로 묶는다(<code>REPEATABLE READ</code> 트랜잭션).</p>
+<p><strong>다른 기능에 주는 영향</strong>
+- 교환으로 받은 명함을 합쳐 지우면 <code>origin_exchange_id</code>도 함께 사라진다. 그러면 지금 계획한 "고유 <code>(owner_id, origin_exchange_id)</code>로 교환 완료 재요청에도 한 장만" 장치가 다시 한 장을 만들 수 있다. 교환 모듈은 완료를 다시 요청받으면 명함이 있는지가 아니라 교환 상태(<code>completed</code>)를 먼저 보고 처음 결과를 돌려줘야 한다. 아래 <a href="#doc-database--exchanges-명함-교환-계획" data-doc="doc-database">exchanges</a> 절의 "복사본 한 장"도 이 규칙으로 고쳤다.
+- 교환 표가 가리키는 것은 양쪽의 내 명함뿐이고 내 명함은 합칠 수 없으므로, 합치기가 교환 표의 연결을 지우는 일은 없다.
+- 회의 기록, 교환, 촬영 인식 연동은 그 모듈이 생길 때 붙인다. 첫 판의 합치기는 명함 칸과 메모만 다룬다. <code>merged</code> 메모 출처와 <code>merge_cards</code>·<code>undo_merge</code> 요청 종류는 합치기와 함께 추가하고, 서버의 메모 출처 목록과 앱의 메모 표시도 함께 고친다.
+- 후보 찾기는 요청한 사용자의 명함 안에서만 한다. 다른 사용자의 명함 정보는 후보 찾기에도, 칸 채우기에도 쓰지 않는다.</p>
 <h3 id="doc-database--card_scans-촬영-인식-기록-계획">card_scans: 촬영 인식 기록 (계획)</h3>
 <p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
 <p>명함 사진을 AI로 읽은 한 번의 시도. 실패해도 남긴다. 모델 비교와 비용 측정에 쓴다.</p>
@@ -2297,7 +2994,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li><strong>승인 내용 고정</strong>: 승인한 뒤 어느 쪽이든 명함이나 내보낼 항목을 바꾸면 서버가 두 승인 시각을 비우고 다시 승인받는다.</li>
 <li><strong>상태 바꾸기</strong>: 확정, 승인, 취소, 만료는 "지금 상태와 참가자가 맞을 때만 바꾸기" 한 문장으로 처리해 동시에 온 요청이 둘 다 통과하지 않게 한다.</li>
-<li><strong>복사본 한 장</strong>: 완료 때 각자의 <code>cards</code>에 새 줄이 생긴다(<code>source</code> = 교환). 명함 표의 고유 <code>(owner_id, origin_exchange_id)</code> 덕에 인터넷이 끊겨 다시 보내도 한 장만 생긴다. 명함 복사는 명함 모듈 창구를 같은 트랜잭션 안에서 부른다.</li>
+<li><strong>복사본 한 장</strong>: 완료 때 각자의 <code>cards</code>에 새 줄이 생긴다(<code>source</code> = 교환). 완료를 다시 요청받으면 먼저 교환 상태가 <code>completed</code>인지 보고 처음 결과를 돌려준다. 받은 명함을 나중에 합치거나 지우면 명함 표의 고유 <code>(owner_id, origin_exchange_id)</code>로는 막을 수 없기 때문이다. 고유 제약은 동시에 온 완료 요청을 막는 보조 장치로 둔다. 명함 복사는 명함 모듈 창구를 같은 트랜잭션 안에서 부른다.</li>
 <li><strong>각 명함이 정말 그 사람의 내 명함인지</strong>는 승인 트랜잭션 안에서 서버가 확인한다.</li>
 <li><strong>교환 주소 안전</strong>: 주소 값은 32바이트 이상의 안전한 난수로 만든다. 서버·앱의 기록에는 주소 원문을 남기지 않고, 웹 명함 페이지는 다른 사이트로 주소를 넘기지 않게(리퍼러 끄기) 한다.</li>
 <li><strong>앱 없는 상대</strong>: 웹 명함 페이지에서 보고 연락처로 저장만 한다. 이 표의 줄은 바뀌지 않는다. "보기"는 유효 기한 안에 여러 번 되고, "확정"만 로그인한 상대가 한 번 한다.</li>
@@ -2399,13 +3096,238 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>상한 금액은 표가 아니라 서버 설정에 둔다. 구글 계정을 여러 개 만들어 사용자별 한도를 피해도 요금이 끝없이 늘지 않게 막는 마지막 장치다.</li>
 <li>회의 요약과 음성 변환의 호출 기록(촬영 인식 기록과 같은 표)은 4단계(음성 녹음 요약)에서 설계한다.</li>
 </ul>
+<h3 id="doc-database--contact_logs-연락-기록-계획">contact_logs: 연락 기록 (계획)</h3>
+<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
+<p>명함에 등록한 사람과 연락한 일을 한 줄씩 남긴다. 마지막 연락일은 이 표에서 계산한다(4절 14번). 회의 기록과 명함 교환도 이 표에 한 줄씩 넣어서, 마지막 연락일을 구할 때 다른 모듈의 표를 읽지 않게 한다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK. 통화 자동 기록, 앱 버튼 기록, 직접 기록은 폰이 만든 번호를 쓴다. 생성 요청과 취소 요청이 같은 번호를 쓰므로 순서가 바뀌어도 어느 줄인지 헷갈리지 않는다</td>
+</tr>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>연락한 사람의 명함. 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
+</tr>
+<tr>
+<td><code>contacted_on</code></td>
+<td>date</td>
+<td>예</td>
+<td></td>
+<td>연락한 날(한국 시간 날짜). 알림 판단에는 날짜면 충분하다. 저장 시각 열은 두지 않는다. 저장 시각으로 통화가 끝난 무렵을 짐작할 수 있기 때문이다(4절 13번)</td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>연락 수단. CHECK: <code>call</code>(전화), <code>sms</code>(문자), <code>email</code>(이메일), <code>kakao</code>(카카오톡), <code>meeting</code>(회의), <code>exchange</code>(명함 교환), <code>in_person</code>(만남), <code>other</code>(기타)</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>어떻게 기록됐나. CHECK: <code>call_auto</code>(통화 자동), <code>app_button</code>(명함 화면 연락 버튼), <code>meeting</code>(회의 기록), <code>exchange</code>(교환 완료), <code>manual</code>(직접 입력)</td>
+</tr>
+<tr>
+<td><code>source_ref</code></td>
+<td>text</td>
+<td>아니오</td>
+<td></td>
+<td>회의나 교환에서 온 줄이면 그 회의·교환 번호</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인과 제약</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(owner_id, card_id, contacted_on DESC)</code></td>
+<td>명함마다 마지막 연락일과 연락 기록 목록을 빨리 읽기</td>
+</tr>
+<tr>
+<td>고유 <code>(owner_id, card_id, source, source_ref) WHERE source_ref IS NOT NULL</code></td>
+<td>같은 회의·교환이 같은 사람에게 두 번 기록되지 않게. 한 회의에 참석자가 여럿이면 명함마다 한 줄씩 생긴다</td>
+</tr>
+<tr>
+<td><code>(owner_id, source, source_ref) WHERE source_ref IS NOT NULL</code></td>
+<td>회의를 고치거나 지울 때 그 회의에서 생긴 줄을 찾기. 실제 조회를 보고 필요할 때 만든다</td>
+</tr>
+<tr>
+<td>CHECK 출처와 수단 조합</td>
+<td>① <code>meeting</code>이면 수단 <code>meeting</code>, <code>source_ref</code> 필수<br>② <code>exchange</code>면 수단 <code>exchange</code>, <code>source_ref</code> 필수<br>③ <code>call_auto</code>면 수단 <code>call</code><br>④ <code>app_button</code>이면 수단 <code>sms</code>, <code>email</code>, <code>kakao</code> 중 하나<br>⑤ <code>manual</code>이면 수단 <code>call</code>, <code>kakao</code>, <code>in_person</code>, <code>other</code> 중 하나<br>⑥ ③④⑤는 <code>source_ref</code>가 비어 있음</td>
+</tr>
+<tr>
+<td>저장 전 서버 검사: 회의에서 온 줄이 아니면 <code>contacted_on</code>이 한국 시간 오늘보다 뒤가 아님</td>
+<td>미래 날짜 기록을 막는다. 오늘 날짜는 날마다 바뀌는 값이라 데이터베이스 CHECK로는 두지 않는다</td>
+</tr>
+</tbody>
+</table>
+<p><strong>누가 어떤 줄을 만들고 지우나</strong>
+- <strong>사용자 API</strong>(인맥 관리 모듈 주소): <code>call_auto</code>, <code>app_button</code>, <code>manual</code> 줄만 만들고 지울 수 있다. 회의·교환 줄은 사용자 API로 만들거나 지울 수 없고, 연락 기록 목록에서 "회의 기록에서 고치세요"로 안내한다.
+- <strong>회의 기록 모듈</strong>: 회의를 저장·수정·삭제하는 트랜잭션 안에서 인맥 관리 모듈 창구를 불러 참석자 추가·제외와 날짜 변경을 그대로 반영한다. 날짜는 회의 시작 시각의 한국 날짜다. 미리 잡은 회의는 미래 날짜로 들어가고, 그날이 되기 전에는 알림 계산에서 빼고 본다. 참석 여부는 알 수 없으므로 회의 날짜가 지나면 연락으로 센다.
+- <strong>교환 모듈</strong>: 교환 완료 트랜잭션 안에서 두 계정 각자에게 복사된 상대 명함에 완료 시각의 한국 날짜로 한 줄씩 만든다. 완료를 다시 요청받거나 웹 명함을 열어 보는 것으로는 줄이 생기지 않는다. 교환 기록이 나중에 지워져도 연락 기록은 남긴다(외래 키 없음).
+- <strong>취소</strong>: "기록함 [취소]"는 서버가 저장을 확인한 뒤에만 보인다. 누르면 그 줄을 지운다. 취소 표시 열은 두지 않는다. 폰이 아직 보내지 못한 기록을 취소하면 폰의 보낼 목록에서 빼고 서버에는 아무것도 보내지 않는다.
+- <strong>같은 요청 두 번</strong>: 연락 기록을 만들고 지우는 요청은 요청 고유 번호가 필수다. 처리한 요청 표(공통)에 종류 <code>log_contact</code>, <code>delete_contact</code>를 더하고, 연락 기록 요청의 결과 사본에는 기록 번호만 둔다(개인정보를 덜 남기기). 지운 뒤 같은 생성 요청이 늦게 다시 와도 처리 기록이 남아 있는 동안은 다시 만들지 않는다. 폰은 처리 기록 보관 기간(4절 6번)보다 오래된 요청을 보내지 않고 버린다.
+- <strong>같은 통화를 두 번 감지</strong>: 폰은 통화 하나에 요청 고유 번호를 한 번만 만든다. 서로 다른 폰이 같은 통화를 각자 감지했을 때 하나로 합치는 것은 보장하지 않는다(두 폰이 같은 통화를 감지하는지는 실험 전이라 확인 필요). 명함과 날짜만으로 막으면 같은 날 실제로 두 번 한 통화까지 사라지므로 그렇게 막지 않는다.
+- <strong>늦게 온 기록의 명함이 없어졌을 때</strong>: 서버는 명함을 먼저 잠그고(합치기와 같은 순서) 확인한다. 그 명함이 되돌리기 기한 안의 합치기로 없어졌으면 남긴 명함으로 연결해 저장한다. 그냥 지워졌으면 저장하지 않고 "명함 없음"을 돌려준다. 폰은 이 응답을 받으면 그 요청을 버린다.
+- <strong>통화 자동 기록에 남기지 않는 것</strong>: 상대 전화번호, 통화 시각, 통화 길이. 번호 대조는 폰 안에서 한다(4절 16번).</p>
+<p><strong>명함 합치기와 함께 할 일</strong> (합치기를 만들 때 <code>card_merges</code>에 열을 더한다)
+- 지운 명함의 연락 기록을 남긴 명함으로 옮긴다. 남긴 명함에 같은 회의·교환 줄이 이미 있으면 옮기지 않고 지우되, "원래 양쪽에 있었다"는 것을 회의 참석자와 같은 방식으로 합친 기록에 남긴다. 되돌리면 그 기록을 보고 지금의 회의 날짜와 참석 상태로 다시 만든다. 합친 뒤 사용자가 직접 지운 줄은 되살리지 않는다.
+- 사람별 알림 설정: 남긴 명함에 설정이 있으면 그대로 두고, 없으면 지운 명함의 설정을 가져온다. 합치기 전 남긴 명함의 설정을 합친 기록에 남겨 되돌릴 때 쓴다. 합친 뒤 사용자가 바꾼 설정은 되돌릴 때도 유지한다.</p>
+<h3 id="doc-database--relation_settings-사람별-알림-설정-계획">relation_settings: 사람별 알림 설정 (계획)</h3>
+<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
+<p>기본값과 다르게 정한 명함만 줄이 있다. 줄이 없으면 기본 기간, 알림 켬, 쉼 없음으로 본다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>기본 키(두 열 합침). FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>card_id</code></td>
+<td>text</td>
+<td>예</td>
+<td></td>
+<td>기본 키(두 열 합침). 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>. 명함을 지우면 함께 지움 <strong>[다른 모듈: 명함]</strong></td>
+</tr>
+<tr>
+<td><code>interval_days</code></td>
+<td>integer</td>
+<td>아니오</td>
+<td></td>
+<td>이 사람만의 알림 기간(일). 비어 있으면 사용자 기본값. CHECK 1–3650</td>
+</tr>
+<tr>
+<td><code>muted</code></td>
+<td>boolean</td>
+<td>예</td>
+<td><code>false</code></td>
+<td>이 사람은 알림을 받지 않음</td>
+</tr>
+<tr>
+<td><code>snooze_until</code></td>
+<td>date</td>
+<td>아니오</td>
+<td></td>
+<td>[1주 뒤 다시]를 누른 날(한국 날짜)부터 7일 뒤. 이날이 되면 다시 알릴 수 있다. 비어 있으면 쉼 없음</td>
+</tr>
+<tr>
+<td><code>updated_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-database--relation_preferences-사용자-기본-설정-계획">relation_preferences: 사용자 기본 설정 (계획)</h3>
+<p><strong>주인 모듈</strong>: 인맥 관리 (<code>relations</code>)</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>PK. FK <code>users.id</code>. 함께 지움 <strong>[다른 모듈: 계정]</strong></td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td>boolean</td>
+<td>예</td>
+<td><code>false</code></td>
+<td>인맥 관리 알림을 켰는지</td>
+</tr>
+<tr>
+<td><code>default_interval_days</code></td>
+<td>integer</td>
+<td>예</td>
+<td><code>90</code></td>
+<td>기본 알림 기간(일). CHECK 1–3650</td>
+</tr>
+<tr>
+<td><code>enabled_on</code></td>
+<td>date</td>
+<td>아니오</td>
+<td></td>
+<td>마지막으로 켠 날(한국 날짜). CHECK <code>enabled</code>가 참이면 비어 있지 않음. 껐다 다시 켜면 그날로 바뀐다</td>
+</tr>
+<tr>
+<td><code>updated_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td><code>now()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>줄이 없으면 꺼진 것으로 본다. 알림을 끄면 알림 계산만 멈추고, 연락 기록은 계속 쌓인다. 통화 자동 기록은 폰의 설정이라 따로 끈다.</li>
+<li>알림 시각(예: 오전 9시 무렵)과 발신자 표시 역할 상태는 폰마다 다르므로 서버가 아니라 폰에 둔다.</li>
+</ul>
+<p><strong>알림 대상 계산</strong> (폰이 하루 한 번, 폰 안에서 한다)
+- 서버는 계산 자료만 준다: 명함마다 명함 번호, 이름, 오늘까지의 가장 최근 연락일, 명함 등록일, 사람별 기간·끔·쉼, 그리고 사용자 기본 설정. 폰은 이 자료를 저장해 두고 계산한다. 인터넷이 없어도 계산할 수 있다.
+- 기준일 = ① 가장 최근 연락일 ② 마지막으로 켠 날 ③ 명함 등록일 중 가장 늦은 날. 켠 날을 넣었으므로 켜자마자 알림이 쏟아지지 않고, 예전 연락 기록이 있어도 켠 날부터 기간을 센다.
+- 기간 = 사람별 기간, 없으면 기본 기간.
+- 알림 대상 = 기본 설정이 켜져 있고, 끈 사람이 아니고, 쉼 날짜가 없거나 오늘이 그날 이상이고, 오늘 ≥ 기준일 + 기간인 명함. 내 명함(<code>is_mine</code>)은 뺀다. 날짜는 모두 한국 시간 기준이다.
+- 폰이 기록하거나 쉬게 하거나 끈 것은 저장한 자료에 바로 반영해서, 서버와 연결되기 전에도 같은 사람을 다시 알리지 않는다. 자료를 받은 지 7일이 넘으면 알림을 쉬고, 앱을 열거나 연결되면 다시 받는다.</p>
 <h2 id="doc-database--3-설계-원칙">3. 설계 원칙</h2>
 <ul>
 <li><strong>시각</strong>: 모두 <code>timestamptz</code>, 서버의 데이터베이스 연결 시간대는 UTC로 고정한다. 화면에 보일 때만 사용자 시간대로 바꾼다. 날짜 단위 한도는 따로 정한 시간대로 날짜를 자른다.</li>
 <li><strong>기본 키</strong>: 지금 명함 번호는 서버가 만든 무작위 UUID를 32글자로 적은 문자열이다. 순서대로 늘어나는 번호와 달리 남의 번호를 짐작할 수 없다. 앱이 만드는 UUID는 명함 번호가 아니라 등록 요청 고유 번호다. 계획 표는 <code>uuid</code> 타입으로 적었다 (4절 2번).</li>
 <li><strong>사용자 격리</strong>: 사용자 데이터를 담는 표에는 주인 열이 있다. 지금 명함은 번호로 줄을 찾은 뒤 응용 계층이 주인을 확인하고, 남의 명함이면 "없음"(404)으로 답해 있는지조차 알려 주지 않는다. 계획: ① 사용자 표는 자기 줄만 ② 교환은 두 참가자만 ③ 웹 명함 페이지는 유효한 교환 주소가 있을 때만 볼 수 있다. 여러 표를 잇는 곳은 주인을 넣은 복합 외래 키로 데이터베이스에서도 막는다.</li>
 <li><strong>동시 수정 감지</strong>: 명함과 회의 기록에 판 번호를 둔다. 읽을 때의 판 번호가 그대로일 때만 고치고, 아니면 충돌(409)로 알린다.</li>
-<li><strong>삭제</strong>: 사용자를 지우면 그 사용자의 모든 줄이 연쇄 삭제(<code>ON DELETE CASCADE</code>)되게 외래 키를 건다. 지우는 범위는 명함, 회의 기록, 인식 기록, 교환, 사용량이다. 처리한 요청은 외래 키가 없어 계정 모듈이 따로 지운다. 데이터베이스 밖에 있는 것(임시 파일, 외부 AI·음성 서비스 쪽 보관분)은 연쇄 삭제가 닿지 않으므로 서비스별로 따로 처리한다. 기기 캘린더에 쓴 사본과 상대가 이미 저장한 명함은 지울 수 없다.</li>
+<li><strong>삭제</strong>: 사용자를 지우면 그 사용자의 모든 줄이 연쇄 삭제(<code>ON DELETE CASCADE</code>)되게 외래 키를 건다. 지우는 범위는 명함, 회의 기록, 인식 기록, 교환, 사용량, 연락 기록과 알림 설정이다. 처리한 요청은 외래 키가 없어 계정 모듈이 따로 지운다. 데이터베이스 밖에 있는 것(임시 파일, 외부 AI·음성 서비스 쪽 보관분)은 연쇄 삭제가 닿지 않으므로 서비스별로 따로 처리한다. 기기 캘린더에 쓴 사본과 상대가 이미 저장한 명함은 지울 수 없다.</li>
 <li><strong>개인정보 최소 보관</strong>: 명함 사진 원본과 녹음 파일은 서버에 남기지 않는 안을 기준으로 했다. 교환 주소는 해시만 둔다. 서버 기록(로그)에는 접속 주소의 비밀번호, 교환 주소 원문, 개인정보를 남기지 않는다.</li>
 <li><strong>구조 변경</strong>: 주인 모듈의 <code>migrations/</code> 폴더에 번호 붙은 SQL 파일(예: <code>meetings/migrations/0002_meetings.sql</code>)을 추가하고 적용한다. 실행기는 모든 모듈의 파일을 모아 번호 순서대로 적용하므로, 번호는 모든 모듈을 통틀어 겹치지 않게 한다. 적용 명령은 <code>server</code> 폴더에서 <code>uv run python -m namecard_server.shared.migrate</code>이고, <code>NAMECARD_DATABASE_URL</code>이 설정돼 있어야 한다. 이 주소가 없으면 서버는 메모리 저장소를 쓴다. 이미 적용한 파일은 고치지 않는다.</li>
 </ul>
@@ -2473,6 +3395,54 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>서버 로그인 정보의 저장</td>
 <td>① 서버에 저장하지 않는 서명 토큰<br>② 서버 표에 저장하는 로그인 기록</td>
 <td><strong>정함: ②</strong>. 로그아웃과 계정 삭제 때 바로 무효로 할 수 있다. <code>login_sessions</code> 표로 구현했다</td>
+</tr>
+<tr>
+<td>10</td>
+<td>명함 합치기 되돌리기</td>
+<td>① 되돌리기 없음 (예전 정보 메모만 남김)<br>② 일정 기간(예: 30일) 안에만 되돌리기<br>③ 기한 없이 되돌리기</td>
+<td>정함: ②, 기간은 30일 (2026-11-28). 후보를 사람이 고르지만, 이름과 회사가 같은 다른 사람을 합치는 실수는 생길 수 있다. 기한 없이 두면 지운 명함의 사본(남의 개인정보)이 계속 남는다</td>
+</tr>
+<tr>
+<td>11</td>
+<td>합칠 때 고르지 않은 예전 값(예전 회사, 예전 직함, 예전 이메일)</td>
+<td>① 남긴 명함에 "예전 정보" 메모 하나로 남김<br>② 따로 "예전 명함" 표를 만들어 남김<br>③ 남기지 않음</td>
+<td>정함: ① (2026-11-28). 메모는 이미 화면, 고치기, 지우기가 있어 새 화면이 필요 없다. 명함 검색(아직 없음)이 메모까지 찾게 만들면 예전 회사로도 찾을 수 있다. 메모 출처는 <code>merged</code>로 구분한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td>합친 뒤 메모가 50개를 넘을 때</td>
+<td>① 합치기를 거절하고 지울 메모를 고르게 함<br>② 합칠 때만 상한을 넘게 허용<br>③ 상한을 올림</td>
+<td>정함: ① (2026-11-28). 상한을 지키는 규칙을 하나로 유지한다. 한 사람에게 메모가 50개 넘게 붙는 일이 드물다는 것은 추측이라, 실제 사용에서 자주 걸리면 다시 본다</td>
+</tr>
+<tr>
+<td>13</td>
+<td>연락 기록을 둘 곳</td>
+<td>① 서버에 날짜, 수단, 출처만 저장<br>② 폰에만 저장<br>③ 서버에는 명함별 마지막 연락일 하나만 저장</td>
+<td>정함: ① (2026-11-28). 폰을 바꾸거나 앱을 다시 깔아도 기록이 남아야 알림이 엉뚱하게 뜨지 않는다. 폰 여러 대에서도 같은 결과가 나온다. 회의·교환·합치기와 한 트랜잭션으로 묶기도 쉽다. 대신 통화 상대 번호, 통화 시각, 통화 길이는 서버에 보내지 않아 민감한 정보를 줄인다. ③은 취소했을 때 그 전 날짜로 되돌릴 수 없다</td>
+</tr>
+<tr>
+<td>14</td>
+<td>마지막 연락일을 구하는 방법</td>
+<td>① 연락 기록 표에서 그때마다 가장 최근 날짜를 계산<br>② 명함마다 마지막 연락일을 따로 저장</td>
+<td>정함: ① (2026-11-28). 색인 <code>(owner_id, card_id, contacted_on DESC)</code>로 빠르게 구할 수 있다. ②는 취소·회의 삭제·합치기 때마다 값을 다시 맞춰야 해서 어긋나기 쉽다. 명함이 아주 많은 사용자에서 느리다고 잰 뒤에만 ②를 더한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td>알림 대상</td>
+<td>① 모든 명함이 기본 대상, 사람별로 끄기. 기록이 없는 사람은 기능을 켠 날부터 셈<br>② 사용자가 "관리 대상"으로 고른 사람만</td>
+<td>정함: ① (2026-11-28). 사용자가 원한 것이 "등록된 사람들"에게 알림이다. 기준일에 켠 날을 넣어 켜자마자 수백 명 알림이 쏟아지지 않는다. 알림은 하루 한 번 하나로 묶는다. 알림이 많다고 느끼면 사람별 끄기와 기간 늘리기로 줄인다</td>
+</tr>
+<tr>
+<td>16</td>
+<td>통화 상대가 등록된 사람인지 대조하는 곳</td>
+<td>① 폰 안: 명함 전화번호 목록을 폰에 두고 대조, 맞을 때만 서버에 기록<br>② 서버: 모든 통화 번호를 서버로 보내 대조</td>
+<td>정함: ① (2026-11-28). 등록하지 않은 사람과의 통화 번호까지 서버로 보내면 안 된다. 폰에는 대조용으로 정규화한 번호와 명함 번호만 두고, 명함 목록을 받을 때 함께 갱신한다. 지금 앱은 명함을 폰에 저장하지 않으므로 이 목록 보관이 새로 생긴다. 한 번호가 명함 여러 장에 있으면 자동으로 기록하지 않는다. 목록에는 받은 시각을 두고, 계정별로 나눠 두며, 로그아웃하면 지우고, 기기 백업에서 뺀다</td>
+</tr>
+<tr>
+<td>17</td>
+<td>(실험 뒤 정함) 실험에서 특정 통화가 연결됐다가 끝난 것을 믿을 만하게 알 수 없을 때</td>
+<td>① 통화 뒤 "김OO님과 통화하셨나요? [기록]" 알림. 누를 때만 기록<br>② 연결 여부와 상관없이 기록하고 [취소]로 지우게 함<br>③ 통화 자동 기록을 빼고 [연락함]만 씀</td>
+<td>①. 받지 않은 전화까지 기록되면 알림이 엉뚱하게 꺼진다. 알림 하나라 앱을 열 필요는 없다. 다만 사용자가 원한 "묻지 않는 자동 기록"과 달라지므로 실험 결과를 보고 사용자와 다시 정한다</td>
 </tr>
 </tbody>
 </table>
@@ -2875,6 +3845,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></td>
 <td>0단계 실험, 5단계 구현</td>
 </tr>
+<tr>
+<td>12</td>
+<td><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></td>
+<td>구글 로그인 다음. 로그인, 업로드, 배포 설정을 만지기 전에 다시</td>
+</tr>
 </tbody>
 </table>
 <h2 id="doc-learning-00-start--공부하는-방법">공부하는 방법</h2>
@@ -3167,6 +4142,91 @@ def verify_google(token: str, client_id: str) -&gt; str:
     info = id_token.verify_oauth2_token(token, requests.Request(), client_id)
     return info[&quot;sub&quot;]  # 구글 사용자 고유 번호
 </code></pre>
+<h2 id="doc-learning-06-google-login--구글-클라우드-설정-따라하기">구글 클라우드 설정 따라하기</h2>
+<p>앱 로그인 화면을 만들기 전에 사용자의 구글 계정으로 한 번 해 두는 설정이다. 다섯 단계, 30분 안팎이 걸린다. 화면의 메뉴 이름은 콘솔 언어 설정에 따라 영어로 보일 수 있어 괄호에 영어 이름을 함께 적었다. 아래 내용은 2026-11-28에 공식 문서를 열어 확인했다.</p>
+<h3 id="doc-learning-06-google-login--1단계-프로젝트와-앱-정보-만들기">1단계. 프로젝트와 앱 정보 만들기</h3>
+<ol>
+<li><a href="https://console.cloud.google.com/">Google Cloud 콘솔</a>에서 위쪽 프로젝트 선택 메뉴를 눌러 새 프로젝트를 만든다. 이름은 자유다.</li>
+<li>왼쪽 메뉴에서 Google 인증 플랫폼(Google Auth Platform)을 열고, 개요(Overview) 화면의 시작하기(GET STARTED)를 누른다.</li>
+<li>입력값
+   - 앱 정보: 앱 이름, 사용자 지원 이메일. 로그인 화면에서 사용자에게 보인다.
+   - 대상(Audience): <strong>외부(External)</strong> 를 고른다.
+   - 연락처 정보: 구글이 프로젝트 관련 알림을 보낼 이메일</li>
+<li><strong>개인 모드(Personal)는 고르지 않는다.</strong> 개인 모드 앱은 만든 계정 하나만 로그인할 수 있고, 나중에 외부로 바꿀 수 없다. 바꾸려면 프로젝트를 새로 만들어야 한다.</li>
+</ol>
+<p>출처: <a href="https://support.google.com/cloud/answer/15544987">Google 인증 플랫폼 시작하기</a>, <a href="https://support.google.com/cloud/answer/15549945">앱 대상 관리</a></p>
+<h3 id="doc-learning-06-google-login--2단계-웹-클라이언트-id-만들기">2단계. 웹 클라이언트 ID 만들기</h3>
+<ol>
+<li>Google 인증 플랫폼의 클라이언트(Clients) 화면에서 클라이언트 만들기를 누른다.</li>
+<li>애플리케이션 유형은 <strong>웹 애플리케이션(Web application)</strong>, 이름은 자유다(예: "명함 서버").</li>
+<li>승인된 리디렉션 주소 칸은 이 앱에서 쓰지 않는다. 비워 두어도 되는지는 확인 필요다.</li>
+<li>만들면 클라이언트 ID와 클라이언트 보안 비밀(Client secret)이 나온다. 이 프로젝트는 <strong>클라이언트 ID만</strong> 쓴다. 보안 비밀은 쓰지 않으며, 어디에도 붙여 넣지 않는다.</li>
+</ol>
+<p>이 값이 앱의 <code>setServerClientId</code>와 서버의 확인 대상에 함께 들어간다. 구글 신원 증명 안의 대상 값(<code>aud</code>)이 앱의 클라이언트 ID 중 하나와 같아야 서버가 받아들인다. 출처: <a href="https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation">Credential Manager로 구글 로그인 구현</a>, <a href="https://developers.google.com/identity/gsi/web/guides/verify-google-id-token">서버에서 구글 신원 증명 확인</a></p>
+<h3 id="doc-learning-06-google-login--3단계-안드로이드-클라이언트-id-만들기-개발용">3단계. 안드로이드 클라이언트 ID 만들기 (개발용)</h3>
+<ol>
+<li>클라이언트 화면에서 클라이언트를 하나 더 만든다. 유형은 <strong>Android</strong>다.</li>
+<li>패키지 이름: <code>dev.namecard.app</code></li>
+<li>SHA-1 지문: PowerShell에서 아래 명령을 실행하고, <code>Variant: debug</code> 아래의 <code>SHA1:</code> 값을 복사한다. 자바 경로를 잡아 주는 첫 줄은 안드로이드 스튜디오에 들어 있는 자바를 쓰기 위한 것이다.</li>
+</ol>
+<p><code>powershell
+   $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+   cd C:\workspace\namecard\app
+   .\gradlew.bat signingReport</code></p>
+<ol start="4">
+<li>설정이 반영되기까지 5분에서 몇 시간이 걸릴 수 있다.</li>
+</ol>
+<p>안드로이드 클라이언트는 패키지 이름과 SHA-1로 "이 앱이 진짜 우리 앱인지"를 구글에 알려 준다. 웹 클라이언트와 별도로 꼭 있어야 하는지를 명시한 문장은 Credential Manager 안내서에서 찾지 못했다(확인 필요). 하지만 클라이언트 관리 도움말이 안드로이드 앱에 패키지 이름과 SHA-1을 요구하므로 만들어 둔다. 출처: <a href="https://support.google.com/cloud/answer/15549257">OAuth 클라이언트 관리</a></p>
+<h3 id="doc-learning-06-google-login--4단계-받은-값-넣기">4단계. 받은 값 넣기</h3>
+<table>
+<thead>
+<tr>
+<th>어디</th>
+<th>무엇을</th>
+<th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>서버</td>
+<td>웹 클라이언트 ID</td>
+<td><code>server/.env</code>에 <code>NAMECARD_GOOGLE_CLIENT_IDS=&lt;웹 클라이언트 ID&gt;</code> 한 줄을 넣는다. 여러 개면 쉼표로 구분한다. 넣고 서버를 다시 켠다</td>
+</tr>
+<tr>
+<td>앱</td>
+<td>웹 클라이언트 ID</td>
+<td><code>app/local.properties</code>에 넣고 빌드 설정에서 읽어 앱에 전달한다. 키 이름과 읽는 코드는 로그인 화면 작업 때 만든다</td>
+</tr>
+</tbody>
+</table>
+<p>클라이언트 ID는 앱 파일 안에 그대로 들어가 누구나 볼 수 있는 값이라 비밀값은 아니다. 다만 사용자 개인의 구글 클라우드 프로젝트에 묶인 값이라, 저장소에 고정하지 않고 PC마다 두는 <code>local.properties</code>(저장소에서 제외됨)를 쓴다.</p>
+<h3 id="doc-learning-06-google-login--5단계-공개-상태-정하기">5단계. 공개 상태 정하기</h3>
+<table>
+<thead>
+<tr>
+<th>시점</th>
+<th>할 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>지금(개발 중)</td>
+<td>대상(Audience) 화면의 게시 상태(Publishing status)를 <strong>테스트(Testing)</strong> 로 둔다</td>
+</tr>
+<tr>
+<td>비공개 테스트 전</td>
+<td>Play Console의 출시 &gt; 설정 &gt; 앱 서명 화면에서 <strong>앱 서명 키의 SHA-1</strong>을 찾아, 3단계처럼 안드로이드 클라이언트를 하나 더 만든다. 플레이스토어로 설치한 앱은 이 PC의 개발용 키가 아니라 이 키로 서명되기 때문이다</td>
+</tr>
+<tr>
+<td>정식 출시 전</td>
+<td>대상 화면에서 앱 게시(Publish app)를 눌러 프로덕션(In production)으로 바꾼다. 로그인 화면에 앱 이름이 보이게 하려면 브랜드 인증을 신청한다</td>
+</tr>
+</tbody>
+</table>
+<p>테스트 상태에서도 테스터를 일일이 등록할 필요는 없다. 원래 테스트 상태에서는 등록한 테스트 사용자(최대 100명)만 허용되고, 경고가 뜨고, 승인이 7일 뒤 만료된다. 하지만 이름, 이메일, 프로필만 요청하는 구글 로그인은 예외다. 등록하지 않은 사용자도 로그인할 수 있고, 경고가 뜨지 않고, 7일 뒤 만료되지도 않는다. 이 앱은 이 세 가지만 요청한다. 다른 구글 권한(예: 구글 드라이브)을 요청하게 되면 이 예외가 사라진다.</p>
+<p>출처: <a href="https://support.google.com/cloud/answer/15549945">앱 대상 관리</a>, <a href="https://developer.android.com/studio/publish/app-signing">앱 서명</a>, <a href="https://developer.android.com/identity/sign-in/credential-manager-siwg">Google 계정으로 로그인 정보</a>, <a href="https://support.google.com/cloud/answer/15549257">OAuth 클라이언트 관리</a></p>
+<h3 id="doc-learning-06-google-login--일회용-번호nonce">일회용 번호(nonce)</h3>
+<p>로그인 화면을 만들 때 넣기로 했다(<a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">결정 기록 007</a>). 구글 설정에서 따로 할 일은 없다. 앱이 <code>setNonce()</code>로 번호를 실어 보내고, 서버가 요청 때의 번호와 신원 증명 속 번호가 같은지 확인한다. 공식 예시는 32바이트 무작위 값을 Base64로 바꿔 쓴다. 출처: <a href="https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation">Credential Manager로 구글 로그인 구현</a></p>
 <h2 id="doc-learning-06-google-login--더-볼-공식-문서">더 볼 공식 문서</h2>
 <ul>
 <li><a href="https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation">Credential Manager로 구글 로그인 구현</a></li>
@@ -3630,6 +4690,178 @@ def test_register_card_stops_when_quota_used_up():
 <li><a href="https://martinfowler.com/bliki/MonolithFirst.html">마틴 파울러: 모놀리스 먼저(Monolith First)</a></li>
 <li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a>, <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a></li>
 </ul></article>
+<article id="doc-learning-12-security" class="doc" hidden><p class="path">docs/learning/12-security.md</p><h1 id="doc-learning-12-security--보안과-개인정보">보안과 개인정보</h1>
+<h2 id="doc-learning-12-security--이-프로젝트에서-어디에-쓰나">이 프로젝트에서 어디에 쓰나</h2>
+<p>명함 앱은 남의 이름, 전화번호, 회사, 손으로 쓴 메모를 모은다. 회의 녹음과 통화 기록도 다룰 예정이다. 그래서 "로그인한 사람이 자기 데이터만 보게 하기"와 "개인정보를 필요한 만큼만, 필요한 기간만 갖기"가 기능만큼 중요하다. 이 문서는 개념을 먼저 설명하고, 이 프로젝트에서 어떻게 했는지(파일 위치)와 흔한 실수를 붙인다.</p>
+<p>경로 줄임말: 서버 = <code>server/src/namecard_server/</code>, 앱 = <code>app/src/</code></p>
+<p>문서에 "구현됨"과 "계획"을 나눠 적었다. 지금 앱에는 로그인 화면이 없고, 개발용 빌드가 시험 사용자로 서버에 접속한다. 서버 쪽 로그인은 구현돼 있다.</p>
+<h2 id="doc-learning-12-security--1-인증과-인가">1. 인증과 인가</h2>
+<p><strong>개념</strong>
+- 인증은 "이 사람이 누구인가"를 확인하는 일이고, 인가는 "이 사람이 이 데이터를 만져도 되는가"를 판단하는 일이다. 로그인이 잘 돼도 인가가 빠지면 남의 데이터가 보인다.
+- 구글 로그인을 하면 앱은 구글이 서명한 신원 증명(ID 토큰)을 받는다. 서버는 앱 말을 믿지 않고 토큰을 직접 검사한다. 검사할 것은 ① 구글 서명이 맞는지 ② 발급자가 구글인지 ③ 우리 앱에 발급된 것인지(대상, client ID) ④ 토큰에 적힌 만료 시각이 지나지 않았는지다.
+- 검사가 끝나면 서버는 자기 로그인 토큰을 따로 발급한다. 이 토큰은 짐작할 수 없는 무작위 값이어야 하고, 서버에는 원문이 아니라 해시만 저장한다. DB가 새어도 원문 토큰으로 로그인할 수 없게 하기 위해서다.
+- 재사용 공격: 누군가 구글 토큰을 중간에서 훔치면, 만료 시각 전까지(보통 1시간 안팎) 그 사람인 척 로그인할 수 있다. 막는 방법은 일회용 번호(nonce)다. 서버가 로그인 시도마다 유효기간이 짧은 번호를 내주고, 앱은 그 번호를 구글 로그인 요청에 실어 토큰 안에 들어가게 한다. 서버는 서명 검사를 마친 토큰의 번호가 자기가 내준 것인지 확인하고, 맞으면 그 번호를 "사용됨"으로 바꾼다. 같은 번호로 두 요청이 동시에 와도 하나만 성공해야 한다. 토큰에 번호를 넣기만 하고 서버가 사용 처리를 하지 않으면 재사용을 막지 못한다.</p>
+<p><strong>이 프로젝트에서</strong>
+| 할 일 | 위치와 상태 |
+|---|---|
+| 구글 ID 토큰 검사 | 서버 <code>accounts/infra/google.py</code>. 구현됨. 서명 방식은 RS256만 받고, 대상은 설정의 client ID 목록과 비교하고, 만료는 10초 오차만 허용한다 |
+| 사용자 찾기 | 서버 <code>accounts/application.py</code>. 구현됨. 로그인 수단은 (구글, 구글 사용자 고유 번호 <code>sub</code>)로 찾는다. 이메일은 구글이 확인했다고 표시한 것(<code>email_verified</code>)만 화면 표시용으로 저장하고, 사용자를 찾는 데는 쓰지 않는다. 회사 메일처럼 구글 밖의 이메일은 처음 확인한 뒤 주인이 바뀌어도 이 표시가 남아 있을 수 있기 때문이다 |
+| 서버 로그인 토큰 | 서버 <code>accounts/domain.py</code>. 구현됨. <code>ncs_</code> + 무작위 값(<code>secrets.token_urlsafe</code>), 저장은 SHA-256 해시만. 기본 30일 뒤 만료되고, 로그아웃하면 폐기한다. 앱은 이후 요청에 <code>Authorization: Bearer</code> 형식으로 보낸다 |
+| nonce | 계획. 앱 로그인 화면을 만들 때 함께 넣기로 정했다(<a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">결정 기록 007</a>) |
+| 남의 명함·메모 막기 | 구현됨. ① 서버 <code>cards/application.py</code>에서 요청한 사용자 번호와 명함 주인 번호를 비교하고, 남의 명함은 "없음"(404)으로 답한다 ② 서버 <code>cards/infra/postgres.py</code>의 명함·메모 조회, 수정, 삭제 DB 명령에도 주인 번호 조건(<code>owner_id</code>)을 붙여 이중으로 막는다 |</p>
+<p>남의 명함을 "권한 없음"(403)이 아니라 "없음"(404)으로 답하는 이유: 403이면 "그 번호의 명함이 존재한다"는 사실이 새어 나간다. 404로 답하면 남의 명함인지 정말 없는 명함인지 구별할 수 없다.</p>
+<p><strong>앱 로그인 화면을 만들 때 확인할 것</strong> (계획)
+- ① 운영 서버와는 HTTPS로만 통신한다
+- ② 서버 로그인 토큰을 폰에 보관할 때 안드로이드 키 저장소(<a href="https://developer.android.com/privacy-and-security/keystore">Android Keystore</a>)로 보호한다
+- ③ 로그아웃하면 폰에 있는 토큰 사본도 지운다
+- ④ nonce를 넣고, 정식 빌드에서 시험 사용자 헤더가 빠졌는지 확인한다</p>
+<p><strong>흔한 실수</strong>
+- 앱에서 받은 사용자 이메일이나 번호를 그대로 믿는다. 서버는 항상 토큰을 직접 검사해 사용자를 정한다.
+- 토큰 원문을 DB나 로그에 남긴다.
+- 화면에서 버튼을 숨기는 것으로 인가를 대신한다. 공격자는 화면을 거치지 않고 서버에 바로 요청한다. 서버가 권한을 확인하지 않아 요청 속 번호만 바꾸면 남의 데이터에 접근할 수 있는 취약점을 IDOR(직접 객체 참조 취약점)라고 부른다.
+- 명함 번호를 1, 2, 3처럼 순서대로 매긴다. 이 프로젝트는 짐작할 수 없는 무작위 번호(uuid4)를 쓴다. 다만 번호를 숨기는 것은 보조 수단이고, 주인 확인이 본 방어다.</p>
+<h2 id="doc-learning-12-security--2-입력-검증과-주입-공격">2. 입력 검증과 주입 공격</h2>
+<p><strong>개념</strong>
+- 서버는 들어오는 값을 모두 의심한다. 모양(형식), 크기(길이 상한), 모르는 칸을 검사한다.
+- 주입 공격은 입력값이 명령의 일부로 실행되는 것이다. SQL 주입은 입력이 DB 명령으로 실행되는 것이다. CSV 수식 주입은 내보낸 표 파일(CSV, 엑셀에서 열 수 있는 표 파일)을 열 때 칸 내용이 수식으로 실행되는 것이다.</p>
+<p><strong>이 프로젝트에서</strong>
+- 명함·메모 요청 본문(JSON)에서 모르는 칸은 422로 거절한다(서버 <code>cards/api.py</code>의 <code>extra="forbid"</code>). 칸마다 길이 상한이 있고, 전화번호와 이메일 형식을 검사하고, DB에 저장할 수 없는 NUL 문자를 거절한다(서버 <code>cards/domain.py</code>). 메모는 하나에 2000자, 명함 하나에 50개까지다.
+- 요청에서 받은 값은 SQL 문장에 이어 붙이지 않고 자리표시자(<code>%s</code>나 이름 붙은 자리표시자)로 넘긴다(서버 <code>cards/infra/postgres.py</code>). 표 구조 변경 도구(서버 <code>shared/migrate.py</code>)는 저장소에 들어 있는 SQL 파일만 실행하고 요청 값을 쓰지 않는다.
+- CSV 내보내기(계획)는 수식으로 실행될 수 있는 칸을 막는 처리를 설계에 넣었다(<a href="#doc-flows--8-파일-내보내기" data-doc="doc-flows">흐름도 8번</a>). 수식은 <code>=</code>뿐 아니라 <code>+</code>, <code>-</code>, <code>@</code>, 탭, 줄바꿈으로 시작하는 칸에서도 실행될 수 있다. 칸을 따옴표로 감싸는 처리는 쉼표와 줄바꿈을 지키는 것이고, 수식 실행을 막는 처리는 따로 해야 한다. 만든 뒤에는 엑셀과 구글 시트에서 처음 열기, 저장 뒤 다시 열기, <code>+82</code>로 시작하는 전화번호가 어떻게 보이는지를 시험한다.</p>
+<p><strong>흔한 실수</strong>
+- f-문자열로 SQL을 만든다: <code>f"SELECT * FROM cards WHERE id = '{card_id}'"</code>. 입력에 <code>'</code>가 들어오면 명령이 바뀐다.
+- 길이 상한을 앱에만 둔다. 서버에도 둬야 한다. 칸마다의 글자 수 제한과 별도로 요청 본문 전체 크기 제한도 필요하다(클라우드 배포 때 넣는다).
+- 오류 메시지에 받은 값을 그대로 다시 실어 보낸다.</p>
+<h2 id="doc-learning-12-security--3-동시-요청과-중복-요청">3. 동시 요청과 중복 요청</h2>
+<p><strong>개념</strong>
+- 두 폰에서 같은 명함을 동시에 고치면 나중 저장이 앞 저장을 덮어쓴다. 수정 버전 번호(저장할 때마다 올라가는 숫자, 이 프로젝트에서는 "판 번호")를 쓰면 "내가 읽은 판과 지금 판이 같을 때만 저장"하므로 덮어쓰기를 알아챌 수 있다. 이 방식을 낙관적 잠금이라고 부른다.
+- 네트워크가 끊겨 앱이 같은 등록 요청을 다시 보내면 명함이 두 장 생긴다. 요청마다 고유 번호(Idempotency-Key)를 붙이면 서버가 두 번째 요청에 첫 번째 결과를 그대로 돌려준다.</p>
+<p><strong>이 프로젝트에서</strong>
+- 명함과 메모를 고칠 때 판 번호가 필수다. 다르면 409, 없으면 422다.
+- 명함 등록과 메모 추가에 요청 고유 번호를 붙인다. 같은 사용자가 같은 번호와 같은 내용으로 다시 요청하면 첫 결과를 받고, 같은 번호에 다른 내용이면 409다.
+- 처리한 요청 기록 표의 기본 키가 (주인, 요청 고유 번호)다(서버 <code>cards/migrations/0001_cards.sql</code>). 그래서 다른 사용자가 같은 고유 번호를 보내도 남의 결과를 받을 수 없다. 고유 번호 길이는 200자로 제한한다.
+- 처리 기록에는 첫 응답의 사본(명함 이름, 메모 등)이 들어 있다. 명함을 지운 뒤에도 사본이 남지 않게 하는 처리는 6절에 적었다.
+- 자세한 원리: <a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></p>
+<p><strong>흔한 실수</strong>
+- 요청 고유 번호만 키로 쓴다. 남이 같은 번호를 보내면 남의 명함 결과가 돌아간다.
+- 리멤버 사고(6절)처럼, 늦게 끝난 처리 결과를 누구에게 돌려줄지를 요청한 사용자 번호가 아닌 다른 값으로 정한다.</p>
+<h2 id="doc-learning-12-security--4-설정과-비밀값">4. 설정과 비밀값</h2>
+<p><strong>개념</strong>
+- 비밀번호, API 키 같은 비밀값은 코드와 저장소 밖에 둔다. 한 번 커밋하면 지워도 git 기록에 남는다.
+- 개발 편의 기능(시험 사용자, API 설명 페이지)은 운영 환경에서 반드시 꺼져야 한다. 꺼지는 조건이 설정값 하나뿐이면 설정 실수 하나로 뚫린다.</p>
+<p><strong>이 프로젝트에서</strong>
+- DB 비밀번호는 <code>server/.env</code>에 두고, 이 파일은 <code>server/.gitignore</code>에 들어 있다. 저장소에는 값 없는 예시 <code>server/.env.example</code>만 있다.
+- 환경 이름(<code>NAMECARD_ENVIRONMENT</code>)의 기본값은 <code>local</code>이다. 정확히 <code>dev</code>일 때만 개발용 시험 사용자 경로가 열린다(서버 <code>accounts/api.py</code>).
+  - <code>Authorization</code> 헤더가 없으면 <code>X-Dev-User</code> 헤더의 이름으로, 그 헤더도 없으면 기본 시험 사용자(<code>dev-user</code>)로 처리한다.
+  - <code>Authorization</code> 헤더가 있으면 값이 틀려도 시험 사용자로 넘어가지 않고 토큰으로만 판단한다.
+- 운영 환경을 지키는 장치(보안 점검 1차 뒤 반영됨)
+  - ① 환경 이름은 <code>local</code>, <code>dev</code>, <code>test</code>, <code>production</code>만 받는다. 그 밖의 값이면 서버가 켜지지 않는다(서버 <code>shared/config.py</code>)
+  - ② 운영(<code>production</code>)에서 DB 주소나 구글 client ID가 없으면 서버가 켜지지 않는다(서버 <code>shared/config.py</code>)
+  - ③ <code>dev</code>인데 DB 주소가 이 PC(localhost)가 아니면 서버가 켜지지 않는다(서버 <code>shared/db.py</code>, <code>shared/config.py</code>)
+  - ④ 운영에서는 API 설명 페이지(<code>/docs</code>, <code>/redoc</code>, <code>/openapi.json</code>)를 끈다(서버 <code>main.py</code>)
+- 서버 시작 기록에는 DB 서버 주소와 DB 이름만 남기고 비밀번호는 넣지 않는다(서버 <code>shared/db.py</code>).</p>
+<p>개발 서버는 로그인 없이 시험 사용자로 요청을 받는다. 그래서 개발 서버에 닿을 수 있는 사람은 누구나 시험 사용자로 데이터를 보고 고칠 수 있다. ③은 운영 DB에 연결된 개발 서버를 막아 줄 뿐, 서버가 외부에 공개돼 있는지는 판단하지 않는다. 개발 서버는 외부에 공개하지 않고, 운영 데이터와 분리한다. <code>dev</code>는 DB 주소 없이 메모리 저장소로도 켜진다.</p>
+<p><strong>흔한 실수</strong>
+- <code>.env</code>를 커밋한다. 또는 비밀값을 터미널에 출력하거나 대화, 이슈, 다른 사람에게 주는 지시문에 붙여 넣는다.
+- 운영 설정에서 환경 변수 이름을 틀렸는데 서버가 조용히 기본값으로 켜진다. 필수값이 없으면 켜지지 않게 하는 편이 안전하다.
+- 예외 메시지에 토큰이나 DB 주소(비밀번호 포함)가 섞여 로그에 남는다. 앱 서버뿐 아니라 클라우드 앞단과 오류 수집 도구의 로그도 확인한다(<a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP 로깅 지침</a>).</p>
+<h2 id="doc-learning-12-security--5-앱-쪽-보안">5. 앱 쪽 보안</h2>
+<p><strong>개념</strong>
+- 앱 코드는 사용자 폰에 깔리므로 누구나 뜯어볼 수 있다. 비밀값을 앱에 넣지 않는다.
+- 암호화하지 않은 HTTP는 중간에서 엿볼 수 있다. 안드로이드 9(API 28)부터는 앱이 따로 허용하지 않으면 평문 HTTP를 막는다. 안드로이드 8.1 이하는 기본으로 허용한다(<a href="https://developer.android.com/privacy-and-security/security-config">안드로이드 네트워크 보안 설정</a>).
+- 권한은 핵심 기능에 꼭 필요한 것만 요청한다. Google Play는 민감한 권한을 엄격히 심사한다.</p>
+<p><strong>이 프로젝트에서</strong>
+- 개발용 빌드의 네트워크 설정(앱 <code>debug/res/xml/network_security_config.xml</code>)은 <code>localhost</code>와 <code>127.0.0.1</code>의 평문 HTTP를 명시적으로 허용한다. 정식 빌드에는 이 설정이 없다.
+  - 앱은 안드로이드 8.0(API 26)부터 지원하므로, 8.0과 8.1 폰에서는 정식 빌드도 평문 HTTP가 막히지 않는다.
+  - 정식 앱이 HTTPS로만 통신하게 보장하려면 정식 빌드에 평문을 막는 설정을 명시하고, 지원하는 안드로이드 판마다 확인한다(확인 필요, 비공개 테스트 전).
+- 시험 사용자 헤더는 개발용 빌드에서만 붙는다. 정식 빌드의 값은 빈 문자열이다. 정식 빌드의 서버 주소도 아직 비어 있다.
+- 앱 데이터 자동 백업을 매니페스트에서 껐다(<code>allowBackup="false"</code>, 앱 <code>main/AndroidManifest.xml</code>). 다만 안드로이드 12 이상의 일부 기기에서는 기기를 바꿀 때 하는 데이터 이전이 남을 수 있다(<a href="https://developer.android.com/identity/data/autobackup">안드로이드 자동 백업 안내</a>). 로그인 토큰을 폰에 저장하게 되면 기기 이전으로 토큰이나 개인정보가 옮겨지는지 확인한다.
+- 캘린더 실험 화면과 캘린더 권한은 아직 정식 빌드에도 들어 있다. 비공개 테스트 전에 개발용 빌드로만 옮긴다.
+- 민감 권한
+  - 통화 기록 읽기 권한(<code>READ_CALL_LOG</code>)은 요청하지 않는다. Play 정책상 기본 전화 앱 같은 경우와 Google Play가 심사해 허용하는 예외만 쓸 수 있다(<a href="https://support.google.com/googleplay/android-developer/answer/10208820">Play 통화 기록 권한 정책</a>).
+  - 인맥 관리의 통화 자동 기록은 사용자가 허락한 "발신자 표시 앱" 역할로 받을 계획이다. 지금은 개발용 빌드의 실험 화면에서 통화 시작 신호와 전화 상태를 따로 관찰하는 단계다(앱 <code>debug/java/dev/namecard/app/experiment/callerid/</code>). 알려진 한계는 다음과 같다. 실제로 어디까지 되는지는 폰 실험으로 확인한다.
+    - ① 연락처 읽기 권한이 없으면 폰 연락처에 저장된 번호의 통화는 신호가 오지 않는다. 연락처 선택 화면(Contact Picker)은 이 범위를 넓혀 주지 않는다
+    - ② 전화 상태의 "통화 중"(OFFHOOK)은 연결된 통화뿐 아니라 거는 중과 보류도 포함한다. 그래서 통화가 실제로 연결됐는지는 따로 확인해야 한다
+    - ③ 권한을 거부했거나 상대를 판별하지 못하면 사용자에게 직접 기록하도록 안내한다
+    - 참고 문서: <a href="https://developer.android.com/reference/android/app/role/RoleManager#ROLE_CALL_SCREENING">발신자 표시 역할</a>, <a href="https://developer.android.com/reference/android/telecom/CallScreeningService">통화 선별 API</a>, <a href="https://developer.android.com/reference/android/telephony/TelephonyManager#CALL_STATE_OFFHOOK">전화 상태</a>
+  - 연락처 전체 읽기는 Play가 2027-01-27부터 제한한다. 일부 연락처만 필요하면 연락처 선택 화면으로 고르게 한다. 어떤 앱부터 적용되는지와 신고 절차는 출시 전에 다시 확인한다(확인 필요, <a href="https://support.google.com/googleplay/android-developer/answer/9888170">Play 민감 권한 정책</a>). 지금 연락처 읽기 권한(<code>READ_CONTACTS</code>)은 발신자 표시 실험 때문에 개발용 매니페스트에만 있다.</p>
+<p><strong>흔한 실수</strong>
+- 개발용 설정(평문 HTTP, 시험 헤더, 실험 화면)이 정식 빌드에 섞인다. 개발용은 <code>app/src/debug/</code>에만 둔다.
+- 앱에 API 키를 넣는다. 명함 인식 AI 키는 서버에만 둔다.
+- 쓰지 않는 권한을 매니페스트에 남겨 둔다.</p>
+<h2 id="doc-learning-12-security--6-개인정보">6. 개인정보</h2>
+<p><strong>개념</strong>
+- 명함을 올린 사람과 명함에 적힌 사람은 다를 수 있다. 명함에 적힌 사람은 이 앱에 직접 동의하지 않았을 수 있다.
+- 개인정보는 필요한 만큼만 모으고, 필요한 기간만 갖고, 어디로 보내는지 사용자에게 알린다.</p>
+<p><strong>이 프로젝트에서</strong>
+- 명함 사진 전송(계획): 명함 사진은 인식을 위해 외부 AI 서비스(Anthropic API)로 간다. 외부 서비스의 보관 기간은 우리 명함 삭제와 따로 간다. Anthropic API는 일반 입력과 출력을 기본 30일 안에 지우지만, 파일 업로드 기능, 별도 계약, 이용 정책 위반 조사, 법적 보관 같은 예외가 있다(<a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">Anthropic 보관 정책</a>). 처리방침과 첫 촬영 화면에 쉽게 적는다.
+- 회의 녹음(계획): 녹음 파일은 글로 바꾸는 데 성공하면 바로 지우는 것을 설계 목표로 삼는다. 지우는 범위는 ① 폰 원본(서버 업로드를 확인한 뒤) ② 서버 저장소 ③ 외부 음성 인식 서비스의 원본과 중간 파일이다. 실패, 취소, 계정 삭제 때도 지운다. 외부 서비스가 실제로 얼마나 보관하는지와 삭제를 확인하는 방법은 업체마다 다르므로, 업체별로 확인한 기간을 안내한다(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>). 참석자에게 녹음을 알리는 방법, 외부로 보내는 녹음과 원고의 범위도 따로 정한다.
+- 출시 전에 확인할 것: 처리 근거, 외부 업체에 처리를 맡기는 범위, 국외로 개인정보를 보낸다면 그 근거와 알릴 항목(<a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029332483">개인정보 보호법 제28조의8</a>). 이 문서는 법적 판단을 하지 않는다.
+- 요청 처리 기록 정리(구현 중): 명함을 지우면 그 명함이 담긴 처리 기록도 함께 지운다. 나머지 기록은 24시간 뒤 정리한다. 지운 뒤 같은 요청이 다시 오면 "이미 지운 명함"으로 답한다.
+- 삭제
+  - DB에서 사용자 행을 실제로 지우면 그 사람의 명함, 메모, 로그인 수단, 로그인 토큰이 함께 지워진다(연쇄 삭제, 구현됨).
+  - 사용자가 앱에서 계정 삭제를 요청하는 기능은 계획이다. 만들 때 ① 앱 안과 웹의 삭제 요청 경로(<a href="https://support.google.com/googleplay/android-developer/answer/13327111">Play 계정 삭제 요건</a>) ② 요청 처리 기록 정리 ③ 백업에서 복구할 때 지운 데이터가 다시 나타나지 않게 하는 절차를 넣는다.
+  - 사용자가 내보낸 파일(CSV, VCF)은 사용자가 가져간 사본이라 앱이 회수할 수 없다. 내보내기 화면에서 이 점을 알린다.</p>
+<p><strong>리멤버 사고에서 배울 점</strong> (<a href="#doc-research-remember" data-doc="doc-research-remember">조사 문서</a> 5절)
+- 2026년 10월, 늦어진 명함 입력을 처리하던 중 오류로 일부 명함이 다른 회원의 명함첩에 잠시 보였다(<a href="https://corp.remember.co.kr/notice/1">회사 공지</a>). 우리도 촬영 인식을 나중에 처리하게 되면 "늦게 끝난 결과가 처음 요청한 사람에게만 돌아가는지"를 시험 항목에 넣는다.
+- 2023년 1월, 단체 메일을 보내면서 받는 사람 365명의 이메일 주소가 서로 보였다. 대량 메일을 보낸다면 받는 사람끼리 주소가 보이지 않게 한다.</p>
+<p><strong>흔한 실수</strong>
+- "나중에 쓸지도 모르니" 사진 원본과 녹음을 계속 보관한다.
+- 내보내기 파일에 개인 메모가 기본으로 들어간다. 이 프로젝트는 메모를 넣을지 내보낼 때 사용자가 고른다.</p>
+<h2 id="doc-learning-12-security--7-이-프로젝트의-보안-점검-방식">7. 이 프로젝트의 보안 점검 방식</h2>
+<p><strong>1차 점검 (2026-11-28, 커밋 f428579 기준, 보안 수정 전)</strong>
+- 범위: 서버의 계정·명함·공통 모듈, 앱 매니페스트와 네트워크 설정, 서버 파이썬 라이브러리, git 기록의 비밀값. 코드 읽기로 점검했고, 서버를 띄워 공격해 보지는 않았다.
+- 높음: 0건
+- 중간 3건 (모두 커밋 e24db7f로 반영됨, 4절 참고)
+  - ① 운영에서 DB 주소가 빠지면 조용히 임시 메모리 저장소로 켜짐
+  - ② 시험 사용자 경로를 막는 장치가 환경 이름 하나뿐임
+  - ③ 운영에서도 API 설명 페이지가 열림
+- 낮음
+  - ① 요청 횟수와 본문 크기 제한 없음 → 클라우드 배포 때. 공개 배포 조건에서 위험 등급을 다시 판단한다
+  - ② DB 명령의 주인 이중 확인 → 커밋 e24db7f로 반영됨
+  - ③ "모든 기기에서 로그아웃"과 만료 토큰 정리 없음 → 사진 업로드 전
+  - ④ 정식 빌드의 캘린더 실험 → 비공개 테스트 전
+- 파이썬 라이브러리: <code>cd server; uv audit</code> (2026-11-28, 커밋 f99e30a) 결과 "Found no known vulnerabilities … in 45 packages". 이 명령은 아직 실험 기능이다(<a href="https://docs.astral.sh/uv/reference/cli/#uv-audit">uv audit 문서</a>).
+- 확인 필요: 앱 라이브러리의 알려진 취약점은 점검 도구를 따로 돌려야 한다.</p>
+<p><strong>기능별 재점검과 합격 기준</strong> (<a href="#doc-plan" data-doc="doc-plan">기획서</a> "단계와 따로 챙길 일")
+| 시점 | 확인할 것 |
+|---|---|
+| 앱 로그인 화면 | ① nonce를 서버가 한 번만 받아 주는지 ② 토큰 보관과 로그아웃 때 삭제 ③ 정식 빌드에서 시험 사용자 헤더가 빠졌는지 ④ 앱과 서버의 구글 client ID 일치 |
+| 클라우드 배포 | ① HTTPS ② 앱 실행용 DB 계정(읽기·쓰기만)과 표 구조 변경용 계정 분리 ③ 비밀값 보관 ④ 요청 횟수와 본문 크기 제한 ⑤ 클라우드 앞단과 오류 수집 도구 로그에 토큰·사진·메모 원문이 남지 않는지 |
+| 사진 업로드 | ① 파일 종류와 크기 검사 ② 다른 사용자의 사진에 접근할 수 없는지 ③ 늦게 끝난 인식 결과가 처음 요청한 사람에게만 가는지 |
+| 웹 명함과 교환 | ① 공개 링크를 짐작할 수 없는지와 링크 만료 ② 공개할 칸만 실리고 개인 메모가 실리지 않는지 |
+| 녹음 업로드와 음성 인식 | ① 보내는 개인정보 범위 ② 참석자 안내와 동의 ③ 업체별 보관 기간과 삭제 확인 |
+| 계정 삭제 | ① 삭제 요청 경로 ② 요청 처리 기록까지 지우는지 ③ 백업 복구 절차 ④ "모든 기기에서 로그아웃" |
+| 비공개 테스트 전 | ① 캘린더 실험 화면과 권한을 개발용 빌드로만 옮기기 ② 정식 빌드의 평문 HTTP 차단 ③ 앱 라이브러리 취약점 점검 |</p>
+<h2 id="doc-learning-12-security--코드-예시">코드 예시</h2>
+<p>토큰은 해시만 저장하고, DB 명령에는 요청한 사용자 번호와 저장된 명함 주인 번호가 같은지 확인하는 조건을 붙인다. 실제 코드는 서비스가 먼저 명함을 조회해서 404를 정하고, DB 명령의 주인 조건은 이중 확인으로 쓴다. 아래는 원리를 보이는 예시다.</p>
+<pre><code class="language-python">import hashlib
+import secrets
+
+def new_token() -&gt; str:
+    return &quot;ncs_&quot; + secrets.token_urlsafe(32)   # 짐작할 수 없는 무작위 값
+
+def hash_token(token: str) -&gt; bytes:
+    return hashlib.sha256(token.encode(&quot;utf-8&quot;)).digest()  # DB에는 이것만
+
+# 나쁜 예: 입력을 SQL에 이어 붙이고, 주인을 확인하지 않는다
+# cur.execute(f&quot;DELETE FROM cards WHERE id = '{card_id}'&quot;)
+
+# 좋은 예: 자리표시자로 넘기고, 주인 조건을 함께 건다
+def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
+    cur.execute(&quot;DELETE FROM cards WHERE id = %s AND owner_id = %s&quot;, (card_id, owner_id))
+    return cur.rowcount == 1   # 0이면 없거나 남의 명함
+</code></pre>
+<h2 id="doc-learning-12-security--더-볼-공식-문서">더 볼 공식 문서</h2>
+<ul>
+<li><a href="https://developers.google.com/identity/gsi/web/guides/verify-google-id-token">구글 ID 토큰을 서버에서 확인하기</a></li>
+<li><a href="https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation">안드로이드 Credential Manager로 구글 로그인 (nonce 포함)</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html">OWASP: 직접 객체 참조(IDOR) 막기</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP: SQL 주입 막기</a></li>
+<li><a href="https://owasp.org/www-community/attacks/CSV_Injection">OWASP: CSV 수식 주입</a></li>
+<li><a href="https://developer.android.com/privacy-and-security/security-config">안드로이드 네트워크 보안 설정</a></li>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/10208820">Google Play: 통화 기록·문자 권한 정책</a></li>
+</ul></article>
 <article id="doc-decisions-README" class="doc" hidden><p class="path">docs/decisions/README.md</p><h1 id="doc-decisions-README--기술-결정-기록">기술 결정 기록</h1>
 <p>기술스택을 정할 때마다 대체재와 비교해 왜 그것을 골랐는지 남기는 폴더다. 전체 구성과 흐름은 <a href="#doc-design" data-doc="doc-design">설계 초안</a>에 있다.</p>
 <h2 id="doc-decisions-README--작성-규칙">작성 규칙</h2>
@@ -3702,13 +4934,13 @@ def test_register_card_stops_when_quota_used_up():
 <tr>
 <td><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009</a></td>
 <td>회의 녹음을 글로 바꾸는 방식</td>
-<td>서버에서 외부 음성 인식 서비스 호출. 후보 네 곳 실측 후 선택</td>
+<td>서버에서 외부 음성 인식 서비스 호출. 후보 24곳의 필수 조건을 공식 자료로 확인한 뒤, 네 곳(CLOVA, 리턴제로, Azure 한국 중부, AssemblyAI)을 실제 녹음으로 시험해서 선택</td>
 <td>제안</td>
 </tr>
 <tr>
 <td><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010</a></td>
 <td>서버를 올릴 곳</td>
-<td>Google Cloud Run + Cloud SQL (서울 리전). 견적과 시험 배포 뒤 확정</td>
+<td>Google Cloud Run + Cloud SQL (서울 리전), 운영 시 예상 월 약 12달러. 2순위 Azure(한국 중부). 앱 서버와 DB는 비공개 테스트 직전에 처음 올린다</td>
 <td>제안</td>
 </tr>
 </tbody>
@@ -3725,8 +4957,8 @@ def test_register_card_stops_when_quota_used_up():
 </ul>
 <h2 id="doc-decisions-README--아직-정하지-않은-것">아직 정하지 않은 것</h2>
 <ul>
-<li>음성을 글로 바꾸는 방식: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009</a>에 추천안이 있다. 실측 뒤 확정한다.</li>
-<li>서버를 올릴 곳: <a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010</a>에 추천안이 있다.</li>
+<li>음성을 글로 바꾸는 방식: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009</a>에 추천안이 있다. 녹음 기준(최대 3시간, 화자 구분 없음, 화면 꺼짐 녹음, 분 단위 한도, 변환 성공 즉시 삭제)은 정해졌고, 서비스는 실제 녹음 시험 뒤 확정한다.</li>
+<li>서버를 올릴 곳: <a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010</a>에 대체재 비교와 추천안이 있다. 앱 서버와 DB는 비공개 테스트 직전에 클라우드에 처음 올리고 그때 통합 시험을 한다. 그 전까지는 모두 로컬에서 시험한다. 음성 인식 시험에 필요한 외부 계정과 임시 저장소는 시험 때 따로 만든다.</li>
 <li>비전 모델 종류와 무료 사용 한도(비용 측정 후 결정)</li>
 <li>앱 이름. 폴더명 <code>namecard</code>는 임시다.</li>
 </ul>
@@ -4439,271 +5671,1131 @@ def test_register_card_stops_when_quota_used_up():
 <article id="doc-decisions-009-speech-to-text" class="doc" hidden><p class="path">docs/decisions/009-speech-to-text.md</p><h1 id="doc-decisions-009-speech-to-text--009-회의-녹음을-글로-바꾸는-방식">009. 회의 녹음을 글로 바꾸는 방식</h1>
 <ul>
 <li>상태: 제안 (2026-11-28)</li>
-<li>추천: 서버에서 외부 음성 인식 서비스를 부른다. 후보 네 곳을 실제 회의 녹음으로 재서 고른다.</li>
+<li>추천: 서버에서 외부 음성 인식 서비스를 부른다. 후보 24곳의 필수 조건을 공식 자료로 확인한 뒤, 네 곳(CLOVA Speech, 리턴제로, Azure 한국 중부, AssemblyAI)을 실제 회의 녹음으로 시험해서 고른다.</li>
 </ul>
-<h2 id="doc-decisions-009-speech-to-text--무엇을-고르나">무엇을 고르나</h2>
+<h2 id="doc-decisions-009-speech-to-text--배경">배경</h2>
 <p>회의 기록 기능은 녹음을 글로 바꾼 뒤(음성 인식) Claude API로 짧게 요약한다. Claude Messages API에는 녹음을 직접 보낼 수 없어서, 글로 바꾸는 단계가 따로 있어야 한다. 출처: <a href="https://platform.claude.com/docs/en/api/messages/create">Messages API 명세</a></p>
-<p>요구는 다음과 같다.
-- 한국어 회의 녹음. 길이는 몇 분에서 최대 1시간.
-- 요금은 운영자가 내고, 사용자별 무료 한도를 둔다.
-- 녹음은 개인정보다. 서버에 오래 두지 않는다.
-- 여러 사람이 말하므로 화자 구분(누가 언제 말했는지 나누는 기능)이 있으면 요약이 나아진다.</p>
-<h2 id="doc-decisions-009-speech-to-text--먼저-정할-것">먼저 정할 것</h2>
+<ul>
+<li>한국어 회의 녹음이다.</li>
+<li>요금은 운영자가 내고, 사용자별 무료 한도를 둔다.</li>
+<li>녹음은 개인정보다. 서버에 오래 두지 않는다.</li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--사용자가-정한-기준">사용자가 정한 기준</h2>
 <ol>
-<li><strong>최대 녹음 길이와 형식</strong>: 1시간을 지원 목표로 둘지, 파일 형식과 크기 상한을 무엇으로 할지.</li>
-<li><strong>화면이 꺼진 동안의 녹음</strong>: 지원하려면 마이크용 포그라운드 서비스와 권한이 필요하다. 지금 앱에는 마이크 권한이 없다.</li>
-<li><strong>화자 구분이 필수인지</strong>: 필수면 후보가 줄어든다.</li>
-<li><strong>무료 한도 단위</strong>: 5분과 60분은 비용이 12배 다르다. 음성 인식은 녹음 분량(분)으로 세고, 요약은 따로 센다. 둘 다 운영 전체 하루 예산에 넣고, 호출 전에 예상 비용을 예약해 재시도 때 두 번 차감하지 않게 한다.</li>
-<li><strong>녹음 보관</strong>: 추천은 변환 성공 즉시 삭제다. 실패·취소·계정 삭제 때도 지운다.</li>
+<li>최대 녹음 길이는 3시간이다.</li>
+<li>화자 구분(누가 언제 말했는지 나누는 기능)은 필요 없다.</li>
+<li>화면이 꺼진 동안에도 녹음한다.</li>
+<li>무료 한도는 녹음 분량(분)으로 센다.</li>
+<li>녹음 파일은 글 변환에 성공하면 바로 지운다.</li>
 </ol>
-<h2 id="doc-decisions-009-speech-to-text--후보-비교">후보 비교</h2>
-<p>가격과 기능은 2026-11-28에 확인한 공식 자료 기준이다. 숫자를 공식 자료에서 확인하지 못한 곳은 "확인 필요"로 적었다.</p>
+<h2 id="doc-decisions-009-speech-to-text--3시간-녹음의-형식과-크기">3시간 녹음의 형식과 크기</h2>
 <table>
 <thead>
 <tr>
-<th>후보</th>
-<th>1시간 비용</th>
-<th>화자 구분</th>
-<th>처리 위치와 제한</th>
-<th>비고</th>
+<th>형식</th>
+<th>3시간 크기</th>
+<th>판단</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Naver CLOVA Speech</td>
-<td>약 1,800원. 화자 구분을 끈 공식 예시를 1시간으로 환산. 켰을 때 단가는 확인 필요</td>
-<td>있음</td>
-<td>① 국내<br>② 긴 파일은 최대 6시간까지 비동기 처리</td>
-<td>한국어 전문이라고 밝히지만 회의 품질 공개 수치는 없음</td>
+<td>WAV(16kHz, 16비트, 모노)</td>
+<td>약 346MB</td>
+<td>압축하지 않아 너무 크다</td>
 </tr>
 <tr>
-<td>OpenAI <code>gpt-transcribe</code></td>
-<td>0.27달러(분당 0.0045달러)</td>
-<td>이 모델에서는 확인 필요</td>
-<td>① 해외<br>② 파일 하나 25MB까지</td>
-<td>① 이전 모델(<code>gpt-4o-transcribe</code> 등)은 2027-02-26 종료 예정<br>② 파일 전사 데이터는 학습에 쓰지 않는다고 밝힘</td>
+<td>MP3 128kbps</td>
+<td>약 173MB</td>
+<td>AAC 추천안보다 4배 크다</td>
 </tr>
 <tr>
-<td>Google Chirp 3</td>
-<td>① 표준 0.96달러<br>② 최대 24시간 기다리는 할인 일괄 처리 0.18달러</td>
-<td>한국어는 미국·유럽 처리 위치에서 확인. 서울은 확인 필요</td>
-<td>긴 파일은 Cloud Storage에 올린 뒤 일괄 처리</td>
-<td>로그인 때문에 구글 클라우드 프로젝트는 어차피 만든다</td>
+<td><strong>AAC 32kbps, 모노 16kHz(.m4a)</strong></td>
+<td><strong>약 43MB(약 41.2MiB)</strong></td>
+<td><strong>추천.</strong> 안드로이드 기본 녹음 기능으로 만들 수 있고, 아래 후보 대부분이 받는다</td>
 </tr>
 <tr>
-<td>Deepgram Nova-3</td>
-<td>확인 필요</td>
-<td>한국어 일괄 처리에서 지원</td>
-<td>해외</td>
-<td>한국어와 화자 구분을 공식 지원</td>
-</tr>
-<tr>
-<td>AWS Transcribe</td>
-<td>서울 소량 단가는 확인 필요. 공식 예시 분당 0.006달러는 미국 리전의 대량 사용 기준</td>
-<td>있음(기본 요금에 포함)</td>
-<td>서울 리전에서 한국어 일괄 처리 지원</td>
-<td>녹음을 국내에서 처리해야 할 때 비교 대상</td>
-</tr>
-<tr>
-<td>Azure AI Speech, 리턴제로</td>
-<td>확인 필요</td>
-<td>확인 필요</td>
-<td>확인 필요</td>
-<td>공식 가격을 읽지 못함</td>
-</tr>
-<tr>
-<td>서버에서 Whisper 직접 실행</td>
-<td>서비스 요금 없음. GPU 서버 비용</td>
-<td>별도 도구 필요</td>
-<td>녹음이 밖으로 나가지 않음</td>
-<td>GPU 서버 운영이 1인 운영에 부담</td>
-</tr>
-<tr>
-<td>기기 안 인식 (ML Kit)</td>
-<td>없음</td>
-<td>없음</td>
-<td>녹음이 폰 밖으로 나가지 않음</td>
-<td>파일 입력과 한국어(고급 모드)는 공식 안내에 있음. 지원 기기와 1시간 파일 처리 가능 여부는 확인 필요</td>
+<td>Opus 24kbps</td>
+<td>약 32MB</td>
+<td>더 작지만 받는 서비스를 하나씩 확인해야 한다</td>
 </tr>
 </tbody>
 </table>
-<p>한국어 품질을 같은 조건으로 비교한 공개 자료는 찾지 못했다. 그래서 실측으로 정한다.</p>
-<p>출처: <a href="https://www.ncloud.com/charge/price/ko">CLOVA 요금</a>, <a href="https://guide.ncloud-docs.com/docs/clovaspeech-spec">CLOVA 제한</a>, <a href="https://developers.openai.com/api/docs/models/gpt-transcribe">OpenAI 모델·가격</a>, <a href="https://developers.openai.com/api/docs/deprecations">OpenAI 종료 일정</a>, <a href="https://developers.openai.com/api/docs/guides/speech-to-text">OpenAI 파일 전사</a>, <a href="https://developers.openai.com/api/docs/guides/your-data">OpenAI 데이터 정책</a>, <a href="https://cloud.google.com/speech-to-text/pricing">Google 가격</a>, <a href="https://docs.cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages">Google 언어·리전별 기능</a>, <a href="https://developers.deepgram.com/docs/models-languages-overview">Deepgram 언어</a>, <a href="https://developers.deepgram.com/docs/diarization">Deepgram 화자 구분</a>, <a href="https://aws.amazon.com/transcribe/pricing/">AWS 가격</a>, <a href="https://docs.aws.amazon.com/general/latest/gr/transcribe.html">AWS 리전</a>, <a href="https://developers.google.com/ml-kit/genai/speech-recognition/android">ML Kit 음성 인식</a></p>
-<h2 id="doc-decisions-009-speech-to-text--추천안과-이유">추천안과 이유</h2>
-<p>서버에서 외부 음성 인식 서비스를 부른다.</p>
-<ul>
-<li>앱은 녹음 파일만 서버에 보내고, API 키는 서버에만 둔다.</li>
-<li>기기 안 인식은 1시간 파일 처리가 불확실하고, 직접 실행은 GPU 서버 운영 부담이 커서 뺀다.</li>
-<li>실측 후보: ① CLOVA Speech ② OpenAI <code>gpt-transcribe</code> ③ Google Chirp 3 ④ Deepgram Nova-3. 녹음을 국내에서 처리해야 한다면 AWS Transcribe(서울)를 더한다.</li>
-</ul>
-<p><strong>처리 흐름</strong>: 1시간 녹음은 한 번의 요청으로 기다릴 수 없다. 예를 들어 16kHz WAV 1시간은 약 115MB로, OpenAI의 25MB 제한과 Cloud Run의 요청 크기 한도(32MiB)를 모두 넘는다.
-1. 앱이 파일 크기를 확인하고 저장소에 올린다. 서버는 작업 번호를 돌려준다.
-2. 서버가 음성 인식과 요약을 차례로 처리한다.
-3. 앱은 작업 번호로 진행 상태를 확인한다.
-4. 끝나면 녹음 파일을 지운다. 저장소가 지운 파일을 일정 기간 복구용으로 남기는지도 확인해 삭제 약속에 포함한다(Cloud Storage는 기본 7일).</p>
-<p><strong>코드 구조</strong>: 회의 기록 모듈에 "녹음을 글로 바꾸는 기능" 약속을 두고 서비스별 구현은 인프라 계층에 둔다. 약속에는 작업 번호, 진행 상태, 시간 구간, 화자 구분 제공 여부, 실패 종류를 담는다. 파일 분할 방식과 재시도는 서비스마다 달라서 구현마다 검증한다. 파일을 나눠 보내면 조각마다 "화자 1"이 같은 사람이라는 보장이 없다.</p>
-<h2 id="doc-decisions-009-speech-to-text--실측-계획">실측 계획</h2>
+<p>계산: 초당 바이트 수 × 10,800초. 파일 머리 정보와 포장 정보를 뺀 크기다. 압축 녹음이 인식 정확도를 얼마나 떨어뜨리는지는 공개 자료가 없어서 시험 때 WAV와 비교한다.</p>
+<p>41.2MiB는 서버 요청 본문 한도(Cloud Run, HTTP/1 연결에서 32MiB, <a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">결정 기록 010</a>)를 넘는다. 그래서 앱은 녹음을 서버를 거치지 않고 저장소에 바로 올린다.</p>
+<h2 id="doc-decisions-009-speech-to-text--후보-비교">후보 비교</h2>
+<h3 id="doc-decisions-009-speech-to-text--고르는-절차">고르는 절차</h3>
+<p>실제 녹음 시험은 돈과 시간이 들어서, 먼저 공식 자료로 후보를 거른 뒤 4곳만 시험한다.</p>
 <ol>
-<li><strong>녹음 준비</strong>: 실제 회의 녹음 3개(5분, 20분, 60분). 하나는 세 명 이상이 말하고, 겹쳐 말하기, 소음, 사람 이름, 숫자가 들어가게 한다. 녹음에 나오는 사람에게 동의를 받는다. 개인정보 조건을 확인하기 전에는 민감한 내용이 없는 모의 녹음으로 연동만 시험한다.</li>
-<li><strong>정답 만들기</strong>: 5분 녹음은 전체를, 20분과 60분은 초반·중간·후반 구간을 사람이 받아 쓰고 화자와 시간을 표시한다. 띄어쓰기와 문장부호를 셀지 미리 정한다.</li>
-<li><strong>변환 비교</strong>: 같은 파일을 후보마다 보내고 기록한다. ① 글자 오류율 ② 화자 구분(누가 언제 말했는지 맞았는지) ③ 올리기부터 요약 표시까지 걸린 시간 ④ 실패와 재시도 ⑤ 실제 청구 금액.</li>
-<li><strong>요약 비교</strong>: 같은 Claude 모델과 프롬프트로 각 변환 결과와 사람 원고를 요약한다. 사람 원고의 요약과 비교하면 변환 오류와 요약 오류를 나눌 수 있다. 평가자는 서비스 이름을 가린 채 결정 사항, 담당자, 기한이 빠지거나 잘못 들어갔는지 본다.</li>
-<li><strong>합격 기준</strong>을 실측 전에 정하고, 비용과 요약 품질을 함께 보고 고른다.</li>
-<li>실측은 돈이 들고 서비스마다 계정이 필요하므로 사용자 승인 뒤에 한다.</li>
+<li><strong>전체 후보 목록</strong>: 외부 서비스, 직접 실행(내 GPU 서버, 관리형 GPU), 기기 안 인식을 모두 적는다.</li>
+<li><strong>필수 조건 확인</strong>: 여섯 가지 조건마다 아래 네 가지 판정 중 하나를 적는다. "미충족"이 하나라도 있을 때만 뺀다.
+   - 충족: 공식 자료로 확인했다.
+   - 조건부 충족: 설정을 바꾸거나 나눠 보내는 등 조건을 지키면 된다. 그 조건을 함께 적는다.
+   - 확인 필요: 공식 자료에서 찾지 못했다(문의가 필요하거나, 목록에서 못 찾은 경우). 실제 회의 녹음을 보내기 전에 확인한다.
+   - 미충족: 공식 자료로 안 된다는 것을 확인했다.</li>
+<li><strong>나머지 기준 비교</strong>: 남은 후보를 비용, 처리 시간, 한국어 품질 근거, 데이터 보관·처리 지역, 구현 부담, 업체 안정성으로 비교한다.</li>
+<li><strong>시험 대상 선정</strong>: 아래 우선순위로 4곳을 고르고, 곳마다 확인할 질문과 대신 넣을 후보를 적는다.</li>
 </ol>
+<p>확인 방법: 가격과 정책은 2026-11-28에 공식 페이지와 공식 가격 자료를 직접 열어 확인했다. AWS는 가격 목록 API에서 서울 리전 Transcribe 일괄 처리 단가(초당 0.0001달러)를, Azure는 소매 가격 API에서 한국 중부 Speech 일괄 처리 단가(시간당 0.18달러)를 조회했다. 원화는 1달러 = 1,334.9원, 1유로 = 1,462.65원(2026-11-27 유럽중앙은행 기준)으로 환산했다. 금액은 모두 화자 구분을 끈 값이고, 원화 요금은 부가세 별도다.</p>
+<h3 id="doc-decisions-009-speech-to-text--필수-조건-확인">필수 조건 확인</h3>
+<p>꼭 필요한 조건:
+1. 한국어를 지원한다.
+2. 3시간 파일을 처리한다. 나눠 보내야 하면 "조건부 충족"으로 보고, 아래 세 경우를 나눠 적는다.
+   - 분할 필수: 파일 크기나 길이 한도 때문에 반드시 나눠야 한다.
+   - 시간 초과 시 분할: 한 파일로 보낼 수는 있지만 처리 시간 한도를 넘으면 나눠야 한다.
+   - 권장 길이 초과: 한 파일로 되지만 공식 문서가 더 짧은 길이를 권한다.
+3. 우리 서버에서 API로 부를 수 있다.
+4. 보낸 녹음을 학습(서비스 개선)에 쓰지 않거나, 쓰지 않게 끌 수 있다.
+5. 개인 개발자도 가입하고 결제할 수 있다.
+6. 변환이 끝난 뒤 그 서비스에 남은 녹음 원본을 바로 지울 수 있다(삭제 요청 기능이 있거나, 녹음을 우리 저장소에만 두는 방식).</p>
+<table>
+<thead>
+<tr>
+<th>후보</th>
+<th>① 한국어</th>
+<th>② 3시간</th>
+<th>③ 서버 API</th>
+<th>④ 학습 사용</th>
+<th>⑤ 개인 가입</th>
+<th>⑥ 녹음 삭제</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLOVA Speech</td>
+<td>충족</td>
+<td>충족(6시간, 2GB)</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 3건)</td>
+</tr>
+<tr>
+<td>리턴제로</td>
+<td>충족(기본 언어)</td>
+<td>충족(4시간, 2GB)</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>조건부: 회원가입과 키 발급 안내는 있음. 결제 방법은 확인 필요</td>
+<td>확인 필요(3일 뒤 삭제 안내는 변환 결과에 관한 것)</td>
+<td>통과(확인 필요 3건)</td>
+</tr>
+<tr>
+<td>KT 지니 Dictation</td>
+<td>충족</td>
+<td>조건부: 비동기 장문 180분까지라 3시간과 여유가 없다</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>확인 필요(지금 판매 페이지를 찾지 못함. 명세서는 2022-07판)</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 3건)</td>
+</tr>
+<tr>
+<td>NHN Cloud 음성 인식</td>
+<td>확인 필요(예시는 한국어, 언어 목록은 못 찾음)</td>
+<td>확인 필요(파일 주소 150MB까지, 길이는 못 찾음)</td>
+<td>충족(비동기)</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 5건)</td>
+</tr>
+<tr>
+<td>다글로</td>
+<td>충족(한국어 서비스)</td>
+<td>확인 필요</td>
+<td>확인 필요("API 문의" 방식)</td>
+<td>확인 필요</td>
+<td>확인 필요(공개 요금 없음)</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 5건)</td>
+</tr>
+<tr>
+<td>OpenAI <code>gpt-transcribe</code></td>
+<td>확인 필요(공식 문서에서 한국어 명시를 못 찾음)</td>
+<td>조건부: 분할 필수(파일 25MB, AAC 3시간은 두 조각 이상)</td>
+<td>충족</td>
+<td>충족(학습에 쓰지 않음)</td>
+<td>충족</td>
+<td>충족(전사 요청을 보관하지 않음)</td>
+<td>통과(확인 필요 1건)</td>
+</tr>
+<tr>
+<td>Google Speech-to-Text V2 (Chirp 3)</td>
+<td>충족. 한국어가 되는 리전은 확인 필요</td>
+<td>조건부: 권장 길이 초과(8시간까지 되지만 1시간 이하 권장)</td>
+<td>충족</td>
+<td>충족(데이터 기록은 따로 동의할 때만)</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 2건)</td>
+</tr>
+<tr>
+<td>Google Gemini 3.5 Transcribe</td>
+<td>확인 필요(한국어 명시를 못 찾음)</td>
+<td>충족(9.5시간)</td>
+<td>충족</td>
+<td>조건부: 유료 등급은 쓰지 않음</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 2건)</td>
+</tr>
+<tr>
+<td>AWS Transcribe</td>
+<td>충족</td>
+<td>충족(8시간, 2GB)</td>
+<td>충족</td>
+<td>조건부: 기본은 서비스 개선에 쓰고, AWS Organizations의 거부 정책으로 끈다</td>
+<td>충족</td>
+<td>조건부: 녹음은 우리 S3에 두고 직접 지운다. AWS가 개선용으로 따로 둔 사본은 거부 정책을 켜야 생기지 않는다</td>
+<td>통과</td>
+</tr>
+<tr>
+<td>Azure AI Speech 일괄 처리</td>
+<td>충족(ko-KR 일괄 처리 지원)</td>
+<td>충족(파일 1GB. 240분 한도는 화자 구분을 켤 때만)</td>
+<td>충족</td>
+<td>확인 필요(데이터 처리 문서에 학습 언급 없음)</td>
+<td>충족</td>
+<td>충족(녹음은 우리 저장소에 둔다. 결과도 우리 저장소에 두거나 삭제 API·자동 삭제 시간 지정)</td>
+<td>통과(확인 필요 1건)</td>
+</tr>
+<tr>
+<td>Deepgram Nova-3</td>
+<td>충족</td>
+<td>조건부: 시간 초과 시 분할(처리가 10분을 넘으면 시간 초과)</td>
+<td>충족</td>
+<td>조건부: 기본은 개선 프로그램에 쓰고, 끌 수 있다</td>
+<td>충족</td>
+<td>확인 필요(변환 결과를 저장하지 않는다는 안내만 있음)</td>
+<td>통과(확인 필요 1건)</td>
+</tr>
+<tr>
+<td>AssemblyAI</td>
+<td>충족</td>
+<td>충족(10시간, 2.2GB)</td>
+<td>충족</td>
+<td>조건부: 유료 계정은 관리 화면에서 끈다. 유럽 서버를 쓰면 학습에 쓰지 않는다. 무료 계정(미국 서버)은 끌 수 없다</td>
+<td>충족</td>
+<td>충족(삭제 요청 시 원본, 중간 파일, 결과를 지운다. 목록 조회로 삭제 확인)</td>
+<td>통과</td>
+</tr>
+<tr>
+<td>ElevenLabs Scribe v3</td>
+<td>충족</td>
+<td>충족(15시간, 5GB)</td>
+<td>충족</td>
+<td>조건부: 누구나 설정에서 끌 수 있고, 끈 뒤 새로 보낸 데이터부터 적용</td>
+<td>충족</td>
+<td>확인 필요(변환 결과 삭제 API는 있음. 녹음 원본 삭제는 못 찾음. 바로 지우는 방식은 기업 고객 전용)</td>
+<td>통과(확인 필요 1건)</td>
+</tr>
+<tr>
+<td>Speechmatics</td>
+<td>충족</td>
+<td>확인 필요(요청 1GB 미만, 길이 한도는 못 찾음)</td>
+<td>충족</td>
+<td>충족(할인 프로그램에 직접 가입할 때만 씀)</td>
+<td>충족</td>
+<td>충족(API로 바로 삭제, 7일 뒤 자동 삭제)</td>
+<td>통과(확인 필요 1건)</td>
+</tr>
+<tr>
+<td>Rev.ai</td>
+<td>확인 필요(기본 모델은 영어 전용. 언어 목록 페이지에서 한국어를 못 찾음)</td>
+<td>충족(17시간, 2GB)</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 3건)</td>
+</tr>
+<tr>
+<td>Gladia</td>
+<td>조건부: Solaria-1 모델만 됨</td>
+<td>조건부: 분할 필수(한 번에 135분, 1000MB)</td>
+<td>충족</td>
+<td>조건부: 직접 가입하는 요금제는 기본으로 쓰지만 끌 수 있다</td>
+<td>충족</td>
+<td>충족(삭제 API)</td>
+<td>통과</td>
+</tr>
+<tr>
+<td>Mistral Voxtral 3</td>
+<td>충족(파일 전사 언어 목록)</td>
+<td>확인 필요(음성과 단서 문장이 한 요청에 6만 5,536 토큰까지)</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 4건)</td>
+</tr>
+<tr>
+<td>Groq의 Whisper</td>
+<td>확인 필요(다국어라고만 적음)</td>
+<td>확인 필요(유료 등급 100MB, 길이·처리 한도는 못 찾음)</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 5건)</td>
+</tr>
+<tr>
+<td>Whisper·faster-whisper를 내 GPU 서버에서 실행</td>
+<td>충족(Whisper 언어 목록)</td>
+<td>충족</td>
+<td>충족(직접 만든 API)</td>
+<td>충족(녹음이 내 장비 밖으로 나가지 않음)</td>
+<td>해당 없음</td>
+<td>충족</td>
+<td>통과</td>
+</tr>
+<tr>
+<td>관리형 GPU에서 실행(Modal 등)</td>
+<td>충족</td>
+<td>충족</td>
+<td>충족(직접 만든 API)</td>
+<td>확인 필요(내 코드로 처리하지만 업체 장비를 거침)</td>
+<td>충족</td>
+<td>확인 필요(업체 쪽 임시 저장)</td>
+<td>통과(확인 필요 2건)</td>
+</tr>
+<tr>
+<td>Replicate의 공개 Whisper 모델</td>
+<td>충족</td>
+<td>확인 필요(한 번 실행의 시간 한도)</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>충족</td>
+<td>확인 필요</td>
+<td>통과(확인 필요 3건)</td>
+</tr>
+<tr>
+<td>안드로이드 SpeechRecognizer</td>
+<td>기기에 따라 다름</td>
+<td>확인 필요</td>
+<td><strong>미충족</strong>: 우리 서버에서 부를 API가 없다</td>
+<td>해당 없음</td>
+<td>해당 없음</td>
+<td>해당 없음</td>
+<td><strong>탈락</strong>: ③</td>
+</tr>
+<tr>
+<td>ML Kit 음성 인식</td>
+<td>충족(고급 모드 ko-KR, 기본 모드 ko-KR 베타)</td>
+<td>확인 필요</td>
+<td><strong>미충족</strong>: 폰 안에서만 동작</td>
+<td>해당 없음</td>
+<td>해당 없음</td>
+<td>해당 없음</td>
+<td><strong>탈락</strong>: ③. 고급 모드는 픽셀 10·11과 일부 칩에서만 된다</td>
+</tr>
+<tr>
+<td>기기 안 Whisper(whisper.cpp 등)</td>
+<td>충족</td>
+<td>확인 필요(폰에서 3시간 처리 시간과 배터리)</td>
+<td><strong>미충족</strong>: 폰 안에서만 동작</td>
+<td>해당 없음</td>
+<td>해당 없음</td>
+<td>해당 없음</td>
+<td><strong>탈락</strong>: ③</td>
+</tr>
+</tbody>
+</table>
+<p>기기 안 인식 세 가지는 녹음을 폰 밖으로 보내지 않을 수 있는 장점이 있지만(안드로이드 SpeechRecognizer는 기기에 따라 원격 서버로 보낼 수도 있다), 이번 설계(서버가 변환과 요약을 맡는 구조)의 필수 조건 ③을 채우지 못해 뺐다. 처음 판정에서 "확인하지 못함"을 이유로 뺐던 다글로, ElevenLabs, Rev.ai는 같은 기준을 적용해 다시 넣었다. ElevenLabs는 학습 사용을 누구나 끌 수 있다는 공식 안내를 확인했다.</p>
+<h3 id="doc-decisions-009-speech-to-text--나머지-기준-비교-필수-조건을-통과한-후보">나머지 기준 비교 (필수 조건을 통과한 후보)</h3>
+<table>
+<thead>
+<tr>
+<th>후보</th>
+<th>3시간 비용</th>
+<th>처리 시간</th>
+<th>한국어 품질 근거</th>
+<th>보관 기간과 처리 지역</th>
+<th>구현 부담</th>
+<th>업체</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CLOVA Speech</strong></td>
+<td>3,600원. 15초에 5원(공식 요금 예시로 계산)</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 국내<br>② 보관 기간 확인 필요</td>
+<td>중간. 비동기 결과를 완료 알림 주소나 네이버 클라우드 Object Storage로 받는다</td>
+<td>네이버 클라우드</td>
+</tr>
+<tr>
+<td><strong>리턴제로</strong></td>
+<td>3,000원. 시간당 1,000원</td>
+<td>붐비면 작업 시작이 30분 넘게 늦어질 수 있다고 밝힘</td>
+<td>공개 수치 없음</td>
+<td>① 국내 업체(처리 서버 위치 확인 필요)<br>② 변환 결과 3일 보관 후 삭제. 녹음 원본은 확인 필요</td>
+<td>낮음. 파일을 직접 올리고 상태를 조회</td>
+<td>국내 음성 인식 전문 업체</td>
+</tr>
+<tr>
+<td>KT 지니 Dictation</td>
+<td>확인 필요</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 국내<br>② 확인 필요</td>
+<td>낮음. 파일을 올리고 작업 번호로 결과 조회</td>
+<td>국내 통신사</td>
+</tr>
+<tr>
+<td>NHN Cloud 음성 인식</td>
+<td>확인 필요</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 국내<br>② 확인 필요</td>
+<td>낮음. 파일 주소를 넘기고 상태 조회</td>
+<td>국내 클라우드</td>
+</tr>
+<tr>
+<td><strong>Azure 일괄 처리(한국 중부)</strong></td>
+<td>0.54달러(약 721원). 시간당 0.18달러</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 한국 중부<br>② 녹음은 우리 저장소. 결과는 우리 저장소 또는 Azure(삭제 API, 자동 삭제 시간 지정)</td>
+<td>중간. 녹음을 Azure가 읽을 수 있는 주소(공개 주소나 Azure 저장소의 임시 열람 주소)로 넘긴다</td>
+<td>대형 클라우드</td>
+</tr>
+<tr>
+<td>AWS Transcribe(서울)</td>
+<td>1.08달러(약 1,442원). 초당 0.0001달러</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 서울 리전<br>② 녹음과 결과는 우리 S3. 작업 기록은 삭제 API</td>
+<td>중간. 서울 S3에 올리고 작업 상태 확인. 학습 거부 정책을 한 번 설정</td>
+<td>대형 클라우드</td>
+</tr>
+<tr>
+<td><strong>AssemblyAI</strong></td>
+<td>① Universal-2: 0.45달러(약 601원)<br>② STT-3.7: 0.63달러(약 841원)</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 미국 또는 유럽(선택)<br>② 삭제 요청 전까지 녹음은 24–48시간 뒤, 결과는 30일 뒤 삭제가 시작된다. 보관 시간을 1시간까지 줄일 수 있다</td>
+<td>낮음. 파일을 직접 올리고 완료 알림</td>
+<td>음성 인식 전문 업체</td>
+</tr>
+<tr>
+<td>ElevenLabs Scribe v3</td>
+<td>0.60달러(약 801원). 시간당 0.20달러</td>
+<td>공식 수치 없음</td>
+<td>업체가 한국어를 "좋음"(단어 오류율 10–20%) 등급으로 공개</td>
+<td>① 해외<br>② 기본으로 보관. 결과 삭제 API 있음</td>
+<td>낮음</td>
+<td>음성 생성·인식 업체</td>
+</tr>
+<tr>
+<td>Speechmatics</td>
+<td>① Melia 1: 0.36달러(약 481원)<br>② Enhanced: 1.14달러(약 1,522원). 한국어에 어느 모델이 맞는지 확인 필요</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 해외<br>② 일괄 처리 녹음·결과 7일 뒤 자동 삭제, API로 바로 삭제 가능</td>
+<td>낮음. 작업 제출 후 완료 알림</td>
+<td>음성 인식 전문 업체</td>
+</tr>
+<tr>
+<td>Gladia</td>
+<td>Solaria-1: 0.81유로(약 1,185원). 시간당 0.27유로</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 해외<br>② 유료 계정 녹음 3주 보관, 삭제 API 있음</td>
+<td>높음. 분할 필수(135분 한도라 두 조각)</td>
+<td>음성 인식 전문 업체</td>
+</tr>
+<tr>
+<td>Deepgram Nova-3</td>
+<td>0.77달러(약 1,033원). 분당 0.0043달러</td>
+<td>처리 10분 넘으면 시간 초과</td>
+<td>공개 수치 없음</td>
+<td>① 해외<br>② 변환 결과를 저장하지 않는다고 밝힘</td>
+<td>높음. 3시간 파일이 10분 안에 처리되지 않으면 나눠야 한다</td>
+<td>음성 인식 전문 업체</td>
+</tr>
+<tr>
+<td>OpenAI <code>gpt-transcribe</code></td>
+<td>0.81달러(약 1,081원). 분당 0.0045달러</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 해외<br>② 전사 요청은 보관하지 않음</td>
+<td>높음. 25MB씩 나누고 이어 붙여야 함. 이전 모델은 2027-02-26 종료가 공지됨</td>
+<td>대형 AI 업체</td>
+</tr>
+<tr>
+<td>Google Chirp 3</td>
+<td>① 표준 2.88달러(약 3,845원)<br>② 할인 일괄 0.54달러(약 721원)</td>
+<td>할인 일괄은 24시간 안에 처리</td>
+<td>공개 수치 없음</td>
+<td>① 리전 선택(한국어가 되는 리전 확인 필요)<br>② 보관 확인 필요</td>
+<td>중간. Cloud Storage 주소로 일괄 처리. 1시간 이하 권장</td>
+<td>대형 클라우드</td>
+</tr>
+<tr>
+<td>Gemini 3.5 Transcribe</td>
+<td>오디오 입력만 0.54달러(약 721원). 출력 요금 별도</td>
+<td>공식 수치 없음</td>
+<td>한국어 명시를 찾지 못함</td>
+<td>해외. 유료 등급은 학습에 쓰지 않음</td>
+<td>중간. 파일 업로드 후 호출</td>
+<td>대형 클라우드</td>
+</tr>
+<tr>
+<td>Mistral Voxtral 3</td>
+<td>확인 필요</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>① 해외<br>② 확인 필요</td>
+<td>확인 필요(한 요청의 길이 한도)</td>
+<td>AI 모델 업체</td>
+</tr>
+<tr>
+<td>Groq의 Whisper</td>
+<td>① large-v3: 시간당 0.111달러, 3시간 약 445원<br>② large-v3-turbo: 3시간 약 160원</td>
+<td>공식 수치 없음</td>
+<td>Whisper 공식 저장소의 언어별 오류율</td>
+<td>① 해외<br>② 확인 필요</td>
+<td>중간. 파일 주소를 넘긴다</td>
+<td>AI 추론 업체</td>
+</tr>
+<tr>
+<td>다글로, Rev.ai</td>
+<td>확인 필요(다글로는 문의, Rev.ai는 한국어 확인 필요)</td>
+<td>공식 수치 없음</td>
+<td>공개 수치 없음</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>① 국내 업체<br>② 해외 업체</td>
+</tr>
+<tr>
+<td>내 GPU 서버에서 faster-whisper</td>
+<td>외부 API 사용료 없음. GPU 서버를 늘 켜 두는 비용</td>
+<td>공식 저장소 예시: GPU(RTX 3070 Ti)에서 13분 녹음을 16–17초(묶음 처리). 같은 장비·모델·설정으로 단순 환산하면 3시간에 약 4분</td>
+<td>Whisper 공식 저장소에 언어별 오류율 그림(Common Voice 15, Fleurs)</td>
+<td>녹음이 내 장비 밖으로 나가지 않음</td>
+<td>매우 높음. GPU 서버, 드라이버, 모델 갱신을 직접 관리</td>
+<td>오픈소스</td>
+</tr>
+<tr>
+<td>Modal에서 faster-whisper</td>
+<td>GPU 초당 요금(L4 0.000222달러, T4 0.000164달러). 예: L4로 10분 걸리면 약 0.13달러</td>
+<td>시험 필요</td>
+<td>위와 같음</td>
+<td>업체 데이터센터(위치 확인 필요)</td>
+<td>높음. 실행 코드와 배포를 직접 만든다</td>
+<td>관리형 GPU 업체</td>
+</tr>
+<tr>
+<td>Replicate 공개 Whisper</td>
+<td>T4 초당 0.000225달러. 3시간 실행 시간은 확인 필요</td>
+<td>시험 필요</td>
+<td>위와 같음</td>
+<td>업체 데이터센터(확인 필요)</td>
+<td>중간. 공개 모델 호출</td>
+<td>관리형 GPU 업체</td>
+</tr>
+</tbody>
+</table>
+<p>같은 조건으로 한국어 품질을 비교한 공개 자료는 찾지 못했다. 그래서 품질은 실제 녹음 시험으로 정한다.</p>
+<p>서비스가 운영자에게 주는 무료 구간(앱 사용자 무료 한도와는 별개다):
+- 매달 다시 생김: CLOVA 20분(Free 플랜), AWS 60분(첫 변환 요청부터 12개월), Modal 30달러
+- 한 번만 줌: 리턴제로 600분(계정의 첫 앱에 한 번, 초기화되지 않음), AssemblyAI 무료 계정(파일 변환 185시간까지), Speechmatics 100달러, Gladia 50유로, Deepgram 200달러
+- Azure 무료 등급은 일괄 처리를 지원하지 않는다.</p>
+<h3 id="doc-decisions-009-speech-to-text--시험-대상과-이유">시험 대상과 이유</h3>
+<p>고르는 우선순위:
+1. 3시간 녹음을 한 파일로 보낼 수 있다. "분할 필수"와 "시간 초과 시 분할"은 뒤로 미룬다. 나누면 조각 경계에서 말이 잘리고 실패 처리가 복잡해진다.
+2. 학습 끄기(④)와 녹음 삭제(⑥)가 공식 자료로 충족이거나, 연동 시험에서 바로 확인할 수 있다.
+3. 국내에서 처리하는 곳을 먼저 본다. 해외로 보내면 국외 이전 고지가 추가로 필요하다.
+4. 같은 조건이면 싼 곳을 고른다.
+5. 네 자리는 서로 다른 질문에 답하도록 나눈다.</p>
+<table>
+<thead>
+<tr>
+<th>자리</th>
+<th>시험 대상</th>
+<th>이 자리에서 확인할 질문</th>
+<th>고른 이유</th>
+<th>대신 넣을 후보</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 국내 한국어 전문</td>
+<td><strong>CLOVA Speech</strong></td>
+<td>국내 전문 서비스가 3시간 3,600원을 낼 만큼 정확한가</td>
+<td>국내 처리, 6시간까지 한 파일</td>
+<td>KT 지니 Dictation</td>
+</tr>
+<tr>
+<td>2. 국내 업체 두 번째</td>
+<td><strong>리턴제로</strong></td>
+<td>국내 업체 중 더 싼 곳도 비슷한가. 붐빌 때 얼마나 늦는가</td>
+<td>4시간까지 한 파일, 3시간 3,000원. 무료 600분으로 시험 비용이 0원이다. 처리 서버 위치는 확인 필요</td>
+<td>KT, NHN Cloud</td>
+</tr>
+<tr>
+<td>3. 국내 리전 대형 클라우드</td>
+<td><strong>Azure 한국 중부</strong></td>
+<td>국내 리전의 대형 클라우드가 국내 전문 서비스만큼 되는가</td>
+<td>한국 중부에서 ko-KR 일괄 처리를 공식 문서로 확인했다. 3시간 약 721원으로 AWS 서울의 절반이고, 녹음을 우리 저장소에만 둔다. 학습 사용 여부는 확인 필요</td>
+<td>AWS Transcribe 서울</td>
+</tr>
+<tr>
+<td>4. 해외 저가</td>
+<td><strong>AssemblyAI</strong></td>
+<td>해외로 보낼 만큼 싸고 정확한가</td>
+<td>10시간까지 한 파일, 3시간 약 601원. 삭제 요청으로 원본까지 지운다. 유럽 서버를 쓰면 학습에 쓰지 않는다(유럽 서버의 한국어 지원과 요금은 확인 필요)</td>
+<td>Speechmatics, ElevenLabs</td>
+</tr>
+</tbody>
+</table>
+<p>넣지 않은 후보:
+- AWS Transcribe 서울: 조건은 모두 확인했지만 Azure 한국 중부보다 두 배 비싸고, 학습 거부 정책을 따로 설정해야 한다. 3번 자리의 첫 대체 후보다.
+- KT 지니 Dictation: 국내 처리이고 비동기 장문 API가 있다. 하지만 한도가 180분이라 3시간 녹음과 여유가 없고, 지금 판매 페이지와 요금, 개인 가입 조건을 찾지 못했다. 이 세 가지가 확인되면 1·2번 자리의 대체 후보다.
+- NHN Cloud 음성 인식, 다글로, Mistral, Groq, Rev.ai: 확인 필요 칸이 많다. 특히 Groq는 3시간 약 445원으로 싸서, 길이 한도와 데이터 정책이 확인되면 4번 자리 후보로 본다.
+- Speechmatics: 값(Melia 1 약 481원)과 삭제 기능이 좋지만, 길이 한도와 한국어에 맞는 모델을 확인하지 못했다. 4번 자리의 첫 대체 후보다.
+- ElevenLabs: 한국어 품질 등급을 공개한 유일한 곳이지만, 녹음 원본을 바로 지우는 방법을 찾지 못했다.
+- OpenAI, Gladia: 분할 필수. Deepgram: 시간 초과 시 분할. Google Chirp 3: 권장 길이 초과이고, 한국어가 되는 리전을 확인하지 못했다.
+- Gemini: 한국어 지원 명시를 찾지 못했다.
+- 직접 실행: 내 GPU 서버는 녹음이 내 장비 밖으로 나가지 않는 장점이 있지만 운영 부담이 가장 크다. Modal과 Replicate는 업체 장비를 거친다. 내 PC에 쓸 만한 GPU가 있으면 외부 API 사용료 없이 faster-whisper를 다섯 번째 비교군으로 돌려 본다. 외부 서비스 비용이 커지면 다시 본다.</p>
+<p>화자 구분이 필요 없어지면서 화자 구분 요금과 "조각마다 화자 번호가 달라지는" 문제는 고려하지 않는다.</p>
+<p>출처: <a href="https://www.ncloud.com/product/aiService/clovaSpeech">CLOVA 요금</a>, <a href="https://guide.ncloud-docs.com/docs/clovaspeech-spec">CLOVA 제한</a>, <a href="https://developers.rtzr.ai/docs/pricing/">리턴제로 요금</a>, <a href="https://developers.rtzr.ai/docs/stt-file/">리턴제로 파일 인식</a>, <a href="https://developers.rtzr.ai/docs/">리턴제로 보관</a>, <a href="https://daglo.ai/pricing">다글로 요금제</a>, <a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json">AWS 가격 목록 API(서울)</a>, <a href="https://docs.aws.amazon.com/general/latest/gr/transcribe.html">AWS 한도</a>, <a href="https://docs.aws.amazon.com/transcribe/latest/dg/supported-languages.html">AWS 언어</a>, <a href="https://docs.aws.amazon.com/transcribe/latest/dg/opt-out.html">AWS 학습 거부</a>, <a href="https://prices.azure.com/api/retail/prices">Azure 소매 가격 API(한국 중부)</a>, <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-services-quotas-and-limits">Azure 음성 한도</a>, <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create">Azure 빠른 전사</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security">Azure 데이터 처리</a>, <a href="https://www.assemblyai.com/pricing">AssemblyAI 가격</a>, <a href="https://www.assemblyai.com/docs/pre-recorded-audio/supported-languages">AssemblyAI 언어</a>, <a href="https://www.assemblyai.com/docs/data-retention-and-model-training.md">AssemblyAI 보관과 학습</a>, <a href="https://assemblyai.com/docs/faq/how-to-opt-out-of-data-sharing-for-our-model-improvement-program.md">AssemblyAI 학습 거부</a>, <a href="https://assemblyai.com/docs/pre-recorded-audio/select-the-region.md">AssemblyAI 처리 지역</a>, <a href="https://elevenlabs.io/pricing/api">ElevenLabs 가격</a>, <a href="https://elevenlabs.io/docs/capabilities/speech-to-text">ElevenLabs 음성 인식</a>, <a href="https://elevenlabs.io/docs/developers/resources/zero-retention-mode">ElevenLabs 무보관 모드</a>, <a href="https://www.speechmatics.com/pricing">Speechmatics 가격</a>, <a href="https://docs.speechmatics.com/speech-to-text/languages">Speechmatics 언어</a>, <a href="https://docs.speechmatics.com/speech-to-text/batch/limits">Speechmatics 한도</a>, <a href="https://www.rev.ai/pricing">Rev.ai 가격</a>, <a href="https://www.rev.ai/languages">Rev.ai 언어</a>, <a href="https://docs.rev.ai/api/asynchronous/transcribers.md">Rev.ai 모델</a>, <a href="https://docs.rev.ai/api/security.md">Rev.ai 보관</a>, <a href="https://www.gladia.io/pricing">Gladia 가격</a>, <a href="https://docs.gladia.io/chapters/language/supported-languages">Gladia 언어</a>, <a href="https://docs.gladia.io/chapters/limits-and-specifications/supported-formats.md">Gladia 파일 한도</a>, <a href="https://docs.gladia.io/chapters/limits-and-specifications/data-retention.md">Gladia 보관</a>, <a href="https://deepgram.com/pricing">Deepgram 가격</a>, <a href="https://developers.deepgram.com/docs/pre-recorded-audio">Deepgram 파일 인식</a>, <a href="https://developers.deepgram.com/docs/models-languages-overview">Deepgram 언어</a>, <a href="https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program">Deepgram 개선 프로그램</a>, <a href="https://developers.openai.com/api/docs/pricing">OpenAI 가격</a>, <a href="https://developers.openai.com/api/docs/guides/speech-to-text">OpenAI 파일 전사</a>, <a href="https://developers.openai.com/api/docs/deprecations">OpenAI 종료 일정</a>, <a href="https://developers.openai.com/api/docs/guides/your-data">OpenAI 데이터 정책</a>, <a href="https://cloud.google.com/speech-to-text/pricing">Google 가격</a>, <a href="https://docs.cloud.google.com/speech-to-text/v2/quotas">Google 한도</a>, <a href="https://docs.cloud.google.com/speech-to-text/v2/docs/chirp_3-model">Google Chirp 3</a>, <a href="https://docs.cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages">Google 언어·리전</a>, <a href="https://cloud.google.com/speech-to-text/docs/data-logging-terms">Google 데이터 기록 약관</a>, <a href="https://aistudio.google.com/docs/audio">Gemini 오디오</a>, <a href="https://aistudio.google.com/docs/pricing">Gemini 가격</a>, <a href="https://github.com/openai/whisper">Whisper 저장소</a>, <a href="https://github.com/SYSTRAN/faster-whisper">faster-whisper</a>, <a href="https://modal.com/pricing">Modal 가격</a>, <a href="https://replicate.com/openai/whisper">Replicate Whisper</a>, <a href="https://replicate.com/pricing">Replicate 가격</a>, <a href="https://developer.android.com/reference/android/speech/SpeechRecognizer">안드로이드 SpeechRecognizer</a>, <a href="https://developers.google.com/ml-kit/genai/speech-recognition/android">ML Kit 음성 인식</a>, <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, <a href="https://api.ncloud-docs.com/docs/ai-application-service-clovaspeech-longsentence-local">CLOVA 비동기 결과 전달</a>, <a href="https://developers.rtzr.ai/docs/faq/">리턴제로 FAQ(무료 600분)</a>, <a href="https://cloud.kt.com/download/KT_AI_API_standard_v1.1.pdf">KT AI API 명세서</a>, <a href="https://docs.nhncloud.com/ko/AI%20Service/Speech%20to%20Text/ko/api-guide-v2.1/">NHN Cloud 음성 인식 API</a>, <a href="https://docs.aws.amazon.com/transcribe/latest/dg/how-input.html">AWS 입력과 출력</a>, <a href="https://docs.aws.amazon.com/transcribe/latest/APIReference/API_DeleteTranscriptionJob.html">AWS 작업 삭제 API</a>, <a href="https://aws.amazon.com/transcribe/pricing/">AWS 무료 구간</a>, <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=stt">Azure 언어</a>, <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/regions">Azure 리전별 기능</a>, <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/batch-transcription-audio-data">Azure 일괄 처리 입력</a>, <a href="https://www.assemblyai.com/pricing">AssemblyAI 무료 계정</a>, <a href="https://assemblyai.com/docs/pre-recorded-audio/delete-transcripts.md">AssemblyAI 삭제 API</a>, <a href="https://elevenlabs.io/docs/help-center/legal/is-my-data-used-to-improve-eleven-labs-ai-models">ElevenLabs 학습 설정</a>, <a href="https://elevenlabs.io/docs/api-reference/speech-to-text/delete">ElevenLabs 결과 삭제 API</a>, <a href="https://docs.cloud.google.com/speech-to-text/docs/reference/rpc/google.cloud.speech.v2">Google 할인 일괄 처리</a>, <a href="https://docs.cloud.google.com/speech-to-text/docs/models/chirp-3">Google Chirp 3 모델</a>, <a href="https://docs.mistral.ai/studio/audio/specs-and-limits/languages">Mistral 언어</a>, <a href="https://docs.mistral.ai/studio/audio/specs-and-limits/limits">Mistral 한도</a>, <a href="https://console.groq.com/docs/speech-to-text">Groq 음성 인식</a></p>
+<h2 id="doc-decisions-009-speech-to-text--결정과-이유">결정과 이유</h2>
+<p>서버에서 외부 음성 인식 서비스를 부른다. 앱은 녹음 파일만 올리고, API 키는 서버에만 둔다. 서비스는 위 시험 대상 네 곳을 시험해서 고른다.</p>
+<ul>
+<li>기기 안 인식은 서버가 변환과 요약을 맡는 구조와 맞지 않고, 고급 모드는 일부 기기에서만 된다.</li>
+<li>직접 실행은 녹음을 밖으로 보내지 않을 수 있지만, 1인 운영에 GPU 서버 관리 부담이 크다.</li>
+<li>1시간 기준일 때의 시험 후보(CLOVA, OpenAI, Google Chirp 3, Deepgram)는 3시간 기준에서 세 곳이 나눠 보내야 하거나 그럴 가능성이 있어 바뀌었다.</li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--처리-흐름">처리 흐름</h2>
+<p>3시간 녹음은 한 번의 요청으로 기다릴 수 없다. 또 Cloud Run은 응답을 보낸 뒤 같은 서버 프로세스가 계속 일한다고 기대할 수 없으므로, 기다리는 일은 서버가 따로 실행하는 작업(Cloud Run 작업 등)에 맡긴다. 작업 하나하나의 상태(업로드 대기, 업로드 완료, 변환 중, 변환 완료, 녹음 삭제 완료, 실패)는 DB에 남기고, 각 단계는 그 상태를 보고 움직인다.</p>
+<ol>
+<li><strong>분량 예약</strong>: 앱이 녹음 길이를 서버에 알리면, 서버는 로그인과 남은 무료 분량을 확인하고 그 분량을 미리 잡아 둔다. 그다음 녹음 파일 하나에만 쓸 수 있는 이어 올리기 주소(끊겨도 이어서 올릴 수 있는 업로드 주소)와 작업 번호를 준다.</li>
+<li><strong>업로드</strong>: 앱이 녹음을 저장소(서울 Cloud Storage)에 바로 올린다. 네트워크가 끊기면 같은 주소로 이어서 올린다. 폰의 녹음 원본은 서버가 업로드 완료를 확인할 때까지 지우지 않는다.</li>
+<li><strong>업로드 확인</strong>: 서버는 앱의 "다 올렸다"는 말이 아니라 저장소에 파일이 다 올라왔는지를 직접 보고 판단한다. 그래서 주소 만료 직전에 업로드가 끝난 경우도 같은 규칙으로 처리된다. 그다음 실제 길이(3시간 이하)와 크기를 확인한다.
+   - 실제 길이가 예약한 분량보다 길면, 남은 무료 분량에서 차이만큼 더 잡는다. 모자라면 변환하지 않고 파일을 지운 뒤 앱에 알린다.
+   - 정해진 시간 안에 업로드가 끝나지 않으면 잡아 둔 분량을 돌려주고, 올라온 조각을 지운다.</li>
+<li><strong>변환 맡기기</strong>: 상태가 "업로드 완료"인 작업만 음성 인식 서비스에 맡기고, 서비스가 준 작업 번호를 저장한 뒤 상태를 "변환 중"으로 바꾼다. 결과는 서비스의 완료 알림이나 정해진 간격의 상태 조회로 받는다.</li>
+<li><strong>결과 저장과 차감</strong>: 변환 결과를 DB에 저장하면서 상태를 "변환 완료"로 바꾸고, 예약한 분량을 실제 사용으로 확정한다. 이 두 가지는 한 번에 처리한다. 같은 완료 알림이 두 번 오거나 작업이 다시 실행돼도, 이미 "변환 완료"인 작업은 건너뛰므로 변환과 차감이 두 번 일어나지 않는다.</li>
+<li><strong>녹음 삭제</strong>: 결과 저장 직후 저장소의 녹음과 음성 인식 서비스 쪽 녹음을 지우고, 둘 다 지워지면 상태를 "녹음 삭제 완료"로 바꾼다. 결과 저장 직후 서버가 멈춰도, 주기적으로 도는 정리 작업이 "변환 완료인데 녹음이 남은" 작업을 찾아 다시 지운다.</li>
+<li><strong>요약</strong>: 저장된 글만 가지고 따로 한다. 실패하면 요약만 다시 시도한다.</li>
+<li>앱은 작업 번호로 진행 상태를 확인한다.</li>
+</ol>
+<p>이 작업을 돌리는 비용은 <a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">결정 기록 010</a>의 월 견적에 들어 있지 않아, 비공개 테스트 직전 첫 배포 때 잰다. 서울 저장소로 바로 올리기와 삭제도 그때 실제 환경에서 시험한다.</p>
+<h3 id="doc-decisions-009-speech-to-text--녹음-삭제-범위">녹음 삭제 범위</h3>
+<p>"변환 성공 즉시 삭제"는 다음을 모두 지우는 것으로 정한다. 실패·취소·계정 삭제 때도 같다.
+- 폰에 남은 녹음 원본(서버가 업로드 완료를 확인한 뒤)
+- 서버 저장소의 녹음. Cloud Storage의 "지운 파일 보관"(기본 7일)은 0일로 꺼서 삭제 약속과 맞춘다.
+- 음성 인식 서비스에 올라간 원본과 처리 중간 파일. 서비스마다 삭제 방법과 지워졌는지 확인하는 방법이 다르다. 실제 회의 녹음을 보내기 전에 시험 대상 네 곳의 삭제 방법을 확인해 이 절에 적는다. 이때 "삭제를 요청한 시각"과 "실제로 지워진 시각"을 나눠 적는다. 예를 들어 AssemblyAI는 삭제 요청을 받으면 지운다고 밝히지만, 보관 시간을 지정해 자동으로 지울 때는 업체가 쓰는 저장소의 처리 시간 때문에 몇 시간에서 며칠 늦어질 수 있다고 적었다.
+- 녹음을 학습에 쓰지 않게 하는 설정, 녹음 원본 삭제, 중간 파일 삭제, 변환 결과 보관은 서로 다른 항목이다. 하나가 된다고 나머지가 되는 것이 아니므로 하나씩 확인한다.</p>
+<p>국외 이전 검토에는 해외 음성 인식 서비스뿐 아니라 Claude로 보내는 회의 원고도 넣는다.</p>
+<h2 id="doc-decisions-009-speech-to-text--화면이-꺼진-동안의-녹음-앱">화면이 꺼진 동안의 녹음 (앱)</h2>
+<ul>
+<li>녹음은 마이크용 포그라운드 서비스(화면이 꺼져도 알림을 띄운 채 계속 도는 작업)로 한다. 필요한 권한은 <code>RECORD_AUDIO</code>(실행 중 허락), <code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_MICROPHONE</code>이고 서비스 종류는 <code>microphone</code>이다. 지금 앱에는 마이크 권한이 없다.</li>
+<li>안드로이드 14 이상을 대상으로 하면 마이크 포그라운드 서비스는 앱이 화면에 보이는 동안 시작해야 한다. 앱이 뒤에 있을 때는 시작할 수 없다. 그래서 "녹음 시작" 버튼을 누르는 순간 서비스를 시작한다.</li>
+<li>안드로이드 13 이상은 알림 권한(<code>POST_NOTIFICATIONS</code>)을 따로 묻는다. 거절해도 녹음은 되지만 알림이 알림창에 보이지 않고 작업 관리자에만 보인다. 녹음 중임을 알 수 있게 권한을 요청한다.</li>
+<li>3시간이 되면 녹음을 자동으로 멈춘다.</li>
+<li>시험 폰에서 확인할 것: ① 화면을 끈 채 3시간 녹음 ② 통화가 와서 마이크가 끊길 때 ③ 네트워크가 끊겼다 돌아올 때 업로드 이어 올리기 ④ 제조사의 배터리 절약 기능이 녹음을 멈추는지</li>
+</ul>
+<p>출처: <a href="https://developer.android.com/develop/background-work/services/fgs/service-types">포그라운드 서비스 종류</a>, <a href="https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start">백그라운드 시작 제한</a>, <a href="https://developer.android.com/develop/ui/views/notifications/notification-permission">알림 권한</a>, <a href="https://docs.cloud.google.com/storage/docs/performing-resumable-uploads">Cloud Storage 이어 올리기</a></p>
+<h2 id="doc-decisions-009-speech-to-text--무료-한도">무료 한도</h2>
+<ul>
+<li>녹음 분량(분)으로 센다. 시험 대상 네 곳의 기본 변환료로 보면 3시간 녹음 한 번에 약 601원(AssemblyAI)에서 3,600원(CLOVA)이 든다. 분당으로는 CLOVA 20원, 리턴제로 약 17원, Azure 한국 중부 약 4원, AssemblyAI(Universal-2) 약 3.3원이다.</li>
+<li>요약 비용은 따로 센다. 둘 다 운영 전체 하루 예산에 넣고, 호출 전에 예상 비용을 예약해 재시도 때 두 번 차감하지 않게 한다.</li>
+<li>한도 수치는 시험에서 나온 비용을 보고 정한다.</li>
+</ul>
+<h2 id="doc-decisions-009-speech-to-text--코드-구조">코드 구조</h2>
+<p>회의 기록 모듈에 "녹음을 글로 바꾸는 기능" 약속(인터페이스)을 두고, 서비스별 연결 코드는 외부 서비스에 연결하는 코드를 모아 두는 곳(인프라 계층)에 둔다. 약속에는 작업 번호, 진행 상태, 시간 구간, 실패 종류를 담는다. 서비스마다 업로드 방식(파일 직접 전송, 저장소 주소 전달)과 재시도가 달라서 서비스마다 따로 검증한다.</p>
+<h2 id="doc-decisions-009-speech-to-text--실제-녹음-시험-계획">실제 녹음 시험 계획</h2>
+<p>시험은 내 PC에서 띄운 서버가 외부 음성 인식 서비스를 부르는 방식으로 한다. 앱 서버와 DB를 클라우드에 올리지 않고 할 수 있다. 다만 서비스마다 외부 계정이 필요하고, 일부는 임시 저장소가 필요하다.
+- CLOVA: 비동기 결과를 받으려면 완료 알림을 받을 공개 주소나 네이버 클라우드 Object Storage가 필요하다.
+- Azure: 녹음을 Azure가 읽을 수 있는 주소로 넘겨야 한다. Azure 저장소에 잠시 올리고 임시 열람 주소를 쓴다.
+- 리턴제로와 AssemblyAI: 파일을 직접 올린다.</p>
+<p>시험 순서:
+1. <strong>녹음 준비</strong>: 실제 회의 녹음 3개(5분, 30분, 3시간). 3시간 녹음은 실제 긴 회의 하나로 하고, 짧은 녹음을 이어 붙이지 않는다(이어 붙이면 소음과 말투가 실제와 달라진다). 세 명 이상이 말하고, 겹쳐 말하기, 소음, 사람 이름, 숫자가 들어가게 한다. 녹음에 나오는 사람에게 동의를 받는다.
+2. <strong>먼저 모의 녹음으로 연동 시험</strong>: 민감한 내용이 없는 3시간 녹음을 네 곳에 한 번씩 보낸다. 이때 ① 3시간 파일이 나누지 않고 처리되는지 ② 필수 조건 표의 "확인 필요" 칸(학습 사용 끄기, 개인 가입, 녹음 삭제 방법)을 확인한다. 확인이 안 되는 곳은 실제 녹음을 보내지 않고 대신 넣을 후보로 바꾼다. AssemblyAI는 유럽 서버를 쓰거나 유료 계정으로 바꿔 학습 사용을 끈 뒤에만 실제 녹음을 보낸다.
+3. <strong>형식 비교</strong>: 5분 녹음을 WAV로 한 번 더 보내, AAC 32kbps와 정확도 차이를 본다.
+4. <strong>정답 만들기</strong>:
+   - 받아쓰기 정답: 5분 녹음은 전체를, 30분과 3시간은 초반·중간·후반에서 5분씩 사람이 받아 쓴다. 띄어쓰기와 문장부호를 셀지 미리 정한다.
+   - 요약 정답표: 회의 전체의 결정 사항, 담당자, 기한을 따로 표로 만든다. 3시간 회의는 회의 참석자가 회의 직후 정리한 결정 목록을 쓴다. 일부 구간 원고로 만든 요약과 전체 녹음 요약을 비교하면, 원고에 없는 구간의 결정 사항이 오류로 잘못 세어지기 때문이다.
+5. <strong>변환 비교</strong>: 같은 파일을 서비스마다 보내고 기록한다.
+   - ① 글자 오류율: 받아쓰기 정답이 있는 같은 구간끼리만 비교한다.
+   - ② 올리기부터 결과까지 걸린 시간. 3시간 파일은 붐비는 시간과 한가한 시간에 한 번씩 보낸다. 이 두 번의 결과는 그 파일의 비교에만 쓴다. 서비스의 일반적인 실패율이나 붐빌 때 지연을 추정하기에는 표본이 너무 적다.
+   - ③ 실패와 재시도
+   - ④ 실제 청구 금액
+   - ⑤ 녹음 삭제 요청이 실제로 되는지(삭제 요청 시각과 조회에서 사라진 시각)
+6. <strong>요약 비교</strong>: 같은 Claude 모델과 프롬프트로 각 변환 결과를 요약하고, 요약 정답표와 비교한다. 평가자는 서비스 이름을 가린 채 결정 사항, 담당자, 기한이 빠졌는지, 없던 것이 들어갔는지 센다.
+7. <strong>합격 기준</strong>을 시험 전에 정한다. 정할 것: ① 글자 오류율 상한 ② 빠지거나 잘못 들어간 결정 항목 수 ③ 3시간 파일의 허용 대기 시간 ④ 삭제 성공 조건. 비용과 요약 품질을 함께 보고 고른다.
+8. <strong>예상 비용</strong>: 서비스 한 곳에 모의 3시간 1회(180분), WAV 5분 1회(5분), 실제 녹음 3개(215분), 3시간 녹음 한 번 더(180분)를 보내 모두 580분이다.
+   - 무료 구간을 빼고 계산하면 약 25,500원이다(CLOVA 11,600원, 리턴제로 9,667원, Azure 2,323원, AssemblyAI 1,936원).
+   - 무료 구간을 쓰면 약 13,900원이다. 리턴제로는 무료 600분, AssemblyAI는 무료 계정 185시간 안에 들어가고, CLOVA 11,600원과 Azure 2,323원만 낸다.
+   - 부가세, 재시도, Claude 요약 비용, 임시 저장소와 전송 요금은 뺐다(임시 저장소는 녹음 몇 GB를 며칠 두는 정도라 수십 원 수준으로 본다).
+   - 시험은 돈이 들고 서비스마다 계정이 필요하므로 사용자 승인 뒤에 한다.</p>
 <h2 id="doc-decisions-009-speech-to-text--감수하는-단점">감수하는 단점</h2>
 <ul>
 <li>녹음이 외부 서비스로 나간다. 서비스마다 전송 위치, 학습 사용, 보관 기간, 삭제 방법을 확인하고 개인정보처리방침에 적는다. 해외로 보내면 국외 이전 고지 요건을 확인한다. 출처: <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029332483">개인정보 보호법 제28조의8</a></li>
-<li>회의 1시간마다 변환 비용이 든다. 무료 한도는 실측 비용을 보고 정한다.</li>
+<li>시험 대상 네 곳 기준으로 3시간 회의 한 번의 글 변환에 최대 3,600원(CLOVA, 부가세 별도)이 든다. 요약 비용은 따로다. 무료 한도는 시험 비용을 보고 정한다.</li>
+<li>화면이 꺼진 녹음은 녹음하는 동안 포그라운드 서비스 알림을 띄워야 한다(알림 권한을 거절하면 알림창 대신 작업 관리자에만 보인다).</li>
 </ul>
 <h2 id="doc-decisions-009-speech-to-text--다시-검토할-조건">다시 검토할 조건</h2>
 <ul>
 <li>Claude API가 오디오 입력을 지원하면 변환 단계를 합칠지 다시 비교한다.</li>
 <li>사용량이 늘어 외부 서비스 비용이 GPU 서버 비용보다 커지면 직접 실행을 다시 본다.</li>
+<li>시험 대상이 모두 기준에 못 미치면 대신 넣을 후보(AWS 서울, KT, Speechmatics, ElevenLabs)와 나눠 보내야 하는 후보(OpenAI, Gladia, Deepgram, Google)를 다시 본다.</li>
+<li>KT의 판매 페이지·요금·개인 가입, Groq의 길이 한도와 데이터 정책, ElevenLabs의 녹음 원본 삭제 방법이 확인되면 시험 대상을 다시 고른다.</li>
+<li>서버를 거치지 않는 구조(기기 안 인식)로 바꿀 이유가 생기면 ML Kit와 기기 안 Whisper를 다시 본다.</li>
 </ul></article>
 <article id="doc-decisions-010-server-hosting" class="doc" hidden><p class="path">docs/decisions/010-server-hosting.md</p><h1 id="doc-decisions-010-server-hosting--010-서버를-올릴-곳">010. 서버를 올릴 곳</h1>
 <ul>
 <li>상태: 제안 (2026-11-28)</li>
-<li>추천: Google Cloud Run + Cloud SQL for PostgreSQL, 둘 다 서울 리전. 서울 월 총액 견적과 시험 배포를 거쳐 확정한다.</li>
+<li>추천: Google Cloud Run + Cloud SQL for PostgreSQL, 둘 다 서울 리전. 최소 구성 예상 월 12.2달러(약 16,300원). 사용자가 승인하면 확정하고, 앱 서버와 DB의 실제 배포는 비공개 테스트 직전에 처음 한다.</li>
+<li>2순위: Azure Container Apps + Azure Database for PostgreSQL 유연한 서버, 둘 다 한국 중부 리전. 예상 월 23.2달러(약 30,900원).</li>
 </ul>
-<h2 id="doc-decisions-010-server-hosting--무엇을-고르나">무엇을 고르나</h2>
-<ul>
-<li>서버는 FastAPI(uvicorn)이고 DB는 PostgreSQL이다. 개발 환경은 18이다. 운영에서 18은 필수가 아니라 선호로 둔다. 17만 되는 곳이면 지금 SQL과 저장소 테스트를 17에서 돌려 보고 허용한다.</li>
-<li>사용자는 한국에 있다. 서울이나 가까운 리전이 좋다.</li>
-<li>1인 운영, 초기 사용자 적음. 비용을 줄이되 DB는 관리형(백업과 복구를 대신 해 주는 서비스)을 쓴다.</li>
-<li>배포 때 서버를 켜기 전에 DB 구조 변경(새 표나 열을 적용하는 작업)을 실행해야 한다.</li>
-<li>비밀값(DB 비밀번호, AI 서비스 키) 보관과 HTTPS가 필요하다.</li>
-</ul>
+<h2 id="doc-decisions-010-server-hosting--배경">배경</h2>
+<p>앱 서버와 DB는 비공개 테스트 직전에 클라우드에 처음 올리고, 그때 실제 환경에서 통합 시험을 한다. 그 전까지 개발과 시험은 모두 내 PC(로컬)에서 하므로, 개발 기간에 앱 서버와 DB를 올려 두는 비용은 0원이다. 그래서 후보는 "운영을 시작한 뒤의 월 비용"과 "그 시점에 처음 배포하기 쉬운가"로 비교한다.</p>
+<p>음성 인식 서비스를 고르는 시험(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>)은 이와 따로 본다. 이 시험도 내 PC의 서버에서 하지만, 서비스마다 외부 계정이 필요하고 일부는 녹음을 올려 둘 임시 저장소(AWS는 S3, CLOVA는 결과를 받을 Object Storage)를 요구한다. 이 계정과 저장소는 시험 때 만들고, 시험이 끝나면 지운다. 비용은 009의 시험 비용에 넣는다.</p>
+<p>서버는 FastAPI(uvicorn) 컨테이너이고 DB는 PostgreSQL이다. 1인 운영이고 초기 사용자는 적다.</p>
+<p>꼭 필요한 조건:
+- DB는 관리형(백업과 복구를 대신 해 주는 서비스)이고 PostgreSQL 17 이상이다. 17만 되는 곳이면 지금 SQL과 저장소 테스트를 17에서 돌려 보고 허용한다.
+- 컨테이너로 배포하고 HTTPS 주소를 쓸 수 있다.
+- 비밀값(DB 비밀번호, AI 서비스 키)을 코드 밖에 보관한다.
+- 배포 때 새 서버를 켜기 전에 DB 구조 변경(새 표나 열을 적용하는 작업)을 실행할 수 있다.</p>
+<p>있으면 좋은 조건:
+- 서울 리전. 없으면 도쿄·싱가포르 순이다. 사용자가 한국에 있기 때문이다.
+- PostgreSQL 18. 개발 환경과 판이 같아진다.
+- 녹음을 잠시 올려 둘 객체 저장소(파일 저장 서비스)가 같은 곳에 있다. 회의 녹음은 최대 3시간이고(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>), 3시간 파일은 압축해도 약 43MB다.
+- 서버와 DB를 한 업체에서 쓴다. 청구와 장애 확인 창구가 하나로 모인다.</p>
 <h2 id="doc-decisions-010-server-hosting--후보-비교">후보 비교</h2>
-<p>2026-11-28에 확인한 공식 자료 기준이다. 숫자를 확인하지 못한 곳은 "확인 필요"로 적었다.</p>
+<h3 id="doc-decisions-010-server-hosting--확인-방법">확인 방법</h3>
+<ul>
+<li>가격과 기능은 2026-11-28에 공식 페이지와 공식 가격 자료(AWS 가격 목록 API, Azure 소매 가격 API)를 직접 열어 확인했다. 열 수 없었던 것만 "확인 필요"로 적었다.</li>
+<li>월 비용은 한 달을 730시간으로 계산했다. 요청이 아주 적은 초기 상태를 가정하고, 네트워크 전송 요금과 녹음 변환 작업을 돌리는 비용은 뺐다. DB 저장 공간은 각 서비스의 최소 크기(Cloud SQL 10GB로 가정, Azure 32GiB, RDS 20GB, Render 1GB로 가정)를 넣었다.</li>
+<li>원화는 1달러 = 1,334.9원, 1유로 = 1,462.65원(유럽중앙은행 기준 환율, 2026-11-27 고시)으로 환산했다. 출처: <a href="https://api.frankfurter.app/2026-11-27?from=USD&amp;to=KRW,EUR">Frankfurter 환율 API</a></li>
+</ul>
+<h3 id="doc-decisions-010-server-hosting--표-1-리전-판-비용">표 1. 리전, 판, 비용</h3>
 <table>
 <thead>
 <tr>
 <th>후보</th>
-<th>리전</th>
-<th>최소 비용</th>
+<th>가까운 리전</th>
 <th>PostgreSQL 18</th>
-<th>운영 부담</th>
+<th>최소 구성 월 비용</th>
+<th>무료 구간</th>
+<th>잠자기와 첫 요청 지연</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cloud Run + Cloud SQL (추천)</td>
+<td><strong>Cloud Run + Cloud SQL (추천)</strong></td>
 <td>서버와 DB 모두 서울</td>
-<td>① DB: 가장 작은 공유형(Enterprise 에디션)이 미국 리전 인스턴스 요금으로 월 약 8달러. 서울 총액은 확인 필요<br>② 서버: 서울은 요금이 높은 등급이고, 무료 구간은 낮은 등급 금액 기준이라 0원이라고 단정할 수 없음</td>
-<td>정식 지원. 18로 만들면 기본 에디션이 비싼 Enterprise Plus라서 Enterprise로 지정해야 함</td>
-<td>낮음. 백업, 비밀값 보관, HTTPS 주소 기본 제공</td>
+<td>지원(새로 만들 때 기본 판)</td>
+<td>약 12.2달러(16,300원)<br>① DB 가장 작은 공유형 10.001달러<br>② SSD 10GB 2.21달러<br>③ 서버는 무료 구간 안이면 0원</td>
+<td>서버만. 매달 약 6달러어치(아래 설명)</td>
+<td>서버는 요청이 없으면 0대로 줄어 첫 요청이 늦다. DB는 잠들지 않는다</td>
 </tr>
 <tr>
-<td>AWS EC2 + RDS for PostgreSQL</td>
+<td><strong>Azure Container Apps + PostgreSQL 유연한 서버 (2순위)</strong></td>
+<td>모두 한국 중부</td>
+<td>지원(미리보기 표시 없음)</td>
+<td>약 23.2달러(30,900원)<br>① DB B1ms 18.98달러<br>② DB 저장 32GiB 4.19달러<br>③ 서버는 매달 무료로 주는 사용량 안이면 0원</td>
+<td>서버만. 매달 180,000 vCPU-초, 360,000 GiB-초, 요청 200만 건</td>
+<td>서버는 0대로 줄 수 있다. DB는 잠들지 않는다</td>
+</tr>
+<tr>
+<td>AWS EC2 + RDS</td>
+<td>모두 서울</td>
+<td>RDS 지원(18.7까지 확인)</td>
+<td>약 32.8달러(43,800원)<br>① EC2 t4g.micro 7.59달러<br>② EC2 디스크 8GB 0.73달러<br>③ 공인 IPv4 3.65달러<br>④ RDS db.t4g.micro 18.25달러<br>⑤ RDS 저장 20GB 2.62달러</td>
+<td>신규 계정에 6개월 동안 최대 200달러 크레딧</td>
+<td>없음. 늘 켜져 있다</td>
+</tr>
+<tr>
+<td>AWS ECS Fargate + RDS</td>
+<td>모두 서울</td>
+<td>RDS 지원</td>
+<td>약 51.3달러(68,500원)<br>① 0.25 vCPU·0.5GB 상시 10.36달러<br>② 부하 분산기 16.43달러(사용량 요금 별도)<br>③ 공인 IPv4 3.65달러<br>④ RDS 20.87달러</td>
+<td>위와 같음</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>AWS App Runner</td>
+<td>서울 없음(도쿄가 가장 가까움)</td>
+<td>RDS와 조합</td>
+<td>해당 없음</td>
+<td>해당 없음</td>
+<td>신규 고객을 받지 않는다. AWS는 대신 ECS Express Mode를 권한다</td>
+</tr>
+<tr>
+<td>AWS ECS Express Mode + RDS</td>
+<td>확인 필요</td>
+<td>RDS 지원</td>
+<td>확인 필요</td>
+<td>위와 같음</td>
+<td>확인 필요. App Runner 대신 AWS가 권하는 방식이라 견적 대상에 넣어야 하지만 이번에 가격을 확인하지 못했다</td>
+</tr>
+<tr>
+<td>Cloud Run + AlloyDB</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>구글의 고성능 PostgreSQL 호환 DB. 이번에 확인하지 못했다</td>
+</tr>
+<tr>
+<td>Oracle Cloud 유료 관리형 PostgreSQL</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>무료 대상 아님</td>
+<td>이번에 확인하지 못했다</td>
+</tr>
+<tr>
+<td>AWS Aurora Serverless v2 (DB만)</td>
 <td>서울</td>
 <td>확인 필요</td>
-<td>RDS 서울에서 지원</td>
-<td>중간. 서버는 직접 관리</td>
-</tr>
-<tr>
-<td>Cloud Run + Neon (DB만)</td>
-<td>① 서버: 서울<br>② DB: 싱가포르</td>
-<td>DB 무료 플랜 있음</td>
-<td>지원</td>
-<td>낮음. 쿼리마다 서울과 싱가포르 사이 왕복이 붙고, DB가 잠들면 첫 연결이 늦음</td>
-</tr>
-<tr>
-<td>Cloud Run + Supabase (DB만)</td>
-<td>서울</td>
-<td>무료 플랜은 1주 동안 안 쓰면 멈춤. 유료는 월 25달러부터</td>
-<td>확인 필요</td>
-<td>낮음. 구조 변경은 직접 연결이나 세션 방식으로 실행해야 함</td>
-</tr>
-<tr>
-<td>Render</td>
-<td>싱가포르</td>
-<td>유료 서버 월 7달러부터. 무료 DB는 30일 뒤 만료되고 백업 없음</td>
-<td>기본값</td>
-<td>낮음</td>
-</tr>
-<tr>
-<td>Railway</td>
-<td>싱가포르(Hobby에서도 선택 가능)</td>
-<td>Hobby 월 5달러</td>
-<td>확인 필요</td>
-<td>중간. DB가 컨테이너 방식이라 백업과 업그레이드를 따로 챙겨야 함</td>
-</tr>
-<tr>
-<td>Fly.io</td>
-<td>도쿄</td>
-<td>관리형 DB 기본 요금 월 38달러. 저장 공간과 서버 비용 별도</td>
-<td>확인 필요</td>
-<td>중간</td>
-</tr>
-<tr>
-<td>네이버 클라우드(NCP)</td>
-<td>서울</td>
-<td>확인 필요</td>
-<td>17까지 확인. 18은 확인 필요</td>
-<td>중간</td>
+<td>용량 1단위(ACU)당 시간 0.20달러. 0.5단위를 늘 켜 두면 월 73달러. 저장 요금 별도</td>
+<td>위와 같음</td>
+<td>최소 0단위로 두면 쉬다가 다시 켜질 때 보통 약 15초 걸린다</td>
 </tr>
 <tr>
 <td>AWS Lightsail</td>
 <td>서울</td>
-<td>확인 필요</td>
 <td>지원 안 함(16까지)</td>
-<td>중간</td>
+<td>약 19.6달러(26,200원)<br>① 서버 0.5GB 4.91달러<br>② 관리형 DB 1GB 14.72달러</td>
+<td>확인 필요</td>
+<td>없음</td>
 </tr>
 <tr>
-<td>작은 VPS에 직접 설치</td>
-<td>업체에 따라 서울</td>
-<td>서버 요금은 싸지만 백업·복구에 드는 시간까지 따지면 확인 필요</td>
+<td>Supabase (DB만) + Cloud Run</td>
+<td>서울</td>
+<td>15·17 확인. 18은 확인 필요</td>
+<td>① 무료 플랜 0원<br>② Pro 월 25달러(33,400원). 소형 DB 1대분 크레딧 10달러 포함</td>
+<td>DB 500MB, 파일 1GB</td>
+<td>무료 플랜은 1주 동안 안 쓰면 일시정지</td>
+</tr>
+<tr>
+<td>Neon (DB만) + Cloud Run</td>
+<td>싱가포르(서울·도쿄 없음)</td>
+<td>지원(새 프로젝트 기본 판)</td>
+<td>① 무료 0원<br>② 유료는 쓴 만큼. 컴퓨트 1단위-시간 0.106달러, 저장 GB당 0.35달러</td>
+<td>프로젝트당 컴퓨트 100단위-시간, 저장 1GB, 복원 가능 기간 6시간</td>
+<td>5분 동안 안 쓰면 DB가 멈춘다(무료는 끌 수 없음)</td>
+</tr>
+<tr>
+<td>Crunchy Bridge (DB만)</td>
+<td>확인 필요</td>
+<td>확인 필요</td>
+<td>월 10달러부터. 백업 포함</td>
+<td>없음</td>
+<td>확인 필요</td>
+</tr>
+<tr>
+<td>Render</td>
+<td>싱가포르</td>
+<td>지원(기본 판)</td>
+<td>약 13.3달러(17,800원)<br>① 서버 0.5 CPU 7달러<br>② DB 256MB 6달러<br>③ DB 저장 GB당 0.30달러(1GB로 가정)</td>
+<td>서버·DB 무료 플랜. 무료 DB는 30일 뒤 만료</td>
+<td>무료 서버는 15분 동안 요청이 없으면 멈추고, 다시 켜지는 데 약 1분</td>
+</tr>
+<tr>
+<td>Railway</td>
+<td>싱가포르</td>
+<td>확인 필요</td>
+<td>Hobby 월 최소 5달러(6,700원). 5달러어치 사용량 포함, 넘으면 쓴 만큼</td>
+<td>첫 30일 5달러 크레딧</td>
+<td>확인 필요</td>
+</tr>
+<tr>
+<td>Fly.io</td>
+<td>도쿄, 싱가포르</td>
+<td>지원 안 함(16·17 중 선택)</td>
+<td>약 7.7달러(10,300원)<br>① 서버 512MB 3.69달러<br>② DB Developer 4달러(256MB, 저장 5GB까지)</td>
+<td>개인 조직은 매달 5달러어치 무료</td>
+<td>자동 정지를 켜면 쉬는 동안 멈춘다</td>
+</tr>
+<tr>
+<td>Koyeb</td>
+<td>도쿄·싱가포르(DB는 싱가포르만)</td>
+<td>지원 안 함(17까지, 페이지 안에서도 14–16과 14–17이 엇갈림)</td>
+<td>유료 DB 최소 29.76달러(39,700원)에 서버 비용 별도</td>
+<td>DB 무료 1GB, 컴퓨트 월 5시간</td>
+<td>무료 DB는 5분 뒤 잠든다</td>
+</tr>
+<tr>
+<td>DigitalOcean App Platform + 관리형 PostgreSQL</td>
+<td>싱가포르</td>
+<td>확인 필요</td>
+<td>약 20.2달러(26,900원)<br>① 서버 5달러<br>② DB 15.15달러</td>
+<td>정적 사이트만 무료</td>
+<td>확인 필요</td>
+</tr>
+<tr>
+<td>Heroku</td>
+<td>미국·유럽만(도쿄는 전용 공간 상품만)</td>
+<td>지원(기본 판)</td>
+<td>약 12달러(16,000원)<br>① 서버 Basic 7달러<br>② DB Essential-0 5달러(1GB)</td>
+<td>없음</td>
+<td>Eco 서버(월 5달러)는 30분 쉬면 잠든다. Basic은 늘 켜짐</td>
+</tr>
+<tr>
+<td>Vercel (파이썬 함수)</td>
+<td>서울 있음</td>
+<td>DB 별도</td>
+<td>DB 별도</td>
+<td>있음(Hobby)</td>
+<td>함수 방식이라 요청마다 켜진다</td>
+</tr>
+<tr>
+<td>Netlify</td>
+<td>확인 필요</td>
+<td>DB 별도</td>
+<td>해당 없음</td>
+<td>해당 없음</td>
+<td>공식 문서에서 파이썬 함수 지원을 확인하지 못했다</td>
+</tr>
+<tr>
+<td>네이버 클라우드(NCP)</td>
+<td>서울</td>
+<td>지원 안 함(17.11까지)</td>
+<td>약 186,600원(139.8달러)<br>① DB 가장 작은 사양(2vCPU 4GB) 115,340원<br>② DB 저장 10GB 1,168원<br>③ 서버(2vCPU 4GB) 70,080원</td>
+<td>① 신규 10만 원 크레딧(3개월)<br>② 작은 서버 1대 1년 무료(Classic 환경)</td>
+<td>서버리스 컨테이너가 없다. 서버는 늘 켜져 있다</td>
+</tr>
+<tr>
+<td>NHN Cloud</td>
+<td>서울</td>
+<td>지원 안 함(17.10까지)</td>
+<td>약 82,100원(61.5달러)<br>① DB 1vCPU 2GB 56,940원<br>② DB 저장 10GB 1,168원<br>③ 서버 1vCPU 1GB 17,520원<br>④ 공인 IP 4,088원<br>⑤ 서버 디스크 20GB로 가정 2,336원</td>
+<td>결제 수단 등록 시 무료 크레딧. 금액과 기간은 확인 필요</td>
+<td>서버리스 컨테이너(NCS)가 있다. 0대로 줄어드는지는 확인 필요. 1vCPU 1GB를 늘 켜 두면 월 약 46,800원</td>
+</tr>
+<tr>
+<td>KT Cloud</td>
+<td>서울</td>
+<td>확인 필요(상품 페이지에 판 표시 없음)</td>
+<td>약 77,450원(58.0달러)<br>① DB 1vCore 2GB 50,750원<br>② DB 저장 10GB 1,400원<br>③ 백업용 볼륨 20GB 2,800원<br>④ 서버 1vCore 1GB 22,500원</td>
+<td>50만 원 쿠폰(90일, 가입 1개월 안에 신청)</td>
+<td>서버리스 컨테이너가 없다. 서버는 늘 켜져 있다</td>
+</tr>
+<tr>
+<td>Oracle Cloud 무료 구간</td>
+<td>춘천</td>
+<td>관리형 PostgreSQL은 무료 대상이 아님. 직접 설치</td>
+<td>0원</td>
+<td>Ampere A1 월 1,500 OCPU-시간, 9,000GB-시간(2 OCPU·12GB)</td>
+<td>7일 동안 사용률이 낮으면 회수될 수 있다</td>
+</tr>
+<tr>
+<td>작은 VPS 직접 운영</td>
+<td>① Hetzner: 싱가포르<br>② Vultr: 서울은 확인 필요<br>③ Lightsail: 서울</td>
 <td>직접 설치</td>
-<td>높음. 백업, 보안 패치, 인증서를 직접 관리</td>
+<td>① Hetzner 7.99유로(11,700원). 백업 +20%<br>② Vultr 1GB 5달러(6,700원). 백업 +20%<br>③ Lightsail 0.5GB 4.91달러</td>
+<td>없음</td>
+<td>없음</td>
 </tr>
 </tbody>
 </table>
-<p>출처: <a href="https://docs.cloud.google.com/run/docs/locations">Cloud Run 리전</a>, <a href="https://cloud.google.com/run/pricing">Cloud Run 가격</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/locations">Cloud SQL 리전</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/db-versions">Cloud SQL 지원 버전</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/choose-edition">Cloud SQL 에디션</a>, <a href="https://cloud.google.com/sql/pricing">Cloud SQL 가격</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RDS_Fea_Regions_DB-eng.Feature.MultiAZDBClusters.html">RDS 리전별 지원</a>, <a href="https://neon.com/docs/introduction/regions">Neon 리전</a>, <a href="https://neon.com/docs/introduction/scale-to-zero">Neon 절전</a>, <a href="https://supabase.com/docs/guides/platform/regions">Supabase 리전</a>, <a href="https://supabase.com/docs/guides/database/connecting-to-postgres">Supabase 연결 방식</a>, <a href="https://render.com/docs/postgresql-creating-connecting">Render DB</a>, <a href="https://render.com/docs/free">Render 무료 플랜</a>, <a href="https://docs.railway.com/platform/railway-metal">Railway 리전</a>, <a href="https://docs.railway.com/databases/postgresql">Railway PostgreSQL</a>, <a href="https://fly.io/mpg/">Fly.io 관리형 DB</a>, <a href="https://guide.ncloud-docs.com/docs/clouddbforpostgresql-releasenote">NCP 변경 기록</a>, <a href="https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-choosing-a-database.html">Lightsail DB</a></p>
-<h2 id="doc-decisions-010-server-hosting--추천안과-이유">추천안과 이유</h2>
-<p>Cloud Run과 Cloud SQL(Enterprise 에디션, 공유형, 단일 영역)을 서울 리전에 둔다.</p>
+<p>Cloud Run 무료 구간: 서울은 요금이 높은 2등급 리전이다. 무료 구간은 사용량이 아니라 "1등급(미국 아이오와) 요금으로 계산한 금액"만큼 깎아 준다. 그 금액은 매달 약 6.02달러다(CPU 180,000 vCPU-초 4.32달러, 메모리 360,000 GiB-초 0.90달러, 요청 200만 건 0.80달러). 서울 단가는 vCPU-초 0.0000336달러, GiB-초 0.0000035달러, 요청 100만 건당 0.40달러라서, 서울에서 같은 양을 쓰면 8.11달러가 되고 할인 뒤 약 2.09달러가 청구된다. 초기 사용량은 이보다 훨씬 적다고 보고 서버 비용을 0원으로 잡았다.</p>
+<h3 id="doc-decisions-010-server-hosting--표-2-운영">표 2. 운영</h3>
+<table>
+<thead>
+<tr>
+<th>후보</th>
+<th>백업·복구</th>
+<th>비밀값·HTTPS</th>
+<th>배포와 DB 구조 변경 실행</th>
+<th>녹음 임시 저장소</th>
+<th>1인 운영 부담과 이전 쉬움</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cloud Run + Cloud SQL</strong></td>
+<td>① 자동 백업, 보관 1–365개 설정<br>② 시점 복구(원하는 시각의 상태로 되돌리기) 지원. 자동 백업이 켜져 있어야 한다<br>③ 백업 GB당 월 0.104달러</td>
+<td>① Secret Manager: 비밀값 6개, 조회 월 1만 회 무료<br>② Cloud Run 기본 HTTPS 주소</td>
+<td>① 컨테이너 이미지 배포<br>② Cloud Run 작업(job)으로 구조 변경 실행. 작업 최대 실행 168시간</td>
+<td>Cloud Storage 서울 GB당 월 0.023달러. 지운 파일을 기본 7일 보관하므로 0일로 바꿔야 즉시 삭제가 된다</td>
+<td>① 낮음<br>② 일반 컨테이너와 표준 PostgreSQL이라 옮기기 쉽다</td>
+</tr>
+<tr>
+<td><strong>Azure Container Apps + 유연한 서버</strong></td>
+<td>① 자동 백업<br>② 백업 저장 GB당 월 0.095달러</td>
+<td>비밀값 기능과 기본 HTTPS 주소(이번에 원문 대조 안 함)</td>
+<td>① 컨테이너 배포<br>② 일회성 작업 실행 방법은 확인 필요</td>
+<td>Azure Blob 저장소(가격 확인 필요)</td>
+<td>① 낮음<br>② 옮기기 쉽다</td>
+</tr>
+<tr>
+<td>AWS EC2 + RDS</td>
+<td>RDS 자동 백업. 백업 저장 GB당 월 0.095달러(무료 할당 초과분)</td>
+<td>① 비밀값은 AWS 관리 서비스 따로 설정<br>② HTTPS 인증서는 직접 설정</td>
+<td>서버에서 직접 실행</td>
+<td>S3 서울 GB당 월 0.025달러</td>
+<td>① 중간: 서버 보안 패치를 직접 한다<br>② 옮기기 쉽다</td>
+</tr>
+<tr>
+<td>AWS ECS Fargate + RDS</td>
+<td>위와 같음</td>
+<td>부하 분산기에 인증서 설정</td>
+<td>일회성 작업(task)으로 실행</td>
+<td>S3</td>
+<td>① 중간: 설정할 것이 많다<br>② 옮기기 쉽다</td>
+</tr>
+<tr>
+<td>AWS Lightsail</td>
+<td>관리형 DB 백업</td>
+<td>직접 설정</td>
+<td>직접 실행</td>
+<td>Lightsail 버킷</td>
+<td>① 중간<br>② DB가 16에 머문다</td>
+</tr>
+<tr>
+<td>Supabase / Neon / Crunchy Bridge + Cloud Run</td>
+<td>① Supabase Pro: 매일 백업 7일 보관<br>② Neon 무료: 6시간 안으로 복원<br>③ Crunchy: 매일 백업과 시점 복구 포함</td>
+<td>서버 쪽은 Cloud Run과 같다</td>
+<td>Cloud Run 작업</td>
+<td>Cloud Storage 또는 Supabase Storage</td>
+<td>① 낮음. 다만 업체가 둘로 늘어 청구와 장애 확인 창구가 둘이다<br>② Neon은 쿼리마다 서울과 싱가포르 사이 왕복이 붙는다</td>
+</tr>
+<tr>
+<td>Render</td>
+<td>유료 DB에 시점 복구 포함</td>
+<td>기본 제공(이번에 원문 대조 안 함)</td>
+<td>배포 전 명령 기능은 확인 필요</td>
+<td>확인 필요</td>
+<td>① 낮음<br>② 싱가포르 왕복이 붙는다</td>
+</tr>
+<tr>
+<td>Railway</td>
+<td>볼륨 백업: 매일(6일 보관), 매주(27일), 매달(89일). 같은 프로젝트 안에서만 복원</td>
+<td>기본 제공(원문 대조 안 함)</td>
+<td>확인 필요</td>
+<td>객체 저장소 GB당 월 0.015달러</td>
+<td>① 중간: DB는 Railway가 유지하는 단일 서버이고, 장애 조치와 시점 복구는 따로 켜야 한다<br>② 옮기기 쉽다</td>
+</tr>
+<tr>
+<td>Fly.io</td>
+<td>관리형 DB에 백업과 고가용성 포함</td>
+<td>기본 제공(원문 대조 안 함)</td>
+<td>확인 필요</td>
+<td>외부 업체(Tigris)를 통해 제공</td>
+<td>① 중간: DB Developer 플랜은 지원 창구가 없다<br>② 18로 올리려면 새 DB를 만들고 옮겨야 한다</td>
+</tr>
+<tr>
+<td>Koyeb, DigitalOcean, Heroku</td>
+<td>확인 필요</td>
+<td>기본 제공(원문 대조 안 함)</td>
+<td>확인 필요</td>
+<td>① DigitalOcean Spaces 월 5달러(싱가포르)<br>② 나머지는 확인 필요</td>
+<td>리전이 멀거나(Heroku는 미국·유럽) 비용이 높다</td>
+</tr>
+<tr>
+<td>Vercel</td>
+<td>DB 별도</td>
+<td>기본 제공</td>
+<td>해당 없음</td>
+<td>별도</td>
+<td>맞지 않음: 요청 본문 기본 4.5MB, 실행 최대 300초(Hobby)라 녹음 업로드와 긴 작업에 맞지 않는다</td>
+</tr>
+<tr>
+<td>국내 클라우드(NCP, NHN, KT)</td>
+<td>① NCP: 하루 1번, 1–30일 보관, 백업 GB당 월 100원<br>② NHN: 최대 730일 보관, DB 저장 용량까지 무료<br>③ KT: 하루 1번, 1–30일 보관</td>
+<td>확인 필요</td>
+<td>서버(가상 머신)에서 직접 실행. NHN은 NCS 작업으로 가능한지 확인 필요</td>
+<td>객체 저장소 GB당 월 28–30원(세 곳 비슷)</td>
+<td>① 중간: 서버 보안 패치를 직접 한다(NHN NCS 제외)<br>② 세 곳 모두 개인(사업자 없음) 가입 가능 여부는 확인 필요</td>
+</tr>
+<tr>
+<td>Oracle 무료, VPS 직접 운영</td>
+<td>직접 설정</td>
+<td>직접 설정</td>
+<td>직접 실행</td>
+<td>① Hetzner 객체 저장소는 유럽에만 있음<br>② 나머지는 확인 필요</td>
+<td>① 높음: 백업, 보안 패치, 인증서, DB 업그레이드를 모두 직접 한다<br>② Oracle 무료 서버는 회수될 수 있다</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-decisions-010-server-hosting--출처">출처</h3>
 <ul>
-<li>서버와 DB가 같은 서울 리전이라 쿼리마다 붙는 왕복이 짧다.</li>
-<li>PostgreSQL 18을 정식 지원해 개발 환경과 판이 같다.</li>
-<li>백업, 비밀값 보관, HTTPS 주소를 기본으로 줘서 1인 운영에 맞다.</li>
-<li>같은 구글 클라우드 프로젝트를 로그인과 함께 쓰면 관리가 한곳에 모인다. 다만 로그인은 서버가 토큰을 직접 검증하는 방식이라, 이것이 호스팅을 고를 결정적인 이유는 아니다.</li>
-<li>가장 작은 공유형 DB는 Cloud SQL 가용성 보장에서 빠진다. 초기에는 감수한다.</li>
+<li>Google: <a href="https://cloud.google.com/run/pricing">Cloud Run 가격</a>, <a href="https://docs.cloud.google.com/run/quotas">Cloud Run 한도</a>, <a href="https://cloud.google.com/sql/pricing">Cloud SQL 가격</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/db-versions">Cloud SQL 지원 판</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/editions-intro">Cloud SQL 에디션</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups">Cloud SQL 백업</a>, <a href="https://cloud.google.com/storage/pricing">Cloud Storage 가격</a>, <a href="https://docs.cloud.google.com/storage/docs/soft-delete">Cloud Storage 지운 파일 보관</a>, <a href="https://cloud.google.com/secret-manager/pricing">Secret Manager 가격</a></li>
+<li>Azure: <a href="https://prices.azure.com/api/retail/prices">소매 가격 API(한국 중부)</a>, <a href="https://azure.microsoft.com/en-us/pricing/details/container-apps/">Container Apps 가격</a>, <a href="https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-supported-versions">PostgreSQL 지원 판</a>, <a href="https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-storage">PostgreSQL 저장 공간</a></li>
+<li>AWS: <a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json">가격 목록 API(서울)</a>, <a href="https://docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html">App Runner 신규 고객 중단</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-versions.html">RDS PostgreSQL 판</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html">Aurora 0단위 자동 일시정지</a>, <a href="https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-choosing-a-database.html">Lightsail DB 판</a>, <a href="https://aws.amazon.com/vpc/pricing/">공인 IPv4 요금</a>, <a href="https://aws.amazon.com/free/">프리 티어</a></li>
+<li>DB 전용: <a href="https://supabase.com/pricing">Supabase 가격</a>, <a href="https://supabase.com/docs/guides/platform/regions">Supabase 리전</a>, <a href="https://supabase.com/docs/guides/platform/upgrading">Supabase 업그레이드</a>, <a href="https://neon.com/pricing">Neon 가격</a>, <a href="https://neon.com/docs/introduction/regions">Neon 리전</a>, <a href="https://neon.com/docs/introduction/scale-to-zero">Neon 절전</a>, <a href="https://neon.com/docs/postgresql/postgres-version-policy">Neon 판 정책</a>, <a href="https://www.crunchydata.com/pricing">Crunchy Bridge 가격</a></li>
+<li>컨테이너 호스팅: <a href="https://render.com/pricing">Render 가격</a>, <a href="https://render.com/docs/regions">Render 리전</a>, <a href="https://render.com/docs/postgresql-creating-connecting">Render DB</a>, <a href="https://render.com/docs/free">Render 무료 플랜</a>, <a href="https://railway.com/pricing">Railway 가격</a>, <a href="https://docs.railway.com/reference/deployment-regions">Railway 리전</a>, <a href="https://docs.railway.com/databases/postgresql">Railway PostgreSQL</a>, <a href="https://docs.railway.com/reference/backups">Railway 백업</a>, <a href="https://fly.io/docs/about/pricing/">Fly.io 가격</a>, <a href="https://fly.io/docs/reference/regions/">Fly.io 리전</a>, <a href="https://fly.io/docs/mpg/">Fly.io 관리형 DB</a>, <a href="https://www.koyeb.com/pricing">Koyeb 가격</a>, <a href="https://www.koyeb.com/docs/reference/regions">Koyeb 리전</a>, <a href="https://www.koyeb.com/docs/databases">Koyeb DB</a>, <a href="https://www.digitalocean.com/pricing/app-platform">DigitalOcean 앱 가격</a>, <a href="https://www.digitalocean.com/pricing/managed-databases">DigitalOcean DB 가격</a>, <a href="https://docs.digitalocean.com/platform/regional-availability/">DigitalOcean 리전</a>, <a href="https://www.digitalocean.com/pricing/spaces-object-storage">DigitalOcean Spaces</a>, <a href="https://www.heroku.com/pricing">Heroku 가격</a>, <a href="https://elements.heroku.com/addons/heroku-postgresql">Heroku Postgres</a>, <a href="https://devcenter.heroku.com/articles/regions">Heroku 리전</a>, <a href="https://devcenter.heroku.com/articles/heroku-postgres-version-support">Heroku Postgres 판</a>, <a href="https://vercel.com/docs/functions/runtimes/python">Vercel 파이썬</a>, <a href="https://vercel.com/docs/functions/limitations">Vercel 함수 한도</a>, <a href="https://vercel.com/docs/edge-network/regions">Vercel 리전</a>, <a href="https://docs.netlify.com/functions/overview/">Netlify 함수</a></li>
+<li>국내: <a href="https://www.ncloud.com/product/database/cloudDbPostgresql#pricing">NCP PostgreSQL 요금</a>, <a href="https://guide.ncloud-docs.com/docs/clouddbforpostgresql-releasenote">NCP PostgreSQL 변경 기록</a>, <a href="https://www.ncloud.com/product/compute/server#pricing">NCP 서버 요금</a>, <a href="https://www.ncloud.com/product/storage/objectStorage#pricing">NCP 객체 저장소</a>, <a href="https://www.ncloud.com/main/creditEvent">NCP 신규 크레딧</a>, <a href="https://www.nhncloud.com/kr/pricing?c=Database&amp;s=RDS%20for%20PostgreSQL">NHN PostgreSQL 요금</a>, <a href="https://docs.nhncloud.com/ko/Database/RDS%20for%20PostgreSQL/ko/db-engine/">NHN Cloud PostgreSQL 엔진</a>, <a href="https://docs.nhncloud.com/ko/Database/RDS%20for%20PostgreSQL/ko/backup-and-restore/">NHN 백업</a>, <a href="https://www.nhncloud.com/kr/pricing/by-service?c=Compute&amp;s=Instance">NHN 서버 요금</a>, <a href="https://www.nhncloud.com/kr/pricing/by-service?c=Container&amp;s=NHN%20Container%20Service%20(NCS)">NHN NCS 요금</a>, <a href="https://www.nhncloud.com/kr/pricing/by-service?c=Storage&amp;s=Object%20Storage">NHN 객체 저장소</a>, <a href="https://cloud.kt.com/product/productDetail?prodId=P000000059">KT PostgreSQL</a>, <a href="https://cloud.kt.com/product/productDetail?prodId=P000000005">KT 서버</a>, <a href="https://cloud.kt.com/product/productDetail?prodId=P000000037">KT 객체 저장소</a>, <a href="https://cloud.kt.com/free/">KT 무료 체험</a>. 국내 세 곳은 요금 페이지가 자바스크립트로만 보여 브라우저로 열어 확인했다.</li>
+<li>기타: <a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm">Oracle 무료 자원</a>, <a href="https://www.hetzner.com/cloud/">Hetzner Cloud</a>, <a href="https://docs.hetzner.com/cloud/general/locations/">Hetzner 위치</a>, <a href="https://www.vultr.com/pricing/">Vultr 가격</a></li>
 </ul>
+<h3 id="doc-decisions-010-server-hosting--무료-크레딧과-무료-기간">무료 크레딧과 무료 기간</h3>
+<p>클라우드 가입은 첫 배포 직전에 한다. 그래서 "가입 후 몇 개월"짜리 혜택은 운영 초기에만 도움이 되고, 그 뒤 월 비용에는 영향이 없다. 비교는 혜택을 뺀 월 비용으로 했다.
+- 기간 제한 없이 매달 주는 것: Cloud Run 무료 구간(매달 약 6달러어치), Azure Container Apps 매달 무료 사용량, Secret Manager 무료 범위, Fly.io 개인 조직 매달 5달러, Render·Neon·Supabase 무료 플랜(멈춤·만료 조건 있음)
+- 기간이 정해진 것: AWS 신규 계정 6개월 동안 최대 200달러 크레딧, Railway 첫 30일 5달러, KT 50만 원 쿠폰(90일), NCP 10만 원 크레딧(3개월)과 작은 서버 1년 무료
+- 국내 두 곳의 쿠폰은 비공개 테스트 3개월을 거의 덮을 만큼 크다. 하지만 그 뒤 월 비용이 추천안의 약 4.8배(KT)에서 11배(NCP)라, 쿠폰이 끝나면 차이가 계속 난다.
+- AWS 계정을 음성 인식 시험(009) 때 먼저 만들면, AWS 크레딧 기간은 그때부터 흐른다. 서버를 AWS에 두지 않는 추천안에는 영향이 없다.</p>
+<h2 id="doc-decisions-010-server-hosting--결정과-이유">결정과 이유</h2>
+<p>추천은 Cloud Run과 Cloud SQL(Enterprise 에디션, 가장 작은 공유형, 단일 영역)을 서울 리전에 두는 것이다.</p>
+<ol>
+<li><strong>견적을 확인한 조합 가운데, 꼭 필요한 조건과 있으면 좋은 조건(서울, 18, 한 업체)을 갖춘 곳 중 가장 싸다.</strong> 이 조건을 갖춘 곳은 Google, Azure, AWS(RDS) 세 곳이다. 다만 Azure는 "새 서버를 켜기 전에 DB 구조 변경 실행"을 어떻게 하는지 아직 확인하지 못했다. 같은 기준(DB 최소 저장 공간 포함)으로 월 예상은 Google 12.2달러, Azure 23.2달러, AWS 32.8달러다.</li>
+<li><strong>싱가포르 후보보다 가깝다.</strong> Render(13.3달러)는 값이 비슷하고 18도 되지만, 서버와 DB가 싱가포르라 한국 사용자 요청마다 왕복이 길어진다.</li>
+<li><strong>3시간 녹음 처리에 맞다.</strong> 녹음은 서울 Cloud Storage에 바로 올리고, 긴 변환 작업은 Cloud Run 작업(최대 168시간)으로 돌릴 수 있다. 일반 요청은 최대 60분이고, 요청 본문은 HTTP/1 연결에서 32MiB가 한도라 녹음을 서버 요청으로 받지 않는다.</li>
+<li><strong>1인 운영에 맞다.</strong> 백업, 시점 복구, 비밀값 보관, HTTPS 주소를 기본으로 준다. 서버는 일반 컨테이너, DB는 표준 PostgreSQL이라 나중에 옮길 수 있다.</li>
+</ol>
+<p>2순위 Azure는 같은 조건을 갖췄고 서버도 0대로 줄일 수 있다. 다만 같은 기준으로 약 1.9배(23.2달러 대 12.2달러) 비싸고, 일회성 작업으로 구조 변경을 실행하는 방법을 아직 확인하지 못했다.</p>
+<p>빠진 이유:
+- AWS: 서버를 직접 관리하거나(EC2), 부하 분산기 때문에 비싸다(Fargate). App Runner는 신규 고객을 받지 않고, Lightsail DB는 16까지만 된다. ECS Express Mode는 견적을 확인하지 못했다.
+- Fly.io: 17까지 되지만 서울이 없고(도쿄), 4달러 DB는 지원 창구와 연결 풀이 없으며, 그 위 플랜은 월 38달러다.
+- Koyeb: DB가 싱가포르에만 있고 유료 DB가 월 29.76달러부터다.
+- 국내 클라우드(NCP, NHN, KT): NCP와 NHN은 서울에 17까지 있어 필수 조건은 맞는다(KT는 판 확인 필요). 하지만 가장 작은 관리형 DB와 서버를 합친 월 비용이 KT 약 77,450원, NHN 약 82,100원, NCP 약 186,600원(부가세 별도)으로 추천안의 약 4.8배에서 11배다. 가장 작은 DB 사양이 크고, 요청이 없을 때 0대로 줄어드는 서버가 없거나(NCP, KT) 확인되지 않았다(NHN). 서버를 국내 업체에 두어야 할 이유가 생기면 KT와 NHN을 다시 본다.
+- AlloyDB, Oracle 유료 관리형 DB: 이번에 확인하지 못했다.
+- Supabase·Neon 같은 DB 전용 조합: 무료로 시작할 수 있지만, 무료 플랜은 멈추거나(Supabase 1주, Neon 5분) 리전이 멀다(Neon 싱가포르). 업체도 둘로 늘어난다.
+- Heroku: 아시아 일반 리전이 없다. Vercel·Netlify: 긴 작업과 큰 업로드에 맞지 않는다.
+- Oracle 무료, VPS 직접 운영: 돈은 가장 적게 들지만 백업과 보안을 모두 직접 해야 하고, Oracle 무료 서버는 회수될 수 있다.</p>
 <h2 id="doc-decisions-010-server-hosting--배포-방법">배포 방법</h2>
 <ol>
 <li>서버 이미지에 SQL 파일을 함께 넣는다.</li>
-<li>서울 Cloud Run 작업(job)으로 <code>python -m namecard_server.shared.migrate</code>를 실행하고, 성공한 뒤에만 새 판으로 요청을 넘긴다. 실패하면 넘기지 않는다.</li>
-<li>새 판으로 넘어가는 동안 이전 판도 돌기 때문에, DB 구조 변경은 이전 판과 새 판 모두에서 동작하게 만든다(예: 열을 지우기 전에 먼저 안 쓰게 바꾼다).</li>
+<li>서울 Cloud Run 작업으로 <code>python -m namecard_server.shared.migrate</code>를 실행하고, 성공한 뒤에만 새 판으로 요청을 넘긴다. 실패하면 넘기지 않는다.</li>
+<li>구조 변경 실행기는 SQL 파일을 하나씩 따로 확정한다. 그래서 두 번째 파일에서 실패하면 첫 번째 파일의 변경은 DB에 남은 채 이전 판 서버가 계속 돈다. 이에 맞춰 ① 파일 하나하나가 이전 판 서버에서도 동작하게 만들고(예: 열을 지우기 전에 먼저 안 쓰게 바꾼다) ② 실패하면 원인을 고친 뒤 같은 작업을 다시 실행한다. 이미 적용한 파일은 건너뛴다.</li>
+<li>Cloud SQL은 만들 때 Enterprise 에디션을 직접 지정한다. PostgreSQL 16 이상은 지정하지 않으면 비싼 Enterprise Plus가 기본이고, 공유형은 Enterprise 에디션에만 있다. 자동 백업과 시점 복구도 이때 켠다.</li>
+<li>DB 연결 수는 "프로세스당 최대 10개 × 프로세스 수 × 서버 대수"이고, 배포 중에는 이전 판과 새 판이 겹쳐 더 많아진다. 가장 작은 DB의 연결 한도 안에 들도록 서버 최대 대수를 정한다.</li>
+<li>녹음용 Cloud Storage 버킷은 서울에 만들고, 지운 파일 보관 기간을 0일로 둔다(기본 7일).</li>
 </ol>
 <h2 id="doc-decisions-010-server-hosting--배포-전에-고칠-것">배포 전에 고칠 것</h2>
 <p>지금 코드는 운영 배포를 바로 검증할 수 없는 상태다.
 - 상태 확인 주소(<code>/health</code>)가 DB를 확인하지 않는다.
 - DB 주소가 빠지면 서버가 메모리 저장소로 시작한다. 운영에서는 시작을 실패하게 해야 한다.
-- 운영 환경에서는 로그인이 아직 없어 보호된 요청이 모두 거절된다. 앱 릴리스 빌드의 서버 주소도 비어 있다.
-- 컨테이너가 Cloud Run이 주는 포트(<code>PORT</code>)로 떠야 한다.</p>
-<h2 id="doc-decisions-010-server-hosting--시험-배포에서-잴-것">시험 배포에서 잴 것</h2>
+- 서버의 구글 로그인 주소는 있지만, 운영 환경에 구글 클라이언트 ID를 설정하지 않으면 "지금은 로그인할 수 없음"을 돌려준다. 운영 설정에 클라이언트 ID를 넣고, 앱에서 로그인과 토큰 전송을 붙여야 한다. 앱 릴리스 빌드의 서버 주소도 비어 있다.
+- 저장소에 컨테이너 설정 파일(Dockerfile)이 아직 없다. 컨테이너는 <code>0.0.0.0</code>과 Cloud Run이 주는 포트(<code>PORT</code>)로 떠야 한다.
+- 서버 실행 계정에 Cloud SQL 접속 권한과 비밀값 읽기 권한을 준다.
+- 녹음 업로드는 서버를 거치지 않고, 서버가 발급한 서명 주소(파일 하나에만, 일정 시간만 쓸 수 있는 업로드 주소)로 저장소에 바로 올리게 한다. 서버 요청 본문 한도가 32MiB라서다.</p>
+<h2 id="doc-decisions-010-server-hosting--첫-배포비공개-테스트-직전에서-잴-것">첫 배포(비공개 테스트 직전)에서 잴 것</h2>
 <ul>
-<li>서울 리전 월 총액(DB 인스턴스, 저장 공간, 백업, 네트워크, 서버, 구조 변경 작업)</li>
+<li>서울 리전 월 총액(DB 인스턴스, 저장 공간, 백업, 네트워크, 서버, 구조 변경 작업, 녹음 저장소, 녹음 변환을 맡는 작업)</li>
 <li>한국에서 잰 응답 시간. 서버가 잠든 뒤의 첫 요청과 반복 요청을 나눠 잰다.</li>
 <li>동시 요청 때 DB 연결 수. 지금 연결 풀은 서버 프로세스마다 최대 10개다.</li>
 <li>백업에서 복원하는 데 걸린 시간</li>
-<li>로그인, 쓰기, 읽기가 실제로 되는지</li>
+<li>로그인, 쓰기, 읽기, 녹음 업로드가 실제로 되는지</li>
 </ul>
 <h2 id="doc-decisions-010-server-hosting--감수하는-단점">감수하는 단점</h2>
 <ul>
 <li>요청이 없으면 서버가 0대로 줄어 첫 요청이 늦다. 사용자가 늘면 1대를 늘 켜 두는 설정을 검토한다.</li>
+<li>가장 작은 공유형 DB는 Cloud SQL 가용성 보장(SLA)에서 빠진다. 초기에는 감수한다.</li>
 <li>구글 클라우드에 묶인다. 서버는 일반 컨테이너이고 DB는 표준 PostgreSQL이라 옮길 수는 있다.</li>
 </ul>
 <h2 id="doc-decisions-010-server-hosting--정해야-할-것">정해야 할 것</h2>
 <ol>
-<li><strong>Cloud Run + Cloud SQL, 서울 (추천)</strong>: 같은 리전이라 쿼리 왕복이 짧고, 관리형 백업과 HTTPS를 기본으로 받는다. 월 총액은 견적 뒤에 확정한다.</li>
-<li>Cloud Run + Neon 무료 DB: 초기 DB 비용이 0원에 가깝다. 대신 쿼리마다 싱가포르 왕복이 붙고 첫 연결이 늦다.</li>
-<li>AWS EC2 + RDS, 서울: 관리형 DB와 서울 리전을 모두 갖췄지만 서버를 직접 관리해야 한다.</li>
+<li><strong>Cloud Run + Cloud SQL, 서울 (추천)</strong>: 서울에서 PostgreSQL 18 관리형을 쓰는 조합 중 견적을 확인한 곳에서 가장 싸다(월 약 12.2달러).</li>
+<li>Azure Container Apps + 유연한 서버, 한국 중부: 조건은 같고 월 약 23.2달러다.</li>
+<li>Render, 싱가포르: 월 약 13.3달러로 설정이 가장 단순하지만 한국과 멀다.</li>
 </ol>
 <h2 id="doc-decisions-010-server-hosting--다시-검토할-조건">다시 검토할 조건</h2>
 <ul>
+<li>첫 배포에서 잰 월 총액이나 응답 시간이 예상과 크게 다르면 2순위를 다시 본다.</li>
+<li>첫 배포 시점에 가격이나 기능이 바뀌었으면 배포 전에 표 1을 다시 확인한다.</li>
 <li>사용자가 늘어 DB를 키워야 할 때 가격을 다시 비교한다.</li>
-<li>시험 배포에서 잰 월 총액이나 응답 시간이 예상과 크게 다르면 2번이나 3번을 다시 본다.</li>
+<li>국내 클라우드가 PostgreSQL 18과 작은 DB 사양을 내놓거나, Fly.io가 18을 지원하면 다시 비교한다.</li>
 </ul></article>
 <article id="doc-research-remember" class="doc" hidden><p class="path">docs/research/remember.md</p><h1 id="doc-research-remember--기존-명함-앱-조사-리멤버와-경쟁-앱">기존 명함 앱 조사 (리멤버와 경쟁 앱)</h1>
 <p>이 앱은 기존 명함 앱을 쓰며 겪은 불편 네 가지(<a href="#doc-plan" data-doc="doc-plan">기획</a>)를 풀려고 만든다. 이 문서는 리멤버와 경쟁 앱에 그 불편이 실제로 있는지, 무엇을 참고하고 피할지 정리한다.</p>
