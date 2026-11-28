@@ -10,21 +10,32 @@ from uuid import UUID
 
 from namecard_server.accounts import AccountService, current_account_id, install_error_handlers, router
 from namecard_server.accounts.domain import GOOGLE, InvalidCredential, Unauthenticated, VerifiedIdentity
-from namecard_server.accounts.infra.memory import InMemoryAccountRepository, InMemorySessionRepository
+from namecard_server.accounts.infra.memory import (
+    InMemoryAccountRepository,
+    InMemoryNonceRepository,
+    InMemorySessionRepository,
+)
 from namecard_server.shared.errors import install_error_handlers as install_common_error_handlers
 
 
 class FakeVerifier:
+    """'good:<sub>|<nonce>' 모양만 통과시키는 가짜 검증기. nonce는 구글 확인증에 실린 일회용 번호 자리다."""
+
     def verify(self, id_token: str) -> VerifiedIdentity:
         if not id_token.startswith("good:"):
             raise InvalidCredential("가짜 검증 실패")
-        return VerifiedIdentity(GOOGLE, id_token.removeprefix("good:"), "a@example.com", "홍길동")
+        sub, _, nonce = id_token.removeprefix("good:").partition("|")
+        return VerifiedIdentity(GOOGLE, sub, "a@example.com", "홍길동", nonce or None)
 
 
 def _app(verifier=FakeVerifier()) -> FastAPI:
     app = FastAPI()
     app.state.account_service = AccountService(
-        verifier, InMemoryAccountRepository(), InMemorySessionRepository(), session_ttl=timedelta(days=30)
+        verifier,
+        InMemoryAccountRepository(),
+        InMemorySessionRepository(),
+        InMemoryNonceRepository(),
+        session_ttl=timedelta(days=30),
     )
     install_common_error_handlers(app)
     install_error_handlers(app)
@@ -42,8 +53,18 @@ def client() -> TestClient:
     return TestClient(_app())
 
 
+def _nonce(client: TestClient) -> str:
+    response = client.post("/auth/nonce")
+    assert response.status_code == 200, response.text
+    return response.json()["nonce"]
+
+
+def _id_token(client: TestClient, sub: str = "sub-1") -> str:
+    return f"good:{sub}|{_nonce(client)}"
+
+
 def _login(client: TestClient, sub: str = "sub-1") -> dict:
-    response = client.post("/auth/google", json={"id_token": f"good:{sub}"})
+    response = client.post("/auth/google", json={"id_token": _id_token(client, sub)})
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -62,7 +83,7 @@ def test_login_returns_bearer_token_and_user(client: TestClient):
 
 
 def test_login_response_is_not_cached_and_token_hidden_in_repr(client: TestClient):
-    response = client.post("/auth/google", json={"id_token": "good:sub-1"})
+    response = client.post("/auth/google", json={"id_token": _id_token(client)})
     assert response.headers["Cache-Control"] == "no-store"
     token = response.json()["access_token"]
     from namecard_server.accounts.api import GoogleLoginIn, LoginOut
@@ -108,6 +129,32 @@ def test_invalid_google_token_is_401(client: TestClient):
     assert response.json()["error"]["code"] == "invalid_credential"
 
 
+def test_nonce_endpoint_needs_no_token_and_is_not_cached(client: TestClient):
+    response = client.post("/auth/nonce")
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    body = response.json()
+    assert len(body["nonce"]) >= 40 and body["expires_at"]
+
+
+def test_replayed_id_token_is_401(client: TestClient):
+    token = _id_token(client)
+    assert client.post("/auth/google", json={"id_token": token}).status_code == 200
+    again = client.post("/auth/google", json={"id_token": token})
+    assert again.status_code == 401
+    assert again.json()["error"]["code"] == "invalid_credential"
+
+
+def test_id_token_without_nonce_is_401(client: TestClient):
+    assert client.post("/auth/google", json={"id_token": "good:sub-1"}).status_code == 401
+
+
+def test_nonce_without_google_settings_is_503():
+    response = TestClient(_app(verifier=None)).post("/auth/nonce")
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "login_unavailable"
+
+
 def test_login_without_google_settings_is_503():
     response = TestClient(_app(verifier=None)).post("/auth/google", json={"id_token": "good:x"})
     assert response.status_code == 503
@@ -137,7 +184,12 @@ def _dev_app(dev_login: bool) -> tuple[FastAPI, InMemoryAccountRepository]:
     accounts = InMemoryAccountRepository()
     app = _app()
     app.state.account_service = AccountService(
-        FakeVerifier(), accounts, InMemorySessionRepository(), session_ttl=timedelta(days=30), dev_login=dev_login
+        FakeVerifier(),
+        accounts,
+        InMemorySessionRepository(),
+        InMemoryNonceRepository(),
+        session_ttl=timedelta(days=30),
+        dev_login=dev_login,
     )
     return app, accounts
 

@@ -11,10 +11,6 @@ import dev.namecard.app.cards.domain.NoteDraft
 import dev.namecard.app.cards.domain.NoteSource
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -26,18 +22,16 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.time.OffsetDateTime
 
-// 데이터 계층: 서버의 /cards 주소로 명함 저장소를 구현한다.
+// 데이터 계층: 서버의 /cards 주소로 명함 저장소를 구현한다. HTTP 클라이언트(로그인 토큰 포함)는 shared/ApiClient.kt가 만든다.
 
 @Serializable
 internal data class NoteDto(
@@ -119,21 +113,6 @@ internal data class ErrorBodyDto(val code: String, val message: String, val fiel
 
 @Serializable
 internal data class FieldErrorDto(val field: String, val message: String)
-
-private val json = Json { ignoreUnknownKeys = true }
-
-/**
- * 서버 통신에 쓰는 HTTP 클라이언트.
- * devUser: 구글 로그인을 붙이기 전 임시로 쓰는 개발 서버의 시험 사용자. 디버그 빌드에서만 값이 있다.
- * 구글 로그인을 붙이면 이 헤더 대신 로그인 토큰(Authorization 헤더)을 붙인다.
- */
-fun createApiClient(baseUrl: String, devUser: String, engine: HttpClientEngine = OkHttp.create()): HttpClient = HttpClient(engine) {
-    install(ContentNegotiation) { json(json) }
-    defaultRequest {
-        url(baseUrl.trimEnd('/') + "/")
-        if (devUser.isNotEmpty()) header("X-Dev-User", devUser)
-    }
-}
 
 class ApiCardRepository(private val client: HttpClient, private val baseUrl: String) : CardRepository {
 

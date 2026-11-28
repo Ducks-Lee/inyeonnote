@@ -103,6 +103,13 @@ def test_valid_token_gives_identity():
         GOOGLE, "1234567890", "user@example.com", "홍길동")
 
 
+def test_nonce_claim_is_passed_through():
+    verifier = _verifier(FakeTransport({"a": CERT_A}))
+    assert verifier.verify(_token(nonce="server-issued-nonce")).nonce == "server-issued-nonce"
+    assert verifier.verify(_token()).nonce is None
+    assert verifier.verify(_token(nonce=123)).nonce is None  # 문자열이 아니면 없는 것으로 본다
+
+
 def test_any_configured_client_id_is_accepted():
     _verifier(FakeTransport({"a": CERT_A})).verify(_token(aud="other-client"))
 

@@ -1,13 +1,40 @@
 package dev.namecard.app
 
 import android.app.Application
+import dev.namecard.app.accounts.data.ApiAuthApi
+import dev.namecard.app.accounts.data.CredentialManagerGoogleSignIn
+import dev.namecard.app.accounts.data.KeystoreSessionStore
+import dev.namecard.app.accounts.domain.AuthApi
+import dev.namecard.app.accounts.domain.SessionHolder
 import dev.namecard.app.cards.data.ApiCardRepository
-import dev.namecard.app.cards.data.createApiClient
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.shared.createApiClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 // 조립: 앱 전체에서 함께 쓰는 객체를 한 곳에서 만든다. 화면은 도메인 인터페이스로만 받는다.
 class NamecardApplication : Application() {
-    val cardRepository: CardRepository by lazy {
-        ApiCardRepository(createApiClient(BuildConfig.API_BASE_URL, BuildConfig.DEV_USER), BuildConfig.API_BASE_URL)
+    /** 화면이 닫혀도 끝까지 해야 하는 작업(로그아웃 뒤 정리 등)의 범위. 앱 프로세스와 함께 끝난다. */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** 지금 로그인 상태. 폰에 보관한 토큰을 읽어 시작한다. */
+    val sessionHolder: SessionHolder by lazy { SessionHolder(KeystoreSessionStore(this)) }
+
+    // 모든 서버 요청에 로그인 토큰을 붙이고, 서버가 그 토큰을 받지 않으면(401) 로그아웃 상태로 바꾼다
+    private val apiClient by lazy {
+        createApiClient(
+            baseUrl = BuildConfig.API_BASE_URL,
+            tokenProvider = { sessionHolder.currentToken() },
+            onUnauthorized = { sentToken -> sessionHolder.rejected(sentToken) },
+        )
     }
+
+    val authApi: AuthApi by lazy { ApiAuthApi(apiClient, BuildConfig.API_BASE_URL) }
+
+    val googleSignIn: CredentialManagerGoogleSignIn by lazy {
+        CredentialManagerGoogleSignIn(this, BuildConfig.GOOGLE_WEB_CLIENT_ID)
+    }
+
+    val cardRepository: CardRepository by lazy { ApiCardRepository(apiClient, BuildConfig.API_BASE_URL) }
 }

@@ -1,5 +1,6 @@
-"""계정 주소: 구글로 로그인, 로그아웃, 내 정보. 그리고 다른 모듈이 쓰는 "요청한 사용자" 확인 의존성.
+"""계정 주소: 일회용 번호 발급, 구글로 로그인, 로그아웃, 내 정보. 그리고 다른 모듈이 쓰는 "요청한 사용자" 확인 의존성.
 
+앱은 먼저 POST /auth/nonce로 일회용 번호를 받아 구글 로그인 요청에 싣고, 받은 구글 확인증을 POST /auth/google로 보낸다.
 앱은 로그인 응답의 access_token을 이후 요청마다 Authorization: Bearer <토큰> 헤더로 보낸다.
 """
 
@@ -69,6 +70,11 @@ class GoogleLoginIn(BaseModel):
     id_token: str = Field(min_length=1, max_length=4096, repr=False)
 
 
+class NonceOut(BaseModel):
+    nonce: str
+    expires_at: datetime
+
+
 class UserOut(BaseModel):
     id: UUID
     display_name: str
@@ -92,6 +98,18 @@ class MeOut(BaseModel):
     display_name: str
     created_at: datetime
     identities: list[IdentityOut]
+
+
+@router.post(
+    "/auth/nonce",
+    response_model=NonceOut,
+    responses={503: {"model": ErrorOut, "description": "지금은 로그인할 수 없음"}},
+)
+def issue_nonce(response: Response, service: AccountService = Depends(account_service)) -> NonceOut:
+    """구글 로그인 한 번에 쓸 일회용 번호. 10분 안에 한 번만 쓸 수 있다. 로그인 전에 부르므로 토큰이 필요 없다."""
+    issued = service.issue_nonce()
+    response.headers["Cache-Control"] = "no-store"
+    return NonceOut(nonce=issued.nonce, expires_at=issued.expires_at)
 
 
 @router.post(

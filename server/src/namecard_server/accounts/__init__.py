@@ -9,8 +9,16 @@ from datetime import timedelta
 from namecard_server.accounts.api import current_account_id, install_error_handlers, router
 from namecard_server.accounts.application import AccountService
 from namecard_server.accounts.infra.google import GoogleIdTokenVerifier
-from namecard_server.accounts.infra.memory import InMemoryAccountRepository, InMemorySessionRepository
-from namecard_server.accounts.infra.postgres import PostgresAccountRepository, PostgresSessionRepository
+from namecard_server.accounts.infra.memory import (
+    InMemoryAccountRepository,
+    InMemoryNonceRepository,
+    InMemorySessionRepository,
+)
+from namecard_server.accounts.infra.postgres import (
+    PostgresAccountRepository,
+    PostgresNonceRepository,
+    PostgresSessionRepository,
+)
 from namecard_server.accounts.infra.settings import AccountSettings
 from namecard_server.shared.db import PostgresDatabase
 
@@ -38,12 +46,18 @@ def create_account_service(
     ttl = timedelta(days=settings.session_ttl_days)
     if db is None:
         return AccountService(
-            verifier, InMemoryAccountRepository(), InMemorySessionRepository(), session_ttl=ttl, dev_login=dev_login
+            verifier,
+            InMemoryAccountRepository(),
+            InMemorySessionRepository(),
+            InMemoryNonceRepository(),
+            session_ttl=ttl,
+            dev_login=dev_login,
         )
     return AccountService(
         verifier,
         PostgresAccountRepository(db),
         PostgresSessionRepository(db),
+        PostgresNonceRepository(db),
         session_ttl=ttl,
         transaction=db.transaction,
         dev_login=dev_login,

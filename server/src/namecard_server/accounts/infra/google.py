@@ -230,4 +230,5 @@ def _identity_from(claims: dict[str, Any]) -> VerifiedIdentity:
         subject=subject,
         email=email if isinstance(email, str) else None,
         display_name=name if isinstance(name, str) else "",
+        nonce=nonce if isinstance(nonce := claims.get("nonce"), str) else None,
     )

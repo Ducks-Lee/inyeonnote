@@ -71,3 +71,29 @@ class InMemorySessionRepository:
             session = self._sessions.get(token_hash)
             if session is not None and session.revoked_at is None:
                 self._sessions[token_hash] = replace(session, revoked_at=at)
+
+
+class InMemoryNonceRepository:
+    def __init__(self) -> None:
+        # 번호 해시 → (기한, 사용 여부)
+        self._nonces: dict[bytes, tuple[datetime, bool]] = {}
+        self._lock = threading.Lock()
+
+    def add(self, nonce_hash: bytes, created_at: datetime, expires_at: datetime) -> None:
+        with self._lock:
+            self._nonces[nonce_hash] = (expires_at, False)
+
+    def consume(self, nonce_hash: bytes, now: datetime) -> bool:
+        with self._lock:
+            found = self._nonces.get(nonce_hash)
+            if found is None or found[1] or found[0] <= now:
+                return False
+            self._nonces[nonce_hash] = (found[0], True)
+            return True
+
+    def purge_expired(self, now: datetime) -> int:
+        with self._lock:
+            expired = [h for h, (expires_at, _) in self._nonces.items() if expires_at <= now]
+            for h in expired:
+                del self._nonces[h]
+            return len(expired)

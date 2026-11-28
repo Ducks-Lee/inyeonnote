@@ -7,6 +7,7 @@ import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.FieldProblem
 import dev.namecard.app.cards.domain.NoteDraft
 import dev.namecard.app.cards.domain.NoteSource
+import dev.namecard.app.shared.createApiClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
@@ -29,7 +30,8 @@ class ApiCardRepositoryTest {
             requests += request
             respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
         }
-        return ApiCardRepository(createApiClient("http://localhost:8000", "dev-user", engine), "http://localhost:8000")
+        val client = createApiClient("http://localhost:8000", tokenProvider = { "ncs_test-token" }, onUnauthorized = {}, engine = engine)
+        return ApiCardRepository(client, "http://localhost:8000")
     }
 
     private val cardJson = """{"id":"c1","name":"김민수","company":"","department":"","title":"","phones":["010-1234-5678"],
@@ -62,7 +64,7 @@ class ApiCardRepositoryTest {
         assertTrue(sent, sent.contains(""""notes":[{"text":"첫 메모","source":"typed"}]"""))
         assertEquals("key-1", requests.single().headers["Idempotency-Key"])
         assertEquals("/cards", requests.single().url.encodedPath)
-        assertEquals("dev-user", requests.single().headers["X-Dev-User"])
+        assertEquals("Bearer ncs_test-token", requests.single().headers["Authorization"])
     }
 
     @Test
@@ -100,7 +102,7 @@ class ApiCardRepositoryTest {
 
     @Test
     fun connection_failure_becomes_network_error() = runTest {
-        val client = createApiClient("http://localhost:8000", "", MockEngine { throw IOException("연결 거부") })
+        val client = createApiClient("http://localhost:8000", { null }, {}, MockEngine { throw IOException("연결 거부") })
         val e = expectError<CardError.Network> { ApiCardRepository(client, "http://localhost:8000").list() }
         assertTrue(e.cause is IOException)
     }

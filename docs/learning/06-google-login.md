@@ -104,7 +104,7 @@ def verify_google(token: str, client_id: str) -> str:
 | 어디 | 무엇을 | 방법 |
 |---|---|---|
 | 서버 | 웹 클라이언트 ID | `server/.env`에 `NAMECARD_GOOGLE_CLIENT_IDS=<웹 클라이언트 ID>` 한 줄을 넣는다. 여러 개면 쉼표로 구분한다. 넣고 서버를 다시 켠다 |
-| 앱 | 웹 클라이언트 ID | `app/local.properties`에 넣고 빌드 설정에서 읽어 앱에 전달한다. 키 이름과 읽는 코드는 로그인 화면 작업 때 만든다 |
+| 앱 | 웹 클라이언트 ID | `app/local.properties`에 `GOOGLE_WEB_CLIENT_ID=...` 한 줄로 넣는다. `app/build.gradle.kts`가 이 값을 읽어 앱 안의 `BuildConfig.GOOGLE_WEB_CLIENT_ID`로 넘기고, 로그인 연동 코드(앱 `accounts/data/CredentialManagerGoogleSignIn.kt`)가 쓴다. 값이 비어 있으면 로그인 버튼을 눌렀을 때 "앱에 구글 로그인 설정이 없습니다"가 나온다 |
 
 클라이언트 ID는 앱 파일 안에 그대로 들어가 누구나 볼 수 있는 값이라 비밀값은 아니다. 다만 사용자 개인의 구글 클라우드 프로젝트에 묶인 값이라, 저장소에 고정하지 않고 PC마다 두는 `local.properties`(저장소에서 제외됨)를 쓴다.
 

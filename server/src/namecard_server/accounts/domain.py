@@ -1,6 +1,7 @@
 """계정 도메인: 사용자, 로그인 수단, 서버 로그인 기록과 규칙. 다른 계층을 가져다 쓰지 않는다.
 
-로그인 흐름: 앱이 구글 신원 증명(ID 토큰)을 보낸다 → 검증기가 확인하고 구글 사용자 번호(sub)를 준다
+로그인 흐름: 앱이 서버에서 일회용 번호(nonce)를 받아 구글 로그인 요청에 싣는다 → 앱이 구글 신원 증명(ID 토큰)을 보낸다 → 검증기가 확인하고 구글 사용자 번호(sub)를 준다
+→ 확인증 속 일회용 번호가 서버가 내준 것이고 아직 안 쓰였는지 보고 사용 처리한다(같은 확인증 재사용 막기)
 → 로그인 수단 표에서 사용자를 찾는다(없으면 가입) → 서버 로그인 토큰을 발급한다.
 이후 요청은 이 토큰으로 사용자를 확인한다. 서버에는 토큰 원문이 아니라 해시만 남긴다.
 """
@@ -8,7 +9,7 @@
 import hashlib
 import secrets
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Protocol
 from uuid import UUID, uuid5
 
@@ -21,6 +22,12 @@ _TOKEN_BYTES = 32  # 256비트 무작위
 MAX_DISPLAY_NAME = 100
 MAX_EMAIL = 320
 MAX_SUBJECT = 255
+
+# 일회용 번호: 서버가 내주고 구글 로그인 한 번에만 쓴다. 구글 확인증(약 1시간 유효)을 훔쳐 다시 보내도
+# 그 안의 번호는 이미 쓰였으므로 막힌다. 앱은 번호를 받자마자 구글 로그인을 하므로 10분이면 충분하다.
+NONCE_TTL = timedelta(minutes=10)
+_NONCE_BYTES = 32  # 256비트 무작위
+_NONCE_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
 
 
 class InvalidCredential(Exception):
@@ -47,6 +54,7 @@ class VerifiedIdentity:
     subject: str  # 그 서비스가 준 사용자 고유 번호. 바뀌지 않는다
     email: str | None  # 서비스가 확인한 이메일만. 보여 주기용이고 로그인 판단에는 쓰지 않는다
     display_name: str
+    nonce: str | None = None  # 구글 확인증에 실린 일회용 번호. 없으면 로그인을 받지 않는다
 
 
 @dataclass(frozen=True)
@@ -95,6 +103,19 @@ def looks_like_token(token: str) -> bool:
     return token.startswith(TOKEN_PREFIX) and 20 <= len(token) <= 200
 
 
+def new_nonce() -> str:
+    return secrets.token_urlsafe(_NONCE_BYTES)
+
+
+def hash_nonce(nonce: str) -> bytes:
+    """서버에는 일회용 번호 원문 대신 해시만 둔다. 256비트 무작위 값이라 SHA-256으로 충분하다."""
+    return hashlib.sha256(nonce.encode("utf-8")).digest()
+
+
+def looks_like_nonce(nonce: str | None) -> bool:
+    return nonce is not None and 20 <= len(nonce) <= 200 and set(nonce) <= _NONCE_CHARS
+
+
 def clean_identity(identity: VerifiedIdentity) -> VerifiedIdentity:
     """저장 전 정리: 허용한 서비스인지, 값 길이가 표 제약 안인지."""
     if identity.provider not in PROVIDERS:
@@ -107,6 +128,7 @@ def clean_identity(identity: VerifiedIdentity) -> VerifiedIdentity:
         subject=identity.subject,
         email=email,
         display_name=identity.display_name.strip()[:MAX_DISPLAY_NAME],
+        nonce=identity.nonce,
     )
 
 
@@ -145,6 +167,19 @@ class AccountRepository(Protocol):
         ...
 
     def identities_of(self, user_id: UUID) -> list[LoginIdentity]: ...
+
+
+class NonceRepository(Protocol):
+    def add(self, nonce_hash: bytes, created_at: datetime, expires_at: datetime) -> None: ...
+
+    def consume(self, nonce_hash: bytes, now: datetime) -> bool:
+        """내준 적 있고, 아직 안 쓰였고, 기한(now 기준)이 남은 번호면 사용 처리하고 True. 아니면 False.
+        같은 번호가 동시에 와도 하나만 True를 받는다."""
+        ...
+
+    def purge_expired(self, now: datetime) -> int:
+        """기한이 지난 번호를 지우고 지운 개수를 돌려준다. 기한이 지난 번호는 어차피 받지 않으므로 지워도 된다."""
+        ...
 
 
 class SessionRepository(Protocol):

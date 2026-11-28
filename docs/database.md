@@ -2,7 +2,7 @@
 
 서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 [006](decisions/006-database.md)에 있다.
 
-- **구현됨**: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(`cards`, `card_notes`, `processed_requests`)는 `server/src/namecard_server/cards/migrations/`의 `0001_cards.sql`, `0002_card_notes.sql`과 같다. 계정 표 세 개(`users`, `login_identities`, `login_sessions`)는 `accounts/migrations/0003_accounts.sql`과 같다. 명함 주인을 사용자 번호로 바꾼 것은 `cards/migrations/0004_cards_owner_users.sql`이다. 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
+- **구현됨**: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(`cards`, `card_notes`, `processed_requests`)는 `server/src/namecard_server/cards/migrations/`의 `0001_cards.sql`, `0002_card_notes.sql`과 같다. 계정 표 세 개(`users`, `login_identities`, `login_sessions`)는 `accounts/migrations/0003_accounts.sql`과 같고, 구글 로그인 일회용 번호 표(`login_nonces`)는 `accounts/migrations/0007_login_nonces.sql`과 같다. 명함 주인을 사용자 번호로 바꾼 것은 `cards/migrations/0004_cards_owner_users.sql`이다. 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
 - **계획**: 기획과 결정 기록을 바탕으로 이번에 설계한 표와 열. 만들 때 바뀔 수 있다.
 
 ## 1. 관계도 (ERD)
@@ -11,7 +11,7 @@
 
 ### 지금 있는 표
 
-주요 열만 그렸다. 명함 주인은 사용자 표를 가리키고, 사용자를 지우면 명함과 메모가 함께 지워진다. 처리한 요청 표는 사용자 번호를 들고 있지만 외래 키는 없어서 선이 없다.
+주요 열만 그렸다. 명함 주인은 사용자 표를 가리키고, 사용자를 지우면 명함과 메모가 함께 지워진다. 처리한 요청 표는 사용자 번호를 들고 있지만 외래 키는 없어서 선이 없다. 일회용 번호 표(`login_nonces`)는 로그인 전에 쓰여 사용자와 연결되지 않으므로 그리지 않았다.
 
 ```mermaid
 erDiagram
@@ -212,7 +212,7 @@ erDiagram
 
 | 주인 모듈 | 표 | 다른 모듈을 가리키는 외래 키 | 이 모듈을 떼어 낼 때 영향 |
 |---|---|---|---|
-| 계정 | ① `users`<br>② `login_identities`<br>③ `login_sessions` | 없음 | 다른 모든 모듈이 `users`를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다 |
+| 계정 | ① `users`<br>② `login_identities`<br>③ `login_sessions`<br>④ `login_nonces` | 없음 | 다른 모든 모듈이 `users`를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다 |
 | 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans` (계획)<br>④ `card_merges` | `owner_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다 |
 | 회의 기록 | ① `meetings`<br>② `meeting_attendees` | ① `owner_id` → 계정<br>② `card_id` → 명함 | 명함 삭제 시 참석자 줄이 연쇄로 지워지던 것을 명함 삭제 알림으로 바꿔야 한다 |
 | 교환 | `exchanges` | ① `sender_id`, `receiver_id` → 계정<br>② `sender_card_id`, `receiver_card_id` → 명함 | 완료 시 명함 복사는 이미 명함 창구로 하므로 영향이 작다. 명함 외래 키만 번호 값으로 바꾼다 |
@@ -401,6 +401,28 @@ erDiagram
 - 토큰은 256비트 무작위 값이라 맞혀 볼 수 없다. 그래서 느린 비밀번호용 해시 대신 SHA-256을 쓴다.
 - 데이터베이스가 유출돼도 해시만으로는 로그인할 수 없다.
 - 만료되거나 폐기된 줄을 지우는 정리 작업은 아직 없다.
+
+### login_nonces: 구글 로그인 일회용 번호 (구현됨)
+
+**주인 모듈**: 계정 (`accounts`)
+
+앱이 구글 로그인을 하기 직전에 서버가 내주는 일회용 번호(nonce)의 기록이다. 앱은 이 번호를 구글 로그인 요청에 싣고, 구글은 받은 번호를 신원 증명(ID 토큰) 안에 넣어 준다. 서버는 신원 증명 속 번호가 이 표에 있고, 기한 안이며, 아직 쓰이지 않았을 때만 로그인을 받는다. 구글 신원 증명은 약 1시간 유효해서, 이 검사가 없으면 훔친 신원 증명을 그동안 다시 보내 로그인할 수 있다.
+
+| 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
+|---|---|---|---|---|
+| `nonce_hash` | bytea | 예 | | PK. 번호의 SHA-256 해시. CHECK 정확히 32바이트. 원문은 저장하지 않는다 |
+| `created_at` | timestamptz | 예 | | 내준 시각 |
+| `expires_at` | timestamptz | 예 | | 기한. 내준 뒤 10분. CHECK 내준 시각보다 뒤 |
+| `used_at` | timestamptz | 아니오 | | 로그인에 쓴 시각. 값이 있으면 다시 쓸 수 없다 |
+
+| 색인 | 이유 |
+|---|---|
+| `(nonce_hash)` 기본 키 | 로그인할 때 번호 해시로 줄을 찾는다 |
+| `(expires_at)` | 기한이 지난 줄을 지우는 정리 작업 |
+
+- 사용 처리는 `UPDATE ... WHERE used_at IS NULL AND expires_at > 지금` 한 문장이다. 같은 번호로 동시에 로그인해도 줄 잠금 때문에 한 요청만 성공한다.
+- 사용 처리는 가입·로그인 토큰 발급과 같은 트랜잭션이다. 뒤 단계가 실패하면(예: 계정 삭제 진행 중) 번호도 쓰이지 않은 채로 돌아간다.
+- 기한이 지난 줄은 새 번호를 내줄 때마다 지운다. 이 주소는 로그인 없이 부를 수 있어서, 반복 호출을 막는 요청 횟수 제한은 서버를 올릴 때 함께 정한다.
 
 ### card_merges: 명함 합친 기록 (구현됨)
 

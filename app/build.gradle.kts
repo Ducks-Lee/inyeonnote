@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// 구글 로그인 웹 클라이언트 ID. PC마다 두는 local.properties(저장소에서 제외됨)의 GOOGLE_WEB_CLIENT_ID에서 읽는다.
+// 비밀값은 아니지만 사용자 개인의 구글 클라우드 프로젝트에 묶인 값이라 저장소에 고정하지 않는다.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val googleWebClientId: String = localProperties.getProperty("GOOGLE_WEB_CLIENT_ID", "")
 
 android {
     namespace = "dev.namecard.app"
@@ -20,19 +30,18 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        // 비어 있으면 로그인 화면이 "로그인 설정이 없습니다"를 보여 준다
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     buildTypes {
         debug {
             // 폰에서 adb reverse tcp:8000 tcp:8000 으로 PC의 개발 서버에 연결한다
             buildConfigField("String", "API_BASE_URL", "\"http://localhost:8000\"")
-            // 구글 로그인 전 임시: 개발 서버의 시험 사용자로 요청한다
-            buildConfigField("String", "DEV_USER", "\"dev-user\"")
         }
         release {
             // 운영 서버(HTTPS) 주소는 서버를 올릴 곳이 정해지면 넣는다
             buildConfigField("String", "API_BASE_URL", "\"\"")
-            buildConfigField("String", "DEV_USER", "\"\"")
         }
     }
 
@@ -62,6 +71,10 @@ dependencies {
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)
+    // 구글 로그인: 안드로이드 기본 로그인 기능(Credential Manager)과 구글 ID 토큰 받기
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

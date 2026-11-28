@@ -1,4 +1,4 @@
-"""계정 PostgreSQL 저장소. 표: users, login_identities, login_sessions (accounts/migrations/0003_accounts.sql)."""
+"""계정 PostgreSQL 저장소. 표: users, login_identities, login_sessions (0003), login_nonces (0007)."""
 
 from datetime import datetime
 from typing import Any
@@ -139,3 +139,30 @@ class PostgresSessionRepository:
                 "UPDATE login_sessions SET revoked_at = %s WHERE token_hash = %s AND revoked_at IS NULL",
                 (at, token_hash),
             )
+
+
+class PostgresNonceRepository:
+    def __init__(self, db: PostgresDatabase):
+        self._db = db
+
+    def add(self, nonce_hash: bytes, created_at: datetime, expires_at: datetime) -> None:
+        with self._db.connection() as conn:
+            conn.execute(
+                "INSERT INTO login_nonces (nonce_hash, created_at, expires_at) VALUES (%s, %s, %s)",
+                (nonce_hash, created_at, expires_at),
+            )
+
+    def consume(self, nonce_hash: bytes, now: datetime) -> bool:
+        # 한 문장으로 확인과 사용 처리를 한다. 같은 번호로 동시에 오면 행 잠금 때문에 뒤 요청은 앞 요청이
+        # 끝나기를 기다린 뒤 used_at이 채워진 것을 보고 0행이 된다.
+        with self._db.connection() as conn:
+            row = conn.execute(
+                "UPDATE login_nonces SET used_at = %s"
+                " WHERE nonce_hash = %s AND used_at IS NULL AND expires_at > %s RETURNING 1",
+                (now, nonce_hash, now),
+            ).fetchone()
+        return row is not None
+
+    def purge_expired(self, now: datetime) -> int:
+        with self._db.connection() as conn:
+            return conn.execute("DELETE FROM login_nonces WHERE expires_at <= %s", (now,)).rowcount

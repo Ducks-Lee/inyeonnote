@@ -1,4 +1,4 @@
-"""계정 유스케이스: 구글로 로그인, 토큰으로 사용자 확인, 로그아웃, 내 정보."""
+"""계정 유스케이스: 일회용 번호 발급, 구글로 로그인, 토큰으로 사용자 확인, 로그아웃, 내 정보."""
 
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
@@ -10,16 +10,22 @@ from namecard_server.accounts.domain import (
     AccountDeletionPending,
     AccountRepository,
     IdTokenVerifier,
+    InvalidCredential,
     LoginIdentity,
     LoginSession,
     LoginUnavailable,
+    NONCE_TTL,
+    NonceRepository,
     SessionRepository,
     Unauthenticated,
     User,
     clean_identity,
     dev_user_id,
+    hash_nonce,
     hash_token,
+    looks_like_nonce,
     looks_like_token,
+    new_nonce,
     new_token,
 )
 
@@ -38,6 +44,12 @@ class LoginResult:
 
 
 @dataclass(frozen=True)
+class IssuedNonce:
+    nonce: str
+    expires_at: datetime
+
+
+@dataclass(frozen=True)
 class Profile:
     user: User
     identities: list[LoginIdentity]
@@ -49,6 +61,7 @@ class AccountService:
         verifier: IdTokenVerifier | None,
         accounts: AccountRepository,
         sessions: SessionRepository,
+        nonces: NonceRepository,
         *,
         session_ttl: timedelta = timedelta(days=30),
         transaction: Callable[[], AbstractContextManager[object]] = nullcontext,
@@ -60,6 +73,7 @@ class AccountService:
         self._verifier = verifier
         self._accounts = accounts
         self._sessions = sessions
+        self._nonces = nonces
         self._ttl = session_ttl
         self._transaction = transaction
         self._clock = clock
@@ -67,13 +81,31 @@ class AccountService:
         # 개발 환경에서만 켠다(main.py가 설정의 environment == "dev"일 때만 True로 조립한다)
         self.dev_login_enabled = dev_login
 
+    def issue_nonce(self) -> IssuedNonce:
+        """구글 로그인 한 번에 쓸 일회용 번호를 내준다. 로그인 설정이 없으면 내주지 않는다(쓸 데가 없다)."""
+        if self._verifier is None:
+            raise LoginUnavailable()
+        now = self._clock()
+        nonce = new_nonce()
+        expires_at = now + NONCE_TTL
+        # 로그인 없이 부를 수 있는 주소라 표가 계속 커지지 않게, 내줄 때마다 기한 지난 번호를 지운다(기한 색인을 쓴다)
+        self._nonces.purge_expired(now)
+        self._nonces.add(hash_nonce(nonce), now, expires_at)
+        return IssuedNonce(nonce=nonce, expires_at=expires_at)
+
     def login_with_google(self, id_token: str) -> LoginResult:
         if self._verifier is None:
             raise LoginUnavailable()
         identity = clean_identity(self._verifier.verify(id_token))  # 외부 호출은 트랜잭션 밖에서
+        if not looks_like_nonce(identity.nonce):
+            raise InvalidCredential("구글 신원 증명에 일회용 번호가 없습니다")
+        assert identity.nonce is not None
         now = self._clock()
         token = self._new_token()
         with self._transaction():
+            # 번호 사용 처리를 가입·토큰 발급과 같은 트랜잭션에 묶는다. 뒤에서 실패하면 번호도 쓰이지 않은 채로 돌아간다
+            if not self._nonces.consume(hash_nonce(identity.nonce), now):
+                raise InvalidCredential("일회용 번호가 없거나, 이미 쓰였거나, 기한이 지났습니다")
             user = self._accounts.find_user_by_identity(identity.provider, identity.subject)
             created = False
             if user is None:
@@ -127,6 +159,10 @@ class AccountService:
         """이 토큰만 폐기한다. 이미 폐기되었거나 없는 토큰이어도 오류를 내지 않는다."""
         if looks_like_token(token):
             self._sessions.revoke(hash_token(token), self._clock())
+
+    def purge_expired_nonces(self) -> int:
+        """기한이 지난 일회용 번호를 지운다. 번호를 내줄 때마다 저절로 불리며, 정기 작업으로도 부를 수 있다."""
+        return self._nonces.purge_expired(self._clock())
 
     def profile(self, user_id: UUID) -> Profile:
         user = self._accounts.get_user(user_id)
