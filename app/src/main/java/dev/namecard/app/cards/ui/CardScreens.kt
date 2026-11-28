@@ -26,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -33,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -82,13 +85,36 @@ fun CardListScreen(
     // 이 화면에 들어올 때마다 다시 불러온다
     LaunchedEffect(Unit) { viewModel.refresh() }
 
+    var showExport by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    ExportEffects(state.export, viewModel)
+    // 파일이 준비되거나 결과가 나오면 내보내기 창을 닫고 결과를 아래에 알린다
+    LaunchedEffect(state.export.ready, state.export.message) {
+        if (state.export.ready != null || state.export.message != null) showExport = false
+        state.export.message?.let {
+            snackbar.showSnackbar(it)
+            viewModel.exportMessageShown()
+        }
+    }
+    if (showExport) {
+        ExportDialog(
+            preparing = state.export.preparing,
+            onDismiss = { showExport = false },
+            onExport = viewModel::prepareExport,
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("명함") },
-                actions = { TextButton(onClick = onCalendarExperiment) { Text("캘린더 실험") } },
+                actions = {
+                    TextButton(onClick = { showExport = true }) { Text("내보내기") }
+                    TextButton(onClick = onCalendarExperiment) { Text("캘린더 실험") }
+                },
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("명함 추가") } },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

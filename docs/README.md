@@ -14,9 +14,9 @@
 | 볼 것 | 위치 |
 |---|---|
 | 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `cards/migrations/` |
-| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`) |
+| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`). 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt` |
 | DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨), [card_merges](database.md#card_merges-명함-합친-기록-구현됨) |
-| 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버만 구현됨)<br>③ 계획: [8. 파일 내보내기](flows.md#8-파일-내보내기) |
+| 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버만 구현됨)<br>③ [8. 파일 내보내기](flows.md#8-파일-내보내기)(앱 구현됨) |
 | 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md) |
 | 학습 문서 | [04 FastAPI](learning/04-fastapi.md), [05 PostgreSQL](learning/05-postgresql.md), [02 Compose](learning/02-compose.md) |
 | 테스트 | ① 서버 `test_card_rules.py`, `test_card_merge_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 앱 `app/src/test/.../cards/` |
@@ -59,17 +59,17 @@
 | 흐름도 | [9. 인맥 관리 알림](flows.md#9-인맥-관리-알림) |
 | 기획 | [핵심 기능 6번](plan.md#핵심-기능) |
 
-### 계정 (서버 구현됨, 앱 연결 전)
+### 계정 (구현됨)
 
 | 볼 것 | 위치 |
 |---|---|
 | 서버 코드 | ① 서버 `accounts/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`(구글 토큰 검증기, 저장소, 설정)<br>③ 표 구조 `accounts/migrations/` |
-| 앱 코드 | 아직 없음. 지금은 개발 환경 서버만 시험 사용자를 받는다. 디버그 빌드 앱이 `X-Dev-User` 헤더를 붙이면 계정 모듈 `api.py`가 그 이름의 사용자를 (없으면 만들어) 처리한다 |
-| DB 표 | [users](database.md#users-사용자-구현됨), [login_identities](database.md#login_identities-로그인-수단-구현됨), [login_sessions](database.md#login_sessions-서버-로그인-기록-구현됨) |
+| 앱 코드 | ① 앱 `accounts/`: 표현 `ui/`(로그인 화면, 계정 화면), 도메인 `domain/`(로그인 상태와 순서), 데이터 `data/`(서버 계정 주소, 구글 로그인 연동, 키 저장소 암호화 보관)<br>② 로그인 토큰을 모든 요청에 붙이는 공통 클라이언트: 앱 `shared/ApiClient.kt`<br>③ 웹 클라이언트 ID: `app/local.properties`의 `GOOGLE_WEB_CLIENT_ID`를 `app/build.gradle.kts`가 읽는다 |
+| DB 표 | [users](database.md#users-사용자-구현됨), [login_identities](database.md#login_identities-로그인-수단-구현됨), [login_sessions](database.md#login_sessions-서버-로그인-기록-구현됨), [login_nonces](database.md#login_nonces-구글-로그인-일회용-번호-구현됨) |
 | 흐름도 | [1. 처음 설치와 로그인](flows.md#1-처음-설치와-로그인) |
 | 결정 기록 | [007 구글 로그인](decisions/007-google-login.md) |
 | 학습 문서 | [06 구글 로그인](learning/06-google-login.md) |
-| 테스트 | 서버 `test_account_service.py`, `test_account_repository_contract.py`, `test_google_verifier.py`, `test_accounts_api.py` |
+| 테스트 | ① 서버 `test_account_service.py`, `test_account_repository_contract.py`, `test_google_verifier.py`, `test_accounts_api.py`<br>② 앱 `app/src/test/.../accounts/`, `app/src/test/.../shared/ApiClientTest.kt` |
 
 ### 사용량 한도 (계획)
 
@@ -85,7 +85,8 @@
 | 볼 것 | 위치 |
 |---|---|
 | 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(`processed_requests.py`) |
-| 조립 | ① 서버 `main.py`<br>② 앱 `MainActivity.kt`(화면 이동), `NamecardApplication.kt`(조립) |
+| 앱 코드 | 앱 `shared/`: 서버 통신 클라이언트(`ApiClient.kt`, 로그인 토큰 붙이기와 401 처리) |
+| 조립 | ① 서버 `main.py`<br>② 앱 `MainActivity.kt`(로그인 여부에 따른 첫 화면, 화면 이동), `NamecardApplication.kt`(조립) |
 | DB 표 | [schema_migrations](database.md#schema_migrations-적용한-구조-변경-기록-구현됨-관리용) |
 | 테스트 | 서버 `test_layers.py`(계층·모듈 경계 검사), `test_migration_files.py`, `test_health.py`, `test_routing_doc.py`(이 문서에 모든 모듈이 있는지) |
 
@@ -100,6 +101,7 @@
 | 데이터베이스 표 변경 | `<모듈>/migrations/`에 번호 붙은 SQL 파일 추가. 번호는 모든 모듈을 통틀어 겹치지 않게 한다. [DB 설계](database.md)도 함께 고친다 |
 | AI 모델이나 프롬프트 변경 | 해당 모듈의 `infra/` (명함 인식은 명함 모듈) |
 | 화면 모양 변경 | 앱 `<기능>/ui/` |
+| 모든 서버 요청에 붙는 헤더, 로그인 만료 처리 | 앱 `shared/ApiClient.kt` |
 | NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` |
 
 ## 문서 전체 목록
