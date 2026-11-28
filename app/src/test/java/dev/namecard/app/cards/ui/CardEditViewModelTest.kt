@@ -296,4 +296,45 @@ class CardEditViewModelTest {
         assertEquals("", form.name)
         assertEquals(listOf(""), form.phones)
     }
+
+    @Test
+    fun new_card_asks_before_leaving_only_when_something_was_typed() {
+        val vm = newCardViewModel()
+        assertFalse(vm.state.value.hasUnsavedChanges)
+        vm.changePhone(0, "   ")
+        assertFalse(vm.state.value.hasUnsavedChanges) // 공백만 넣은 칸은 내용이 아니다
+        vm.changeHandwritingNote("12/3 미팅")
+        assertTrue(vm.state.value.hasUnsavedChanges)
+        vm.changeHandwritingNote("")
+        vm.change(CardField.NAME, "김민수")
+        assertTrue(vm.state.value.hasUnsavedChanges)
+        vm.save()
+        assertFalse(vm.state.value.hasUnsavedChanges) // 저장한 뒤에는 묻지 않는다
+    }
+
+    @Test
+    fun edited_card_asks_before_leaving_only_when_content_differs_from_loaded() {
+        repo.cards["c1"] = Card("c1", CardFields(name = "김민수", phones = listOf("010-1111-2222")), 1)
+        val vm = CardEditViewModel("c1", repo)
+        assertFalse(vm.state.value.hasUnsavedChanges)
+        vm.addPhone() // 빈 전화번호 칸을 더하기만 하면 바뀐 것이 없다
+        assertFalse(vm.state.value.hasUnsavedChanges)
+        vm.change(CardField.TITLE, "팀장")
+        assertTrue(vm.state.value.hasUnsavedChanges)
+
+        val gone = CardEditViewModel("없음", repo)
+        assertFalse(gone.state.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun typed_content_is_still_protected_during_reload_after_conflict() {
+        val reloading = CardEditState(
+            form = CardFields(name = "김민수", title = "팀장"),
+            baseline = CardFields(name = "김민수"),
+            loading = true,
+            changedElsewhere = true,
+        )
+        assertTrue(reloading.hasUnsavedChanges)
+        assertFalse(CardEditState(loading = true).hasUnsavedChanges) // 처음 불러오는 중에는 기준이 없어 묻지 않는다
+    }
 }

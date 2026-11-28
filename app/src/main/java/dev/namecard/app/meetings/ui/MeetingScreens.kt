@@ -1,5 +1,6 @@
 package dev.namecard.app.meetings.ui
 
+import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -44,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.namecard.app.meetings.domain.Meeting
+import dev.namecard.app.shared.LeaveWithoutSavingDialog
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -118,6 +120,12 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
     val context = LocalContext.current
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var pickAttendees by rememberSaveable { mutableStateOf(false) }
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+
+    // 고친 내용이 있으면 [뒤로](위쪽 버튼, 시스템 뒤로 모두)에서 먼저 묻는다.
+    // 저장 중에는 뒤로를 막는다(저장은 계속 진행되므로 "저장되지 않는다"고 물을 수 없다). 끝난 뒤 다시 판단한다
+    fun leave() = if (state.hasUnsavedChanges) confirmLeave = true else onBack()
+    BackHandler(enabled = state.saving || state.hasUnsavedChanges) { if (!state.saving) confirmLeave = true }
 
     fun hasCalendarPermission() =
         CALENDAR_PERMISSIONS.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
@@ -133,7 +141,7 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
         topBar = {
             TopAppBar(
                 title = { Text(if (state.isNew) "새 회의 기록" else "회의 기록") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("뒤로") } },
+                navigationIcon = { TextButton(onClick = ::leave, enabled = !state.saving) { Text("뒤로") } },
                 actions = {
                     if (!state.isNew) {
                         TextButton(onClick = { confirmDelete = true }, enabled = !state.saving) { Text("삭제") }
@@ -163,7 +171,7 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
             // 1. 참석자
             Text("참석자", style = MaterialTheme.typography.titleMedium)
             val chosen = state.cards.filter { it.id in state.attendeeIds }
-            Text(if (chosen.isEmpty()) "아직 고르지 않았습니다" else chosen.joinToString(", ") { it.fields.displayName })
+            Text(if (chosen.isEmpty()) "아직 고르지 않았습니다" else chosen.joinToString(", ") { it.fields.nameWithCompany })
             state.problem("attendee_ids")?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             OutlinedButton(onClick = { pickAttendees = true }, enabled = state.cards.isNotEmpty()) { Text("명함에서 참석자 고르기") }
 
@@ -249,6 +257,13 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
         )
     }
 
+    if (confirmLeave) {
+        LeaveWithoutSavingDialog(
+            onLeave = { confirmLeave = false; onBack() },
+            onStay = { confirmLeave = false },
+        )
+    }
+
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
@@ -289,11 +304,11 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
                 if (failed) {
                     TextButton(onClick = { viewModel.resultShown(); viewModel.retryCalendar() }) { Text("캘린더만 다시 쓰기") }
                 } else {
-                    TextButton(onClick = { viewModel.resultShown(); onDone() }) { Text("확인") }
+                    TextButton(onClick = { viewModel.resultShown(); if (state.hasUnsavedChanges) confirmLeave = true else onDone() }) { Text("확인") }
                 }
             },
             dismissButton = if (failed) {
-                { TextButton(onClick = { viewModel.resultShown(); onDone() }) { Text("나중에") } }
+                { TextButton(onClick = { viewModel.resultShown(); if (state.hasUnsavedChanges) confirmLeave = true else onDone() }) { Text("나중에") } }
             } else {
                 null
             },

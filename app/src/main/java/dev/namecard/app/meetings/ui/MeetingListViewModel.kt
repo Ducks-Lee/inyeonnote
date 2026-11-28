@@ -44,7 +44,7 @@ class MeetingListViewModel(
             }
             // 참석자 이름은 명함 목록에서 찾는다. 불러오지 못하면 이름만 빼고 보여 준다
             try {
-                val names = cards.list().associate { it.id to it.fields.displayName }
+                val names = cards.list().associate { it.id to it.fields.nameWithCompany }
                 _state.update { it.copy(names = names) }
             } catch (_: CardError) {
             }

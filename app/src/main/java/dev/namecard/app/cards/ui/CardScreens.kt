@@ -52,6 +52,7 @@ import dev.namecard.app.cards.domain.NoteSource
 import dev.namecard.app.cards.domain.PHONES_KEY
 import dev.namecard.app.cards.domain.deleteUndoLossWarning
 import dev.namecard.app.cards.domain.noteLength
+import dev.namecard.app.shared.LeaveWithoutSavingDialog
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -423,13 +424,19 @@ fun CardEditScreen(
     LaunchedEffect(state.gone) { if (state.gone) onBack() }
     val editable = state.editable
     // 저장 중에 화면을 떠나면 등록 요청 번호를 잃어 명함이 두 장 생길 수 있다. 저장이 끝날 때까지 뒤로가기를 막는다.
-    BackHandler(enabled = state.saving) {}
+    // 고친 내용이 있으면 [취소]와 시스템 뒤로에서 먼저 묻는다
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    fun leave() = if (state.hasUnsavedChanges) confirmLeave = true else onBack()
+    BackHandler(enabled = state.saving || state.hasUnsavedChanges) { if (!state.saving) confirmLeave = true }
+    if (confirmLeave) {
+        LeaveWithoutSavingDialog(onLeave = { confirmLeave = false; onBack() }, onStay = { confirmLeave = false })
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(if (isNew) "명함 추가" else "명함 수정") },
-                navigationIcon = { TextButton(onClick = onBack, enabled = !state.saving) { Text("취소") } },
+                navigationIcon = { TextButton(onClick = ::leave, enabled = !state.saving) { Text("취소") } },
                 actions = {
                     TextButton(onClick = viewModel::save, enabled = editable) {
                         Text(if (state.saving) "저장 중" else "저장")

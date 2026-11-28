@@ -60,6 +60,19 @@ data class CardFields(
 
     /** 목록에 보일 이름. 이름이 없으면 회사 이름. */
     val displayName: String get() = name.ifBlank { company }
+
+    /**
+     * 같은 이름의 명함을 구별할 수 있게 회사 이름을 붙인 이름. 예: "박준호 · (주)케이테크솔루션".
+     * 회사가 비었거나 이름 대신 회사 이름을 보이는 경우에는 displayName과 같다.
+     */
+    val nameWithCompany: String get() {
+        val n = name.trim()
+        val c = company.trim()
+        return if (n.isEmpty() || c.isEmpty()) displayName.trim() else "$n · $c"
+    }
+
+    /** 공백과 빈 전화번호 칸을 빼고 보면 내용이 같은지. 편집 화면에서 바뀐 것이 있는지 볼 때 쓴다. */
+    fun sameContentAs(other: CardFields): Boolean = normalized() == other.normalized()
 }
 
 /** 메모가 어디서 왔는지. 키는 서버가 쓰는 값과 같다. */

@@ -134,7 +134,7 @@ class CardDetailViewModel(
             try {
                 val result = repository.undoMerge(record.mergeId, undoKeys.forAction(listOf("undo", record.mergeId)))
                 undoKeys.clear()
-                val restoredName = result.restored.fields.displayName.ifBlank { "이름 없는 명함" }
+                val restoredName = result.restored.fields.nameWithCompany.ifBlank { "이름 없는 명함" }
                 val message = buildString {
                     append("합치기를 되돌렸습니다. \"$restoredName\" 명함을 다시 만들었습니다.")
                     if (!result.targetFieldsRestored) append(" 합친 뒤 이 명함을 고친 적이 있어 이 명함의 칸 값은 그대로 두었습니다.")

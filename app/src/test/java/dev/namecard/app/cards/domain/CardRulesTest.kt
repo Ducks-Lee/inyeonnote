@@ -1,6 +1,7 @@
 package dev.namecard.app.cards.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -57,5 +58,20 @@ class CardRulesTest {
         // 전화번호와 메모의 경계가 다르면 다른 내용이다
         val phoneLike = keys.forContent(a.copy(phones = listOf("typed", "x")))
         assertNotEquals(phoneLike, keys.forContent(a, listOf(NoteDraft("x"))))
+    }
+
+    @Test
+    fun name_with_company_tells_same_names_apart() {
+        assertEquals("박준호 · (주)케이테크솔루션", CardFields(name = " 박준호 ", company = "(주)케이테크솔루션").nameWithCompany)
+        assertEquals("박준호", CardFields(name = "박준호", company = "  ").nameWithCompany)
+        assertEquals("(주)케이테크솔루션", CardFields(company = "(주)케이테크솔루션").nameWithCompany) // 이름이 없으면 회사만
+        assertEquals("", CardFields().nameWithCompany)
+    }
+
+    @Test
+    fun same_content_ignores_spaces_and_blank_phone_rows() {
+        val a = CardFields(name = "김민수", phones = listOf("010-1111-2222"))
+        assertTrue(a.sameContentAs(CardFields(name = " 김민수 ", phones = listOf("010-1111-2222", ""))))
+        assertFalse(a.sameContentAs(a.copy(title = "팀장")))
     }
 }

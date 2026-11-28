@@ -63,7 +63,19 @@ data class CardEditState(
     val loadFailed: Boolean = false,
     /** 고칠 명함이 지워졌다. 화면은 앞 화면으로 돌아간다. */
     val gone: Boolean = false,
+    /** 비교 기준 칸. 새 명함은 빈 칸, 고치기는 서버에서 불러온 내용. null이면 아직 불러오지 못했다. */
+    val baseline: CardFields? = null,
 ) {
+    /**
+     * 저장하지 않고 나가면 사라질 내용이 있는지. 저장한 뒤, 명함이 지워진 뒤에는 묻지 않는다.
+     * 처음 불러오는 중에는 기준이 없어 묻지 않고, 충돌 뒤 다시 불러오는 중에는 입력하던 내용을 지키려고 비교한다.
+     */
+    val hasUnsavedChanges: Boolean get() {
+        val base = baseline ?: return false
+        if (savedId != null || gone) return false
+        return !form.sameContentAs(base) || firstNote.isNotBlank() || handwritingNote.isNotBlank()
+    }
+
     // 저장이 끝났거나(savedId) 명함이 지워졌으면(gone) 화면이 닫히기 전이라도 다시 저장하지 않는다
     val editable: Boolean get() =
         !loading && !saving && !scanning && !changedElsewhere && !loadFailed && savedId == null && !gone
@@ -95,6 +107,7 @@ class CardEditViewModel(
             form = saved.readFields(FORM) ?: CardFields(phones = listOf("")),
             firstNote = saved[NOTE] ?: "",
             handwritingNote = saved[HANDWRITING] ?: "",
+            baseline = CardFields(),
         ),
     )
     val state: StateFlow<CardEditState> = _state
@@ -140,6 +153,7 @@ class CardEditViewModel(
                         val merged = mergeAfterConflict(base, mine, card.fields, previousConflicts)
                         CardEditState(
                             form = merged.fields.withPhoneRow(),
+                            baseline = card.fields,
                             conflicts = merged.conflicts,
                             notice = if (merged.conflicts.isEmpty()) {
                                 "최신 내용을 불러왔습니다. 입력하던 내용은 그대로 남겼습니다."
@@ -148,7 +162,7 @@ class CardEditViewModel(
                             },
                         )
                     } else {
-                        CardEditState(form = card.fields.withPhoneRow())
+                        CardEditState(form = card.fields.withPhoneRow(), baseline = card.fields)
                     }
                 }
             } catch (e: CardError.NotFound) {

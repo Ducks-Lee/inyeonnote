@@ -51,6 +51,21 @@ sealed interface CalendarOutcome {
 
 data class SaveResult(val meetingId: String, val calendar: CalendarOutcome)
 
+/** 사용자가 고칠 수 있는 회의 칸. 처음 연 때(또는 마지막 저장)와 비교해 바뀐 것이 있는지 본다. */
+data class MeetingFields(
+    val title: String,
+    val date: LocalDate,
+    val startTime: LocalTime,
+    val endTime: LocalTime,
+    val endDayOffset: Long,
+    val body: String,
+    val summary: String,
+    val attendeeIds: Set<String>,
+    // 저장할 때 적용되는 캘린더 선택. 켜 두고 나가면 사라지므로 함께 비교한다
+    val writeCalendar: Boolean,
+    val includeSummary: Boolean,
+)
+
 data class MeetingEditState(
     val meetingId: String? = null, // 고치기 화면이면 회의 번호
     val loading: Boolean = false,
@@ -80,7 +95,16 @@ data class MeetingEditState(
     val result: SaveResult? = null,
     val deleted: Boolean = false,
     val deleteMessage: String? = null,
+    /** 비교 기준 칸. 새 회의는 처음 연 때, 고치기는 불러온 때, 저장한 뒤에는 저장한 내용. null이면 아직 기준이 없다. */
+    val baseline: MeetingFields? = null,
 ) {
+    val fields: MeetingFields get() =
+        MeetingFields(title, date, startTime, endTime, endDayOffset, body, summary, attendeeIds, writeCalendar, includeSummary)
+    /**
+     * 저장하지 않고 나가면 사라질 내용이 있는지. 지운 뒤에는 묻지 않는다.
+     * 불러오는 중에도 기준이 있으면(새 회의, 충돌 뒤 최신 불러오기) 고친 내용을 지키려고 비교한다.
+     */
+    val hasUnsavedChanges: Boolean get() = !deleted && baseline != null && fields != baseline
     val isNew: Boolean get() = existing == null
     /** 고치기 화면인데 회의를 불러오지 못한 상태. 이때 저장하면 새 회의가 생기므로 막는다. */
     val notLoaded: Boolean get() = meetingId != null && existing == null
@@ -121,7 +145,7 @@ class MeetingEditViewModel(
                 startTime = start.toLocalTime(),
                 endTime = end,
                 attendeeIds = setOfNotNull(preselectedCardId),
-            ),
+            ).let { it.copy(baseline = if (meetingId == null) it.fields else null) },
         )
         state = _state
         load()
@@ -150,7 +174,7 @@ class MeetingEditViewModel(
                         stale = false,
                         link = link,
                         includeSummary = link?.includeSummary ?: false,
-                    )
+                    ).let { loaded -> loaded.copy(baseline = loaded.fields) }
                 }
             } catch (e: MeetingError) {
                 _state.update { it.copy(loading = false, error = e.message) }
@@ -182,6 +206,8 @@ class MeetingEditViewModel(
                 latest.copy(
                     loading = false,
                     stale = false,
+                    baseline = latest.fields.copy(writeCalendar = now.baseline?.writeCalendar ?: false,
+                        includeSummary = now.baseline?.includeSummary ?: false), // 최신 내용과 다른 칸이 남아 있으면 아직 저장 전이다
                     cards = cardList,
                     title = if (now.title != base.title) now.title else latest.title,
                     body = if (now.body != base.body) now.body else latest.body,
@@ -334,7 +360,12 @@ class MeetingEditViewModel(
             }
             // 저장을 누른 때의 캘린더 선택(s)으로 쓴다. 응답을 기다리는 동안 바뀐 선택은 쓰지 않는다
             val outcome = writeCalendar(meeting, s)
-            _state.update { it.copy(saving = false, existing = meeting, result = SaveResult(meeting.id, outcome)) }
+            // 저장을 누른 때의 칸이 저장됐다. 응답을 기다리는 동안 더 고친 칸은 아직 저장 전으로 남는다
+            // 캘린더에 쓰고 나면 "캘린더에도 쓰기"가 꺼지므로 그 값은 지금 상태를 기준으로 삼는다
+            _state.update {
+                it.copy(saving = false, existing = meeting, baseline = s.fields.copy(writeCalendar = it.writeCalendar),
+                    result = SaveResult(meeting.id, outcome))
+            }
         }
     }
 

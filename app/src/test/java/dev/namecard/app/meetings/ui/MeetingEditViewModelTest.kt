@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -345,5 +346,58 @@ class MeetingEditViewModelTest {
         val sent = meetings.updates.single()
         assertNull(sent.startsAt) // 다시 계산하지 않아 한 시간 당겨지지 않는다
         assertNull(sent.endsAt)
+    }
+
+    @Test
+    fun new_meeting_asks_before_leaving_only_after_something_changed() {
+        val model = vm()
+        assertFalse(model.state.value.hasUnsavedChanges) // 미리 고른 참석자만 있는 처음 상태
+        model.changeBody("l by")
+        assertTrue(model.state.value.hasUnsavedChanges)
+        model.changeBody("")
+        assertFalse(model.state.value.hasUnsavedChanges) // 다시 처음과 같아지면 묻지 않는다
+        model.toggleAttendee("c2")
+        assertTrue(model.state.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun saved_or_loaded_meeting_is_not_unsaved_until_edited_again() {
+        val first = vm()
+        first.changeTitle("단가 협의")
+        first.save()
+        assertFalse(first.state.value.hasUnsavedChanges) // 저장한 내용이 새 기준
+        first.changeTitle("단가 협의 2차")
+        assertTrue(first.state.value.hasUnsavedChanges)
+
+        val edit = vm(id = first.state.value.result!!.meetingId)
+        assertFalse(edit.state.value.hasUnsavedChanges) // 불러온 그대로
+        edit.changeStart(LocalTime.of(16, 0))
+        assertTrue(edit.state.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun meeting_that_failed_to_load_does_not_ask_before_leaving() {
+        val model = vm(id = "없는번호")
+        assertFalse(model.state.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun turning_on_calendar_counts_as_unsaved_until_saved() {
+        val model = vm()
+        model.changeTitle("단가 협의")
+        model.save()
+        assertFalse(model.state.value.hasUnsavedChanges)
+        model.setWriteCalendar(true)
+        assertTrue(model.state.value.hasUnsavedChanges) // 저장할 때 적용되는 선택이라 나가면 사라진다
+        model.save()
+        assertNotNull(links.get(model.state.value.result!!.meetingId))
+        assertFalse(model.state.value.hasUnsavedChanges) // 일정을 쓰고 스위치가 꺼져도 저장 전으로 보지 않는다
+    }
+
+    @Test
+    fun edits_are_still_protected_while_loading() {
+        val s = vm().state.value
+        val edited = s.copy(body = "고친 내용", loading = true) // 새 회의에서 명함 목록을 불러오는 중, 또는 충돌 뒤 다시 불러오는 중
+        assertTrue(edited.hasUnsavedChanges)
     }
 }
