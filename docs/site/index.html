@@ -203,7 +203,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
-<h3 id="doc-README--계정-계획">계정 (계획)</h3>
+<h3 id="doc-README--계정-서버-구현됨-앱-연결-전">계정 (서버 구현됨, 앱 연결 전)</h3>
 <table>
 <thead>
 <tr>
@@ -213,12 +213,16 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </thead>
 <tbody>
 <tr>
-<td>코드</td>
-<td>아직 없음. 서버 <code>accounts/</code>로 만든다. 지금은 개발용 시험 사용자(서버 <code>shared/auth.py</code>)를 쓴다</td>
+<td>서버 코드</td>
+<td>① 서버 <code>accounts/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>, 응용 <code>application.py</code>, 도메인 <code>domain.py</code>, 인프라 <code>infra/</code>(구글 토큰 검증기, 저장소, 설정)<br>③ 표 구조 <code>accounts/migrations/</code></td>
+</tr>
+<tr>
+<td>앱 코드</td>
+<td>아직 없음. 명함 요청은 지금도 개발용 시험 사용자(서버 <code>shared/auth.py</code>)로 처리한다</td>
 </tr>
 <tr>
 <td>DB 표</td>
-<td><a href="#doc-database--users-사용자-계획" data-doc="doc-database">users</a>, <a href="#doc-database--login_identities-로그인-수단-계획" data-doc="doc-database">login_identities</a></td>
+<td><a href="#doc-database--users-사용자-구현됨" data-doc="doc-database">users</a>, <a href="#doc-database--login_identities-로그인-수단-구현됨" data-doc="doc-database">login_identities</a>, <a href="#doc-database--login_sessions-서버-로그인-기록-구현됨" data-doc="doc-database">login_sessions</a></td>
 </tr>
 <tr>
 <td>흐름도</td>
@@ -231,6 +235,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>학습 문서</td>
 <td><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">06 구글 로그인</a></td>
+</tr>
+<tr>
+<td>테스트</td>
+<td>서버 <code>test_account_service.py</code>, <code>test_account_repository_contract.py</code>, <code>test_google_verifier.py</code>, <code>test_accounts_api.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -782,8 +790,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>1. 처음 설치와 로그인</td>
-<td>설계만</td>
-<td>개발용 시험 사용자로 대신한다. 개발 환경이 아닌 서버는 명함 요청을 모두 거절(401)한다</td>
+<td>서버 구현됨, 앱 연결 전</td>
+<td>① 서버: 구글 토큰 검증, 로그인 토큰 발급, 로그아웃, 내 정보(<code>POST /auth/google</code>, <code>POST /auth/logout</code>, <code>GET /me</code>)<br>② 앱에는 로그인 화면이 없고, 명함 요청은 아직 개발용 시험 사용자로 처리한다</td>
 </tr>
 <tr>
 <td>2. 명함 촬영 등록</td>
@@ -848,7 +856,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <h2 id="doc-flows--1-처음-설치와-로그인">1. 처음 설치와 로그인</h2>
-<p>상태: <strong>설계만</strong>. 지금은 디버그 빌드 앱이 개발용 시험 사용자 표시를 붙이고, 개발 환경 서버만 그 표시를 받아 준다.</p>
+<p>상태: <strong>서버 구현됨, 앱 연결 전</strong>. 서버의 계정 모듈(<code>accounts/</code>)은 만들었다. 앱 로그인 화면은 아직 없고, 명함 요청은 지금도 디버그 빌드 앱이 붙이는 개발용 시험 사용자 표시로 처리한다. 구글 클라우드에 앱을 등록해야 실제 구글 로그인을 시험할 수 있다.</p>
 <h3 id="doc-flows--사용자-행동">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
     A[&quot;앱 켜기&quot;] --&gt; B{&quot;폰에 저장된 로그인이 아직 유효한가&quot;}
@@ -867,22 +875,25 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     participant 서버
     participant 구글
     participant DB as 데이터베이스
-    앱-&gt;&gt;앱: 안드로이드 기본 로그인 기능으로 구글 신원 증명 받기
-    앱-&gt;&gt;서버: 신원 증명 보내기 (첫 로그인 때만)
+    앱-&gt;&gt;앱: 안드로이드 기본 로그인 기능으로 구글 ID 토큰 받기
+    앱-&gt;&gt;서버: 구글 ID 토큰 보내기
     서버-&gt;&gt;구글: 서명 확인용 공개 키 받기 (보관해 두고 재사용)
-    서버-&gt;&gt;서버: 서명, 발급자, 발급 대상, 만료 시각 확인
+    서버-&gt;&gt;서버: 서명, 발급자, 발급 대상(앱의 구글 등록 번호), 만료 시각 확인
     서버-&gt;&gt;DB: 서비스 종류(구글)와 구글 사용자 고유 번호로 사용자 찾기
     alt 처음 온 사람
         서버-&gt;&gt;DB: 사용자 한 줄과 로그인 수단 한 줄 만들기
     end
-    서버--&gt;&gt;앱: 서버가 만든 로그인 정보 (만료가 있음)
-    Note over 앱,서버: 이후 모든 요청에 서버 로그인 정보만 붙인다. 구글에는 다시 묻지 않는다
-    앱-&gt;&gt;서버: 만료가 가까우면 로그인 정보 갱신
-    alt 갱신 실패
-        서버--&gt;&gt;앱: 401 → 앱은 로그인 화면으로
-    end
+    서버-&gt;&gt;DB: 로그인 토큰의 해시와 만료 시각 저장 (원문은 저장하지 않음)
+    서버--&gt;&gt;앱: 로그인 토큰 (기본 30일 유효)
+    Note over 앱,서버: 이후 요청에는 로그인 토큰만 붙인다. 구글에는 다시 묻지 않는다
+    앱-&gt;&gt;서버: 로그아웃
+    서버-&gt;&gt;DB: 그 토큰을 폐기 표시 → 바로 무효
 </pre>
-<p>실패하면: 신원 증명이 틀리거나 만료됐으면 서버가 거절(401)하고 앱은 로그인 화면으로 돌아간다.</p>
+<p>실패하면:
+- 구글 토큰이 틀리거나 만료됨: 401(<code>invalid_credential</code>). 앱은 로그인 화면으로 돌아간다.
+- 로그인 토큰이 없거나 만료·폐기됨: 401(<code>unauthorized</code>). 앱은 다시 로그인하게 한다. 지금은 토큰 갱신이 없어서 만료되면 다시 로그인한다.
+- 서버에 구글 등록 번호 설정이 없거나 구글 공개 키를 받지 못함: 503(지금은 로그인할 수 없습니다). 이미 받은 로그인 토큰 확인은 계속 된다.
+- 계정 삭제를 요청한 사용자: 403(<code>account_deletion_pending</code>).</p>
 <h2 id="doc-flows--2-명함-촬영-등록">2. 명함 촬영 등록</h2>
 <p>상태: <strong>설계만</strong>. 펜으로 적은 메모를 읽어 "펜 글씨" 메모로 붙이는 것이 이 앱의 핵심이다.</p>
 <h3 id="doc-flows--사용자-행동_1">사용자 행동</h3>
@@ -1159,15 +1170,34 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <article id="doc-database" class="doc" hidden><p class="path">docs/database.md</p><h1 id="doc-database--데이터베이스-설계">데이터베이스 설계</h1>
 <p>서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 <a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006</a>에 있다.</p>
 <ul>
-<li><strong>구현됨</strong>: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(<code>cards</code>, <code>card_notes</code>, <code>processed_requests</code>)는 <code>server/src/namecard_server/cards/migrations/</code>의 <code>0001_cards.sql</code>, <code>0002_card_notes.sql</code>과 같고, 관리용 표 하나(<code>schema_migrations</code>)는 구조 변경 실행기(<code>shared/migrate.py</code>)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.</li>
+<li><strong>구현됨</strong>: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(<code>cards</code>, <code>card_notes</code>, <code>processed_requests</code>)는 <code>server/src/namecard_server/cards/migrations/</code>의 <code>0001_cards.sql</code>, <code>0002_card_notes.sql</code>과 같다. 계정 표 세 개(<code>users</code>, <code>login_identities</code>, <code>login_sessions</code>)는 <code>accounts/migrations/0003_accounts.sql</code>과 같다. 관리용 표 하나(<code>schema_migrations</code>)는 구조 변경 실행기(<code>shared/migrate.py</code>)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.</li>
 <li><strong>계획</strong>: 기획과 결정 기록을 바탕으로 이번에 설계한 표와 열. 만들 때 바뀔 수 있다.</li>
 </ul>
 <h2 id="doc-database--1-관계도-erd">1. 관계도 (ERD)</h2>
 <p>그림 읽는 법: 실선은 부모의 번호가 자식의 기본 키 안에 들어가는 관계, 점선은 자식이 자기 번호를 따로 가진 관계다. <code>||</code>는 정확히 하나, <code>o|</code>는 없거나 하나, <code>o{</code>는 없거나 여러 개다.</p>
 <h3 id="doc-database--지금-있는-표">지금 있는 표</h3>
-<p>업무용 표 세 개의 주요 열만 그렸다. 로그인을 아직 붙이지 않아서, 명함 주인은 사용자 표가 아니라 글자로 된 시험 사용자 값이다.</p>
+<p>주요 열만 그렸다. 계정 표는 만들었지만 명함 모듈에 아직 연결하지 않아서, 명함 주인은 사용자 표가 아니라 글자로 된 시험 사용자 값이다. 그래서 그림에서 명함과 사용자 사이에 선이 없다.</p>
 <pre class="mermaid">erDiagram
+    users ||..o{ login_identities : &quot;로그인 수단 여러 개&quot;
+    users ||..o{ login_sessions : &quot;서버 로그인 기록&quot;
     cards ||..o{ card_notes : &quot;메모 여러 개&quot;
+    users {
+        uuid id PK &quot;사용자 번호&quot;
+        text display_name
+        timestamptz deletion_requested_at &quot;삭제 요청 시각&quot;
+    }
+    login_identities {
+        uuid id PK
+        uuid user_id FK
+        text provider &quot;google&quot;
+        text subject &quot;구글의 사용자 번호&quot;
+    }
+    login_sessions {
+        bytea token_hash PK &quot;토큰 해시&quot;
+        uuid user_id FK
+        timestamptz expires_at &quot;만료 시각&quot;
+        timestamptz revoked_at &quot;로그아웃 시각&quot;
+    }
     cards {
         text id PK &quot;명함 번호&quot;
         text owner_id &quot;주인 (지금은 시험 사용자 글자)&quot;
@@ -1197,6 +1227,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <h3 id="doc-database--전체-계획">전체 계획</h3>
 <pre class="mermaid">erDiagram
     users ||..o{ login_identities : &quot;로그인 수단 여러 개&quot;
+    users ||..o{ login_sessions : &quot;서버 로그인 기록&quot;
     users ||..o{ cards : &quot;명함 여러 장&quot;
     cards ||..o{ card_notes : &quot;메모 여러 개&quot;
     users ||..o{ card_scans : &quot;촬영 인식 기록&quot;
@@ -1220,6 +1251,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         uuid user_id FK
         text provider &quot;google 등&quot;
         text subject &quot;그 서비스의 사용자 번호&quot;
+    }
+    login_sessions {
+        bytea token_hash PK &quot;토큰 해시&quot;
+        uuid user_id FK
+        timestamptz expires_at
+        timestamptz revoked_at
     }
     cards {
         text id PK
@@ -1294,7 +1331,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>계정</td>
-<td>① <code>users</code><br>② <code>login_identities</code></td>
+<td>① <code>users</code><br>② <code>login_identities</code><br>③ <code>login_sessions</code></td>
 <td>없음</td>
 <td>다른 모든 모듈이 <code>users</code>를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다</td>
 </tr>
@@ -1659,7 +1696,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
-<h3 id="doc-database--users-사용자-계획">users: 사용자 (계획)</h3>
+<h3 id="doc-database--users-사용자-구현됨">users: 사용자 (구현됨)</h3>
 <p><strong>주인 모듈</strong>: 계정 (<code>accounts</code>)</p>
 <table>
 <thead>
@@ -1684,7 +1721,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td><code>''</code></td>
-<td>앱에 보일 이름</td>
+<td>앱에 보일 이름. CHECK 100자 이하</td>
 </tr>
 <tr>
 <td><code>created_at</code></td>
@@ -1698,15 +1735,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>timestamptz</td>
 <td>아니오</td>
 <td></td>
-<td>계정 삭제 요청 시각. 비어 있으면 정상 계정</td>
+<td>계정 삭제 요청 시각. 비어 있으면 정상 계정. 값이 있으면 로그인과 토큰 확인을 막는다(403). 삭제 절차 자체는 아직 없다</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li>이메일은 여기 두지 않는다. 로그인 판단은 로그인 수단 표의 서비스 사용자 번호로만 한다.</li>
-<li>로그인 흐름: 앱이 구글 신원 증명을 보냄 → 서버가 검증하고 그 안의 사용자 고유 번호(<code>sub</code>)로 로그인 수단 표에서 사용자를 찾음(없으면 가입) → 서버가 로그인 정보를 발급 → 이후 모든 요청은 그 정보에서 얻은 사용자 번호로 처리. 로그인 정보의 만료·갱신·로그아웃을 서버에 저장할지는 <a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007</a>의 후속으로 정한다 (4절 9번).</li>
+<li>로그인 흐름: 앱이 구글 ID 토큰을 보냄 → 서버가 검증하고 그 안의 사용자 고유 번호(<code>sub</code>)로 로그인 수단 표에서 사용자를 찾음(없으면 가입) → 서버가 로그인 토큰을 발급하고 해시를 <code>login_sessions</code>에 저장 → 이후 요청은 그 토큰으로 사용자 번호를 얻는다. 같은 구글 계정으로 동시에 처음 로그인해도 사용자는 한 명만 생긴다.</li>
 </ul>
-<h3 id="doc-database--login_identities-로그인-수단-계획">login_identities: 로그인 수단 (계획)</h3>
+<h3 id="doc-database--login_identities-로그인-수단-구현됨">login_identities: 로그인 수단 (구현됨)</h3>
 <p><strong>주인 모듈</strong>: 계정 (<code>accounts</code>)</p>
 <p>사용자 한 명에 구글, 나중에 카카오처럼 여러 줄을 연결한다. 이유는 <a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007</a>에 있다.</p>
 <table>
@@ -1746,14 +1783,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>그 서비스가 준 사용자 고유 번호</td>
+<td>그 서비스가 준 사용자 고유 번호(구글의 <code>sub</code>). CHECK 1–255자</td>
 </tr>
 <tr>
 <td><code>email</code></td>
 <td>text</td>
 <td>아니오</td>
 <td></td>
-<td>보여 주기용. 이메일은 바뀔 수 있어 로그인 판단에 쓰지 않는다</td>
+<td>보여 주기용. 구글이 확인한 이메일만 넣는다. CHECK 320자 이하. 바뀔 수 있어 로그인 판단에 쓰지 않는다</td>
 </tr>
 <tr>
 <td><code>created_at</code>, <code>last_login_at</code></td>
@@ -1782,6 +1819,80 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
+<h3 id="doc-database--login_sessions-서버-로그인-기록-구현됨">login_sessions: 서버 로그인 기록 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 계정 (<code>accounts</code>)</p>
+<p>로그인할 때 서버가 앱에 주는 로그인 토큰의 기록이다. 토큰 원문은 저장하지 않는다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>token_hash</code></td>
+<td>bytea</td>
+<td>예</td>
+<td></td>
+<td>PK. 토큰의 SHA-256 해시. CHECK 정확히 32바이트</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>FK <code>users.id</code>. 사용자를 지우면 함께 지움</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>발급 시각</td>
+</tr>
+<tr>
+<td><code>expires_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>만료 시각. CHECK 발급 시각보다 뒤. 기본 30일(설정 <code>NAMECARD_SESSION_TTL_DAYS</code>)</td>
+</tr>
+<tr>
+<td><code>revoked_at</code></td>
+<td>timestamptz</td>
+<td>아니오</td>
+<td></td>
+<td>로그아웃한 시각. 값이 있으면 그 토큰은 바로 무효</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(token_hash)</code> 기본 키</td>
+<td>요청마다 토큰 해시로 기록을 찾는다</td>
+</tr>
+<tr>
+<td><code>(user_id)</code></td>
+<td>계정 삭제 때 그 사용자의 기록을 모두 폐기</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>토큰은 256비트 무작위 값이라 맞혀 볼 수 없다. 그래서 느린 비밀번호용 해시 대신 SHA-256을 쓴다.</li>
+<li>데이터베이스가 유출돼도 해시만으로는 로그인할 수 없다.</li>
+<li>만료되거나 폐기된 줄을 지우는 정리 작업은 아직 없다.</li>
+</ul>
 <h3 id="doc-database--card_scans-촬영-인식-기록-계획">card_scans: 촬영 인식 기록 (계획)</h3>
 <p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
 <p>명함 사진을 AI로 읽은 한 번의 시도. 실패해도 남긴다. 모델 비교와 비용 측정에 쓴다.</p>
@@ -2346,7 +2457,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>9</td>
 <td>서버 로그인 정보의 저장</td>
 <td>① 서버에 저장하지 않는 서명 토큰<br>② 서버 표에 저장하는 로그인 기록</td>
-<td>②. 로그아웃과 계정 삭제 때 바로 무효로 할 수 있다. 구글 로그인을 붙일 때 표를 설계한다</td>
+<td><strong>정함: ②</strong>. 로그아웃과 계정 삭제 때 바로 무효로 할 수 있다. <code>login_sessions</code> 표로 구현했다</td>
 </tr>
 </tbody>
 </table>
@@ -2996,6 +3107,7 @@ RETURNING count;
 <article id="doc-learning-06-google-login" class="doc" hidden><p class="path">docs/learning/06-google-login.md</p><h1 id="doc-learning-06-google-login--구글-로그인과-신원-증명-확인">구글 로그인과 신원 증명 확인</h1>
 <h2 id="doc-learning-06-google-login--이-프로젝트에서-어디에-쓰나">이 프로젝트에서 어디에 쓰나</h2>
 <p>사용자는 구글 계정 하나로 로그인한다. 앱은 구글에서 신원 증명을 받아 서버로 보내고, 서버가 그것이 진짜인지 확인한 뒤 서버 자체의 로그인 정보를 발급한다.</p>
+<p>서버 쪽은 계정 모듈(<code>server/src/namecard_server/accounts/</code>)에 있다. 구글 토큰 검증은 <code>infra/google.py</code>, 가입과 로그인 토큰 발급은 <code>application.py</code>에 있다. 앱의 로그인 화면은 아직 없다.</p>
 <h2 id="doc-learning-06-google-login--핵심-개념">핵심 개념</h2>
 <ol>
 <li><strong>신원 증명(ID 토큰)</strong>: 구글이 서명한 짧은 문자열. "이 사람은 이 구글 계정의 주인이다"를 담는다.</li>

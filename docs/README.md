@@ -50,15 +50,17 @@
 | 결정 기록 | [005 폰끼리 명함 교환](decisions/005-contact-exchange.md) |
 | 학습 문서 | [08 NFC](learning/08-nfc.md) |
 
-### 계정 (계획)
+### 계정 (서버 구현됨, 앱 연결 전)
 
 | 볼 것 | 위치 |
 |---|---|
-| 코드 | 아직 없음. 서버 `accounts/`로 만든다. 지금은 개발용 시험 사용자(서버 `shared/auth.py`)를 쓴다 |
-| DB 표 | [users](database.md#users-사용자-계획), [login_identities](database.md#login_identities-로그인-수단-계획) |
+| 서버 코드 | ① 서버 `accounts/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`(구글 토큰 검증기, 저장소, 설정)<br>③ 표 구조 `accounts/migrations/` |
+| 앱 코드 | 아직 없음. 명함 요청은 지금도 개발용 시험 사용자(서버 `shared/auth.py`)로 처리한다 |
+| DB 표 | [users](database.md#users-사용자-구현됨), [login_identities](database.md#login_identities-로그인-수단-구현됨), [login_sessions](database.md#login_sessions-서버-로그인-기록-구현됨) |
 | 흐름도 | [1. 처음 설치와 로그인](flows.md#1-처음-설치와-로그인) |
 | 결정 기록 | [007 구글 로그인](decisions/007-google-login.md) |
 | 학습 문서 | [06 구글 로그인](learning/06-google-login.md) |
+| 테스트 | 서버 `test_account_service.py`, `test_account_repository_contract.py`, `test_google_verifier.py`, `test_accounts_api.py` |
 
 ### 사용량 한도 (계획)
 

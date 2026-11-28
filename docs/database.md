@@ -2,7 +2,7 @@
 
 서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 [006](decisions/006-database.md)에 있다.
 
-- **구현됨**: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(`cards`, `card_notes`, `processed_requests`)는 `server/src/namecard_server/cards/migrations/`의 `0001_cards.sql`, `0002_card_notes.sql`과 같고, 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
+- **구현됨**: 지금 실제 데이터베이스에 있는 표. 업무용 표 세 개(`cards`, `card_notes`, `processed_requests`)는 `server/src/namecard_server/cards/migrations/`의 `0001_cards.sql`, `0002_card_notes.sql`과 같다. 계정 표 세 개(`users`, `login_identities`, `login_sessions`)는 `accounts/migrations/0003_accounts.sql`과 같다. 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다. 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
 - **계획**: 기획과 결정 기록을 바탕으로 이번에 설계한 표와 열. 만들 때 바뀔 수 있다.
 
 ## 1. 관계도 (ERD)
@@ -11,11 +11,30 @@
 
 ### 지금 있는 표
 
-업무용 표 세 개의 주요 열만 그렸다. 로그인을 아직 붙이지 않아서, 명함 주인은 사용자 표가 아니라 글자로 된 시험 사용자 값이다.
+주요 열만 그렸다. 계정 표는 만들었지만 명함 모듈에 아직 연결하지 않아서, 명함 주인은 사용자 표가 아니라 글자로 된 시험 사용자 값이다. 그래서 그림에서 명함과 사용자 사이에 선이 없다.
 
 ```mermaid
 erDiagram
+    users ||..o{ login_identities : "로그인 수단 여러 개"
+    users ||..o{ login_sessions : "서버 로그인 기록"
     cards ||..o{ card_notes : "메모 여러 개"
+    users {
+        uuid id PK "사용자 번호"
+        text display_name
+        timestamptz deletion_requested_at "삭제 요청 시각"
+    }
+    login_identities {
+        uuid id PK
+        uuid user_id FK
+        text provider "google"
+        text subject "구글의 사용자 번호"
+    }
+    login_sessions {
+        bytea token_hash PK "토큰 해시"
+        uuid user_id FK
+        timestamptz expires_at "만료 시각"
+        timestamptz revoked_at "로그아웃 시각"
+    }
     cards {
         text id PK "명함 번호"
         text owner_id "주인 (지금은 시험 사용자 글자)"
@@ -49,6 +68,7 @@ erDiagram
 ```mermaid
 erDiagram
     users ||..o{ login_identities : "로그인 수단 여러 개"
+    users ||..o{ login_sessions : "서버 로그인 기록"
     users ||..o{ cards : "명함 여러 장"
     cards ||..o{ card_notes : "메모 여러 개"
     users ||..o{ card_scans : "촬영 인식 기록"
@@ -72,6 +92,12 @@ erDiagram
         uuid user_id FK
         text provider "google 등"
         text subject "그 서비스의 사용자 번호"
+    }
+    login_sessions {
+        bytea token_hash PK "토큰 해시"
+        uuid user_id FK
+        timestamptz expires_at
+        timestamptz revoked_at
     }
     cards {
         text id PK
@@ -140,7 +166,7 @@ erDiagram
 
 | 주인 모듈 | 표 | 다른 모듈을 가리키는 외래 키 | 이 모듈을 떼어 낼 때 영향 |
 |---|---|---|---|
-| 계정 | ① `users`<br>② `login_identities` | 없음 | 다른 모든 모듈이 `users`를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다 |
+| 계정 | ① `users`<br>② `login_identities`<br>③ `login_sessions` | 없음 | 다른 모든 모듈이 `users`를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다 |
 | 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans` | `owner_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다 |
 | 회의 기록 | ① `meetings`<br>② `meeting_attendees` | ① `owner_id` → 계정<br>② `card_id` → 명함 | 명함 삭제 시 참석자 줄이 연쇄로 지워지던 것을 명함 삭제 알림으로 바꿔야 한다 |
 | 교환 | `exchanges` | ① `sender_id`, `receiver_id` → 계정<br>② `sender_card_id`, `receiver_card_id` → 명함 | 완료 시 명함 복사는 이미 명함 창구로 하므로 영향이 작다. 명함 외래 키만 번호 값으로 바꾼다 |
@@ -257,21 +283,21 @@ erDiagram
 | `name` | text | 예 | | PK. 적용한 SQL 파일 이름 (예: `0001_cards.sql`) |
 | `applied_at` | timestamptz | 예 | `now()` | 적용 시각 |
 
-### users: 사용자 (계획)
+### users: 사용자 (구현됨)
 
 **주인 모듈**: 계정 (`accounts`)
 
 | 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
 |---|---|---|---|---|
 | `id` | uuid | 예 | | PK |
-| `display_name` | text | 예 | `''` | 앱에 보일 이름 |
+| `display_name` | text | 예 | `''` | 앱에 보일 이름. CHECK 100자 이하 |
 | `created_at` | timestamptz | 예 | `now()` | 가입 시각 |
-| `deletion_requested_at` | timestamptz | 아니오 | | 계정 삭제 요청 시각. 비어 있으면 정상 계정 |
+| `deletion_requested_at` | timestamptz | 아니오 | | 계정 삭제 요청 시각. 비어 있으면 정상 계정. 값이 있으면 로그인과 토큰 확인을 막는다(403). 삭제 절차 자체는 아직 없다 |
 
 - 이메일은 여기 두지 않는다. 로그인 판단은 로그인 수단 표의 서비스 사용자 번호로만 한다.
-- 로그인 흐름: 앱이 구글 신원 증명을 보냄 → 서버가 검증하고 그 안의 사용자 고유 번호(`sub`)로 로그인 수단 표에서 사용자를 찾음(없으면 가입) → 서버가 로그인 정보를 발급 → 이후 모든 요청은 그 정보에서 얻은 사용자 번호로 처리. 로그인 정보의 만료·갱신·로그아웃을 서버에 저장할지는 [007](decisions/007-google-login.md)의 후속으로 정한다 (4절 9번).
+- 로그인 흐름: 앱이 구글 ID 토큰을 보냄 → 서버가 검증하고 그 안의 사용자 고유 번호(`sub`)로 로그인 수단 표에서 사용자를 찾음(없으면 가입) → 서버가 로그인 토큰을 발급하고 해시를 `login_sessions`에 저장 → 이후 요청은 그 토큰으로 사용자 번호를 얻는다. 같은 구글 계정으로 동시에 처음 로그인해도 사용자는 한 명만 생긴다.
 
-### login_identities: 로그인 수단 (계획)
+### login_identities: 로그인 수단 (구현됨)
 
 **주인 모듈**: 계정 (`accounts`)
 
@@ -282,14 +308,37 @@ erDiagram
 | `id` | uuid | 예 | | PK |
 | `user_id` | uuid | 예 | | FK `users.id`. 사용자를 지우면 함께 지움 |
 | `provider` | text | 예 | | CHECK 허용 목록 (지금은 `google`) |
-| `subject` | text | 예 | | 그 서비스가 준 사용자 고유 번호 |
-| `email` | text | 아니오 | | 보여 주기용. 이메일은 바뀔 수 있어 로그인 판단에 쓰지 않는다 |
+| `subject` | text | 예 | | 그 서비스가 준 사용자 고유 번호(구글의 `sub`). CHECK 1–255자 |
+| `email` | text | 아니오 | | 보여 주기용. 구글이 확인한 이메일만 넣는다. CHECK 320자 이하. 바뀔 수 있어 로그인 판단에 쓰지 않는다 |
 | `created_at`, `last_login_at` | timestamptz | 예 | `now()` | |
 
 | 색인 | 이유 |
 |---|---|
 | `(provider, subject)` 고유 | 같은 구글 계정이 두 사용자에 붙지 않게. 로그인할 때 이 값으로 사용자를 찾는다 |
 | `(user_id)` | 내 계정에 연결된 로그인 수단 목록 |
+
+### login_sessions: 서버 로그인 기록 (구현됨)
+
+**주인 모듈**: 계정 (`accounts`)
+
+로그인할 때 서버가 앱에 주는 로그인 토큰의 기록이다. 토큰 원문은 저장하지 않는다.
+
+| 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
+|---|---|---|---|---|
+| `token_hash` | bytea | 예 | | PK. 토큰의 SHA-256 해시. CHECK 정확히 32바이트 |
+| `user_id` | uuid | 예 | | FK `users.id`. 사용자를 지우면 함께 지움 |
+| `created_at` | timestamptz | 예 | | 발급 시각 |
+| `expires_at` | timestamptz | 예 | | 만료 시각. CHECK 발급 시각보다 뒤. 기본 30일(설정 `NAMECARD_SESSION_TTL_DAYS`) |
+| `revoked_at` | timestamptz | 아니오 | | 로그아웃한 시각. 값이 있으면 그 토큰은 바로 무효 |
+
+| 색인 | 이유 |
+|---|---|
+| `(token_hash)` 기본 키 | 요청마다 토큰 해시로 기록을 찾는다 |
+| `(user_id)` | 계정 삭제 때 그 사용자의 기록을 모두 폐기 |
+
+- 토큰은 256비트 무작위 값이라 맞혀 볼 수 없다. 그래서 느린 비밀번호용 해시 대신 SHA-256을 쓴다.
+- 데이터베이스가 유출돼도 해시만으로는 로그인할 수 없다.
+- 만료되거나 폐기된 줄을 지우는 정리 작업은 아직 없다.
 
 ### card_scans: 촬영 인식 기록 (계획)
 
@@ -451,7 +500,7 @@ QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md
 | 6 | 처리한 요청 기록 보관 기간 | ① 무기한 (지금)<br>② 일정 기간 뒤 삭제 | ②. 다만 기간은 앱의 최대 재시도 기간을 먼저 정한 뒤 그보다 길게 잡는다. 기록이 지워진 뒤 같은 번호가 오면 명함이 한 장 더 생기기 때문이다. 정리 작업을 넣을 때 `created_at` 색인을 함께 검토한다 |
 | 7 | 계정 삭제 시점 | ① 요청 즉시 완전 삭제<br>② 유예 기간 뒤 삭제 | ②. 실수로 누른 경우 되살릴 수 있다. 기간과 함께 정할 것: ① 유예 중 로그인과 교환을 막는 범위 ② 본인 확인 뒤 철회하는 곳(앱, 웹) ③ 로그인 정보와 교환 주소를 무효로 하는 시점 ④ 삭제 작업이 중간에 실패하면 이어서 처리하는 방법 |
 | 8 | 처리한 요청 표를 다른 모듈도 쓰게 할 때 | ① 요청 종류 열을 두고 한 표를 같이 쓴다<br>② 모듈마다 표를 따로 둔다 | ①. 요청 종류 열은 메모 추가를 붙이면서 이미 넣었다. 지금은 기본 키가 (주인, 요청 고유 번호)라서 종류가 달라도 같은 번호면 409로 거절한다. 다른 모듈이 쓰기 시작할 때 기본 키에 종류를 넣을지 다시 본다 |
-| 9 | 서버 로그인 정보의 저장 | ① 서버에 저장하지 않는 서명 토큰<br>② 서버 표에 저장하는 로그인 기록 | ②. 로그아웃과 계정 삭제 때 바로 무효로 할 수 있다. 구글 로그인을 붙일 때 표를 설계한다 |
+| 9 | 서버 로그인 정보의 저장 | ① 서버에 저장하지 않는 서명 토큰<br>② 서버 표에 저장하는 로그인 기록 | **정함: ②**. 로그아웃과 계정 삭제 때 바로 무효로 할 수 있다. `login_sessions` 표로 구현했다 |
 
 ## 5. 다른 문서와의 관계
 

@@ -28,6 +28,7 @@ uv run --with markdown python docs/build_html.py
 | 폴더 | 역할 |
 |---|---|
 | `server/src/namecard_server/cards/` | 명함 모듈. ① `__init__.py` 공개 창구 ② `api.py` 표현 ③ `application.py` 응용 ④ `domain.py` 도메인(모델, 검증 규칙, 저장소 인터페이스) ⑤ `infra/` PostgreSQL·메모리 저장소 ⑥ `migrations/` 표 구조 SQL |
+| `server/src/namecard_server/accounts/` | 계정 모듈: 구글 로그인 토큰 검증, 사용자·로그인 수단, 서버 로그인 토큰. 명함 모듈과 같은 구조 |
 | `server/src/namecard_server/shared/` | 여러 모듈이 함께 쓰는 것: 설정, 공통 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기, 상태 확인 |
 | `server/src/namecard_server/main.py` | 조립: 모듈을 만들어 끼우고 주소를 등록한다 |
 | `server/tests/` | 서버 테스트. 계층 방향과 모듈 경계 위반도 여기서 잡는다 |
@@ -45,6 +46,15 @@ uv run --with markdown python docs/build_html.py
 | 서버 띄우기 (로그인 없이 시험) | `cd server; $env:NAMECARD_ENVIRONMENT='dev'; uv run uvicorn namecard_server.main:app --reload` |
 | 앱 빌드 | `cd app; .\gradlew.bat assembleDebug` |
 | 폰에 설치 | `cd app; .\gradlew.bat installDebug` (폰을 USB로 연결하고 USB 디버깅, USB를 통해 설치를 켠 상태) |
+
+### 서버 설정 값
+
+| 설정 | 뜻 |
+|---|---|
+| `NAMECARD_DATABASE_URL` | PostgreSQL 접속 주소. 없으면 메모리 저장소 |
+| `NAMECARD_ENVIRONMENT` | `dev`이면 로그인 없이 개발용 시험 사용자로 명함 요청을 받는다 |
+| `NAMECARD_GOOGLE_CLIENT_IDS` | 구글 로그인 토큰의 발급 대상으로 허용할 앱 등록 번호(쉼표로 구분). 없으면 구글 로그인 주소가 503 |
+| `NAMECARD_SESSION_TTL_DAYS` | 서버 로그인 토큰의 유효 기간(일). 기본 30, 1–365 |
 
 ## 개발 환경
 
