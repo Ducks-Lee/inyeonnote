@@ -56,3 +56,8 @@ def test_checked_raises_with_all_errors():
 def test_whitespace_only_name_counts_as_empty():
     with pytest.raises(CardValidationError):
         checked(CardFields(name="   "))
+
+
+def test_nul_character_is_rejected():
+    # 데이터베이스에 저장할 수 없는 문자라서 저장 전에 거절한다
+    assert fields_of(validate(CardFields(name="홍\x00길동", memo="a\x00"))) == ["name", "memo"]

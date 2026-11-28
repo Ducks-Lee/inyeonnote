@@ -6,7 +6,7 @@ from namecard_server.main import create_app
 
 
 def test_health_returns_ok_and_version():
-    client = TestClient(create_app(Settings(environment="test")))
+    client = TestClient(create_app(Settings(environment="test", database_url=None)))
 
     response = client.get("/health")
 

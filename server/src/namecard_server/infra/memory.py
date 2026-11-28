@@ -21,6 +21,8 @@ class InMemoryCardRepository:
     def list_by_owner(self, owner_id: str) -> list[Card]:
         with self._lock:
             cards = [c for c in self._cards.values() if c.owner_id == owner_id]
+        # 최근 등록 순. 등록 시각이 같으면 id 순(PostgreSQL 저장소와 같은 기준)
+        cards.sort(key=lambda c: c.id)
         return sorted(cards, key=lambda c: c.created_at, reverse=True)
 
     def update_if_version(self, card: Card, expected_version: int) -> bool:

@@ -1,0 +1,258 @@
+"""저장소 계약 테스트: 메모리 저장소와 PostgreSQL 저장소가 같은 동작을 하는지 같은 테스트로 확인한다.
+
+PostgreSQL은 시험용 데이터베이스(namecard_test)를 쓰고, 테스트마다 표를 비운다.
+접속 주소는 NAMECARD_TEST_DATABASE_URL, 없으면 NAMECARD_DATABASE_URL의 데이터베이스 이름만 namecard_test로 바꿔 쓴다.
+접속할 수 없으면 PostgreSQL 쪽은 건너뛴다.
+"""
+
+import os
+import threading
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
+from typing import Any
+from urllib.parse import urlsplit, urlunsplit
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+
+from namecard_server.application.cards import CardService
+from namecard_server.config import Settings
+from namecard_server.domain.cards import Card, CardFields, IdempotencyConflict, ProcessedRequest
+from namecard_server.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
+from namecard_server.infra.migrate import apply_migrations
+from namecard_server.main import create_app
+from namecard_server.infra.postgres import PostgresCardRepository, PostgresDatabase, PostgresProcessedRequests
+
+T0 = datetime(2026, 11, 28, 9, 0, tzinfo=UTC)
+
+
+def _test_database_url() -> str | None:
+    url = os.environ.get("NAMECARD_TEST_DATABASE_URL")
+    if not url:
+        base = Settings().database_url
+        if not base:
+            return None
+        url = urlunsplit(urlsplit(base)._replace(path="/namecard_test"))
+    # 실수로 실제 데이터베이스를 비우지 않도록 이름을 확인한다
+    if not urlsplit(url).path.endswith("_test"):
+        raise RuntimeError("시험용 데이터베이스 이름은 _test로 끝나야 합니다")
+    return url
+
+
+@pytest.fixture(scope="session")
+def pg_database() -> Iterator[PostgresDatabase]:
+    url = _test_database_url()
+    if url is None:
+        pytest.skip("PostgreSQL 접속 주소가 없습니다")
+    try:
+        with psycopg.connect(url) as conn:
+            actual = conn.execute("SELECT current_database()").fetchone()[0]
+    except psycopg.OperationalError as e:
+        pytest.skip(f"시험용 PostgreSQL에 접속할 수 없습니다: {type(e).__name__}")
+    # 주소 뒤쪽 설정(예: ?dbname=...)이 경로를 덮어쓸 수 있으므로 실제로 접속한 이름을 다시 확인한다
+    if not actual.endswith("_test"):
+        raise RuntimeError(f"시험용이 아닌 데이터베이스({actual})에 접속했습니다. 표를 비우지 않고 멈춥니다")
+    apply_migrations(url)
+    db = PostgresDatabase(url, min_size=1, max_size=20)
+    db.open()
+    yield db
+    db.close()
+
+
+@dataclass
+class Store:
+    cards: Any
+    processed: Any
+    transaction: Callable[[], Any]
+
+    def service(self, **kwargs: Any) -> CardService:
+        return CardService(self.cards, self.processed, transaction=self.transaction, **kwargs)
+
+
+@pytest.fixture(params=["memory", "postgres"])
+def store(request: pytest.FixtureRequest) -> Store:
+    if request.param == "memory":
+        return Store(InMemoryCardRepository(), InMemoryProcessedRequests(), nullcontext)
+    return _empty_pg_store(request.getfixturevalue("pg_database"))
+
+
+def _empty_pg_store(db: PostgresDatabase) -> Store:
+    with db.connection() as conn:
+        conn.execute("TRUNCATE cards, processed_requests")
+    return Store(PostgresCardRepository(db), PostgresProcessedRequests(db), db.transaction)
+
+
+def make_card(card_id: str, owner: str = "u1", at: datetime = T0, **fields: Any) -> Card:
+    return Card(id=card_id, owner_id=owner, fields=CardFields(**{"name": "홍길동", **fields}), created_at=at, updated_at=at)
+
+
+# --- 명함 저장소 ---
+
+
+def test_add_then_get_returns_same_card(store):
+    card = make_card(
+        "c1",
+        company="한빛상사",
+        phones=("010-1234-5678", "+82 2 555 0000"),
+        email="hong@example.com",
+        memo="판교 세미나에서 만남. 다음 주 연락",
+    )
+    store.cards.add(card)
+    got = store.cards.get("c1")
+    assert got == card
+    assert got.fields.phones == ("010-1234-5678", "+82 2 555 0000")  # 순서 유지
+    assert got.created_at.utcoffset() == timedelta(0)
+
+
+def test_empty_phones_round_trip(store):
+    store.cards.add(make_card("c1", phones=()))
+    assert store.cards.get("c1").fields.phones == ()
+
+
+def test_get_missing_returns_none(store):
+    assert store.cards.get("없는-번호") is None
+
+
+def test_list_by_owner_is_per_user_newest_first(store):
+    store.cards.add(make_card("old", at=T0))
+    store.cards.add(make_card("new", at=T0 + timedelta(minutes=1)))
+    store.cards.add(make_card("other", owner="u2", at=T0 + timedelta(minutes=2)))
+    assert [c.id for c in store.cards.list_by_owner("u1")] == ["new", "old"]
+    assert [c.id for c in store.cards.list_by_owner("u2")] == ["other"]
+    assert store.cards.list_by_owner("u3") == []
+
+
+def test_same_created_at_is_ordered_by_id(store):
+    for card_id in ("b", "a", "c"):
+        store.cards.add(make_card(card_id, at=T0))
+    assert [c.id for c in store.cards.list_by_owner("u1")] == ["a", "b", "c"]
+
+
+def test_update_only_when_version_matches(store):
+    card = make_card("c1")
+    store.cards.add(card)
+    edited = replace(card, fields=replace(card.fields, title="팀장"), updated_at=T0 + timedelta(hours=1), version=2)
+    assert store.cards.update_if_version(edited, expected_version=1) is True
+    assert store.cards.get("c1") == edited
+    # 이미 판 번호가 2로 올랐으므로 1을 기대한 수정은 거절된다
+    stale = replace(card, fields=replace(card.fields, title="과장"), version=2)
+    assert store.cards.update_if_version(stale, expected_version=1) is False
+    assert store.cards.get("c1").fields.title == "팀장"
+
+
+def test_update_missing_card_returns_false_and_does_not_create(store):
+    assert store.cards.update_if_version(replace(make_card("c1"), version=2), expected_version=1) is False
+    assert store.cards.get("c1") is None
+
+
+def test_delete(store):
+    store.cards.add(make_card("c1"))
+    store.cards.delete("c1")
+    assert store.cards.get("c1") is None
+    store.cards.delete("c1")  # 없는 명함을 지워도 오류가 아니다
+
+
+# --- 처리한 요청 기록 ---
+
+
+def test_save_if_absent_returns_earlier_record(store):
+    first = ProcessedRequest(CardFields(name="홍길동", phones=("010-1234-5678",)), make_card("c1"))
+    assert store.processed.save_if_absent("u1", "k1", first) is None
+    second = ProcessedRequest(CardFields(name="다른 사람"), make_card("c2"))
+    assert store.processed.save_if_absent("u1", "k1", second) == first
+
+
+def test_processed_requests_are_per_user(store):
+    a = ProcessedRequest(CardFields(name="a"), make_card("c1"))
+    b = ProcessedRequest(CardFields(name="b"), make_card("c2", owner="u2"))
+    assert store.processed.save_if_absent("u1", "k1", a) is None
+    assert store.processed.save_if_absent("u2", "k1", b) is None
+    assert store.processed.save_if_absent("u2", "k1", a) == b
+
+
+# --- 응용 흐름과 함께 ---
+
+
+def test_replay_returns_first_result_after_edit(store):
+    service = store.service()
+    first = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
+    service.update("u1", first.id, {"title": "팀장"})
+    assert service.register("u1", CardFields(name="홍길동"), idempotency_key="k1") == first
+    assert len(service.list_mine("u1")) == 1
+
+
+def test_conflicting_replay_leaves_no_extra_card(store):
+    service = store.service()
+    service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
+    with pytest.raises(IdempotencyConflict):
+        service.register("u1", CardFields(name="다른 사람"), idempotency_key="k1")
+    assert [c.fields.name for c in service.list_mine("u1")] == ["홍길동"]
+
+
+def test_concurrent_same_key_creates_one_card(store):
+    service = store.service()
+    workers = 8
+    barrier = threading.Barrier(workers)
+
+    def send(_: int) -> str:
+        barrier.wait()
+        return service.register("u1", CardFields(name="홍길동"), idempotency_key="same").id
+
+    with ThreadPoolExecutor(workers) as pool:
+        ids = set(pool.map(send, range(workers)))
+    assert len(ids) == 1
+    assert [c.id for c in service.list_mine("u1")] == list(ids)
+
+
+def test_concurrent_updates_with_same_version_only_one_wins(store):
+    card = make_card("c1")
+    store.cards.add(card)
+    workers = 8
+    barrier = threading.Barrier(workers)
+
+    def try_update(i: int) -> bool:
+        barrier.wait()
+        edited = replace(card, fields=replace(card.fields, title=f"수정{i}"), version=2)
+        return store.cards.update_if_version(edited, expected_version=1)
+
+    with ThreadPoolExecutor(workers) as pool:
+        results = list(pool.map(try_update, range(workers)))
+    assert results.count(True) == 1
+    assert store.cards.get("c1").version == 2
+
+
+# --- PostgreSQL에만 해당 ---
+
+
+def test_server_with_postgres_keeps_cards_across_restart(pg_database):
+    """서버 시작·종료 절차(연결 풀 열기·닫기)를 거쳐 실제 요청으로 저장하고, 새 서버에서 다시 읽는다."""
+    _empty_pg_store(pg_database)
+    settings = Settings(environment="dev", database_url=_test_database_url())
+    headers = {"X-Dev-User": "u1"}
+    with TestClient(create_app(settings)) as client:
+        created = client.post("/cards", json={"name": "홍길동", "phones": ["010-1234-5678"]}, headers=headers)
+        assert created.status_code == 201
+        card_id = created.json()["id"]
+    with TestClient(create_app(settings)) as client:
+        got = client.get(f"/cards/{card_id}", headers=headers)
+        assert got.status_code == 200
+        assert got.json()["phones"] == ["010-1234-5678"]
+        assert client.get(f"/cards/{card_id}", headers={"X-Dev-User": "u2"}).status_code == 404
+
+
+def test_failure_after_card_save_rolls_back_card(pg_database):
+    """처리 기록 저장이 실패하면 명함도 남지 않는다. 메모리 저장소는 트랜잭션이 없어 해당하지 않는다."""
+    store = _empty_pg_store(pg_database)
+
+    class BrokenProcessed:
+        def save_if_absent(self, owner_id, key, request):
+            raise RuntimeError("기록 저장 실패")
+
+    service = CardService(store.cards, BrokenProcessed(), transaction=store.transaction)
+    with pytest.raises(RuntimeError):
+        service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
+    assert store.cards.list_by_owner("u1") == []

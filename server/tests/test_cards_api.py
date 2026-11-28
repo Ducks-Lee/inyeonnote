@@ -9,7 +9,7 @@ from namecard_server.main import create_app
 
 @pytest.fixture
 def client():
-    return TestClient(create_app(Settings(environment="dev")))
+    return TestClient(create_app(Settings(environment="dev", database_url=None)))
 
 
 def test_register_list_get_update_delete(client):
@@ -68,7 +68,7 @@ def test_idempotency_key(client):
 
 @pytest.mark.parametrize("environment", ["local", "test", "production"])
 def test_protected_routes_need_login_outside_dev(environment):
-    client = TestClient(create_app(Settings(environment=environment)))
+    client = TestClient(create_app(Settings(environment=environment, database_url=None)))
     for method, path in [("get", "/cards"), ("post", "/cards"), ("get", "/cards/x"), ("delete", "/cards/x")]:
         response = client.request(method.upper(), path, json={"name": "a"} if method == "post" else None)
         assert response.status_code == 401, (environment, method, path)

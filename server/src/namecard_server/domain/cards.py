@@ -96,6 +96,11 @@ def validate(fields: CardFields) -> list[FieldError]:
         if len(getattr(fields, name)) > limit:
             errors.append(FieldError(name, f"{limit}자를 넘을 수 없습니다"))
 
+    # NUL 문자는 데이터베이스에 저장할 수 없고 정상 입력에도 나오지 않는다
+    for name in MAX_LENGTH:
+        if "\x00" in getattr(fields, name):
+            errors.append(FieldError(name, "쓸 수 없는 문자가 들어 있습니다"))
+
     if len(fields.phones) > MAX_PHONES:
         errors.append(FieldError("phones", f"전화번호는 {MAX_PHONES}개까지입니다"))
     for i, phone in enumerate(fields.phones):
