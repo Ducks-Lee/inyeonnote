@@ -174,6 +174,7 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
             Text(if (chosen.isEmpty()) "아직 고르지 않았습니다" else chosen.joinToString(", ") { it.fields.nameWithCompany })
             state.problem("attendee_ids")?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             OutlinedButton(onClick = { pickAttendees = true }, enabled = state.cards.isNotEmpty()) { Text("명함에서 참석자 고르기") }
+            if (state.noCards) Text("참석자를 고르려면 먼저 명함을 추가해 주세요.", style = MaterialTheme.typography.bodySmall)
 
             // 2. 제목, 시간, 내용
             OutlinedTextField(

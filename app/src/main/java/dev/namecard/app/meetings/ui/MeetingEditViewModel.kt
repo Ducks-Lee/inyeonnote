@@ -105,6 +105,8 @@ data class MeetingEditState(
      * 불러오는 중에도 기준이 있으면(새 회의, 충돌 뒤 최신 불러오기) 고친 내용을 지키려고 비교한다.
      */
     val hasUnsavedChanges: Boolean get() = !deleted && baseline != null && fields != baseline
+    /** 명함 목록을 다 불러왔는데 한 장도 없다. 참석자를 고를 수 없으니 먼저 명함을 추가하라고 알린다. */
+    val noCards: Boolean get() = !loading && error == null && cards.isEmpty()
     val isNew: Boolean get() = existing == null
     /** 고치기 화면인데 회의를 불러오지 못한 상태. 이때 저장하면 새 회의가 생기므로 막는다. */
     val notLoaded: Boolean get() = meetingId != null && existing == null

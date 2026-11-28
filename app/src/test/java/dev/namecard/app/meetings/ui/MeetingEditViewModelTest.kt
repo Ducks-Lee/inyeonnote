@@ -127,6 +127,13 @@ class MeetingEditViewModelTest {
     }
 
     @Test
+    fun tells_to_add_a_card_first_when_there_are_no_cards() {
+        assertEquals(false, vm().state.value.noCards)
+        cards.cards.clear()
+        assertTrue(vm(cardId = null).state.value.noCards)
+    }
+
+    @Test
     fun checks_before_sending() {
         val model = vm(cardId = null)
         model.save()
