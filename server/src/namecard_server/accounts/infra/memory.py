@@ -5,13 +5,14 @@ from dataclasses import replace
 from datetime import datetime
 from uuid import UUID
 
-from namecard_server.accounts.domain import LoginIdentity, LoginSession, User
+from namecard_server.accounts.domain import DeletedAccount, LoginIdentity, LoginSession, User
 
 
 class InMemoryAccountRepository:
     def __init__(self) -> None:
         self._users: dict[UUID, User] = {}
         self._identities: dict[tuple[str, str], LoginIdentity] = {}
+        self.archived: list[DeletedAccount] = []
         self._lock = threading.Lock()
 
     def find_user_by_identity(self, provider: str, subject: str) -> User | None:
@@ -58,9 +59,38 @@ class InMemoryAccountRepository:
                 del self._identities[key]
 
     def request_deletion(self, user_id: UUID, at: datetime) -> None:
-        """시험용: 계정 삭제 요청 상태를 만든다(삭제 기능은 아직 없다)."""
         with self._lock:
-            self._users[user_id] = replace(self._users[user_id], deletion_requested_at=at)
+            user = self._users.get(user_id)
+            if user is not None and user.deletion_requested_at is None:
+                self._users[user_id] = replace(user, deletion_requested_at=at)
+
+    def cancel_deletion(self, user_id: UUID) -> None:
+        with self._lock:
+            user = self._users.get(user_id)
+            if user is not None:
+                self._users[user_id] = replace(user, deletion_requested_at=None)
+
+    def users_due_for_deletion(self, requested_before: datetime, limit: int) -> list[UUID]:
+        with self._lock:
+            due = [u for u in self._users.values()
+                   if u.deletion_requested_at is not None and u.deletion_requested_at <= requested_before]
+        due.sort(key=lambda u: u.deletion_requested_at or requested_before)
+        return [u.id for u in due[:limit]]
+
+    def archive_deleted(self, records: list[DeletedAccount]) -> None:
+        with self._lock:
+            self.archived.extend(records)
+
+    def latest_archived(self, fingerprint: bytes) -> DeletedAccount | None:
+        with self._lock:
+            found = [r for r in self.archived if r.identity_fingerprint == fingerprint]
+        return max(found, key=lambda r: r.deleted_at, default=None)
+
+    def purge_archived(self, deleted_before: datetime) -> int:
+        with self._lock:
+            before = len(self.archived)
+            self.archived = [r for r in self.archived if r.deleted_at >= deleted_before]
+            return before - len(self.archived)
 
 
 class InMemorySessionRepository:

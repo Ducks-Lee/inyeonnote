@@ -52,9 +52,12 @@ uv run --with markdown python docs/build_html.py
 | 설정 | 뜻 |
 |---|---|
 | `NAMECARD_DATABASE_URL` | PostgreSQL 접속 주소. 없으면 메모리 저장소. `production`에서는 필수 |
-| `NAMECARD_ENVIRONMENT` | 실행 환경. `local`(기본), `dev`, `test`, `production` 중 하나만 받고, 다른 값이면 서버가 켜지지 않는다<br>① `dev`: 로그인 없이 개발용 시험 사용자로 명함 요청을 받는다. 그래서 DB 주소는 이 PC(`localhost`, `127.0.0.1`, `::1`)만 허용하고, DB 주소가 없으면 메모리 저장소로 켜진다. 서비스 파일(`service`)로 지정한 주소는 거부한다. 서버를 바깥 네트워크에 열거나 터널로 원격 DB에 잇는 경우는 막지 못하니 개발 PC에서만 쓴다<br>② `production`: 자동 API 문서(`/docs`, `/redoc`, `/openapi.json`)를 끈다. DB 주소와 구글 client ID가 없으면 서버가 켜지지 않는다 |
+| `NAMECARD_ENVIRONMENT` | 실행 환경. `local`(기본), `dev`, `test`, `production` 중 하나만 받고, 다른 값이면 서버가 켜지지 않는다<br>① `dev`: 로그인 없이 개발용 시험 사용자로 명함 요청을 받는다. 그래서 DB 주소는 이 PC(`localhost`, `127.0.0.1`, `::1`)만 허용하고, DB 주소가 없으면 메모리 저장소로 켜진다. 서비스 파일(`service`)로 지정한 주소는 거부한다. 서버를 바깥 네트워크에 열거나 터널로 원격 DB에 잇는 경우는 막지 못하니 개발 PC에서만 쓴다<br>② `production`: 자동 API 문서(`/docs`, `/redoc`, `/openapi.json`)를 끈다. DB 주소, 구글 client ID, 지문 비밀 키가 없으면 서버가 켜지지 않는다 |
 | `NAMECARD_GOOGLE_CLIENT_IDS` | 구글 로그인 토큰의 발급 대상으로 허용할 앱 등록 번호(쉼표로 구분). 없으면 구글 로그인 주소가 503. `production`에서는 필수 |
 | `NAMECARD_SESSION_TTL_DAYS` | 서버 로그인 토큰의 유효 기간(일). 기본 30, 1–365 |
+| `NAMECARD_ACCOUNT_FINGERPRINT_KEY` | 삭제 계정 최소 기록에 남기는 구글 계정 지문의 비밀 키. 32자 이상 무작위 문자열. `production`에서는 필수이고, 그 밖에서는 없으면 개발용 고정 키를 쓴다. 한 번 정하면 바꾸지 않는다 |
+| `NAMECARD_ACCOUNT_DELETION_GRACE_DAYS` | 계정 삭제를 요청한 뒤 완전히 지우기까지의 유예 기간(일). 기본 30. 앱 확인 창과 개인정보처리방침이 "30일"로 적혀 있어, 바꾸면 그 문구도 함께 고친다 |
+| `NAMECARD_DELETED_ACCOUNT_RETENTION_DAYS` | 삭제 계정 최소 기록의 보관 기간(일). 기본 365 |
 
 ## 개발 환경
 

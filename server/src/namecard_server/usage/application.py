@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from namecard_server.usage.domain import (
     BudgetExhausted,
@@ -53,6 +53,21 @@ class UsageService:
                 self._repo.uncount(user_id, kind, period)
                 raise BudgetExhausted(period.day + timedelta(days=1))
         return Reservation(user_id, kind, period, max_cost_micro_usd)
+
+    def month_snapshot(self, user_id: str, kind: UsageKind = UsageKind.SCAN) -> tuple[date, int]:
+        """계정을 완전히 지울 때 남길 기록용. (이번 달 1일, 이번 달 사용 횟수)."""
+        month_start = period_of(self._clock()).month_start
+        return month_start, self._repo.month_count(user_id, kind, month_start)
+
+    def carry_over_month(self, user_id: str, month_start: date, count: int, kind: UsageKind = UsageKind.SCAN) -> None:
+        """지운 계정과 같은 구글 계정으로 다시 가입했을 때 지운 달의 사용 횟수를 이어받는다.
+
+        이번 달에 지운 계정일 때만 이어받는다. 지난달 이전이면 이미 새 달의 한도라 이어받을 것이 없다.
+        하루 한도는 이어받지 않는다.
+        """
+        if count <= 0 or month_start != period_of(self._clock()).month_start:
+            return
+        self._repo.raise_month_count(user_id, kind, month_start, count)
 
     def erase_owner(self, user_id: str) -> None:
         """계정 삭제용. 그 사용자의 사용 횟수를 지운다. 계정 모듈이 계정 삭제 트랜잭션 안에서 부른다."""

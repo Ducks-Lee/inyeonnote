@@ -42,6 +42,8 @@ def cleanup_steps(card_service: cards.CardService, account_service: accounts.Acc
         ("되돌리기 기한이 지난 합친 기록", card_service.purge_expired_merges),
         ("24시간 지난 처리한 요청 기록", card_service.purge_old_requests),
         ("기한이 지난 로그인 일회용 번호", account_service.purge_expired_nonces),
+        ("유예 기간이 끝난 삭제 요청 계정", account_service.purge_due_deletions),
+        ("보관 기간(1년)이 지난 삭제 계정 기록", account_service.purge_old_archives),
     ]
 
 
@@ -97,7 +99,13 @@ def create_app(
     # 계정을 지울 때 각 모듈의 기록을 지우는 함수들. 명함 모듈은 명함을 잠근 뒤 회의 기록까지 함께 지운다
     data_erasers = [scan_service.erase_owner, card_service.erase_owner, usage_service.erase_owner]
     account_service = accounts.create_account_service(
-        db, account_settings, dev_login=settings.environment == "dev", data_erasers=data_erasers
+        db,
+        account_settings,
+        dev_login=settings.environment == "dev",
+        data_erasers=data_erasers,
+        fingerprint_key=settings.account_fingerprint_key,
+        usage_snapshot=usage_service.month_snapshot,
+        usage_carry_over=usage_service.carry_over_month,
     )
 
     @asynccontextmanager
@@ -109,7 +117,8 @@ def create_app(
         # 1시간이 지난 명함 인식 결과(이름·연락처·손글씨)를 10분마다 비운다. 응답 경로와 떼어 둬서 비우기가 늦거나
         # 실패해도 인식 응답을 막지 않는다
         purge = asyncio.create_task(_purge_scan_readings(scan_service))
-        # 오래된 합친 기록, 처리한 요청 기록, 로그인 일회용 번호를 1시간마다 지운다
+        # 오래된 합친 기록, 처리한 요청 기록, 로그인 일회용 번호, 유예 기간이 끝난 계정, 1년 지난 삭제 계정 기록을
+        # 1시간마다 지운다
         cleanup = asyncio.create_task(_cleanup_loop(cleanup_steps(card_service, account_service)))
         try:
             yield

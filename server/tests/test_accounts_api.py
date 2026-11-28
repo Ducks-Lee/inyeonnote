@@ -253,20 +253,33 @@ def test_dev_user_with_deletion_requested_is_rejected():
     assert client.get("/protected", headers={"X-Dev-User": "alice"}).status_code == 401
 
 
-def test_delete_me_removes_account_and_invalidates_token(client: TestClient):
+def test_delete_me_requests_deletion_and_invalidates_tokens(client: TestClient):
     first = _login(client)
     token = first["access_token"]
     other = _login(client)["access_token"]  # 같은 구글 계정의 다른 폰 로그인
     response = client.delete("/me", headers=_auth(token))
-    assert response.status_code == 204
+    assert response.status_code == 200
+    assert "delete_after" in response.json()
     # 이 토큰도, 같은 계정의 다른 토큰도 바로 쓸 수 없다
     assert client.get("/me", headers=_auth(token)).status_code == 401
     assert client.get("/me", headers=_auth(other)).status_code == 401
     assert client.delete("/me", headers=_auth(token)).status_code == 401
-    # 같은 구글 계정으로 다시 로그인하면 새 계정이 생긴다
-    again = _login(client)
-    assert again["created"] is True
-    assert again["user"]["id"] != first["user"]["id"]
+
+
+def test_login_during_grace_period_is_403_with_delete_after_and_restore_brings_account_back(client: TestClient):
+    first = _login(client)
+    delete_after = client.delete("/me", headers=_auth(first["access_token"])).json()["delete_after"]
+    pending = client.post("/auth/google", json={"id_token": _id_token(client)})
+    assert pending.status_code == 403
+    body = pending.json()["error"]
+    assert body["code"] == "account_deletion_pending"
+    assert body["delete_after"] == delete_after
+    # 되살리기를 고르면 같은 계정으로 로그인된다
+    restored = client.post("/auth/google", json={"id_token": _id_token(client), "restore": True})
+    assert restored.status_code == 200
+    assert restored.json()["user"]["id"] == first["user"]["id"]
+    assert restored.json()["created"] is False
+    assert client.get("/me", headers=_auth(restored.json()["access_token"])).status_code == 200
 
 
 def test_delete_me_requires_login(client: TestClient):

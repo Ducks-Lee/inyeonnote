@@ -34,11 +34,12 @@ private class Store(var saved: Session?) : SessionStore {
 private class Api(val deleteError: AuthError? = null) : AuthApi {
     var deletes = 0
     override suspend fun issueNonce() = "n"
-    override suspend fun loginWithGoogle(idToken: String) = Session("t", NOW, "")
+    override suspend fun loginWithGoogle(idToken: String, restore: Boolean) = Session("t", NOW, "")
     override suspend fun logout(token: String) {}
-    override suspend fun deleteAccount(token: String) {
+    override suspend fun deleteAccount(token: String): java.time.Instant? {
         deletes++
         deleteError?.let { throw it }
+        return NOW
     }
 }
 

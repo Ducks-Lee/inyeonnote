@@ -22,20 +22,23 @@ private class MemoryStore(var saved: Session? = null) : SessionStore {
     override fun clear() { saved = null }
 }
 
+private val DELETE_AFTER: Instant = NOW.plusSeconds(30L * 24 * 3600)
+
 private class FakeApi(var failLogout: Boolean = false, var deleteError: AuthError? = null) : AuthApi {
     val calls = mutableListOf<String>()
     override suspend fun issueNonce(): String = "nonce-1".also { calls += "nonce" }
-    override suspend fun loginWithGoogle(idToken: String): Session {
-        calls += "login:$idToken"
+    override suspend fun loginWithGoogle(idToken: String, restore: Boolean): Session {
+        calls += if (restore) "restore:$idToken" else "login:$idToken"
         return Session("ncs_new", NOW.plusSeconds(3600), "홍길동")
     }
     override suspend fun logout(token: String) {
         calls += "logout:$token"
         if (failLogout) throw AuthError.Network(RuntimeException("꺼짐"))
     }
-    override suspend fun deleteAccount(token: String) {
+    override suspend fun deleteAccount(token: String): Instant? {
         calls += "delete:$token"
         deleteError?.let { throw it }
+        return DELETE_AFTER
     }
 }
 
@@ -49,6 +52,23 @@ class AccountTest {
         assertEquals(listOf("nonce", "login:id-token-for-nonce-1"), api.calls)
         assertEquals("ncs_new", holder.currentToken())
         assertEquals("ncs_new", store.saved?.token)
+    }
+
+    @Test
+    fun restore_sign_in_asks_server_to_restore() = runTest {
+        val holder = SessionHolder(MemoryStore(), clock)
+        val api = FakeApi()
+        signInWithGoogle(api, { nonce -> "id-token-for-$nonce" }, holder, restore = true)
+        assertEquals(listOf("nonce", "restore:id-token-for-nonce-1"), api.calls)
+        assertEquals("ncs_new", holder.currentToken())
+    }
+
+    @Test
+    fun delete_request_returns_delete_after_and_signs_out() = runTest {
+        val holder = me()
+        val marks = MemoryMarks()
+        assertEquals(DELETE_AFTER, deleteAccount(FakeApi(), holder, marks))
+        assertNull(holder.currentToken())
     }
 
     @Test
@@ -165,7 +185,7 @@ class AccountTest {
         val marks = MemoryMarks()
         var seen: String? = null
         val api = object : AuthApi by FakeApi() {
-            override suspend fun deleteAccount(token: String) {
+            override suspend fun deleteAccount(token: String): Instant? {
                 seen = marks.mark
                 throw AuthError.Network(RuntimeException("꺼짐"))
             }
@@ -227,11 +247,12 @@ class AccountTest {
             val marks = MemoryMarks()
             val cleared = watch(holder, marks)
             val api = object : AuthApi by FakeApi() {
-                override suspend fun deleteAccount(token: String) {
+                override suspend fun deleteAccount(token: String): Instant? {
                     // 응답을 기다리는 사이 로그아웃하고 다른 계정으로 로그인했다
                     holder.signedOut()
                     holder.signedIn(Session("ncs_other", NOW.plusSeconds(60), "다른 사람"))
                     error?.let { throw it }
+                    return DELETE_AFTER
                 }
             }
             try { deleteAccount(api, holder, marks) } catch (e: AuthError.Rejected) {}

@@ -67,7 +67,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </head>
 <body>
 <button id="menu" type="button">목차 열기</button>
-<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-status" data-doc="doc-status">구현 현황</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li><li><a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 초안</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-feasibility" data-doc="doc-research-feasibility">넣을지 정하기 전에 가능한지 조사한 결과</a></li><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
+<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-status" data-doc="doc-status">구현 현황</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li><li><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안 (결정용 초안)</a></li><li><a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 초안</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-feasibility" data-doc="doc-research-feasibility">넣을지 정하기 전에 가능한지 조사한 결과</a></li><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
 <main><article id="doc-README" class="doc" hidden><p class="path">docs/README.md</p><h1 id="doc-README--어디를-보나-코드와-문서-안내">어디를 보나 (코드와 문서 안내)</h1>
 <p>기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a>을 본다.</p>
 <p>경로 줄임말:
@@ -246,7 +246,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>계정 삭제</td>
-<td>① 서버: 계정 모듈이 각 모듈의 사용자 기록 삭제 함수를 차례로 부른다(조립은 <code>main.py</code>)<br>② 앱: 계정 화면의 [계정 삭제], 지운 뒤 폰 기록 지우기는 <code>NamecardApplication.kt</code><br>③ 흐름: <a href="#doc-flows--시스템-흐름-계정-삭제" data-doc="doc-flows">계정 삭제</a></td>
+<td>① 서버: 삭제 요청은 계정 모듈이 시각만 적고 로그인을 끊는다. 30일 뒤 1시간마다 도는 정리 작업(<code>main.py</code>의 정리 단계)이 각 모듈의 사용자 기록 삭제 함수를 차례로 부르고 최소 기록을 <code>deleted_accounts</code>에 남긴다<br>② 앱: 계정 화면의 [계정 삭제], 지운 뒤 폰 기록 지우기는 <code>NamecardApplication.kt</code><br>③ 흐름: <a href="#doc-flows--시스템-흐름-계정-삭제" data-doc="doc-flows">계정 삭제</a></td>
 </tr>
 <tr>
 <td>개인정보처리방침</td>
@@ -423,6 +423,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td><a href="#doc-design" data-doc="doc-design">설계 초안</a></td>
 <td>처음 설계의 자세한 판</td>
+</tr>
+<tr>
+<td><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></td>
+<td>관계 분류, 연락 기록, 알림, 통계를 정하기 위한 선택지와 추천안 (결정 전)</td>
 </tr>
 <tr>
 <td><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정</a></td>
@@ -1420,7 +1424,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>계정 삭제 기능</td>
 <td>일부</td>
-<td>① 서버에 삭제 요청 시각을 담는 칸과, 삭제 요청한 계정의 로그인을 막는 처리와 시험은 있음<br>② 사용자가 삭제를 요청하는 기능과 실제로 지우는 처리는 없음<br>③ 플레이 정책상 앱 안과 웹 양쪽에서 요청할 수 있어야 함</td>
+<td>① 앱에서 삭제를 요청하면 30일 뒤에 서버 정리 작업이 모두 지움. 그 전에 같은 구글 계정으로 로그인하면 되살릴 수 있음. 서버·앱 시험 있음<br>② 지울 때 최소 기록(구글 계정 지문, 그달 인식 횟수)을 1년 남겨 같은 달 재가입 때 무료 한도를 다시 받지 못하게 함<br>③ 폰에서 끝까지 눌러 보는 확인은 아직 안 함<br>④ 플레이 정책상 웹에서도 요청할 수 있어야 하는데 웹 요청 주소는 없음</td>
 </tr>
 </tbody>
 </table>
@@ -2027,7 +2031,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 사용자가 구글 계정 선택 창을 닫음: 오류 없이 로그인 화면에 머문다.
 - 로그인 토큰이 없거나 만료·폐기됨: 401(<code>unauthorized</code>). 앱은 폰의 토큰 사본을 지우고 로그인 화면으로 돌아간다. 지금은 토큰 갱신이 없어서 만료되면 다시 로그인한다.
 - 서버에 구글 등록 번호 설정이 없거나 구글 공개 키를 받지 못함: 503(지금은 로그인할 수 없습니다). 이미 받은 로그인 토큰 확인은 계속 된다.
-- 계정 삭제를 요청한 사용자: 403(<code>account_deletion_pending</code>).</p>
+- 계정 삭제를 요청한 사용자: 403(<code>account_deletion_pending</code>)과 지워질 시각. 앱은 되살릴지 묻는다(아래 계정 삭제 흐름).</p>
 <h3 id="doc-flows--시스템-흐름-계정-삭제">시스템 흐름: 계정 삭제</h3>
 <ul>
 <li>앱 계정 화면의 [계정 삭제]를 누르면 확인 창이 뜬다.</li>
@@ -2036,29 +2040,59 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>폰에서 지워지는 것: 내보내기 임시 파일</li>
 <li>폰에 남기는 것: 회의와 캘린더 일정의 연결 기록, 캘린더 일정 자체</li>
 <li>남는 것: 폰 캘린더에 쓴 회의 일정, 내보내기로 저장하거나 보낸 파일</li>
-<li>요청하면 서버가 바로 지운다. 유예 기간은 없다. 이유는 <a href="#doc-database--4-정해야-할-것" data-doc="doc-database">DB 설계 4절 7번</a>에 있다.</li>
+<li>확인 창 문구: "삭제를 요청하면 30일 뒤에 모두 지워집니다. 그 전에 같은 계정으로 다시 로그인하면 되살릴 수 있습니다."</li>
+<li>요청하면 서버는 바로 지우지 않는다. 삭제 요청 시각만 적고, 그 사용자의 모든 로그인 토큰을 끊는다. 다시 요청해도 결과가 같다(지워질 시각은 처음 요청 기준).</li>
+<li>유예 기간은 30일이다. 서버 설정(<code>NAMECARD_ACCOUNT_DELETION_GRACE_DAYS</code>)으로 바꿀 수 있다.</li>
+<li>유예 기간에는 토큰이 모두 끊겨 있고 새 로그인도 막히므로, 어떤 주소로도 그 계정의 기록을 읽거나 바꿀 수 없다.</li>
+<li>30일이 지나면 1시간마다 도는 서버 정리 작업이 그 계정을 완전히 지운다.</li>
 </ul>
 <pre class="mermaid">sequenceDiagram
     actor 사용자
     participant 앱
     participant 서버
     participant 데이터베이스
-    사용자-&gt;&gt;앱: [계정 삭제] → 확인 창에서 [계정 삭제]
+    사용자-&gt;&gt;앱: [계정 삭제] → 확인 창에서 [삭제 요청]
     앱-&gt;&gt;앱: &quot;삭제 진행 중&quot; 표시를 폰에 저장(토큰의 지문)
     앱-&gt;&gt;서버: DELETE /me (로그인 토큰)
-    서버-&gt;&gt;데이터베이스: 한 트랜잭션: 사용자 줄 잠금(FOR NO KEY UPDATE) → 인식 기록 → 명함 잠금 → 회의·참석자 → 메모·합친 기록·명함 → 처리한 요청 기록 → 사용 횟수 → 로그인 기록 → 사용자
-    서버--&gt;&gt;앱: 204
+    서버-&gt;&gt;데이터베이스: 사용자 줄 잠금 → 삭제 요청 시각 적기(이미 있으면 그대로) → 로그인 기록 모두 지우기
+    서버--&gt;&gt;앱: 200 (지워질 시각)
     앱-&gt;&gt;앱: 보낸 토큰이 지금 토큰이면 로그아웃
     앱-&gt;&gt;앱: 표시가 있는 채로 로그아웃됨 → 폰 기록 지우기(내보내기 임시 파일, 구글 로그인 선택 상태) → 표시 지움
     앱--&gt;&gt;사용자: 로그인 화면
+    Note over 서버,데이터베이스: 30일 뒤, 1시간마다 도는 정리 작업
+    서버-&gt;&gt;데이터베이스: 계정마다 한 트랜잭션: 사용자 줄 잠금(FOR NO KEY UPDATE) → 요청이 아직 있는지 다시 확인 → 사용 횟수 읽기 → 인식 기록 → 명함 잠금 → 회의·참석자 → 메모·합친 기록·명함 → 처리한 요청 기록 → 사용 횟수 → 삭제 계정 최소 기록 남기기 → 로그인 기록 → 사용자
 </pre>
+<h4 id="doc-flows--유예-기간에-다시-로그인하면-되살리기">유예 기간에 다시 로그인하면 (되살리기)</h4>
+<pre class="mermaid">sequenceDiagram
+    actor 사용자
+    participant 앱
+    participant 서버
+    사용자-&gt;&gt;앱: 같은 구글 계정으로 로그인
+    앱-&gt;&gt;서버: POST /auth/google (구글 확인증)
+    서버--&gt;&gt;앱: 403 account_deletion_pending (지워질 시각)
+    앱--&gt;&gt;사용자: &quot;이 계정은 ○월 ○일에 지워질 예정입니다. 되살릴까요?&quot; [되살리기] [취소]
+    사용자-&gt;&gt;앱: [되살리기]
+    앱-&gt;&gt;서버: 새 일회용 번호 → 구글 확인증 다시 받기 → POST /auth/google (restore: true)
+    서버-&gt;&gt;서버: 구글 확인증 검증 → 삭제 요청 시각 지우기 → 로그인 토큰 발급
+    서버--&gt;&gt;앱: 200 (로그인)
+    앱--&gt;&gt;사용자: 명함 목록(기록 그대로)
+</pre>
+<ul>
+<li>[취소]를 누르면 로그인하지 않고 로그인 화면에 머문다. 계정은 예정대로 지워진다.</li>
+<li>되살리기도 구글 계정 선택과 서버 검증을 똑같이 거친다. 처음 403을 받을 때 일회용 번호는 쓰이지 않은 채로 돌아가지만, 앱은 되살릴 때 새 번호를 받는다.</li>
+<li>정리 작업이 실제로 지우기 전까지는 30일이 조금 지났어도 되살릴 수 있다.</li>
+<li>지워질 시각은 한국 시간 날짜로 보여 준다.</li>
+</ul>
 <p>실패하면:
-- 연결이 끊기거나 서버 오류: 앱은 아무것도 지우지 않고 "계정을 지우지 못했습니다"를 보여 준다. 사용자가 다시 누를 수 있다. 지워졌는지 모르므로 "삭제 진행 중" 표시는 남긴다.
-- 앞 요청이 실제로는 서버에서 끝났다면, 다시 누르거나 다른 요청을 보낼 때 서버가 401로 답한다. 앱은 로그아웃하고, 표시가 남아 있으므로 폰 기록을 지운다. 오류 문구는 띄우지 않는다.
+- 연결이 끊기거나 서버 오류: 앱은 아무것도 지우지 않고 오류를 보여 준다. 사용자가 다시 누를 수 있다. 지워졌는지 모르므로 "삭제 진행 중" 표시는 남긴다.
+- 앞 요청이 실제로는 서버에서 받아들여졌다면 토큰이 이미 끊겼으므로, 다시 누르거나 다른 요청을 보낼 때 서버가 401로 답한다. 앱은 로그아웃하고, 표시가 남아 있으므로 폰 기록을 지운다. 오류 문구는 띄우지 않는다.
 - 앱을 켤 때 로그아웃 상태(또는 다른 계정으로 로그인한 상태)인데 표시가 남아 있으면 폰 기록을 지운다.
 - 응답이 늦게 와서 그사이 다른 계정으로 로그인했으면, 그 계정은 로그아웃하지 않는다.
 - 삭제와 겹친 다른 쓰기 요청이 사라진 사용자를 가리켜 실패하면 500이 아니라 401로 답한다.
-- 같은 구글 계정으로 다시 로그인하면 빈 새 계정이 만들어진다.</p>
+- 로그인도 사용자 줄을 잠근 뒤 삭제 요청 여부를 본다. 그래서 삭제 요청과 겹친 로그인은 요청이 끝나기를 기다렸다가 403을 받고, 끊긴 뒤에 새 토큰이 생기지 않는다.
+- 정리 작업이 지우는 중에 되살리기 로그인이 겹치면, 지운 뒤를 보고 빈 새 계정으로 가입한다.
+- 정리 작업이 한 계정에서 실패하면 기록을 남기고 다음 계정으로 넘어간다. 실패한 계정은 다음 주기(1시간 뒤)에 다시 지운다. 실패한 계정이 많아도 뒤 계정은 같은 주기에 지운다.
+- 완전히 지운 뒤 같은 구글 계정으로 다시 로그인하면 빈 새 계정이 만들어진다. 지운 달과 같은 달이면 그달의 명함 인식 횟수를 이어받는다(무료 한도를 다시 받지 못하게). 하루 횟수는 이어받지 않는다.</p>
 <h2 id="doc-flows--2-명함-촬영-등록">2. 명함 촬영 등록</h2>
 <p>상태: <strong>구현됨</strong>. 펜으로 적은 메모를 읽어 "손글씨" 메모로 붙이는 것이 이 앱의 핵심이다. 요금을 줄인 방법과 측정 수치는 <a href="#doc-decisions-003-card-recognition--구현과-측정-2026-11-28" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>에 있다.</p>
 <h3 id="doc-flows--사용자-행동_1">사용자 행동</h3>
@@ -3555,7 +3589,21 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>timestamptz</td>
 <td>아니오</td>
 <td></td>
-<td>계정 삭제 요청 시각. 비어 있으면 정상 계정. 값이 있으면 로그인과 토큰 확인을 막는다(403). 지금 계정 삭제는 요청 즉시 줄을 지워서 이 값을 쓰지 않는다. 유예 기간을 둘 때 쓰려고 남겨 둔다</td>
+<td>계정 삭제 요청 시각. 비어 있으면 정상 계정. 값이 있으면 로그인을 막는다(403, 되살리기를 고르면 지운다). 이 시각에서 30일이 지나면 정리 작업이 계정을 완전히 지운다</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(deletion_requested_at)</code> 값이 있는 줄만</td>
+<td>정리 작업이 유예 기간이 끝난 계정을 찾는다 (<code>0012_deleted_accounts.sql</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -3780,6 +3828,101 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>사용 처리는 <code>UPDATE ... WHERE used_at IS NULL AND expires_at &gt; 지금</code> 한 문장이다. 같은 번호로 동시에 로그인해도 줄 잠금 때문에 한 요청만 성공한다.</li>
 <li>사용 처리는 가입·로그인 토큰 발급과 같은 트랜잭션이다. 뒤 단계가 실패하면(예: 계정 삭제 진행 중) 번호도 쓰이지 않은 채로 돌아간다.</li>
 <li>기한이 지난 줄은 새 번호를 내줄 때마다 지운다. 이 주소는 로그인 없이 부를 수 있어서, 반복 호출을 막는 요청 횟수 제한은 서버를 올릴 때 함께 정한다.</li>
+</ul>
+<h3 id="doc-database--deleted_accounts-삭제-계정-최소-기록-구현됨">deleted_accounts: 삭제 계정 최소 기록 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 계정 (<code>accounts</code>)</p>
+<p>계정을 완전히 지울 때 남기는 최소 기록이다. 탈퇴했다가 같은 달에 다시 가입해 무료 인식 한도를 다시 받는 일을 막고, 탈퇴 현황을 파악하는 데 쓴다. 이 기록으로 사용자나 데이터를 되살리지 않는다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>타입</th>
+<th>필수</th>
+<th>기본값</th>
+<th>제약과 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>bigint</td>
+<td>예</td>
+<td>자동 증가</td>
+<td>PK</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td>uuid</td>
+<td>예</td>
+<td></td>
+<td>지운 사용자 번호. 사용자 줄은 없으므로 외래 키를 걸지 않는다</td>
+</tr>
+<tr>
+<td><code>identity_fingerprint</code></td>
+<td>bytea</td>
+<td>아니오</td>
+<td></td>
+<td>구글 사용자 고유 번호의 지문(HMAC-SHA256, 서버 비밀 키 사용). CHECK 정확히 32바이트. 원래 번호는 저장하지 않는다. 로그인 수단이 없던 개발용 사용자는 비어 있다</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>가입 시각</td>
+</tr>
+<tr>
+<td><code>deletion_requested_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>삭제 요청 시각</td>
+</tr>
+<tr>
+<td><code>deleted_at</code></td>
+<td>timestamptz</td>
+<td>예</td>
+<td></td>
+<td>완전히 지운 시각</td>
+</tr>
+<tr>
+<td><code>scan_month</code></td>
+<td>date</td>
+<td>아니오</td>
+<td></td>
+<td>지운 달의 첫날(한국 시간)</td>
+</tr>
+<tr>
+<td><code>scan_month_count</code></td>
+<td>integer</td>
+<td>예</td>
+<td><code>0</code></td>
+<td>그달의 명함 인식 횟수. CHECK 0 이상</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>색인</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(identity_fingerprint, deleted_at DESC)</code> 지문이 있는 줄만</td>
+<td>다시 가입할 때 같은 구글 계정의 가장 최근 기록을 찾는다</td>
+</tr>
+<tr>
+<td><code>(deleted_at)</code></td>
+<td>1년이 지난 기록을 지우는 정리 작업</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>지문 비밀 키는 서버 설정 <code>NAMECARD_ACCOUNT_FINGERPRINT_KEY</code>다. 운영 환경에서는 없으면 서버가 켜지지 않는다. 키를 바꾸면 그 전에 지운 계정과 지문이 맞지 않는다.</li>
+<li>다시 가입할 때 지운 달이 지금 달과 같으면 그 횟수를 새 사용자의 이번 달 횟수로 올린다(이미 더 크면 그대로). 하루 횟수는 이어받지 않는다.</li>
+<li>보관 기간은 1년이다(<code>NAMECARD_DELETED_ACCOUNT_RETENTION_DAYS</code>). 법적 의무가 아니라 운영 정책으로 정한 기간이다. 1시간마다 도는 정리 작업이 지난 줄을 지운다.</li>
 </ul>
 <h3 id="doc-database--card_merges-명함-합친-기록-구현됨">card_merges: 명함 합친 기록 (구현됨)</h3>
 <p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
@@ -4802,7 +4945,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>7</td>
 <td>계정 삭제 시점</td>
 <td>① 요청 즉시 완전 삭제<br>② 유예 기간 뒤 삭제</td>
-<td>지금 구현: ①. 처음 추천은 ②였지만, 유예 중에 삭제를 철회할 곳(로그인 화면의 삭제 취소, 웹)이 아직 없다. 철회할 곳 없이 유예만 두면 삭제가 늦어질 뿐이다. 실수는 앱의 확인 창으로 막는다. 철회할 곳을 만들 때 ②로 바꿀 수 있다. 그때 정할 것: ① 유예 중 로그인과 교환을 막는 범위 ② 철회하는 곳 ③ 로그인 정보와 교환 주소를 무효로 하는 시점 ④ 삭제 작업이 중간에 실패하면 이어서 처리하는 방법</td>
+<td><strong>정함: ②, 유예 기간 30일.</strong> ① 요청하면 로그인 토큰을 모두 끊고 새 로그인을 막는다<br>② 같은 구글 계정으로 로그인하면 앱이 되살릴지 묻는다<br>③ 30일이 지나면 1시간마다 도는 정리 작업이 지운다. 한 계정이 실패해도 다음 계정을 계속 지우고, 실패한 계정은 다음 주기에 다시 지운다<br>④ 지울 때 최소 기록을 <code>deleted_accounts</code>에 1년 둔다</td>
 </tr>
 <tr>
 <td>8</td>
@@ -5192,6 +5335,720 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>개인정보 보호 관련 법 요건과 플레이스토어 정책 세부</li>
 <li>AI 서비스 쪽의 입출력 보관 기간</li>
 </ul></article>
+<article id="doc-design-relationships" class="doc" hidden><p class="path">docs/design-relationships.md</p><h1 id="doc-design-relationships--인맥-관리-설계안-결정용-초안">인맥 관리 설계안 (결정용 초안)</h1>
+<ul>
+<li>무엇: 오래 연락하지 않은 사람 알림, 관계 분류, 연락 기록, 통계를 어떻게 만들지 정하기 위한 문서</li>
+<li>근거로 삼은 것<ul>
+<li><a href="#doc-plan" data-doc="doc-plan">기획서</a> 핵심 기능 6번 "인맥 관리 알림"</li>
+<li>기획안 파워포인트 5번 슬라이드 "명함 관계 관리 시스템"</li>
+<li><a href="#doc-flows--9-인맥-관리-알림" data-doc="doc-flows">흐름도 9번</a></li>
+<li><a href="#doc-database" data-doc="doc-database">DB 설계</a>의 연락 기록, 사람별 알림 설정, 사용자 기본 설정 표(모두 계획 상태)</li>
+</ul>
+</li>
+<li>지금 상태<ul>
+<li>인맥 관리 코드는 없다. 회의 기록 기능과 개발용 빌드의 발신자 표시 실험 화면은 있다.</li>
+<li>흐름도와 DB 설계에 알림과 연락 기록의 자세한 설계가 이미 있다. 이 문서에서 따로 적지 않은 처리 규칙(인터넷이 없을 때 보관, [취소], 같은 요청이 두 번 올 때)은 그 설계를 따른다.</li>
+<li>관계 분류는 기획서에 세 줄(관계 지정, 세부 분류, 추가·수정) 있고 표 설계는 없다.</li>
+</ul>
+</li>
+<li>읽는 법: 결정 항목마다 선택지와 결과 차이, 추천안을 적었다. 이미 흐름도와 DB 설계에 정해진 내용은 "현재 설계"로 표시했다.</li>
+</ul>
+<h2 id="doc-design-relationships--결정-목록-한눈에-보기">결정 목록 한눈에 보기</h2>
+<table>
+<thead>
+<tr>
+<th>번호</th>
+<th>정할 것</th>
+<th>추천안</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>관계 분류 구조</td>
+<td>두 단계 분류, 한 사람에 여러 분류, 기본 목록 제공에 사용자 추가·수정</td>
+</tr>
+<tr>
+<td>2</td>
+<td>연락 기록을 모으는 방법</td>
+<td>1차는 앱 버튼·회의·직접 기록. 통화 자동 기록은 폰 실험 뒤 2차</td>
+</tr>
+<tr>
+<td>2-2</td>
+<td>전화가 올 때 명함 정보 표시</td>
+<td>통화 자동 기록과 함께 2차</td>
+</tr>
+<tr>
+<td>2-3</td>
+<td>직접 기록의 수단 목록</td>
+<td>문자와 이메일을 더함</td>
+</tr>
+<tr>
+<td>3</td>
+<td>알림 기간과 켜짐을 정하는 단위</td>
+<td>기본값, 분류별, 사람별 세 단계. 분류가 여럿이면 가장 짧은 기간, 사람별 설정은 "따름·켬·끔" 세 상태</td>
+</tr>
+<tr>
+<td>4</td>
+<td>알림 시각</td>
+<td>사용자가 고름, 기본 오전 9시 무렵</td>
+</tr>
+<tr>
+<td>5</td>
+<td>통계</td>
+<td>처음에는 명함 화면의 숫자와 "오래 연락 안 한 사람" 목록만</td>
+</tr>
+<tr>
+<td>5-2</td>
+<td>목록과 통계에 넣을 범위</td>
+<td>목록은 기간을 넘긴 사람 모두(끈 사람은 표시만 다르게), 미래 회의는 날짜가 지나야 셈</td>
+</tr>
+<tr>
+<td>6</td>
+<td>공지와의 관계</td>
+<td>분류로 대상을 고르고 직접 더하거나 뺌. 공지 기록은 남기되 마지막 연락일 계산에서는 뺌(기획서 결정을 바꾸는 안)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>알림을 계산하는 곳</td>
+<td>폰(현재 설계 유지)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>인맥 관리를 나눠 만드는 순서</td>
+<td>아래 "8. 나눠 만드는 순서"의 1차부터</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-design-relationships--1-관계-분류-구조">1. 관계 분류 구조</h2>
+<p>파워포인트의 예시는 큰 분류와 세부 분류의 두 단계다.</p>
+<ul>
+<li>동창: 초등, 중등, 고등, 대학, 대학원</li>
+<li>거래처: 구매, 판매, 협의</li>
+<li>친인척: 친가, 외가, 처가, 시가</li>
+<li>파트너: 회사, 모임</li>
+</ul>
+<p>한 사람이 여러 분류에 들어갈 수 있다. 예를 들어 대학 동창이 거래처 구매 담당일 수 있다.</p>
+<h3 id="doc-design-relationships--결정-1-1-분류의-모양">결정 1-1. 분류의 모양</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 두 단계 분류(큰 분류 &gt; 세부 분류)</td>
+<td>파워포인트 예시와 같다. 공지 대상을 "동창 전체"나 "동창 &gt; 대학"으로 고를 수 있다. 화면과 표가 조금 복잡해진다</td>
+</tr>
+<tr>
+<td>② 한 단계 태그(자유 이름)</td>
+<td>가장 단순하다. "대학 동창", "거래처-구매"처럼 이름으로만 구분하므로 "동창 전체"를 한 번에 고를 수 없다</td>
+</tr>
+<tr>
+<td>③ 세 단계 이상</td>
+<td>자유도는 높지만, 명함 앱에서 쓸 일이 드물고 화면이 복잡하다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ①.</strong> 파워포인트 예시가 두 단계이고, 공지에서 큰 분류로 한 번에 고르는 쓰임이 분명하다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-1-2-한-사람에-붙일-수-있는-분류-수">결정 1-2. 한 사람에 붙일 수 있는 분류 수</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 여러 개</td>
+<td>동창이면서 거래처인 사람을 그대로 담는다. 분류별 알림 기간이 겹치면 고르는 규칙이 필요하다(결정 3)</td>
+</tr>
+<tr>
+<td>② 하나만</td>
+<td>단순하다. 동창이면서 거래처인 사람은 어느 한쪽만 고르게 되어, 공지 대상에서 빠질 수 있다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ①.</strong> 실제 관계는 겹치는 경우가 많고, 겹칠 때의 규칙은 한 줄로 정할 수 있다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-1-3-기본-목록과-사용자-편집">결정 1-3. 기본 목록과 사용자 편집</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 파워포인트 예시를 기본 목록으로 넣고, 사용자가 추가·이름 바꾸기·지우기</td>
+<td>처음부터 바로 쓸 수 있다. 쓰지 않는 분류는 지우면 된다</td>
+</tr>
+<tr>
+<td>② 빈 목록에서 사용자가 모두 만듦</td>
+<td>원하는 대로 만들 수 있지만, 처음 쓰는 사람이 무엇을 만들지 막막하다</td>
+</tr>
+<tr>
+<td>③ 고정 목록만, 편집 불가</td>
+<td>가장 단순하지만 "모임", "교회"처럼 사람마다 다른 관계를 담지 못한다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ①.</strong></li>
+<li>분류를 지우면 그 분류를 붙인 명함에서 분류만 빠진다. 명함은 지우지 않는다.</li>
+<li>큰 분류를 지우면 그 아래 세부 분류도 함께 지운다. 지우기 전에 "명함 N장에서 이 분류가 빠집니다"라고 묻는다.</li>
+</ul>
+<h2 id="doc-design-relationships--2-연락-기록을-모으는-방법">2. 연락 기록을 모으는 방법</h2>
+<p>마지막 연락일은 연락 기록에서 계산한다(현재 설계). 기록이 들어오는 길은 다섯 가지다.</p>
+<table>
+<thead>
+<tr>
+<th>길</th>
+<th>현재 설계</th>
+<th>지금 만들 수 있나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명함 화면의 문자·이메일·카카오톡 버튼</td>
+<td>다른 앱에서 돌아오면 연락한 것으로 기록, 아니면 [취소]</td>
+<td>예</td>
+</tr>
+<tr>
+<td>회의 기록</td>
+<td>참석자마다 회의 날짜로 기록. 회의를 고치거나 지우면 함께 바뀜</td>
+<td>예. 회의 기록 기능이 이미 있다</td>
+</tr>
+<tr>
+<td>명함 교환</td>
+<td>교환한 날로 기록</td>
+<td>아니오. 교환 기능(3단계)이 아직 없다</td>
+</tr>
+<tr>
+<td>직접 기록</td>
+<td>명함 화면의 [연락함]으로 날짜와 수단 선택</td>
+<td>예</td>
+</tr>
+<tr>
+<td>통화 자동 기록</td>
+<td>앱이 발신자 표시 앱 역할을 맡아 통화 상대 번호를 받고, 등록된 사람이면 기록</td>
+<td>조건부. 아래 결정 2-1</td>
+</tr>
+</tbody>
+</table>
+<p>앱 밖에서 한 연락(카카오톡 대화, 앱을 거치지 않은 문자)은 앱이 알 수 없다. 파워포인트의 "SNS 연동"도 같은 제약이 있어서 <a href="#doc-plan" data-doc="doc-plan">기획서</a>에서 출시 뒤 검토로 미뤘다.</p>
+<h3 id="doc-design-relationships--통화-기록을-직접-읽는-방법은-쓸-수-없다">통화 기록을 직접 읽는 방법은 쓸 수 없다</h3>
+<ul>
+<li>통화 기록 읽기 권한(<code>READ_CALL_LOG</code>)은 구글 플레이 정책상 기본 전화 앱이나 어시스턴트 앱처럼 그 역할을 맡은 앱이 요청할 수 있다. 문자 권한 묶음은 기본 문자 앱의 몫으로 따로 정해져 있다.</li>
+<li>역할을 맡지 않은 앱은 정책 표에 적힌 핵심 기능이고 다른 방법이 없을 때만 예외를 신청할 수 있다. 심사는 건마다 따로 한다.</li>
+<li>역할도 없고 예외 승인도 받지 못한 앱은 매니페스트에 이 권한을 적는 것조차 허용되지 않는다.</li>
+<li>우리 용도가 예외 대상이 되는지는 확인하지 않았다. 예외는 건마다 심사해 승인을 장담할 수 없어서, 이 문서는 통화 기록 권한을 쓰지 않는 것을 전제로 한다.</li>
+<li>출처<ul>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/10208820?hl=en">Use of SMS or Call Log permission groups (Play Console 도움말)</a></li>
+<li><a href="https://developer.android.com/guide/topics/permissions/default-handlers">Permissions used only in default handlers (Android Developers)</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="doc-design-relationships--발신자-표시-역할의-제약">발신자 표시 역할의 제약</h3>
+<ul>
+<li>안드로이드 10 이상에서만 있다. 앱의 최소 지원판은 8.0이므로 9 이하 폰에서는 쓸 수 없다.</li>
+<li>폰에서 앱 하나만 이 역할을 맡을 수 있다. 스팸 차단 앱을 쓰는 사람은 바꿀지 골라야 한다.</li>
+<li>통화가 실제로 연결됐는지와 언제 끝났는지는 이 역할만으로 알 수 없다. 흐름도 9번에 실험 항목 아홉 가지를 적어 두었다.</li>
+<li>0단계 실험에서는 역할을 허락하는 창이 뜨는 것까지만 확인했다. 실제 통화로 하는 확인은 하지 않았다.</li>
+<li>폰 연락처에 저장된 번호를 받으려면 연락처 읽기 권한(<code>READ_CONTACTS</code>)이 필요하다.<ul>
+<li>구글 플레이는 2027년 1월 27일부터 연락처 읽기 권한 정책을 시행한다.</li>
+<li>안드로이드 17 이상을 대상으로 하는 앱은 연락처 선택 화면으로 해결할 수 없는 핵심 기능일 때만 이 권한을 요청할 수 있고, 플레이 콘솔에 사유를 신고해야 한다.</li>
+<li>우리 용도(통화 상대가 등록된 사람인지 대조)가 허용되는지는 정책 원문으로 다시 확인해야 한다. 허용되지 않으면 폰 연락처에 저장된 사람과의 통화는 자동 기록할 수 없다.</li>
+<li>출처: <a href="https://developer.android.com/distribute/play-policies">Google Play Policies (Android Developers)</a>, <a href="https://support.google.com/googleplay/android-developer/answer/16935362">Understanding Restricted Permissions with minimum scope alternatives (Play Console 도움말)</a>, <a href="https://android-developers.googleblog.com/2026/04/giving-users-clearer-choice-and-everyone-a-safer-more-trusted-app-ecosystem.html">Android Developers Blog, 2026년 4월</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="doc-design-relationships--결정-2-1-통화-자동-기록을-언제-넣을지">결정 2-1. 통화 자동 기록을 언제 넣을지</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 처음 출시부터 발신자 표시 역할로 넣음</td>
+<td>전화가 많은 사용자에게 가장 편하다. 실험 아홉 가지를 먼저 해야 하고, 연락처 권한 정책에 따라 일부 통화가 빠질 수 있다. 출시가 늦어진다</td>
+</tr>
+<tr>
+<td>② 처음 출시는 버튼·회의·직접 기록만, 통화 자동 기록은 다음 단계</td>
+<td>출시가 빠르다. 처음 사용자는 통화 뒤 [연락함]을 눌러야 한다. 알림의 [연락함] 버튼으로 앱을 열지 않고 기록할 수 있어 불편이 줄어든다</td>
+</tr>
+<tr>
+<td>③ 통화 자동 기록을 넣지 않음</td>
+<td>가장 단순하다. 기획서의 "통화가 끝나면 자동 기록"을 포기한다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ②.</strong> 통화 연결·종료를 믿을 만하게 알 수 있는지 아직 확인하지 못했고, 연락처 권한 정책도 남아 있다. 알림과 수동 기록만으로도 기능의 핵심은 돌아간다.</li>
+<li>기획서는 통화 자동 기록을 처음 출시 범위에 두었다. ②를 고르고 2차가 정식 출시 뒤로 밀리면 기획서도 함께 고친다.</li>
+<li>실험에서 연결·종료를 믿을 만하게 알 수 없으면, <a href="#doc-database--4-정해야-할-것" data-doc="doc-database">DB 설계 4절 17번</a>의 대안 세 가지 중에서 다시 고른다.<ul>
+<li>① 통화 뒤 "김OO님과 통화하셨나요? [기록]" 알림, 누를 때만 기록(DB 설계의 추천)</li>
+<li>② 연결 여부와 상관없이 기록하고 [취소]로 지우게 함</li>
+<li>③ 통화 자동 기록을 빼고 [연락함]만 씀</li>
+</ul>
+</li>
+</ul>
+<h3 id="doc-design-relationships--결정-2-2-전화가-올-때-명함-정보-표시">결정 2-2. 전화가 올 때 명함 정보 표시</h3>
+<p>기획서는 발신자 표시 역할을 맡으면 덤으로 전화가 올 때 명함 정보를 보여 줄 수 있다고 적었다.</p>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 통화 자동 기록과 함께 2차에 넣음</td>
+<td>같은 역할과 같은 번호 대조 목록을 쓰므로 한 번에 만드는 것이 효율적이다</td>
+</tr>
+<tr>
+<td>② 따로 먼저 넣음</td>
+<td>통화 연결·종료 문제와 무관하게 만들 수 있다. 대신 발신자 표시 역할을 1차부터 요청해야 한다</td>
+</tr>
+<tr>
+<td>③ 넣지 않음</td>
+<td>역할을 요청하는 이유가 하나 줄어든다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ①.</strong> 역할 요청과 번호 대조를 한 번만 만들면 된다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-2-3-직접-기록의-수단-목록">결정 2-3. 직접 기록의 수단 목록</h3>
+<p>현재 DB 설계에서 [연락함]으로 고를 수 있는 수단은 전화, 카카오톡, 만남, 기타 네 가지다. 그래서 앱을 거치지 않고 보낸 문자나 이메일은 "기타"로 남는다.</p>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 문자와 이메일을 더함</td>
+<td>수단별 통계가 정확해진다. DB 설계의 수단 조합 검사를 고친다</td>
+</tr>
+<tr>
+<td>② 지금대로</td>
+<td>단순하다. 통계에서 문자와 이메일이 실제보다 적게 보인다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ①.</strong> 통계를 수단별로 보여 주기로 하면(결정 5) 꼭 필요하다.</li>
+</ul>
+<h2 id="doc-design-relationships--3-알림-규칙">3. 알림 규칙</h2>
+<p>현재 설계에서 정해진 것은 다음과 같다.</p>
+<ul>
+<li>하루 한 번 검사한다. 여러 명이면 알림 하나로 묶는다.</li>
+<li>알림에서 [연락함], [1주 뒤 다시]를 앱을 열지 않고 누를 수 있다.</li>
+<li>기준일은 ① 마지막 연락일 ② 알림을 켠 날 ③ 명함 등록일 중 가장 늦은 날이다. 그래서 켜자마자 알림이 쏟아지지 않는다.</li>
+<li>사람별로 기간을 바꾸거나 알림을 끌 수 있다. 사용자 전체 알림도 끌 수 있다.</li>
+<li>기본 기간은 90일이다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-3-1-기본-기간">결정 3-1. 기본 기간</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 30일</td>
+<td>자주 연락하는 관계에 맞는다. 명함이 많으면 알림이 잦아져 사용자가 알림을 꺼 버리기 쉽다</td>
+</tr>
+<tr>
+<td>② 90일</td>
+<td>파워포인트 예시(3개월에 1회)와 같다</td>
+</tr>
+<tr>
+<td>③ 180일</td>
+<td>알림이 드물다. 놓치는 사람이 많아진다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ②.</strong> 파워포인트 예시와 같고, 분류별·사람별로 줄이거나 늘릴 수 있다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-3-2-분류별-기간과-겹칠-때의-규칙">결정 3-2. 분류별 기간과 겹칠 때의 규칙</h3>
+<p>기획서는 "사람별, 관계 분류별로 변경 가능"이라고 적었다. 현재 DB 설계에는 분류별 기간이 없고, 계산 규칙은 "사람별 기간이 없으면 기본 기간"이다.</p>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 기본값, 분류별, 사람별 세 단계. 분류가 여럿이면 가장 짧은 기간</td>
+<td>"거래처는 30일"처럼 한 번에 정할 수 있다. 해당하는 기간 중 가장 이른 때 알린다. 짧은 분류(예: 모임 30일)에 함께 든 사람은 다른 분류를 길게 정해도 30일로 알린다</td>
+</tr>
+<tr>
+<td>② ①과 같되, 분류가 여럿이면 가장 긴 기간</td>
+<td>알림이 줄어든다. 자주 챙기려던 관계를 놓칠 수 있다</td>
+</tr>
+<tr>
+<td>③ 명함마다 "대표 분류" 하나를 정해 그 분류의 기간만 씀</td>
+<td>겹침 규칙이 필요 없다. 대표 분류를 고르는 화면이 하나 늘어난다</td>
+</tr>
+<tr>
+<td>④ 기본값과 사람별만</td>
+<td>가장 단순하다. 기획서의 "분류별" 요구를 빼야 한다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ①.</strong> 기획서 요구를 담고 규칙이 한 줄로 끝난다. 짧은 기간이 맞지 않는 사람은 사람별 기간으로 바꾸면 된다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-3-3-알림-켜짐과-끔의-우선순위">결정 3-3. 알림 켜짐과 끔의 우선순위</h3>
+<p>현재 DB 설계의 사람별 설정은 "알림 끔" 값이 참·거짓 두 가지다. 사람별 기간만 바꾸거나 [1주 뒤 다시]를 눌러도 "끔 아님" 줄이 생기므로, "사용자가 일부러 켰다"와 "따로 정하지 않았다"를 나눌 수 없다. 분류별 끄기를 넣으려면 이 값을 바꿔야 한다.</p>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 사람별 상태를 "따름·켬·끔" 세 가지로 나눔</td>
+<td>분류를 꺼도 사람별로 켠 사람은 알릴 수 있다. DB 설계의 사람별 설정 표를 고친다</td>
+</tr>
+<tr>
+<td>② 분류별로는 끄지 못하고 기간만 정함</td>
+<td>지금 표 그대로 쓸 수 있다. "친인척은 알림 끄기"처럼 한 번에 끌 수 없다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ①.</strong> 적용 순서는 아래와 같다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>사용자 전체 알림이 꺼짐</td>
+<td>아무도 알리지 않음</td>
+</tr>
+<tr>
+<td>[1주 뒤 다시]를 누른 사람</td>
+<td>그 날짜까지 알리지 않음(사람별 상태와 무관)</td>
+</tr>
+<tr>
+<td>사람별 "끔"</td>
+<td>알리지 않음</td>
+</tr>
+<tr>
+<td>사람별 "켬"</td>
+<td>분류가 꺼져 있어도 알림</td>
+</tr>
+<tr>
+<td>사람별 "따름", 붙은 분류 중 하나라도 켜짐</td>
+<td>알림</td>
+</tr>
+<tr>
+<td>사람별 "따름", 붙은 분류가 모두 꺼짐</td>
+<td>알리지 않음</td>
+</tr>
+<tr>
+<td>세부 분류에 설정이 없음</td>
+<td>큰 분류의 설정을 따름</td>
+</tr>
+<tr>
+<td>분류가 없는 사람</td>
+<td>기본값을 따름</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>기간은 켜짐과 따로 계산한다: 사람별 기간 &gt; 켜진 분류의 기간 중 가장 짧은 것 &gt; 기본 기간.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-4-알림-시각">결정 4. 알림 시각</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 오전 9시 무렵 고정</td>
+<td>설정 화면이 단순하다. 밤에 일하는 사람에게는 맞지 않는다</td>
+</tr>
+<tr>
+<td>② 사용자가 고름, 기본 오전 9시 무렵</td>
+<td>사람마다 맞출 수 있다. 설정 한 줄이 늘어난다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ②.</strong></li>
+<li>어느 쪽이든 정확한 시각을 보장하지 않는다. 안드로이드의 예약 작업은 배터리 절약 상태에 따라 늦어지거나 그날 건너뛸 수 있다. 정확한 시각 알람 권한은 쓰지 않는다(현재 설계).</li>
+<li>알림 시각은 폰마다 다를 수 있으므로 서버가 아니라 폰에 둔다(현재 설계).</li>
+</ul>
+<h2 id="doc-design-relationships--4-통계">4. 통계</h2>
+<p>파워포인트는 "A와 언제 회의, 월간 통화 몇 회, SNS 몇 회" 같은 관계 기록을 예로 들었다. 기획서는 "명함 화면에 그 사람과 한 회의 횟수, 최근 몇 달의 연락 횟수 표시"로 정했다.</p>
+<h3 id="doc-design-relationships--결정-5-통계의-범위">결정 5. 통계의 범위</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 명함 화면의 숫자만: 마지막 연락일, 회의 횟수, 최근 3개월·12개월 연락 횟수(수단별)</td>
+<td>기획서 요구를 그대로 담는다. 따로 화면이 없어 만들기 쉽다</td>
+</tr>
+<tr>
+<td>② ①과 "오래 연락 안 한 사람" 목록 화면</td>
+<td>묶음 알림을 누르면 가는 화면이 생긴다(현재 설계에 있음). 알림을 꺼 둔 사람도 이 화면으로 챙길 수 있다</td>
+</tr>
+<tr>
+<td>③ ②와 전체 통계 화면: 분류별 연락 분포, 월별 연락 수 그래프, 연락이 많은 사람 순위</td>
+<td>보기 좋지만 만들 것이 많다. 연락 기록이 쌓이기 전에는 그래프가 비어 있다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ②.</strong> 현재 설계가 이미 목록 화면을 전제로 하고, 전체 통계는 기록이 쌓인 뒤에 의미가 있다.</li>
+<li>통화 횟수는 통화 자동 기록이 없으면 사용자가 [연락함]으로 남긴 것만 센다. 화면에 "앱에 기록된 연락만 셉니다"라고 적는다.</li>
+<li>앱 버튼으로 다른 앱을 열었다 돌아온 것도 연락으로 센다(현재 설계). 실제로 대화하지 않았으면 [취소]로 지운다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-5-2-목록과-통계에-넣을-범위">결정 5-2. 목록과 통계에 넣을 범위</h3>
+<table>
+<thead>
+<tr>
+<th>정할 것</th>
+<th>선택지</th>
+<th>추천</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"오래 연락 안 한 사람" 목록에 누구를 넣나</td>
+<td>① 알림 대상과 같게(끈 사람, 쉬는 사람 빼기)<br>② 기간을 넘긴 사람 모두. 끈 사람과 쉬는 사람은 표시만 다르게</td>
+<td>②. 알림을 끈 사람도 이 화면에서 챙길 수 있다. 사용자 전체 알림을 꺼도 목록은 보인다</td>
+</tr>
+<tr>
+<td>미래에 잡힌 회의</td>
+<td>① 회의 날짜가 지나야 셈<br>② 저장하면 바로 셈</td>
+<td>①. 알림 계산의 현재 설계와 같다</td>
+</tr>
+<tr>
+<td>회의와 교환을 연락 횟수에 넣나</td>
+<td>① 넣고 수단별로 나눠 보여 줌<br>② 회의 횟수만 따로 보이고 연락 횟수에서는 뺌</td>
+<td>①. 기획서의 "회의도 연락으로 침"과 같다</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-design-relationships--5-공지-기능과의-관계">5. 공지 기능과의 관계</h2>
+<p>공지는 <a href="#doc-plan" data-doc="doc-plan">기획서</a>에서 이미 정했다. 문자는 한 명씩 문자 앱을 열고, 카카오톡은 받을 사람 목록을 복사한 뒤 공유 화면으로 넘긴다. 파워포인트는 "관계 및 연락 정도 설정 후 DB 소팅"으로 대상을 고르는 것을 예로 들었다.</p>
+<h3 id="doc-design-relationships--결정-6-1-공지-대상을-고르는-방법">결정 6-1. 공지 대상을 고르는 방법</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 분류로 고르고, 한 명씩 더하거나 뺌</td>
+<td>"동창 &gt; 대학" 전체에 보내기 쉽다. 관계 분류가 먼저 있어야 한다</td>
+</tr>
+<tr>
+<td>② ①에 "마지막 연락이 N일 넘은 사람" 조건을 더함</td>
+<td>파워포인트의 "연락 정도"까지 담는다. 연락 기록이 쌓인 뒤에 의미가 있다</td>
+</tr>
+<tr>
+<td>③ 한 명씩 직접 고르기만</td>
+<td>지금 바로 만들 수 있다. 사람이 많으면 번거롭다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: 처음에는 ①, 연락 기록이 쌓이면 ②로 넓힘.</strong></li>
+<li>관계 분류가 공지보다 늦게 만들어지면, 공지는 ③으로 먼저 내고 분류가 생기면 ①을 더한다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-6-2-공지를-보내면-연락으로-칠지">결정 6-2. 공지를 보내면 연락으로 칠지</h3>
+<p>기획서는 카카오톡 공지 뒤 "실제로 보낸 사람을 체크해 연락 기록에 남김"으로 이미 정했다.</p>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 기획서대로 보낸 사람을 연락 기록에 남기고 마지막 연락일에도 반영</td>
+<td>결정을 바꾸지 않는다. 공지 한 번에 오래 연락 안 한 사람이 모두 "연락함"이 되어 알림이 사라진다</td>
+</tr>
+<tr>
+<td>② 공지 기록은 남기되(수단 "공지"), 마지막 연락일 계산에서는 뺌</td>
+<td>누구에게 언제 공지했는지는 보인다. 알림은 개인적인 연락만 기준으로 계속 돈다. 기획서를 고친다</td>
+</tr>
+<tr>
+<td>③ 공지를 기록하지 않음</td>
+<td>가장 단순하다. 공지를 보냈는지 나중에 알 수 없다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ②.</strong> 여러 사람에게 같은 글을 보낸 것은 개인적인 연락으로 보기 어렵다. 공지로 알림이 꺼지면 인맥 관리 알림의 목적이 흐려진다.</li>
+<li>②를 고르면 기획서의 공지 세부와 DB 설계의 연락 수단 목록을 함께 고친다.</li>
+</ul>
+<h2 id="doc-design-relationships--6-데이터-구조-초안">6. 데이터 구조 초안</h2>
+<p>현재 DB 설계의 표 세 개(연락 기록, 사람별 알림 설정, 사용자 기본 설정)를 다시 쓴다. 다만 분류별 설정을 넣으려면 사람별 설정의 칸, 알림 계산 규칙, 계산 자료를 바꿔야 한다. 관계 분류용 표 두 개를 더한다. 표 이름과 칸 이름은 초안이다.</p>
+<table>
+<thead>
+<tr>
+<th>표</th>
+<th>주요 칸</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contact_logs</code> 연락 기록 (현재 설계)</td>
+<td><code>id</code>, <code>owner_id</code>, <code>card_id</code>, <code>contacted_on</code>, <code>channel</code>, <code>source</code>, <code>source_ref</code></td>
+<td>① 연락 한 번에 한 줄. 날짜만 두고 시각은 두지 않음<br>② 결정 2-3, 6-2에 따라 직접 기록의 문자·이메일과 공지 수단을 더할 수 있음</td>
+</tr>
+<tr>
+<td><code>relation_settings</code> 사람별 알림 설정 (현재 설계를 고침)</td>
+<td><code>owner_id</code>, <code>card_id</code>, <code>interval_days</code>, <code>notify</code>, <code>snooze_until</code></td>
+<td>① 기본값과 다르게 정한 명함만 줄이 있음<br>② <code>muted</code>(참·거짓)를 <code>notify</code>(따름·켬·끔)로 바꿈(결정 3-3)</td>
+</tr>
+<tr>
+<td><code>relation_preferences</code> 사용자 기본 설정 (현재 설계)</td>
+<td><code>user_id</code>, <code>enabled</code>, <code>default_interval_days</code>, <code>enabled_on</code></td>
+<td>알림 켬, 기본 기간, 켠 날</td>
+</tr>
+<tr>
+<td><code>relation_groups</code> 관계 분류 (새로)</td>
+<td><code>id</code>, <code>owner_id</code>, <code>parent_id</code>, <code>name</code>, <code>sort_order</code>, <code>interval_days</code>, <code>notify</code></td>
+<td>① <code>parent_id</code>가 비면 큰 분류, 있으면 세부 분류<br>② 두 단계까지만 허용. 한 줄짜리 검사로는 막을 수 없어 서버가 저장 전에 부모가 큰 분류인지 확인한다<br>③ 이름 중복 금지: 큰 분류끼리는 부모가 빈 줄만 보는 부분 고유 색인, 세부 분류는 같은 부모 안에서 고유<br>④ <code>interval_days</code>, <code>notify</code>(켬·끔·따름)는 분류별 알림 설정(결정 3-2, 3-3)</td>
+</tr>
+<tr>
+<td><code>card_relations</code> 명함과 분류의 연결 (새로)</td>
+<td><code>owner_id</code>, <code>card_id</code>, <code>group_id</code></td>
+<td>① 한 명함에 여러 줄(결정 1-2). 세 칸을 합친 기본 키로 같은 연결이 두 번 들어가지 않게 함<br>② 명함이나 분류를 지우면 함께 지움</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>모든 표는 사용자 열(<code>relation_preferences</code>는 <code>user_id</code>, 나머지는 <code>owner_id</code>)로 사용자를 나누고, 명함과 분류는 주인을 넣은 복합 외래 키로 잇는다(DB 설계 원칙과 같음).</li>
+<li>계정 삭제와 30일 뒤 완전 삭제 때 이 표들도 함께 지운다.</li>
+<li>명함을 합칠 때<ul>
+<li>연락 기록과 사람별 설정은 현재 설계대로 옮긴다.</li>
+<li>분류 연결은 두 명함의 분류를 합친다. 되돌릴 때 원래대로 돌리려면 합친 기록에 원래 분류 목록을 남긴다.</li>
+</ul>
+</li>
+<li>기본 분류 목록은 처음 알림을 켤 때나 처음 분류 화면을 열 때 사용자별로 만든다.</li>
+</ul>
+<h2 id="doc-design-relationships--7-알림을-계산하는-곳">7. 알림을 계산하는 곳</h2>
+<p>현재 설계는 폰이 계산한다. 서버는 명함마다 마지막 연락일과 설정을 담은 계산 자료만 주고, 폰이 하루 한 번 깨어나 대상을 고른다.</p>
+<h3 id="doc-design-relationships--결정-7-계산-위치">결정 7. 계산 위치</h3>
+<table>
+<thead>
+<tr>
+<th>선택지</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 폰에서 계산(현재 설계)</td>
+<td>인터넷이 없어도 알림이 뜬다. 서버에 푸시 알림 장치가 필요 없다. 폰 두 대가 옛 자료로 계산하면 같은 사람을 두 번 알릴 수 있다(연결되면 바로잡음)</td>
+</tr>
+<tr>
+<td>② 서버에서 계산하고 푸시 알림(Firebase 클라우드 메시징)으로 보냄</td>
+<td>폰 여러 대의 결과가 항상 같다. 푸시 알림 장치와 서버의 예약 작업, 폰마다 알림 시각을 서버가 알아야 해서 만들 것이 많다. 서버가 멈추면 알림도 멈춘다</td>
+</tr>
+<tr>
+<td>③ 서버가 계산하고, 폰은 앱을 열 때만 목록으로 보여 줌</td>
+<td>가장 단순하지만 알림이 없어 기능의 핵심이 빠진다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: ①.</strong> 인터넷이 없어도 계산할 수 있고, 푸시 알림 장치가 필요 없다. 흐름도와 DB 설계에 이미 자세히 설계돼 있다.</li>
+<li>분류별 설정이 생기면 계산 자료에 분류별 설정과 명함마다 붙은 분류 번호를 더하고, 계산 규칙은 결정 3-3의 순서로 바꾼다.</li>
+<li>폰 여러 대가 옛 자료로 계산해 같은 사람을 두 번 알리는 문제는, 연결되면 다음 자료를 받을 때 바로잡는다(현재 설계).</li>
+</ul>
+<h2 id="doc-design-relationships--8-나눠-만드는-순서">8. 나눠 만드는 순서</h2>
+<ul>
+<li>여기의 "1차·2차·3차"는 인맥 관리 기능 안에서 만드는 순서다. 기획서의 프로젝트 단계(0–5단계)와 다르다.</li>
+<li>기획서의 정식 출시(5단계)는 명함 교환(3단계)과 녹음 요약(4단계) 뒤다. 그래서 2차의 통화 자동 기록을 정식 출시 전에 끝낼지는 폰 실험 결과로 정한다.</li>
+</ul>
+<h3 id="doc-design-relationships--결정-8-순서">결정 8. 순서</h3>
+<table>
+<thead>
+<tr>
+<th>순서</th>
+<th>넣을 것</th>
+<th>조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1차 (추천)</td>
+<td>① 관계 분류: 두 단계, 여러 개, 기본 목록과 편집<br>② 연락 기록: 명함 화면 버튼, 회의 연동, 직접 기록(문자·이메일 포함)<br>③ 알림: 기본값·분류별·사람별 기간과 켜짐, [연락함]·[1주 뒤 다시], 묶음 알림, 알림 시각 고르기<br>④ 명함 화면의 연락 숫자와 "오래 연락 안 한 사람" 목록<br>⑤ 공지 대상을 분류로 고르기(공지 기능이 이미 있으면)</td>
+<td>지금 있는 기능(명함, 회의)만으로 만들 수 있다</td>
+</tr>
+<tr>
+<td>2차</td>
+<td>① 통화 자동 기록과 전화가 올 때 명함 표시(발신자 표시 역할)<br>② 공지 대상을 "마지막 연락이 N일 넘은 사람"으로 고르기</td>
+<td>① 폰 실험 아홉 가지와 연락처 권한 정책 확인 뒤<br>② 연락 기록이 쌓인 뒤</td>
+</tr>
+<tr>
+<td>3차</td>
+<td>① 명함 교환을 연락으로 기록<br>② 전체 통계 화면</td>
+<td>① 교환 기능(프로젝트 3단계) 뒤<br>② 기록이 충분히 쌓인 뒤</td>
+</tr>
+<tr>
+<td>출시 뒤 검토</td>
+<td>① 카카오톡 외 SNS 연동<br>② 유료 기능</td>
+<td><a href="#doc-plan" data-doc="doc-plan">기획서</a> "처음 출시에 넣지 않는 것"과 같음</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>추천: 1차부터 만든다.</strong> 앱 밖 연락을 알 수 없는 한계는 [연락함] 버튼과 알림 버튼으로 메운다.</li>
+</ul>
+<h2 id="doc-design-relationships--아직-확인하지-못한-것">아직 확인하지 못한 것</h2>
+<ul>
+<li>발신자 표시 역할로 통화의 연결과 종료를 믿을 만하게 알 수 있는지. 흐름도 9번의 실험 아홉 가지가 남아 있다.</li>
+<li>연락처 읽기 권한 정책에서 "통화 상대가 등록된 사람인지 대조"하는 용도가 허용되는지. 정책 원문의 허용 사례 목록으로 확인해야 한다.</li>
+<li>알림을 끈 사용자 비율이나 적당한 기본 기간처럼 실제 사용으로만 알 수 있는 값. 테스터 기간에 확인한다.</li>
+</ul></article>
 <article id="doc-privacy-policy-draft" class="doc" hidden><p class="path">docs/privacy-policy-draft.md</p><h1 id="doc-privacy-policy-draft--개인정보처리방침-초안">개인정보처리방침 초안</h1>
 <blockquote>
 <p><strong>법적 검토 전 초안이다.</strong> 공개하기 전에 개인정보 보호법 요건(특히 국외 이전 고지, 제3자 제공, 처리 위탁)을 전문가와 확인한다.
@@ -5253,11 +6110,17 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>회의를 캘린더에도 쓸 때</td>
 <td>폰 안에만</td>
 </tr>
+<tr>
+<td>삭제 계정 최소 기록(사용자 번호, 가입일, 삭제 요청일, 삭제일, 구글 사용자 번호의 지문, 지운 달의 명함 인식 횟수)</td>
+<td>계정을 완전히 지울 때</td>
+<td>서버</td>
+</tr>
 </tbody>
 </table>
 <ul>
 <li>명함에는 사용자 본인이 아닌 다른 사람의 개인정보가 들어 있다. 사용자는 명함을 받은 사람으로서 이 정보를 앱에 저장한다.</li>
 <li>로그인 토큰 원문은 서버에 저장하지 않는다. 해시 값만 저장한다.</li>
+<li>삭제 계정 최소 기록에는 구글 사용자 번호 원문, 이메일, 이름을 남기지 않는다. 구글 사용자 번호는 서버 비밀 키로 만든 지문(되돌려 원래 번호를 알 수 없는 값)으로만 남긴다.</li>
 <li>서버 기록(로그)에는 개인정보를 남기지 않는다.</li>
 </ul>
 <h2 id="doc-privacy-policy-draft--2-외부로-보내는-정보">2. 외부로 보내는 정보</h2>
@@ -5344,13 +6207,30 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>사용 횟수</td>
 <td>계정을 지울 때까지</td>
 </tr>
+<tr>
+<td>삭제를 요청한 계정의 모든 정보</td>
+<td>요청한 날부터 30일. 그 뒤 모두 파기한다</td>
+</tr>
+<tr>
+<td>삭제 계정 최소 기록</td>
+<td>완전히 지운 날부터 1년. 그 뒤 파기한다</td>
+</tr>
 </tbody>
 </table>
+<ul>
+<li>삭제 계정 최소 기록을 두는 목적</li>
+<li>탈퇴와 재가입을 반복해 무료 명함 인식 한도를 다시 받는 것을 막기 위해서다. 같은 구글 계정으로 지운 달과 같은 달에 다시 가입하면 그달의 인식 횟수를 이어받는다.</li>
+<li>탈퇴 현황을 파악하기 위해서다.</li>
+<li>이 기록으로 계정이나 명함 같은 데이터를 되살리지 않는다.</li>
+<li>1년은 법에서 정한 보관 의무가 아니라 운영 정책으로 정한 기간이다(법률 검토 필요).</li>
+</ul>
 <h2 id="doc-privacy-policy-draft--4-지우는-방법">4. 지우는 방법</h2>
 <ul>
 <li>앱의 [계정] 화면에서 [계정 삭제]를 누른다.</li>
-<li>요청하면 바로 지운다. 되돌릴 수 없다.</li>
-<li>함께 지워지는 것: 1절의 서버 저장 정보 전부(계정, 명함, 메모, 합친 기록, 회의 기록, 명함 인식 기록, 사용 횟수, 로그인 기록)</li>
+<li>요청하면 모든 폰의 로그인이 바로 끝나고, 30일 뒤에 모두 지운다.</li>
+<li>되살리는 방법: 30일이 지나기 전에 같은 구글 계정으로 다시 로그인하면 "이 계정은 ○월 ○일에 지워질 예정입니다. 되살릴까요?"라고 묻는다. [되살리기]를 누르면 기록이 그대로 돌아온다.</li>
+<li>30일이 지나 지운 뒤에는 되돌릴 수 없다.</li>
+<li>함께 지워지는 것: 1절의 서버 저장 정보 전부(계정, 명함, 메모, 합친 기록, 회의 기록, 명함 인식 기록, 사용 횟수, 로그인 기록). 3절의 삭제 계정 최소 기록만 1년 남는다.</li>
 <li>이 폰의 내보내기 임시 파일도 지운다.</li>
 <li>이 폰에 둔 회의와 캘린더 일정의 연결 기록(어느 일정이 어느 회의인지)은 지우지 않는다. 이 기록에는 회의 번호와 일정 번호만 있고 이름이나 연락처는 없다. 캘린더 일정 자체도 남는다.</li>
 <li>지울 수 없는 것</li>

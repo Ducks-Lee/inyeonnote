@@ -7,9 +7,10 @@
 """
 
 import hashlib
+import hmac
 import secrets
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Protocol
 from uuid import UUID, uuid5
 
@@ -26,6 +27,11 @@ MAX_SUBJECT = 255
 # 일회용 번호: 서버가 내주고 구글 로그인 한 번에만 쓴다. 구글 확인증(약 1시간 유효)을 훔쳐 다시 보내도
 # 그 안의 번호는 이미 쓰였으므로 막힌다. 앱은 번호를 받자마자 구글 로그인을 하므로 10분이면 충분하다.
 NONCE_TTL = timedelta(minutes=10)
+
+# 계정 삭제: 요청하면 바로 지우지 않고 이 기간 동안 두었다가 지운다. 그 사이 같은 계정으로 로그인하면 되살릴 수 있다
+DELETION_GRACE = timedelta(days=30)
+# 완전히 지운 계정의 최소 기록(삭제 계정 보관 표)을 두는 기간. 지난 뒤에는 그 기록도 지운다
+DELETED_ARCHIVE_RETENTION = timedelta(days=365)
 _NONCE_BYTES = 32  # 256비트 무작위
 _NONCE_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
 
@@ -43,7 +49,11 @@ class Unauthenticated(Exception):
 
 
 class AccountDeletionPending(Exception):
-    """계정 삭제를 요청한 사용자다. 삭제가 끝날 때까지 로그인을 막는다."""
+    """계정 삭제를 요청한 사용자다. 되살리기를 고르지 않으면 로그인을 막는다. delete_after: 완전히 지워질 시각."""
+
+    def __init__(self, delete_after: datetime):
+        super().__init__("계정 삭제가 진행 중입니다")
+        self.delete_after = delete_after
 
 
 @dataclass(frozen=True)
@@ -88,6 +98,28 @@ class LoginSession:
 
     def is_active(self, now: datetime) -> bool:
         return self.revoked_at is None and now < self.expires_at
+
+
+@dataclass(frozen=True)
+class DeletedAccount:
+    """완전히 지운 계정의 최소 기록(삭제 계정 보관 표의 한 줄). 이름, 이메일, 명함은 담지 않는다.
+
+    쓰임은 하나뿐이다: 같은 구글 계정으로 다시 가입하면, 지운 달과 같은 달이면 그 달 촬영 인식 사용 횟수를 이어받아
+    가입과 탈퇴를 반복해 무료 한도를 다시 받지 못하게 한다. 이 기록으로 계정이나 데이터를 되살리지는 않는다.
+    """
+
+    user_id: UUID
+    identity_fingerprint: bytes | None  # 구글 사용자 번호(sub)의 HMAC-SHA256 지문. 원문은 두지 않는다
+    created_at: datetime  # 가입한 때
+    deletion_requested_at: datetime
+    deleted_at: datetime
+    scan_month: date | None  # 지운 달의 1일(한국 시간)
+    scan_month_count: int  # 그 달 촬영 인식 사용 횟수
+
+
+def identity_fingerprint(key: bytes, provider: str, subject: str) -> bytes:
+    """로그인 수단의 지문. 서버 비밀 키로 HMAC-SHA256을 만든다. 키 없이는 원래 번호를 맞혀 볼 수 없다."""
+    return hmac.new(key, f"{provider}:{subject}".encode("utf-8"), hashlib.sha256).digest()
 
 
 def new_token() -> str:
@@ -171,6 +203,30 @@ class AccountRepository(Protocol):
     def lock_user(self, user_id: UUID) -> User | None:
         """계정 삭제용. 사용자 줄을 트랜잭션이 끝날 때까지 잠그고 돌려준다. 없으면 None.
         같은 계정의 삭제 요청이 동시에 와도 하나씩 처리된다."""
+        ...
+
+    def request_deletion(self, user_id: UUID, at: datetime) -> None:
+        """삭제 요청 시각을 적는다. 이미 적혀 있으면 그대로 둔다(처음 요청한 때부터 유예 기간을 센다)."""
+        ...
+
+    def cancel_deletion(self, user_id: UUID) -> None:
+        """되살리기. 삭제 요청 시각을 지운다."""
+        ...
+
+    def users_due_for_deletion(self, requested_before: datetime, limit: int) -> list[UUID]:
+        """삭제 요청 시각이 requested_before 이하인 사용자. 오래된 요청부터 최대 limit명."""
+        ...
+
+    def archive_deleted(self, records: list[DeletedAccount]) -> None:
+        """완전히 지운 계정의 최소 기록을 보관 표에 넣는다."""
+        ...
+
+    def latest_archived(self, fingerprint: bytes) -> DeletedAccount | None:
+        """그 지문으로 가장 최근에 지운 계정의 기록. 없으면 None."""
+        ...
+
+    def purge_archived(self, deleted_before: datetime) -> int:
+        """deleted_before 전에 지운 계정의 보관 기록을 지우고 개수를 돌려준다."""
         ...
 
     def delete_user(self, user_id: UUID) -> None:

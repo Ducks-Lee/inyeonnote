@@ -13,6 +13,7 @@ LOCAL_DB = "postgresql://app:secret-pw@localhost:5432/namecard"
 REMOTE_DB = "postgresql://app:secret-pw@db.example.com:5432/namecard"
 CLIENT = AccountSettings(google_client_ids="test-client.apps.googleusercontent.com")
 NO_CLIENT = AccountSettings(google_client_ids="")
+KEY = "k" * 32  # 시험용 지문 키(32자)
 
 
 @pytest.mark.parametrize("value", ["prod", "Dev", "DEV", "staging", ""])
@@ -47,10 +48,25 @@ def test_unreadable_database_url_is_rejected_without_echo():
     (REMOTE_DB, ["c"], []),
 ])
 def test_production_requires_database_and_client_ids(db, ids, expected):
-    problems = startup_problems(Settings(environment="production", database_url=db), google_client_ids=ids)
+    settings = Settings(environment="production", database_url=db, account_fingerprint_key=KEY)
+    problems = startup_problems(settings, google_client_ids=ids)
     assert len(problems) == len(expected)
     for name, problem in zip(expected, problems):
         assert name in problem
+
+
+@pytest.mark.parametrize("key", [None, "", "short-key"])
+def test_production_requires_fingerprint_key(key):
+    settings = Settings(environment="production", database_url=REMOTE_DB, account_fingerprint_key=key)
+    problems = startup_problems(settings, google_client_ids=["c"])
+    assert len(problems) == 1 and "NAMECARD_ACCOUNT_FINGERPRINT_KEY" in problems[0]
+    # 문구에 키 값을 넣지 않는다
+    if key:
+        assert key not in problems[0]
+
+
+def test_fingerprint_key_not_required_outside_production():
+    assert startup_problems(Settings(environment="local", database_url=None), google_client_ids=[]) == []
 
 
 @pytest.fixture(autouse=True)
@@ -129,7 +145,8 @@ def test_create_app_refuses_dev_with_remote_database():
 
 def test_api_docs_off_in_production():
     # DB 연결은 lifespan에서 열리므로, with 없이 만든 클라이언트는 DB에 접속하지 않는다
-    client = TestClient(create_app(Settings(environment="production", database_url=LOCAL_DB), CLIENT))
+    settings = Settings(environment="production", database_url=LOCAL_DB, account_fingerprint_key=KEY)
+    client = TestClient(create_app(settings, CLIENT))
     for path in ("/docs", "/redoc", "/openapi.json"):
         assert client.get(path).status_code == 404
 

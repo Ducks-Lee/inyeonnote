@@ -427,7 +427,7 @@ def test_dev_user_header_creates_no_user_outside_dev(pg_database):
     _empty_pg_store(pg_database)
     with pg_database.connection() as conn:
         before = conn.execute("SELECT count(*) AS n FROM users").fetchone()["n"]
-    settings = Settings(environment="production", database_url=_test_database_url())
+    settings = Settings(environment="production", database_url=_test_database_url(), account_fingerprint_key="k" * 32)
     account_settings = AccountSettings(google_client_ids="test-client.apps.googleusercontent.com")
     with TestClient(create_app(settings, account_settings)) as client:
         response = client.post("/cards", json={"name": "홍길동"}, headers={"X-Dev-User": "intruder"})

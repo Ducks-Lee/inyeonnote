@@ -72,6 +72,24 @@ class PostgresUsageRepository:
                 {"day": day, "reserved": reserved_micro_usd, "actual": actual_micro_usd},
             )
 
+    def month_count(self, user_id: str, kind: UsageKind, month_start: date) -> int:
+        with self._db.connection() as conn:
+            row = conn.execute(
+                "SELECT count FROM usage_counters WHERE user_id = %s AND kind = %s AND period = 'month' "
+                "AND period_start = %s",
+                (user_id, kind.value, month_start),
+            ).fetchone()
+        return row["count"] if row else 0
+
+    def raise_month_count(self, user_id: str, kind: UsageKind, month_start: date, count: int) -> None:
+        with self._db.connection() as conn:
+            conn.execute(
+                "INSERT INTO usage_counters AS u (user_id, kind, period, period_start, count) "
+                "VALUES (%s, %s, 'month', %s, %s) "
+                "ON CONFLICT (user_id, kind, period, period_start) DO UPDATE SET count = GREATEST(u.count, EXCLUDED.count)",
+                (user_id, kind.value, month_start, count),
+            )
+
     def erase_user(self, user_id: str) -> None:
         with self._db.connection() as conn:
             conn.execute("DELETE FROM usage_counters WHERE user_id = %s", (user_id,))

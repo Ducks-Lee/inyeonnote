@@ -48,6 +48,15 @@ class InMemoryUsageRepository:
             reserved, spent = self.budget.get(day, [0, 0])
             self.budget[day] = [max(0, reserved - reserved_micro_usd), spent + actual_micro_usd]
 
+    def month_count(self, user_id: str, kind: UsageKind, month_start: date) -> int:
+        with self._lock:
+            return self.counts.get((user_id, kind.value, LimitScope.MONTH.value, month_start), 0)
+
+    def raise_month_count(self, user_id: str, kind: UsageKind, month_start: date, count: int) -> None:
+        key = (user_id, kind.value, LimitScope.MONTH.value, month_start)
+        with self._lock:
+            self.counts[key] = max(self.counts.get(key, 0), count)
+
     def erase_user(self, user_id: str) -> None:
         with self._lock:
             for key in [k for k in self.counts if k[0] == user_id]:

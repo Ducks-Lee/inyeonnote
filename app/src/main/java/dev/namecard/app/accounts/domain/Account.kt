@@ -28,7 +28,8 @@ sealed class AuthError(message: String, cause: Throwable? = null) : Exception(me
     class NoGoogleAccount : AuthError("이 폰에서 쓸 수 있는 구글 계정이 없습니다. 설정에서 구글 계정을 추가해 주세요")
     /** 구글 확인증을 서버가 받지 않았다(위조, 만료, 일회용 번호 재사용 등). 다시 로그인하면 된다. */
     class Rejected(message: String) : AuthError(message)
-    class DeletionPending(message: String) : AuthError(message)
+    /** 삭제를 요청한 계정이다. deleteAfter가 지나면 완전히 지워지고, 그 전에는 되살릴 수 있다(모르면 null). */
+    class DeletionPending(message: String, val deleteAfter: Instant? = null) : AuthError(message)
     /** 서버나 앱에 로그인 설정이 없거나, 서버가 지금 로그인을 받지 못한다. */
     class Unavailable(message: String) : AuthError(message)
     class Network(cause: Throwable) : AuthError("서버에 연결하지 못했습니다", cause)
@@ -39,11 +40,15 @@ sealed class AuthError(message: String, cause: Throwable? = null) : Exception(me
 interface AuthApi {
     /** 구글 로그인 한 번에 쓸 일회용 번호. */
     suspend fun issueNonce(): String
-    suspend fun loginWithGoogle(idToken: String): Session
+    /** restore: 삭제를 요청한 계정이면 되살려 로그인한다. false면 그런 계정은 AuthError.DeletionPending. */
+    suspend fun loginWithGoogle(idToken: String, restore: Boolean = false): Session
     /** 서버에서 이 토큰을 폐기한다. */
     suspend fun logout(token: String)
-    /** 서버에서 계정과 모든 기록을 바로 지운다. 되돌릴 수 없다. 실패하면 AuthError를 던진다. */
-    suspend fun deleteAccount(token: String)
+    /**
+     * 계정 삭제를 요청한다. 서버는 바로 지우지 않고 돌려준 시각(유예 기간 30일 뒤)에 지운다.
+     * 그 전에 같은 구글 계정으로 다시 로그인하면 되살릴 수 있다. 시각을 읽지 못하면 null. 실패하면 AuthError를 던진다.
+     */
+    suspend fun deleteAccount(token: String): Instant?
 }
 
 /** 구글 계정 선택 창을 띄워, 주어진 일회용 번호가 실린 구글 확인증(ID 토큰)을 받는다. 구현은 data 계층. */
@@ -107,11 +112,19 @@ class SessionHolder(private val store: SessionStore, private val clock: Clock = 
     }
 }
 
-/** 로그인 순서: 일회용 번호 받기 → 구글 확인증 받기 → 서버 로그인 → 보관. */
-suspend fun signInWithGoogle(api: AuthApi, google: GoogleIdTokenSource, holder: SessionHolder): Session {
+/**
+ * 로그인 순서: 일회용 번호 받기 → 구글 확인증 받기 → 서버 로그인 → 보관.
+ * restore: 삭제를 요청한 계정을 되살린다. 되살리기도 구글 계정 선택과 서버 검증을 똑같이 거친다.
+ */
+suspend fun signInWithGoogle(
+    api: AuthApi,
+    google: GoogleIdTokenSource,
+    holder: SessionHolder,
+    restore: Boolean = false,
+): Session {
     val nonce = api.issueNonce()
     val idToken = google.idToken(nonce)
-    val session = api.loginWithGoogle(idToken)
+    val session = api.loginWithGoogle(idToken, restore)
     holder.signedIn(session)
     return session
 }
@@ -144,7 +157,8 @@ fun deletionMark(token: String): String =
     MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
 
 /**
- * 계정 삭제 요청. 폰 기록 정리는 여기서 하지 않고 [LocalDataCleanup]이 맡는다.
+ * 계정 삭제 요청. 서버는 유예 기간(30일) 뒤에 지우고, 지울 시각을 돌려준다(읽지 못하면 null).
+ * 요청이 받아들여지면 서버가 모든 로그인을 끊으므로 폰도 로그아웃한다. 폰 기록 정리는 [LocalDataCleanup]이 맡는다.
  *
  * 1. 요청 전에 "삭제 진행 중" 표시를 폰에 둔다. 서버는 지웠는데 응답을 못 받은 채 앱이 꺼지거나, 다른 요청이 401을
  *    먼저 받아 로그아웃돼도 표시가 남아 있어서 폰 기록을 지울 수 있다.
@@ -154,10 +168,10 @@ fun deletionMark(token: String): String =
  * 4. 지워졌는지 모르는 실패(연결 끊김, 응답을 못 읽음, 서버 오류)는 표시를 남기고 던진다.
  *    지우지 않았다고 확실한 실패(삭제 대기 계정 등)는 표시를 지우고 던진다.
  */
-suspend fun deleteAccount(api: AuthApi, holder: SessionHolder, marks: DeletionMarkStore) {
+suspend fun deleteAccount(api: AuthApi, holder: SessionHolder, marks: DeletionMarkStore): Instant? {
     val token = holder.currentToken() ?: throw AuthError.Rejected("로그인이 끝났습니다. 다시 로그인한 뒤 시도해 주세요")
     marks.save(deletionMark(token))
-    try {
+    val deleteAfter = try {
         api.deleteAccount(token)
     } catch (e: AuthError.Rejected) {
         if (!holder.signedOutIf(token)) marks.clear()
@@ -171,6 +185,7 @@ suspend fun deleteAccount(api: AuthApi, holder: SessionHolder, marks: DeletionMa
         throw e
     }
     if (!holder.signedOutIf(token)) marks.clear()
+    return deleteAfter
 }
 
 /**

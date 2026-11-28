@@ -52,8 +52,37 @@ class ApiAuthApiTest {
     }
 
     @Test
+    fun restore_login_sends_restore_flag() = runTest {
+        val body = """{"access_token":"ncs_x","expires_at":"2026-12-28T09:00:00Z","user":{"id":"u1"},"created":false}"""
+        api(HttpStatusCode.OK, body).loginWithGoogle("google-id-token", restore = true)
+        val sent = (requests.single().body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+        assertEquals("""{"id_token":"google-id-token","restore":true}""", sent)
+    }
+
+    @Test
+    fun login_403_carries_delete_after() = runTest {
+        val err = """{"error":{"code":"account_deletion_pending","message":"삭제를 요청한 계정입니다",
+            "fields":[],"delete_after":"2026-12-28T09:00:00.5Z"}}"""
+        try {
+            api(HttpStatusCode.Forbidden, err).loginWithGoogle("t")
+            fail("오류가 나지 않음")
+        } catch (e: AuthError.DeletionPending) {
+            assertEquals(Instant.parse("2026-12-28T09:00:00.5Z"), e.deleteAfter)
+        }
+    }
+
+    @Test
+    fun delete_account_reads_delete_after_and_tolerates_unreadable_body() = runTest {
+        val at = api(HttpStatusCode.OK, """{"delete_after":"2026-12-28T09:00:00Z"}""").deleteAccount("ncs_me")
+        assertEquals(Instant.parse("2026-12-28T09:00:00Z"), at)
+        // 요청은 받아들여졌으므로 응답을 못 읽어도 실패가 아니다
+        requests.clear()
+        assertEquals(null, api(HttpStatusCode.OK, "oops").deleteAccount("ncs_me"))
+    }
+
+    @Test
     fun delete_account_sends_delete_me_with_token() = runTest {
-        api(HttpStatusCode.NoContent, "").deleteAccount("ncs_me")
+        api(HttpStatusCode.OK, """{"delete_after":"2026-12-28T09:00:00Z"}""").deleteAccount("ncs_me")
         val request = requests.single()
         assertEquals("DELETE", request.method.value)
         assertEquals("/me", request.url.encodedPath)

@@ -2,6 +2,8 @@
 
 앱은 먼저 POST /auth/nonce로 일회용 번호를 받아 구글 로그인 요청에 싣고, 받은 구글 확인증을 POST /auth/google로 보낸다.
 앱은 로그인 응답의 access_token을 이후 요청마다 Authorization: Bearer <토큰> 헤더로 보낸다.
+계정 삭제(DELETE /me)는 바로 지우지 않고 30일 뒤에 지운다. 그 사이 로그인하면 403(지워질 시각 포함)을 받고,
+restore=true로 다시 로그인하면 되살아난다.
 """
 
 from datetime import datetime
@@ -12,7 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.errors import ForeignKeyViolation
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter
 
 from namecard_server.accounts.application import AccountService
 from namecard_server.accounts.domain import (
@@ -69,6 +71,12 @@ def current_account_id(
 class GoogleLoginIn(BaseModel):
     # 앱이 Credential Manager로 받은 구글 ID 토큰. 보통 1~2KB
     id_token: str = Field(min_length=1, max_length=4096, repr=False)
+    # 삭제를 요청한 계정이면 되살린다. false면 그런 계정은 403(account_deletion_pending)을 받는다
+    restore: bool = False
+
+
+class DeletionOut(BaseModel):
+    delete_after: datetime  # 이 시각이 지나면 완전히 지운다. 그 전에 같은 구글 계정으로 로그인하면 되살릴 수 있다
 
 
 class NonceOut(BaseModel):
@@ -116,13 +124,13 @@ def issue_nonce(response: Response, service: AccountService = Depends(account_se
 @router.post(
     "/auth/google",
     response_model=LoginOut,
-    responses={403: {"model": ErrorOut, "description": "계정 삭제 진행 중"},
+    responses={403: {"model": ErrorOut, "description": "계정 삭제 진행 중(error.delete_after에 지워질 시각)"},
                503: {"model": ErrorOut, "description": "지금은 로그인할 수 없음"}},
 )
 def login_with_google(
     body: GoogleLoginIn, response: Response, service: AccountService = Depends(account_service)
 ) -> LoginOut:
-    result = service.login_with_google(body.id_token)
+    result = service.login_with_google(body.id_token, restore=body.restore)
     response.headers["Cache-Control"] = "no-store"  # 토큰이 든 응답을 중간 캐시나 기기에 남기지 않는다
     return LoginOut(
         access_token=result.token,
@@ -154,14 +162,14 @@ def me(user_id: UUID = Depends(current_account_id), service: AccountService = De
     )
 
 
-@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
-def delete_me(user_id: UUID = Depends(current_account_id), service: AccountService = Depends(account_service)) -> Response:
-    """내 계정을 바로 지운다. 되돌릴 수 없다. 명함, 메모, 합친 기록, 회의, 명함 인식 기록, 사용량, 로그인 기록이 함께 지워진다.
+@router.delete("/me", response_model=DeletionOut)
+def delete_me(user_id: UUID = Depends(current_account_id), service: AccountService = Depends(account_service)) -> DeletionOut:
+    """내 계정 삭제를 요청한다. 30일 뒤에 명함, 메모, 합친 기록, 회의, 명함 인식 기록, 사용량, 로그인 기록을 모두 지운다.
 
-    성공하면 이 토큰을 포함한 모든 로그인 토큰을 더는 쓸 수 없다. 폰 캘린더에 쓴 일정과 내보낸 파일은 서버 밖이라 남는다.
+    요청하면 이 토큰을 포함한 모든 로그인 토큰을 바로 쓸 수 없다. 30일 안에 같은 구글 계정으로 로그인해 되살리기를
+    고르면 그대로 돌아온다. 폰 캘린더에 쓴 일정과 내보낸 파일은 서버 밖이라 남는다.
     """
-    service.delete_account(user_id)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return DeletionOut(delete_after=service.request_deletion(user_id))
 
 
 def install_error_handlers(app: FastAPI) -> None:
@@ -193,5 +201,15 @@ def install_error_handlers(app: FastAPI) -> None:
         return error_response(500, "internal_error", "서버 오류가 났습니다")
 
     @app.exception_handler(AccountDeletionPending)
-    def _deletion(_: Request, __: AccountDeletionPending) -> JSONResponse:
-        return error_response(403, "account_deletion_pending", "계정 삭제가 진행 중입니다")
+    def _deletion(_: Request, exc: AccountDeletionPending) -> JSONResponse:
+        # 공통 오류 형식에 지워질 시각을 더한다. 앱은 이 시각을 보여 주고 되살릴지 묻는다
+        return JSONResponse(
+            status_code=403,
+            content={"error": {
+                "code": "account_deletion_pending",
+                "message": "삭제를 요청한 계정입니다. 지워지기 전에 되살릴 수 있습니다",
+                "fields": [],
+                # DELETE /me 응답과 같은 형식(pydantic 날짜 직렬화)으로 쓴다
+                "delete_after": TypeAdapter(datetime).dump_python(exc.delete_after, mode="json"),
+            }},
+        )

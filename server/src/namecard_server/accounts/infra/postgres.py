@@ -1,10 +1,10 @@
-"""계정 PostgreSQL 저장소. 표: users, login_identities, login_sessions (0003), login_nonces (0007)."""
+"""계정 PostgreSQL 저장소. 표: users, login_identities, login_sessions (0003), login_nonces (0007), deleted_accounts (0012)."""
 
 from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from namecard_server.accounts.domain import LoginIdentity, LoginSession, User
+from namecard_server.accounts.domain import DeletedAccount, LoginIdentity, LoginSession, User
 from namecard_server.shared.db import PostgresDatabase
 
 
@@ -115,6 +115,58 @@ class PostgresAccountRepository:
             # 명함 잠금을 기다리는 삭제가 서로를 기다려 교착이 된다
             row = conn.execute("SELECT * FROM users WHERE id = %s FOR NO KEY UPDATE", (user_id,)).fetchone()
         return _user(row) if row else None
+
+    def request_deletion(self, user_id: UUID, at: datetime) -> None:
+        with self._db.connection() as conn:
+            conn.execute(
+                "UPDATE users SET deletion_requested_at = COALESCE(deletion_requested_at, %s) WHERE id = %s",
+                (at, user_id),
+            )
+
+    def cancel_deletion(self, user_id: UUID) -> None:
+        with self._db.connection() as conn:
+            conn.execute("UPDATE users SET deletion_requested_at = NULL WHERE id = %s", (user_id,))
+
+    def users_due_for_deletion(self, requested_before: datetime, limit: int) -> list[UUID]:
+        with self._db.connection() as conn:
+            rows = conn.execute(
+                "SELECT id FROM users WHERE deletion_requested_at IS NOT NULL AND deletion_requested_at <= %s "
+                "ORDER BY deletion_requested_at LIMIT %s",
+                (requested_before, limit),
+            ).fetchall()
+        return [r["id"] for r in rows]
+
+    def archive_deleted(self, records: list[DeletedAccount]) -> None:
+        with self._db.connection() as conn:
+            for r in records:
+                conn.execute(
+                    "INSERT INTO deleted_accounts (user_id, identity_fingerprint, created_at, deletion_requested_at, "
+                    "deleted_at, scan_month, scan_month_count) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                    (r.user_id, r.identity_fingerprint, r.created_at, r.deletion_requested_at, r.deleted_at,
+                     r.scan_month, r.scan_month_count),
+                )
+
+    def latest_archived(self, fingerprint: bytes) -> DeletedAccount | None:
+        with self._db.connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM deleted_accounts WHERE identity_fingerprint = %s ORDER BY deleted_at DESC LIMIT 1",
+                (fingerprint,),
+            ).fetchone()
+        if row is None:
+            return None
+        return DeletedAccount(
+            user_id=row["user_id"],
+            identity_fingerprint=bytes(row["identity_fingerprint"]),
+            created_at=row["created_at"],
+            deletion_requested_at=row["deletion_requested_at"],
+            deleted_at=row["deleted_at"],
+            scan_month=row["scan_month"],
+            scan_month_count=row["scan_month_count"],
+        )
+
+    def purge_archived(self, deleted_before: datetime) -> int:
+        with self._db.connection() as conn:
+            return conn.execute("DELETE FROM deleted_accounts WHERE deleted_at < %s", (deleted_before,)).rowcount
 
     def delete_user(self, user_id: UUID) -> None:
         # 로그인 수단과 로그인 기록은 외래 키 연쇄 삭제로 함께 지워진다. 다른 모듈의 기록은 삭제 절차가 먼저 지운다

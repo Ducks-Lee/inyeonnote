@@ -29,12 +29,12 @@ def test_one_failing_step_does_not_stop_the_others(caplog):
     assert "정상 정리 3건을 지웠습니다" in caplog.text
 
 
-def test_cleanup_covers_merges_requests_and_nonces():
+def test_cleanup_covers_merges_requests_nonces_and_deleted_accounts():
     steps = cleanup_steps(cards.create_card_service(None), accounts.create_account_service(None))
 
     results = run_cleanup(steps)
 
-    assert len(results) == 3
+    assert len(results) == 5
     assert all(count == 0 for count in results.values())  # 빈 저장소에서는 지울 것이 없고 실패도 없다
 
 

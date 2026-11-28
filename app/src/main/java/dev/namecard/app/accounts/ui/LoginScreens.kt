@@ -29,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.namecard.app.accounts.domain.GoogleIdTokenSource
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 // 표현 계층: 로그인 화면과 계정(로그아웃, 계정 삭제) 화면.
 
@@ -55,7 +58,30 @@ fun LoginScreen(viewModel: LoginViewModel, googleSource: GoogleIdTokenSource) {
             }
         }
     }
+    state.restoreDeleteAfter?.let { deleteAfter ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissRestore,
+            title = { Text("계정을 되살릴까요?") },
+            text = {
+                Text(
+                    "이 계정은 ${koreanDate(deleteAfter)}에 지워질 예정입니다. " +
+                        "되살리면 명함, 메모, 회의 기록이 그대로 돌아옵니다.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.dismissRestore()
+                    viewModel.signIn(googleSource, restore = true)
+                }) { Text("되살리기") }
+            },
+            dismissButton = { TextButton(onClick = viewModel::dismissRestore) { Text("취소") } },
+        )
+    }
 }
+
+/** 지울 날짜를 한국 시간 "M월 d일"로. */
+internal fun koreanDate(instant: Instant): String =
+    DateTimeFormatter.ofPattern("M월 d일").format(instant.atZone(ZoneId.of("Asia/Seoul")))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,11 +103,15 @@ fun AccountScreen(viewModel: AccountViewModel, onBack: () -> Unit) {
             OutlinedButton(onClick = viewModel::logout, enabled = !busy) { Text("로그아웃") }
             HorizontalDivider()
             Text("계정 삭제", style = MaterialTheme.typography.titleMedium)
-            Text("계정과 서버에 저장한 모든 기록을 지웁니다. 되돌릴 수 없습니다.", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                "삭제를 요청하면 30일 뒤에 계정과 서버에 저장한 모든 기록을 지웁니다. " +
+                    "그 전에 같은 계정으로 다시 로그인하면 되살릴 수 있습니다.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
             if (state.deleting) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator()
-                    Text("계정을 지우는 중입니다…")
+                    Text("삭제를 요청하는 중입니다…")
                 }
             } else {
                 OutlinedButton(
@@ -112,11 +142,12 @@ fun AccountScreen(viewModel: AccountViewModel, onBack: () -> Unit) {
 private fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("계정을 지울까요?") },
+        title = { Text("계정 삭제를 요청할까요?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("지우면 되돌릴 수 없습니다. 같은 구글 계정으로 다시 로그인하면 빈 새 계정이 만들어집니다.")
-                Text("함께 지워지는 것", style = MaterialTheme.typography.titleSmall)
+                Text("삭제를 요청하면 30일 뒤에 모두 지워집니다. 그 전에 같은 계정으로 다시 로그인하면 되살릴 수 있습니다.")
+                Text("요청하면 이 폰과 다른 폰의 로그인이 바로 끝납니다. 30일이 지나 지워진 뒤에는 되돌릴 수 없습니다.")
+                Text("30일 뒤 함께 지워지는 것", style = MaterialTheme.typography.titleSmall)
                 Text(
                     listOf(
                         "① 명함과 메모",
@@ -137,7 +168,7 @@ private fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text("계정 삭제", color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onConfirm) { Text("삭제 요청", color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
     )

@@ -22,7 +22,12 @@ class Settings(BaseSettings):
     # production에서는 반드시 있어야 한다.
     database_url: str | None = None
 
-    @field_validator("database_url")
+    # 삭제 계정 보관 표에 남기는 구글 계정 지문의 비밀 키(NAMECARD_ACCOUNT_FINGERPRINT_KEY). 32자 이상 무작위 문자열.
+    # production에서는 반드시 있어야 한다. 그 밖의 환경에서 없으면 개발용 고정 키를 쓴다. 바꾸면 전에 만든 지문과
+    # 맞지 않게 되어, 바꾸기 전에 지운 계정의 사용 횟수를 이어받지 못한다
+    account_fingerprint_key: str | None = None
+
+    @field_validator("database_url", "account_fingerprint_key")
     @classmethod
     def _blank_is_none(cls, value: str | None) -> str | None:
         # 공백뿐인 값은 "없음"으로 본다. 그대로 두면 드라이버 기본값으로 엉뚱한 DB에 접속할 수 있다
@@ -44,6 +49,8 @@ def startup_problems(settings: Settings, *, google_client_ids: list[str]) -> lis
             problems.append("운영 환경(production)에는 NAMECARD_DATABASE_URL이 필요합니다")
         if not google_client_ids:
             problems.append("운영 환경(production)에는 NAMECARD_GOOGLE_CLIENT_IDS가 필요합니다")
+        if not settings.account_fingerprint_key or len(settings.account_fingerprint_key) < 32:
+            problems.append("운영 환경(production)에는 32자 이상의 NAMECARD_ACCOUNT_FINGERPRINT_KEY가 필요합니다")
     if settings.environment == "dev" and settings.database_url and not is_local_database(settings.database_url):
         # dev는 로그인 없이 시험 사용자로 들어오는 길을 연다. 그 설정이 클라우드에 남아도 실제 데이터에 닿지 않게 한다
         problems.append(

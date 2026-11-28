@@ -111,3 +111,11 @@ class UsageRepository(Protocol):
     def erase_user(self, user_id: str) -> None:
         """계정 삭제용. 그 사용자의 사용 횟수 줄을 모두 지운다. 운영 예산은 사용자와 이어지지 않아 그대로 둔다."""
         ...
+
+    def month_count(self, user_id: str, kind: UsageKind, month_start: date) -> int:
+        """그 달 사용 횟수. 줄이 없으면 0."""
+        ...
+
+    def raise_month_count(self, user_id: str, kind: UsageKind, month_start: date, count: int) -> None:
+        """그 달 사용 횟수를 count 이상으로 올린다(이미 더 크면 그대로 둔다)."""
+        ...
