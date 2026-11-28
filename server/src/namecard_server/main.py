@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
@@ -29,6 +29,40 @@ async def _purge_scan_readings(scan_service: cards.ScanService) -> None:
         except Exception:
             logger.exception("명함 인식 결과 비우기 실패(다음 주기에 다시 함)")
         await asyncio.sleep(SCAN_PURGE_INTERVAL_SECONDS)
+
+
+CLEANUP_INTERVAL_SECONDS = 3600
+
+CleanupStep = tuple[str, Callable[[], int]]
+
+
+def cleanup_steps(card_service: cards.CardService, account_service: accounts.AccountService) -> list[CleanupStep]:
+    """주기적으로 지울 오래된 기록. (이름, 지운 개수를 돌려주는 함수)."""
+    return [
+        ("되돌리기 기한이 지난 합친 기록", card_service.purge_expired_merges),
+        ("24시간 지난 처리한 요청 기록", card_service.purge_old_requests),
+        ("기한이 지난 로그인 일회용 번호", account_service.purge_expired_nonces),
+    ]
+
+
+def run_cleanup(steps: list[CleanupStep]) -> dict[str, int | None]:
+    """각 정리를 차례로 한다. 하나가 실패해도 나머지는 한다. 실패한 것은 None."""
+    results: dict[str, int | None] = {}
+    for name, step in steps:
+        try:
+            results[name] = step()
+            if results[name]:
+                logger.info("%s %d건을 지웠습니다", name, results[name])
+        except Exception:
+            results[name] = None
+            logger.exception("%s 정리 실패(다음 주기에 다시 함)", name)
+    return results
+
+
+async def _cleanup_loop(steps: list[CleanupStep]) -> None:
+    while True:
+        await run_in_threadpool(run_cleanup, steps)
+        await asyncio.sleep(CLEANUP_INTERVAL_SECONDS)
 
 
 def create_app(
@@ -71,12 +105,15 @@ def create_app(
         # 1시간이 지난 명함 인식 결과(이름·연락처·손글씨)를 10분마다 비운다. 응답 경로와 떼어 둬서 비우기가 늦거나
         # 실패해도 인식 응답을 막지 않는다
         purge = asyncio.create_task(_purge_scan_readings(scan_service))
+        # 오래된 합친 기록, 처리한 요청 기록, 로그인 일회용 번호를 1시간마다 지운다
+        cleanup = asyncio.create_task(_cleanup_loop(cleanup_steps(card_service, account_service)))
         try:
             yield
         finally:
-            purge.cancel()
-            with suppress(asyncio.CancelledError):
-                await purge
+            for task in (purge, cleanup):
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
             if db is not None:
                 await run_in_threadpool(db.close)
 

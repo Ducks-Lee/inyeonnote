@@ -81,9 +81,9 @@
 |---|---|
 | 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(`processed_requests.py`) |
 | 앱 코드 | 앱 `shared/`: 서버 통신 클라이언트(`ApiClient.kt`, 로그인 토큰 붙이기와 401 처리) |
-| 조립 | ① 서버 `main.py`<br>② 앱 `MainActivity.kt`(로그인 여부에 따른 첫 화면, 화면 이동), `NamecardApplication.kt`(조립) |
+| 조립 | ① 서버 `main.py`(1시간마다 오래된 기록을 지우는 정리 작업, 10분마다 인식 결과를 비우는 작업 포함)<br>② 앱 `MainActivity.kt`(로그인 여부에 따른 첫 화면, 화면 이동), `NamecardApplication.kt`(조립) |
 | DB 표 | [schema_migrations](database.md#schema_migrations-적용한-구조-변경-기록-구현됨-관리용) |
-| 테스트 | 서버 `test_layers.py`(계층·모듈 경계 검사), `test_migration_files.py`, `test_health.py`, `test_routing_doc.py`(이 문서에 모든 모듈이 있는지) |
+| 테스트 | 서버 `test_layers.py`(계층·모듈 경계 검사), `test_cleanup.py`(주기 정리), `test_migration_files.py`, `test_health.py`, `test_routing_doc.py`(이 문서에 모든 모듈이 있는지) |
 
 ## 하려는 일별 안내
 
@@ -99,6 +99,8 @@
 | 화면 모양 변경 | 앱 `<기능>/ui/` |
 | 모든 서버 요청에 붙는 헤더, 로그인 만료 처리 | 앱 `shared/ApiClient.kt` |
 | NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` (기기 캘린더는 `calendar/data/`) |
+| 명함 목록 검색 규칙 변경 | 앱 `cards/domain/Card.kt`(`matches`). 지금은 폰 안에서 거르고 서버 검색 주소는 없다 |
+| 오래된 기록 정리 주기와 대상 | 서버 `main.py`(`cleanup_steps`) |
 | 회의 기록 입력 규칙 변경 | 서버 `meetings/domain.py`와 앱 `meetings/domain/Meeting.kt`(둘 다 고친다) |
 
 ## 문서 전체 목록

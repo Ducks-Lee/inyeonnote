@@ -154,7 +154,24 @@ fun CardListScreen(
                             }
                         }
                     }
-                    items(state.cards, key = { it.id }) { card ->
+                    item {
+                        OutlinedTextField(
+                            value = state.query,
+                            onValueChange = viewModel::changeQuery,
+                            label = { Text("이름, 회사, 전화번호로 찾기") },
+                            singleLine = true,
+                            trailingIcon = if (state.query.isNotEmpty()) {
+                                { TextButton(onClick = { viewModel.changeQuery("") }) { Text("지우기") } }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    if (state.visibleCards.isEmpty()) {
+                        item { Text("찾는 명함이 없습니다.", Modifier.padding(vertical = 16.dp)) }
+                    }
+                    items(state.visibleCards, key = { it.id }) { card ->
                         Card(Modifier.fillMaxWidth().clickable { onOpen(card.id) }) {
                             Column(Modifier.padding(16.dp)) {
                                 Text(card.fields.displayName, style = MaterialTheme.typography.titleMedium)

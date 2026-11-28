@@ -24,7 +24,11 @@ data class CardListState(
     val cards: List<Card> = emptyList(),
     val error: String? = null,
     val export: ExportState = ExportState(),
-)
+    val query: String = "",
+) {
+    /** 검색어에 맞는 명함. 목록 전체를 받아 폰 안에서 거른다. */
+    val visibleCards: List<Card> get() = if (query.isBlank()) cards else cards.filter { it.fields.matches(query) }
+}
 
 /** 내보내기를 저장으로 끝낼지, 다른 앱으로 보내기로 끝낼지. */
 enum class ExportAction { SAVE, SHARE }
@@ -57,6 +61,8 @@ class CardListViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(CardListState())
     val state: StateFlow<CardListState> = _state
+
+    fun changeQuery(query: String) = _state.update { it.copy(query = query) }
 
     /** 화면에 들어올 때마다 부른다. 다른 화면에서 등록·수정·삭제한 결과를 반영하기 위해서다. */
     fun refresh() {

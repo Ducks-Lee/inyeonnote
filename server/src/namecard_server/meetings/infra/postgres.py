@@ -325,26 +325,30 @@ class PostgresMeetingRequests:
     ) -> ProcessedMeeting | ForgottenMeeting | None:
         if record.request is None or record.response is None:
             raise TypeError("저장할 회의 기록이 비어 있습니다")
-        with self._db.connection() as conn:
-            inserted = conn.execute(
-                "INSERT INTO processed_requests (owner_id, idempotency_key, kind, request, response, meeting_ids) "
-                "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING 1",
-                (
-                    owner_id,
-                    key,
-                    _KIND_CREATE_MEETING,
-                    Jsonb(_draft_to_json(record.request)),
-                    Jsonb(_meeting_to_json(record.response)),
-                    [record.response.id],
-                ),
-            ).fetchone()
-            if inserted:
-                return None
-            row = conn.execute(
-                "SELECT kind, request, response FROM processed_requests WHERE owner_id = %s AND idempotency_key = %s",
-                (owner_id, key),
-            ).fetchone()
-        return _record_from_row(row)
+        # 넣으려다 "이미 있음"이 됐는데 다시 읽기 전에 정리 작업이 그 기록을 지웠으면 비어 있다. 그때는 다시 넣는다
+        for _ in range(3):
+            with self._db.connection() as conn:
+                inserted = conn.execute(
+                    "INSERT INTO processed_requests (owner_id, idempotency_key, kind, request, response, meeting_ids) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING 1",
+                    (
+                        owner_id,
+                        key,
+                        _KIND_CREATE_MEETING,
+                        Jsonb(_draft_to_json(record.request)),
+                        Jsonb(_meeting_to_json(record.response)),
+                        [record.response.id],
+                    ),
+                ).fetchone()
+                if inserted:
+                    return None
+                row = conn.execute(
+                    "SELECT kind, request, response FROM processed_requests WHERE owner_id = %s AND idempotency_key = %s",
+                    (owner_id, key),
+                ).fetchone()
+            if row is not None:
+                return _record_from_row(row)
+        raise RuntimeError("처리한 요청 기록을 넣지도 읽지도 못했습니다")
 
     def forget_meeting(self, owner_id: str, meeting_id: str) -> None:
         with self._db.connection() as conn:

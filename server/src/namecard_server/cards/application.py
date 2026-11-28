@@ -384,11 +384,11 @@ class CardService:
         return self._cards.undoable_merges(owner_id, card_id, self._clock())
 
     def purge_expired_merges(self) -> int:
-        """되돌리기 기한이 지난 합친 기록(지운 명함의 사본 포함)을 지운다. 지운 개수. 부르는 방식은 나중에 정한다."""
+        """되돌리기 기한이 지난 합친 기록(지운 명함의 사본 포함)을 지운다. 지운 개수. 서버가 1시간마다 부른다(main.py)."""
         return self._cards.delete_expired_merges(self._clock())
 
     def purge_old_requests(self) -> int:
-        """24시간이 지난 처리 기록을 지운다. 지운 개수. 부르는 방식은 나중에 정한다."""
+        """24시간이 지난 처리 기록을 지운다. 지운 개수. 서버가 1시간마다 부른다(main.py)."""
         return self._processed.delete_older_than(self._clock() - PROCESSED_REQUEST_TTL)
 
     def _my_note(self, owner_id: str, card_id: str, note_id: str) -> Note:

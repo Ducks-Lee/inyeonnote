@@ -74,4 +74,43 @@ class CardRulesTest {
         assertTrue(a.sameContentAs(CardFields(name = " 김민수 ", phones = listOf("010-1111-2222", ""))))
         assertFalse(a.sameContentAs(a.copy(title = "팀장")))
     }
+
+    private val searchCard = CardFields(
+        name = "박준호", company = "(주)케이테크솔루션", department = "연구소 AI팀", title = "책임연구원",
+        phones = listOf("010-5555-1212", "031-123-4567"), email = "Junho.Park@ktech.com",
+    )
+
+    @Test
+    fun search_finds_by_name_company_department_title_and_email_ignoring_case_and_spaces() {
+        assertTrue(searchCard.matches("준호"))
+        assertTrue(searchCard.matches("  케이테크 "))
+        assertTrue(searchCard.matches("ai팀"))
+        assertTrue(searchCard.matches("책임"))
+        assertTrue(searchCard.matches("junho.park"))
+        assertFalse(searchCard.matches("김민수"))
+    }
+
+    @Test
+    fun search_compares_phone_numbers_without_hyphens() {
+        assertTrue(searchCard.matches("01055551212"))
+        assertTrue(searchCard.matches("5555-1212"))
+        assertTrue(searchCard.matches("031 123"))
+        assertFalse(searchCard.matches("010-9999"))
+    }
+
+    @Test
+    fun search_handles_non_breaking_spaces_and_korean_country_code() {
+        assertTrue(searchCard.matches("010 5555 1212")) // 웹에서 복사한 줄바꿈 없는 공백
+        assertTrue(searchCard.matches("+82 10-5555-1212"))
+        assertTrue(searchCard.matches("+82 (0)10 5555 1212"))
+        assertTrue(CardFields(phones = listOf("+82 10-5555-1212")).matches("010-5555-1212"))
+    }
+
+    @Test
+    fun blank_search_matches_everything_and_punctuation_alone_matches_nothing() {
+        assertTrue(searchCard.matches(""))
+        assertTrue(searchCard.matches("   "))
+        assertFalse(searchCard.matches("-"))
+        assertFalse(CardFields(name = "이영희").matches("()"))
+    }
 }

@@ -304,7 +304,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>조립</td>
-<td>① 서버 <code>main.py</code><br>② 앱 <code>MainActivity.kt</code>(로그인 여부에 따른 첫 화면, 화면 이동), <code>NamecardApplication.kt</code>(조립)</td>
+<td>① 서버 <code>main.py</code>(1시간마다 오래된 기록을 지우는 정리 작업, 10분마다 인식 결과를 비우는 작업 포함)<br>② 앱 <code>MainActivity.kt</code>(로그인 여부에 따른 첫 화면, 화면 이동), <code>NamecardApplication.kt</code>(조립)</td>
 </tr>
 <tr>
 <td>DB 표</td>
@@ -312,7 +312,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>테스트</td>
-<td>서버 <code>test_layers.py</code>(계층·모듈 경계 검사), <code>test_migration_files.py</code>, <code>test_health.py</code>, <code>test_routing_doc.py</code>(이 문서에 모든 모듈이 있는지)</td>
+<td>서버 <code>test_layers.py</code>(계층·모듈 경계 검사), <code>test_cleanup.py</code>(주기 정리), <code>test_migration_files.py</code>, <code>test_health.py</code>, <code>test_routing_doc.py</code>(이 문서에 모든 모듈이 있는지)</td>
 </tr>
 </tbody>
 </table>
@@ -364,6 +364,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>NFC, 카메라, 캘린더 동작 변경</td>
 <td>앱 <code>&lt;기능&gt;/data/</code> (기기 캘린더는 <code>calendar/data/</code>)</td>
+</tr>
+<tr>
+<td>명함 목록 검색 규칙 변경</td>
+<td>앱 <code>cards/domain/Card.kt</code>(<code>matches</code>). 지금은 폰 안에서 거르고 서버 검색 주소는 없다</td>
+</tr>
+<tr>
+<td>오래된 기록 정리 주기와 대상</td>
+<td>서버 <code>main.py</code>(<code>cleanup_steps</code>)</td>
 </tr>
 <tr>
 <td>회의 기록 입력 규칙 변경</td>
@@ -618,7 +626,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>유료 기능</td>
-<td>초기에는 운영자가 AI 요금 부담. 유료 기능은 출시 뒤 검토</td>
+<td>① 초기에는 운영자가 AI 요금 부담<br>② 유료 기능은 출시 뒤 검토</td>
+</tr>
+<tr>
+<td>카카오톡 외 SNS 연동</td>
+<td>① 앱 밖에서 주고받은 연락은 앱이 알 수 없음<br>② 출시 뒤 요청이 많은 SNS부터, 명함 화면의 버튼으로 연락할 때 기록하는 방식으로 검토</td>
 </tr>
 <tr>
 <td>광고</td>
@@ -714,13 +726,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </ol>
 <h2 id="doc-plan--아직-정하지-않은-것">아직 정하지 않은 것</h2>
 <ol>
-<li>AI 모델과 무료 한도 수치(측정 후 결정)</li>
-<li>명함 사진과 녹음 파일의 서버 보관 여부</li>
-<li>녹음 최대 길이, 화면이 꺼진 동안의 녹음 여부</li>
 <li>단계별 합격 수치</li>
 <li>앱 이름</li>
 </ol>
 <p>이미 정한 것
+- AI 모델과 무료 한도: Claude Haiku 5.5, 사용자당 하루 30번·한 달 300번(설정 기본값). 근거는 <a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>
+- 명함 사진: 서버에 보관하지 않음
+- 녹음 파일: 글로 바꾸는 데 성공하면 바로 지움
+- 녹음 최대 길이: 3시간
+- 화면이 꺼진 동안에도 녹음함
 - 음성을 글로 바꾸는 방식: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>
 - 서버를 올릴 곳: <a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">결정 기록 010</a></p>
 <h2 id="doc-plan--관련-문서">관련 문서</h2>
@@ -1051,7 +1065,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>① 실제 명함을 찍어 저장하고 다시 찾기</td>
 <td>일부</td>
-<td>① 시험용 명함 그림을 [사진에서 고르기]로 인식하고 저장하는 것은 폰에서 확인함<br>② <a href="카메라">명함 촬영</a> 경로는 실제 명함으로 해 보지 않음<br>③ 저장한 명함은 목록에서 다시 열 수 있음. 이름 검색 기능은 없음</td>
+<td>① 시험용 명함 그림을 [사진에서 고르기]로 인식하고 저장하는 것은 폰에서 확인함<br>② <a href="카메라">명함 촬영</a> 경로는 실제 명함으로 해 보지 않음<br>③ 명함 목록 위 검색 칸으로 이름, 회사, 부서, 직함, 이메일, 전화번호를 찾음. 목록을 받아 폰 안에서 거름</td>
 </tr>
 <tr>
 <td>② 속도와 정확도 측정 수치 확보</td>
@@ -1425,8 +1439,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>④ 오래된 요청 기록 정리</td>
-<td>일부</td>
-<td>① 1시간 지난 인식 결과는 10분마다 비움<br>② 로그인 일회용 번호는 새 번호를 줄 때 지난 것을 지움<br>③ 합치기 사본과 처리한 요청 기록은 정리 기능과 시험은 있으나 운영 중에 부르는 곳이 없음</td>
+<td>완료</td>
+<td>① 1시간 지난 인식 결과는 10분마다 비움<br>② 로그인 일회용 번호는 새 번호를 줄 때 지난 것을 지움<br>③ 되돌리기 기한이 지난 합친 기록, 24시간 지난 처리한 요청 기록, 기한이 지난 로그인 일회용 번호는 서버가 1시간마다 지움<br>④ 서버를 여러 대로 늘리면 서버마다 정리하지만, 지우는 일이라 겹쳐도 결과는 같음</td>
 </tr>
 <tr>
 <td>⑤ 부하 시험</td>
@@ -3212,7 +3226,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>이름·회사·메모 글자 검색 색인 (<code>pg_trgm</code>)</td>
-<td>명함이 많아져 검색이 느려지면 잰 뒤에 붙인다. 짧은 한글 검색어에서 효과가 있는지 따로 확인한다</td>
+<td>지금 목록 검색은 앱이 명함 목록 전체를 받아 폰 안에서 거른다. 명함이 수천 장 규모가 되어 목록 받기나 검색이 느려지면 서버 검색과 함께 잰 뒤에 붙인다. 짧은 한글 검색어에서 효과가 있는지 따로 확인한다</td>
 </tr>
 </tbody>
 </table>
@@ -3419,7 +3433,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <ul>
-<li>24시간 지난 기록을 지우는 정리 함수는 있지만, 아직 아무도 부르지 않는다. 서버를 클라우드에 올릴 때 부르는 방식(정기 작업 등)을 정한다.</li>
+<li>서버가 켜져 있는 동안 1시간마다 24시간 지난 기록을 지운다(<code>main.py</code>의 정리 작업). 실패하면 로그만 남기고 다음 주기에 다시 한다.</li>
+<li>서버를 여러 대로 늘리면 같은 정리를 서버마다 하게 된다. 지우는 일이라 겹쳐도 결과는 같다.</li>
+<li>24시간이 지난 뒤 같은 요청 번호로 다시 보내면 기록이 지워져 새 요청으로 처리된다. 예: 응답을 못 받은 명함 등록을 하루 뒤에 다시 보내면 명함이 한 장 더 생긴다. 드문 일이고, 생기면 같은 사람 합치기로 정리할 수 있다.</li>
+<li>기록을 넣으려다 "이미 있음"이 됐는데 다시 읽기 전에 정리 작업이 그 기록을 지웠으면, 서버가 기록을 다시 넣는다.</li>
+<li>DB 없이 메모리 저장소로 돌 때(개발과 시험)는 회의 모듈의 처리 기록이 따로 있어 정리 대상에서 빠진다. 서버를 다시 켜면 사라진다.</li>
 </ul>
 <h3 id="doc-database--schema_migrations-적용한-구조-변경-기록-구현됨-관리용">schema_migrations: 적용한 구조 변경 기록 (구현됨, 관리용)</h3>
 <p><strong>주인 모듈</strong>: 공통</p>
@@ -3717,7 +3735,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </ul>
 <h3 id="doc-database--card_merges-명함-합친-기록-구현됨">card_merges: 명함 합친 기록 (구현됨)</h3>
 <p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
-<p>같은 사람의 명함 두 장을 한 장으로 합친 기록이다. 합치는 방식은 "한 장을 남기고, 다른 한 장의 메모와 연결을 옮긴 뒤 지운다"이다. 지운 명함의 사본은 이 표에 두고, 되돌리기 기한(4절 10번)이 지나면 이 줄을 지운다. 흐름은 <a href="#doc-flows--7-같은-사람-명함-합치기" data-doc="doc-flows">흐름도 7번</a>에 있다.</p>
+<p>같은 사람의 명함 두 장을 한 장으로 합친 기록이다. 합치는 방식은 "한 장을 남기고, 다른 한 장의 메모와 연결을 옮긴 뒤 지운다"이다. 지운 명함의 사본은 이 표에 두고, 되돌리기 기한(4절 10번)이 지나면 서버의 1시간 주기 정리 작업이 이 줄을 지운다. 흐름은 <a href="#doc-flows--7-같은-사람-명함-합치기" data-doc="doc-flows">흐름도 7번</a>에 있다.</p>
 <table>
 <thead>
 <tr>

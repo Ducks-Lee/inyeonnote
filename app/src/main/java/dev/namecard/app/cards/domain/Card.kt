@@ -73,6 +73,35 @@ data class CardFields(
 
     /** 공백과 빈 전화번호 칸을 빼고 보면 내용이 같은지. 편집 화면에서 바뀐 것이 있는지 볼 때 쓴다. */
     fun sameContentAs(other: CardFields): Boolean = normalized() == other.normalized()
+
+    /**
+     * 목록 검색어에 맞는지. 이름, 회사, 부서, 직함, 이메일, 전화번호에서 찾는다.
+     * 대소문자와 앞뒤 공백은 무시한다. 전화번호는 하이픈, 공백, 괄호, 점을 빼고 숫자끼리 비교하고,
+     * 한국 국가번호(+82 10-…)는 국내 형식(010-…)으로 바꿔 비교한다. 빈 검색어는 모두 맞는다.
+     */
+    fun matches(query: String): Boolean {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) return true
+        if (listOf(name, company, department, title, email).any { it.lowercase().contains(q) }) return true
+        val digits = phoneDigits(q)
+        if (digits.isEmpty() || !digits.all { it.isDigit() }) return false
+        return phones.any { phoneDigits(it).contains(digits) }
+    }
+
+    private companion object {
+        const val PHONE_SEPARATORS = "-().+"
+
+        /** 구분 문자와 모든 종류의 공백(웹에서 복사한 줄바꿈 없는 공백 포함)을 빼고, +82로 시작하면 국내 형식으로 바꾼다. */
+        fun phoneDigits(text: String): String {
+            val compact = text.trim()
+            val korean = if (compact.startsWith("+82")) {
+                "0" + compact.removePrefix("+82").trimStart().removePrefix("(0)").removePrefix("0")
+            } else {
+                compact
+            }
+            return korean.filterNot { it.isWhitespace() || it in PHONE_SEPARATORS }
+        }
+    }
 }
 
 /** 메모가 어디서 왔는지. 키는 서버가 쓰는 값과 같다. */
