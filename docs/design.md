@@ -22,7 +22,7 @@
 | 회의록 | 음성 녹음을 요약하는 것까지 지원 | 음성을 글로 바꾸는 방식은 미정 |
 | 요금 | 운영자가 부담하고 사용자별 무료 한도를 둔다 | 한도 수치는 측정 후 결정 |
 | 캘린더 | 앱 안에 회의 기록 원본, 기기 캘린더에 직접 사본을 쓴다. 기본은 제목과 참석자만 | [004](decisions/004-calendar.md) |
-| 교환 | QR·웹 링크 기본, NFC 접촉 추가. 양쪽 승인 | [005](decisions/005-contact-exchange.md) |
+| 교환 | NFC 접촉 기본, QR·웹 링크 보조. 양쪽 승인 | [005](decisions/005-contact-exchange.md) |
 | 데이터베이스 | PostgreSQL | [006](decisions/006-database.md) |
 
 ## 3. 전체 구성
