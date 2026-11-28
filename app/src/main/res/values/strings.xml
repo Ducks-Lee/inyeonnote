@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">명함 앱</string>
+    <string name="home_subtitle">명함 촬영, 회의 기록, 폰끼리 교환을 준비하고 있습니다.</string>
+</resources>
