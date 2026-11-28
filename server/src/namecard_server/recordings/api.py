@@ -1,14 +1,17 @@
 """회의 녹음 주소: 올리기, 처리 상태와 결과 보기, 요약 다시 하기, 지우기.
 
 주소는 회의 아래에 둔다(/meetings/{회의 번호}/recording). 회의 하나에 녹음 기록 하나.
+앱은 녹음 파일을 저장소로 직접 올린다: POST .../recording/upload(주소 받기) → 받은 주소로 PUT → POST .../recording/complete.
+개발용 저장소(local)를 쓰면 그 PUT 주소도 이 서버의 PUT /recording-uploads다(upload_router).
 """
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from namecard_server.accounts import current_account_id
@@ -23,10 +26,13 @@ from namecard_server.recordings.domain import (
     RecordingMeetingNotFound,
     RecordingNotFound,
     RecordingUnavailable,
+    UploadTarget,
 )
 from namecard_server.shared.errors import ERROR_RESPONSES, error_response
 
 router = APIRouter(prefix="/meetings", tags=["회의 녹음"], responses=ERROR_RESPONSES)
+# 개발용 저장소의 올리기 주소. 로그인 대신 서명한 올리기 표(X-Upload-Token 머리글)로 확인한다
+upload_router = APIRouter(tags=["회의 녹음"], responses=ERROR_RESPONSES)
 
 
 def recording_service(request: Request) -> RecordingService:
@@ -119,6 +125,93 @@ async def upload_recording(
     return _out(recording)
 
 
+class PrepareIn(BaseModel):
+    """올리기 준비. size_bytes는 녹음 파일 크기(바이트), media_type은 파일 형식(앱은 audio/mp4)."""
+
+    duration_seconds: int = Field(ge=1, le=MAX_DURATION_SECONDS)
+    size_bytes: int = Field(ge=1)
+    media_type: str = Field(max_length=40)
+    upload_key: str = Field(max_length=36)
+
+
+class UploadOut(BaseModel):
+    """파일을 보낼 곳. 앱은 headers를 그대로 붙여 method로 보낸다. 로그인 토큰은 붙이지 않는다. 주소는 기록에 남기지 않는다."""
+
+    url: str
+    method: str
+    headers: dict[str, str]
+    expires_at: datetime
+
+
+class PrepareOut(BaseModel):
+    """upload가 있으면 파일을 보낸 뒤 완료를 알린다. recording이 있으면 같은 녹음을 이미 받았으니 보낼 필요가 없다."""
+
+    upload: UploadOut | None = None
+    recording: RecordingOut | None = None
+
+
+class CompleteIn(BaseModel):
+    duration_seconds: int = Field(ge=1, le=MAX_DURATION_SECONDS)
+    media_type: str = Field(max_length=40)
+    upload_key: str = Field(max_length=36)
+
+
+def _upload_out(request: Request, target: UploadTarget) -> UploadOut:
+    url = target.url
+    if url.startswith("/"):  # 개발용 저장소: 요청이 온 서버 주소를 앞에 붙인다
+        url = str(request.base_url).rstrip("/") + url
+    return UploadOut(url=url, method=target.method, headers=target.headers, expires_at=target.expires_at)
+
+
+@router.post("/{meeting_id}/recording/upload")
+def prepare_upload(
+    meeting_id: str,
+    body: PrepareIn,
+    request: Request,
+    user: str = Depends(current_owner),
+    service: RecordingService = Depends(recording_service),
+) -> PrepareOut:
+    """녹음 파일을 저장소로 직접 올릴 주소를 받는다(30분 동안 쓸 수 있다). 형식, 크기, 길이, 녹음 분량 한도를 먼저 확인한다.
+
+    upload_key는 앱이 녹음 한 건마다 만든 번호(uuid). 이 번호로 이미 받은 녹음이면 주소 대신 그 기록을 준다.
+    """
+    result = service.prepare_upload(
+        user, meeting_id, body.duration_seconds, body.size_bytes, body.media_type.lower(), body.upload_key
+    )
+    if isinstance(result, Recording):
+        return PrepareOut(recording=_out(result))
+    return PrepareOut(upload=_upload_out(request, result))
+
+
+@router.post("/{meeting_id}/recording/complete", status_code=202)
+def complete_upload(
+    meeting_id: str,
+    body: CompleteIn,
+    user: str = Depends(current_owner),
+    service: RecordingService = Depends(recording_service),
+) -> RecordingOut:
+    """저장소에 다 올렸다고 알린다. 서버가 파일 크기와 형식을 확인한 뒤 글로 바꾸기와 요약을 뒤에서 한다.
+
+    파일이 없으면 409(upload_missing). 같은 upload_key로 다시 알리면 처음 기록을 그대로 준다.
+    """
+    return _out(service.complete_upload(user, meeting_id, body.duration_seconds, body.media_type.lower(), body.upload_key))
+
+
+@upload_router.put("/recording-uploads", status_code=204, include_in_schema=False)
+async def receive_local_upload(request: Request) -> Response:
+    """개발용 저장소(NAMECARD_RECORDING_STORAGE=local)의 올리기 주소. 운영 저장소(gcs)에서는 404."""
+    store: Any = getattr(request.app.state, "recording_local_uploads", None)
+    if store is None:
+        return error_response(404, "not_found", "찾을 수 없는 주소입니다")
+    media_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    name, limit = store.accept(request.headers.get("x-upload-token", ""), media_type)
+    data = await _read_limited(request, limit)
+    if not data:
+        raise RecordingInvalid("empty_audio", "녹음 파일이 비어 있습니다")
+    await run_in_threadpool(store.write, name, data)
+    return Response(status_code=204)
+
+
 @router.get("/{meeting_id}/recording")
 def get_recording(
     meeting_id: str,
@@ -175,5 +268,10 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RecordingInvalid)
     def _invalid(_: Request, exc: RecordingInvalid) -> JSONResponse:
-        status = {"audio_too_large": 413, "unsupported_audio": 415}.get(exc.code, 422)
+        status = {
+            "audio_too_large": 413,
+            "unsupported_audio": 415,
+            "upload_missing": 409,
+            "upload_token_invalid": 403,
+        }.get(exc.code, 422)
         return error_response(status, exc.code, exc.message)

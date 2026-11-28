@@ -164,7 +164,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>서버 코드</td>
-<td>① 서버 <code>recordings/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>(<code>/meetings/{회의 번호}/recording</code> 주소), 응용 <code>application.py</code>(올리기, 뒤에서 글로 바꾸기와 요약), 도메인 <code>domain.py</code>(상태, 분 계산, 긴 글 나누기, 부품 약속)<br>③ 인프라 <code>infra/</code>: 음성 인식 <code>whisper.py</code>(faster-whisper), 요약 <code>ollama.py</code>(Ollama, 개발용)·<code>claude.py</code>(Claude Haiku 5.5, 운영용), 녹음 파일 임시 보관 <code>files.py</code>, 작업 실행기 <code>jobs.py</code>, 저장소 <code>memory.py</code>·<code>postgres.py</code>, 설정 <code>settings.py</code><br>④ 표 구조 <code>recordings/migrations/0015_meeting_recordings.sql</code><br>⑤ 회의 확인은 회의 기록 서비스의 <code>title_of</code>, 회의를 지울 때는 <code>add_delete_listener</code>로 붙인 함수가 녹음 기록을 지운다. 녹음 분량 한도는 사용량 모듈</td>
+<td>① 서버 <code>recordings/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>(<code>/meetings/{회의 번호}/recording</code> 주소, 올리기 준비 <code>…/recording/upload</code>와 완료 알림 <code>…/recording/complete</code>, 개발용 올리기 주소 <code>PUT /recording-uploads</code>), 응용 <code>application.py</code>(올리기 준비와 완료, 뒤에서 글로 바꾸기와 요약), 도메인 <code>domain.py</code>(상태, 분 계산, 긴 글 나누기, 저장소 파일 이름과 형식 확인, 부품 약속)<br>③ 인프라 <code>infra/</code>: 음성 인식 <code>whisper.py</code>(faster-whisper), 요약 <code>ollama.py</code>(Ollama, 개발용)·<code>claude.py</code>(Claude Haiku 5.5, 운영용), 앱이 녹음을 직접 올리는 저장소 <code>uploads_gcs.py</code>(Cloud Storage, 운영용)·<code>uploads_local.py</code>(서버 디스크, 개발용), 처리 중 녹음 파일 임시 보관 <code>files.py</code>, 작업 실행기 <code>jobs.py</code>, 저장소 <code>memory.py</code>·<code>postgres.py</code>, 설정 <code>settings.py</code><br>④ 표 구조 <code>recordings/migrations/0015_meeting_recordings.sql</code><br>⑤ 회의 확인은 회의 기록 서비스의 <code>title_of</code>, 회의를 지울 때는 <code>add_delete_listener</code>로 붙인 함수가 녹음 기록을 지운다. 녹음 분량 한도는 사용량 모듈</td>
 </tr>
 <tr>
 <td>앱 코드</td>
@@ -172,7 +172,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>설정</td>
-<td>서버 <code>.env</code>의 <code>NAMECARD_SPEECH_PROVIDER</code>, <code>NAMECARD_SUMMARY_PROVIDER</code>, <code>NAMECARD_OLLAMA_URL</code>, <code>NAMECARD_OLLAMA_MODEL</code>, <code>NAMECARD_SPEECH_MONTHLY_MINUTES</code> 등(설명은 <code>recordings/infra/settings.py</code>)</td>
+<td>서버 <code>.env</code>의 <code>NAMECARD_SPEECH_PROVIDER</code>, <code>NAMECARD_SUMMARY_PROVIDER</code>, <code>NAMECARD_OLLAMA_URL</code>, <code>NAMECARD_OLLAMA_MODEL</code>, <code>NAMECARD_SPEECH_MONTHLY_MINUTES</code>, 녹음 저장소 <code>NAMECARD_RECORDING_STORAGE</code>(local 또는 gcs)·<code>NAMECARD_RECORDING_BUCKET</code>·<code>NAMECARD_RECORDING_SIGNER_EMAIL</code> 등(설명은 <code>recordings/infra/settings.py</code>, 운영 설정은 <a href="#doc-decisions-010-server-hosting--배포-전에-고칠-것" data-doc="doc-decisions-010-server-hosting">서버 호스팅 결정</a>)</td>
 </tr>
 <tr>
 <td>실제 모델 확인</td>
@@ -3176,7 +3176,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>녹음 분량 한도는 분으로 센다(기본 하루 240분, 한 달 600분). 1분 미만도 1분으로 센다. 글로 바꾸지 못하거나 서버가 다시 켜져 끊기면 돌려준다.</li>
 <li>요약은 녹음 한 건에 한 번으로 센다(기본 하루 20번, 한 달 200번). [요약 다시 하기]도 센다. Claude로 요약할 때는 호출마다 최대 비용을 운영 전체 하루 예산에서 잡는다.</li>
 <li>앱은 녹음 한 건마다 번호를 만들어 함께 보낸다. 응답을 못 받아 같은 녹음을 다시 보내도 서버는 처음 기록을 돌려주고 분량을 다시 차감하지 않는다.</li>
-<li>지금은 앱이 녹음 파일을 서버로 바로 보낸다(60MB 상한, 서버 디스크에 잠깐 저장). 운영 배포 전에 저장소(Cloud Storage)로 바로 올리는 방식으로 바꿔야 한다. Cloud Run 요청 크기 상한 때문이다.</li>
+<li>앱은 녹음 파일을 서버를 거치지 않고 저장소로 직접 올린다. 운영 서버(Cloud Run)는 요청 하나에 32MiB까지만 받는데, 3시간 녹음은 약 43MB라서다.</li>
+<li>① 올리기 준비: 앱이 회의, 녹음 길이, 파일 크기, 녹음 번호를 보낸다. 서버는 회의 주인인지, 형식과 크기(60MB까지), 녹음 분량 한도를 확인하고 30분 동안만 쓸 수 있는 올리기 주소를 준다. 분량은 아직 차감하지 않는다.</li>
+<li>② 올리기: 앱이 그 주소로 파일을 보낸다. 주소에는 파일 이름, 형식, 최대 크기가 서명돼 있어 다른 형식이나 큰 파일은 저장소가 받지 않는다. 로그인 토큰은 보내지 않는다. 끊기면 처음부터 다시 보낸다.</li>
+<li>③ 완료 알림: 서버가 파일 크기와 앞부분(m4a 형식인지)을 확인하고, 그때 분량을 차감한 뒤 글로 바꾸기를 시작한다. 처리할 때 파일을 내려받고 저장소의 파일은 바로 지운다.</li>
+<li>운영 저장소는 Google Cloud Storage, 개발 때는 서버 디스크가 같은 역할을 한다(설정 <code>NAMECARD_RECORDING_STORAGE</code>).</li>
+<li>파일 이름은 사용자, 회의, 녹음 번호로 정해진다. 그래서 남의 회의 자리에 올릴 수 없고, 같은 녹음 번호로 다시 준비하거나 완료를 알리면 처음 기록을 돌려준다.</li>
+<li>올리기 주소는 서버와 앱 어디에도 기록으로 남기지 않는다.</li>
+<li>예전 방식(서버로 바로 보내기, <code>POST /meetings/{회의 번호}/recording</code>)은 개발 확인용으로 남겨 두었다. 운영에서는 32MiB를 넘는 녹음을 받지 못한다.</li>
 <li>로컬 요약 모델 EXAONE은 비상업 라이선스라 개발 시험용이다. 출시 전 Claude API 또는 상업 이용이 허락된 모델로 바꿔야 한다.</li>
 </ul>
 <pre class="mermaid">flowchart TD
@@ -3184,7 +3191,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     B --&gt; C[&quot;녹음 서비스 시작&lt;br&gt;알림 표시&quot;]
     C --&gt; D[&quot;[녹음 멈추고 요약 만들기]&lt;br&gt;또는 3시간&quot;]
     D --&gt; E[&quot;올리기 예약 작업&lt;br&gt;인터넷이 되면 올림&quot;]
-    E --&gt; F[&quot;서버: 분량 예약, 파일 임시 저장&quot;]
+    E --&gt; E1[&quot;① 올리기 준비&lt;br&gt;서버가 한도 확인, 30분짜리 주소 발급&quot;]
+    E1 --&gt; E2[&quot;② 저장소로 파일 보내기&lt;br&gt;운영은 Cloud Storage&quot;]
+    E2 --&gt; F[&quot;③ 완료 알림&lt;br&gt;서버가 크기와 형식 확인, 분량 차감&quot;]
     F --&gt; G[&quot;글로 바꾸는 중&lt;br&gt;faster-whisper&quot;]
     G --&gt; H[&quot;녹음 파일 지움&quot;]
     H --&gt; I[&quot;요약 중&lt;br&gt;Ollama 또는 Claude&quot;]
@@ -3238,6 +3247,22 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>처리 중에 다시 올림</td>
 <td>거절한다(409)</td>
+</tr>
+<tr>
+<td>올리기 주소의 30분이 지남</td>
+<td>저장소가 거절한다(403). 올리기 예약 작업이 다시 돌며 새 주소를 받아 처음부터 올린다</td>
+</tr>
+<tr>
+<td>파일을 다 보냈는데 완료 알림 응답을 못 받음</td>
+<td>다시 돌 때 준비 단계에서 서버가 처음 기록을 돌려준다. 파일을 다시 보내지 않고 분량도 다시 차감하지 않는다</td>
+</tr>
+<tr>
+<td>올리고 완료를 알리지 않음</td>
+<td>서버 정리 작업이 하루 뒤 지운다. 운영 저장소에는 2일 뒤 지우는 규칙을 한 번 더 걸어 둔다</td>
+</tr>
+<tr>
+<td>올린 파일이 녹음 형식이 아님</td>
+<td>완료 알림 때 거절하고(415) 파일을 지운다</td>
 </tr>
 <tr>
 <td>회의나 계정을 지움</td>
@@ -10934,7 +10959,10 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <li>구조 변경 실행기는 SQL 파일을 하나씩 따로 확정한다. 그래서 두 번째 파일에서 실패하면 첫 번째 파일의 변경은 DB에 남은 채 이전 판 서버가 계속 돈다. 이에 맞춰 ① 파일 하나하나가 이전 판 서버에서도 동작하게 만들고(예: 열을 지우기 전에 먼저 안 쓰게 바꾼다) ② 실패하면 원인을 고친 뒤 같은 작업을 다시 실행한다. 이미 적용한 파일은 건너뛴다.</li>
 <li>Cloud SQL은 만들 때 Enterprise 에디션을 직접 지정한다. PostgreSQL 16 이상은 지정하지 않으면 비싼 Enterprise Plus가 기본이고, 공유형은 Enterprise 에디션에만 있다. 자동 백업과 시점 복구도 이때 켠다.</li>
 <li>DB 연결 수는 "프로세스당 최대 10개 × 프로세스 수 × 서버 대수"이고, 배포 중에는 이전 판과 새 판이 겹쳐 더 많아진다. 가장 작은 DB의 연결 한도 안에 들도록 서버 최대 대수를 정한다.</li>
-<li>녹음용 Cloud Storage 버킷은 서울에 만들고, 지운 파일 보관 기간을 0일로 둔다(기본 7일).</li>
+<li>녹음용 Cloud Storage 버킷은 서울에 만들고, 지운 파일 보관 기간을 0일로 둔다(기본 7일).
+   - 수명 주기 규칙: <code>recordings/</code>로 시작하는 파일을 만든 지 2일 뒤 지운다. 서버 정리 작업(하루 지난 파일 삭제)이 멈춰도 녹음이 남지 않게 하는 두 번째 안전장치다.
+   - 앱이 서명 주소로 직접 올리므로, 버킷의 CORS 설정은 필요 없다(브라우저가 아니라 앱이 보낸다).
+   - 서버 실행 서비스 계정에 ① 이 버킷의 "저장소 개체 관리자" 권한 ② 자기 자신에 대한 "서비스 계정 토큰 생성자" 권한(서명 주소를 비밀 키 없이 만들 때 필요)을 준다.</li>
 </ol>
 <h2 id="doc-decisions-010-server-hosting--배포-전에-고칠-것">배포 전에 고칠 것</h2>
 <p>지금 코드는 운영 배포를 바로 검증할 수 없는 상태다.
@@ -10943,7 +10971,11 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 - 서버의 구글 로그인 주소는 있지만, 운영 환경에 구글 클라이언트 ID를 설정하지 않으면 "지금은 로그인할 수 없음"을 돌려준다. 운영 설정에 클라이언트 ID를 넣고, 앱에서 로그인과 토큰 전송을 붙여야 한다. 앱 릴리스 빌드의 서버 주소도 비어 있다.
 - 저장소에 컨테이너 설정 파일(Dockerfile)이 아직 없다. 컨테이너는 <code>0.0.0.0</code>과 Cloud Run이 주는 포트(<code>PORT</code>)로 떠야 한다.
 - 서버 실행 계정에 Cloud SQL 접속 권한과 비밀값 읽기 권한을 준다.
-- 녹음 업로드는 서버를 거치지 않고, 서버가 발급한 서명 주소(파일 하나에만, 일정 시간만 쓸 수 있는 업로드 주소)로 저장소에 바로 올리게 한다. 서버 요청 본문 한도가 32MiB라서다.</p>
+- 녹음 업로드: 서명 주소로 저장소에 바로 올리는 방식은 구현했다. 운영 설정에 다음을 넣는다. 실제 버킷에서 서명 주소로 올려 보는 확인은 아직 하지 않았다.
+  - <code>NAMECARD_RECORDING_STORAGE=gcs</code>
+  - <code>NAMECARD_RECORDING_BUCKET</code>: 녹음 버킷 이름
+  - <code>NAMECARD_RECORDING_SIGNER_EMAIL</code>: 서버 실행 서비스 계정 주소
+  - <code>NAMECARD_RECORDING_DIR</code>: 처리 중에 녹음 한 건을 잠깐 둘 폴더(예: <code>/tmp/recordings</code>)</p>
 <h2 id="doc-decisions-010-server-hosting--첫-배포비공개-테스트-직전에서-잴-것">첫 배포(비공개 테스트 직전)에서 잴 것</h2>
 <ul>
 <li>서울 리전 월 총액(DB 인스턴스, 저장 공간, 백업, 네트워크, 서버, 구조 변경 작업, 녹음 저장소, 녹음 변환을 맡는 작업)</li>

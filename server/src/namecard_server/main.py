@@ -203,6 +203,8 @@ def create_app(
     app.state.exchange_service = exchange_service
     app.state.recording_service = recording_service
     app.state.recording_max_bytes = recording_settings.max_bytes()
+    # 개발용 녹음 저장소면 이 서버가 앱의 녹음 파일을 직접 받는다(PUT /recording-uploads). 운영 저장소(gcs)면 None
+    app.state.recording_local_uploads = recordings.local_upload_receiver(recording_service)
     install_error_handlers(app)
     cards.install_error_handlers(app)
     usage.install_error_handlers(app)
@@ -221,6 +223,7 @@ def create_app(
     app.include_router(exchanges.router)
     app.include_router(exchanges.web_router)
     app.include_router(recordings.router)
+    app.include_router(recordings.upload_router)
     return app
 
 

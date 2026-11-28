@@ -37,9 +37,9 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `recordings/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/meetings/{회의 번호}/recording` 주소), 응용 `application.py`(올리기, 뒤에서 글로 바꾸기와 요약), 도메인 `domain.py`(상태, 분 계산, 긴 글 나누기, 부품 약속)<br>③ 인프라 `infra/`: 음성 인식 `whisper.py`(faster-whisper), 요약 `ollama.py`(Ollama, 개발용)·`claude.py`(Claude Haiku 5.5, 운영용), 녹음 파일 임시 보관 `files.py`, 작업 실행기 `jobs.py`, 저장소 `memory.py`·`postgres.py`, 설정 `settings.py`<br>④ 표 구조 `recordings/migrations/0015_meeting_recordings.sql`<br>⑤ 회의 확인은 회의 기록 서비스의 `title_of`, 회의를 지울 때는 `add_delete_listener`로 붙인 함수가 녹음 기록을 지운다. 녹음 분량 한도는 사용량 모듈 |
+| 서버 코드 | ① 서버 `recordings/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/meetings/{회의 번호}/recording` 주소, 올리기 준비 `…/recording/upload`와 완료 알림 `…/recording/complete`, 개발용 올리기 주소 `PUT /recording-uploads`), 응용 `application.py`(올리기 준비와 완료, 뒤에서 글로 바꾸기와 요약), 도메인 `domain.py`(상태, 분 계산, 긴 글 나누기, 저장소 파일 이름과 형식 확인, 부품 약속)<br>③ 인프라 `infra/`: 음성 인식 `whisper.py`(faster-whisper), 요약 `ollama.py`(Ollama, 개발용)·`claude.py`(Claude Haiku 5.5, 운영용), 앱이 녹음을 직접 올리는 저장소 `uploads_gcs.py`(Cloud Storage, 운영용)·`uploads_local.py`(서버 디스크, 개발용), 처리 중 녹음 파일 임시 보관 `files.py`, 작업 실행기 `jobs.py`, 저장소 `memory.py`·`postgres.py`, 설정 `settings.py`<br>④ 표 구조 `recordings/migrations/0015_meeting_recordings.sql`<br>⑤ 회의 확인은 회의 기록 서비스의 `title_of`, 회의를 지울 때는 `add_delete_listener`로 붙인 함수가 녹음 기록을 지운다. 녹음 분량 한도는 사용량 모듈 |
 | 앱 코드 | ① 앱 `recordings/`: 도메인 `domain/`(상태, 저장소 약속, 요약 넣기 규칙), 데이터 `data/`(서버 주소, 녹음 서비스, 올리기 예약 작업), 표현 `ui/`(회의 화면의 녹음 칸) |
-| 설정 | 서버 `.env`의 `NAMECARD_SPEECH_PROVIDER`, `NAMECARD_SUMMARY_PROVIDER`, `NAMECARD_OLLAMA_URL`, `NAMECARD_OLLAMA_MODEL`, `NAMECARD_SPEECH_MONTHLY_MINUTES` 등(설명은 `recordings/infra/settings.py`) |
+| 설정 | 서버 `.env`의 `NAMECARD_SPEECH_PROVIDER`, `NAMECARD_SUMMARY_PROVIDER`, `NAMECARD_OLLAMA_URL`, `NAMECARD_OLLAMA_MODEL`, `NAMECARD_SPEECH_MONTHLY_MINUTES`, 녹음 저장소 `NAMECARD_RECORDING_STORAGE`(local 또는 gcs)·`NAMECARD_RECORDING_BUCKET`·`NAMECARD_RECORDING_SIGNER_EMAIL` 등(설명은 `recordings/infra/settings.py`, 운영 설정은 [서버 호스팅 결정](decisions/010-server-hosting.md#배포-전에-고칠-것)) |
 | 실제 모델 확인 | 서버 `scripts/try_recording.py` |
 | DB 표 | [meeting_recordings](database.md#meeting_recordings-회의-녹음-처리-기록-구현됨) |
 | 흐름도 | [회의 녹음 요약](flows.md#회의-녹음-요약) |
