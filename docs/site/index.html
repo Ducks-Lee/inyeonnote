@@ -3571,13 +3571,13 @@ def test_register_card_stops_when_quota_used_up():
 <tr>
 <td><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009</a></td>
 <td>회의 녹음을 글로 바꾸는 방식</td>
-<td>서버에서 외부 음성 인식 서비스 호출. 후보 세 곳 실측 후 선택</td>
+<td>서버에서 외부 음성 인식 서비스 호출. 후보 네 곳 실측 후 선택</td>
 <td>제안</td>
 </tr>
 <tr>
 <td><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010</a></td>
 <td>서버를 올릴 곳</td>
-<td>Google Cloud Run + Cloud SQL (서울 리전)</td>
+<td>Google Cloud Run + Cloud SQL (서울 리전). 견적과 시험 배포 뒤 확정</td>
 <td>제안</td>
 </tr>
 </tbody>
@@ -4307,264 +4307,271 @@ def test_register_card_stops_when_quota_used_up():
 <article id="doc-decisions-009-speech-to-text" class="doc" hidden><p class="path">docs/decisions/009-speech-to-text.md</p><h1 id="doc-decisions-009-speech-to-text--009-회의-녹음을-글로-바꾸는-방식">009. 회의 녹음을 글로 바꾸는 방식</h1>
 <ul>
 <li>상태: 제안 (2026-11-28)</li>
-<li>추천: 서버에서 외부 음성 인식 서비스를 부른다. 후보 세 곳(CLOVA Speech, OpenAI 음성 인식, Google Chirp)을 실제 회의 녹음으로 재서 고른다.</li>
+<li>추천: 서버에서 외부 음성 인식 서비스를 부른다. 후보 네 곳을 실제 회의 녹음으로 재서 고른다.</li>
 </ul>
-<h2 id="doc-decisions-009-speech-to-text--배경">배경</h2>
-<p>회의 기록 기능은 녹음을 글로 바꾼 뒤 Claude API로 짧게 요약한다. 요구는 다음과 같다.</p>
-<ul>
-<li>한국어 회의 녹음. 길이는 몇 분에서 1시간까지.</li>
-<li>요금은 운영자가 내고, 사용자별 무료 한도를 둔다.</li>
-<li>녹음은 개인정보다. 서버에 오래 두지 않는다.</li>
-<li>여러 사람이 말하므로 누가 말했는지 나누는 기능(화자 구분)이 있으면 요약이 나아진다.</li>
-</ul>
-<h2 id="doc-decisions-009-speech-to-text--확인한-사실-2026-11-28">확인한 사실 (2026-11-28)</h2>
-<ul>
-<li><strong>Claude API는 음성을 직접 받는다는 공식 근거를 찾지 못했다.</strong> 공식 문서에서 오디오 입력 항목을 확인하지 못했고, 외부 자료 대부분은 "받지 않는다"고 쓴다. 확인 필요. 그래서 글로 바꾸는 단계를 따로 둔다.</li>
-<li><strong>안드로이드 기기 안 인식은 긴 녹음에 맞지 않는다.</strong> 기본 음성 인식(SpeechRecognizer)은 짧은 말을 위한 기능이다. 안드로이드 15 이하에서는 기본 인식이 클라우드를 쓰는 경우가 많고, 기기 안 인식기가 없는 폰도 있다는 개발자 보고가 있다. 녹음 파일을 넣을 수 있는 ML Kit 음성 인식 API가 있지만 한국어 지원과 길이 제한은 확인 필요.
-  출처: <a href="https://developer.android.com/reference/android/speech/SpeechRecognizer">SpeechRecognizer</a>, <a href="https://developers.google.com/ml-kit/genai/speech-recognition/android">ML Kit GenAI 음성 인식</a></li>
-<li><strong>한국어 품질을 같은 조건으로 비교한 공개 자료는 찾지 못했다.</strong> 한 논문(날씨 분야 한국어 질의)에서는 Whisper Large-v2의 글자 오류율이 18.35%, Google STT가 23.45%였다. 분야가 달라 회의 녹음에 그대로 쓸 수 없다. 출처: <a href="https://arxiv.org/abs/2410.18444">arXiv 2410.18444</a></li>
-</ul>
+<h2 id="doc-decisions-009-speech-to-text--무엇을-고르나">무엇을 고르나</h2>
+<p>회의 기록 기능은 녹음을 글로 바꾼 뒤(음성 인식) Claude API로 짧게 요약한다. Claude Messages API에는 녹음을 직접 보낼 수 없어서, 글로 바꾸는 단계가 따로 있어야 한다. 출처: <a href="https://platform.claude.com/docs/en/api/messages/create">Messages API 명세</a></p>
+<p>요구는 다음과 같다.
+- 한국어 회의 녹음. 길이는 몇 분에서 최대 1시간.
+- 요금은 운영자가 내고, 사용자별 무료 한도를 둔다.
+- 녹음은 개인정보다. 서버에 오래 두지 않는다.
+- 여러 사람이 말하므로 화자 구분(누가 언제 말했는지 나누는 기능)이 있으면 요약이 나아진다.</p>
+<h2 id="doc-decisions-009-speech-to-text--먼저-정할-것">먼저 정할 것</h2>
+<ol>
+<li><strong>최대 녹음 길이와 형식</strong>: 1시간을 지원 목표로 둘지, 파일 형식과 크기 상한을 무엇으로 할지.</li>
+<li><strong>화면이 꺼진 동안의 녹음</strong>: 지원하려면 마이크용 포그라운드 서비스와 권한이 필요하다. 지금 앱에는 마이크 권한이 없다.</li>
+<li><strong>화자 구분이 필수인지</strong>: 필수면 후보가 줄어든다.</li>
+<li><strong>무료 한도 단위</strong>: 5분과 60분은 비용이 12배 다르다. 음성 인식은 녹음 분량(분)으로 세고, 요약은 따로 센다. 둘 다 운영 전체 하루 예산에 넣고, 호출 전에 예상 비용을 예약해 재시도 때 두 번 차감하지 않게 한다.</li>
+<li><strong>녹음 보관</strong>: 추천은 변환 성공 즉시 삭제다. 실패·취소·계정 삭제 때도 지운다.</li>
+</ol>
 <h2 id="doc-decisions-009-speech-to-text--후보-비교">후보 비교</h2>
-<p>가격은 2026-11-28에 찾은 자료 기준이다. 공식 가격표 숫자를 직접 읽지 못한 곳은 "확인 필요"로 적었다.</p>
+<p>가격과 기능은 2026-11-28에 확인한 공식 자료 기준이다. 숫자를 공식 자료에서 확인하지 못한 곳은 "확인 필요"로 적었다.</p>
 <table>
 <thead>
 <tr>
 <th>후보</th>
-<th>1시간 녹음 비용</th>
+<th>1시간 비용</th>
 <th>화자 구분</th>
-<th>한국어 근거</th>
-<th>데이터 정책</th>
-<th>구현 부담</th>
+<th>처리 위치와 제한</th>
+<th>비고</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Naver CLOVA Speech (장문 인식)</td>
-<td>약 1,800원. 공식 예시 "10초 5원"으로 계산. 화자 구분을 켤 때 단가는 확인 필요</td>
+<td>Naver CLOVA Speech</td>
+<td>약 1,800원. 화자 구분을 끈 공식 예시를 1시간으로 환산. 켰을 때 단가는 확인 필요</td>
 <td>있음</td>
-<td>한국어 전문 서비스라고 밝힘. 공개 비교 수치는 확인 필요</td>
-<td>확인 필요</td>
-<td>낮음. 파일을 올리면 결과를 받는다</td>
+<td>① 국내<br>② 긴 파일은 최대 6시간까지 비동기 처리</td>
+<td>한국어 전문이라고 밝히지만 회의 품질 공개 수치는 없음</td>
 </tr>
 <tr>
-<td>OpenAI 음성 인식 (gpt-4o-transcribe)</td>
-<td>약 0.36달러(분당 0.006달러, 외부 집계 기준). 확인 필요</td>
-<td>화자 구분 전용 모델이 있음</td>
-<td>확인 필요</td>
-<td>API 데이터는 기본적으로 학습에 쓰지 않는다고 알려짐. 확인 필요</td>
-<td>낮음</td>
+<td>OpenAI <code>gpt-transcribe</code></td>
+<td>0.27달러(분당 0.0045달러)</td>
+<td>이 모델에서는 확인 필요</td>
+<td>① 해외<br>② 파일 하나 25MB까지</td>
+<td>① 이전 모델(<code>gpt-4o-transcribe</code> 등)은 2027-02-26 종료 예정<br>② 파일 전사 데이터는 학습에 쓰지 않는다고 밝힘</td>
 </tr>
 <tr>
-<td>Google Cloud Speech-to-Text (Chirp)</td>
-<td>약 0.96달러(분당 0.016달러). 24시간 안에 받는 할인 방식은 75% 낮음</td>
-<td>있음</td>
-<td>위 논문에서 Whisper보다 오류율이 높았다</td>
+<td>Google Chirp 3</td>
+<td>① 표준 0.96달러<br>② 최대 24시간 기다리는 할인 일괄 처리 0.18달러</td>
+<td>한국어는 미국·유럽 처리 위치에서 확인. 서울은 확인 필요</td>
+<td>긴 파일은 Cloud Storage에 올린 뒤 일괄 처리</td>
+<td>로그인 때문에 구글 클라우드 프로젝트는 어차피 만든다</td>
+</tr>
+<tr>
+<td>Deepgram Nova-3</td>
 <td>확인 필요</td>
-<td>중간. 구글 클라우드 프로젝트가 필요하지만 로그인 때문에 어차피 만든다</td>
+<td>한국어 일괄 처리에서 지원</td>
+<td>해외</td>
+<td>한국어와 화자 구분을 공식 지원</td>
 </tr>
 <tr>
 <td>AWS Transcribe</td>
-<td>공식 쪽 예시와 외부 자료가 분당 0.006달러와 0.024달러로 엇갈림. 확인 필요</td>
+<td>서울 소량 단가는 확인 필요. 공식 예시 분당 0.006달러는 미국 리전의 대량 사용 기준</td>
 <td>있음(기본 요금에 포함)</td>
-<td>한국어 화자 구분 지원은 확인 필요</td>
-<td>확인 필요</td>
-<td>중간</td>
+<td>서울 리전에서 한국어 일괄 처리 지원</td>
+<td>녹음을 국내에서 처리해야 할 때 비교 대상</td>
 </tr>
 <tr>
-<td>Azure AI Speech (일괄 변환)</td>
-<td>공식 페이지에서 숫자를 읽지 못함. 확인 필요</td>
-<td>있음(일괄 변환에 포함)</td>
+<td>Azure AI Speech, 리턴제로</td>
 <td>확인 필요</td>
 <td>확인 필요</td>
-<td>중간</td>
-</tr>
-<tr>
-<td>리턴제로(VITO)</td>
-<td>공식 요금표를 찾지 못함. 확인 필요</td>
-<td>기술은 있다고 보도됨</td>
 <td>확인 필요</td>
-<td>확인 필요</td>
-<td>낮음</td>
+<td>공식 가격을 읽지 못함</td>
 </tr>
 <tr>
 <td>서버에서 Whisper 직접 실행</td>
-<td>서비스 요금은 없음. GPU 서버 비용이 든다</td>
-<td>별도 도구를 붙여야 함</td>
-<td>위 논문 참고</td>
-<td>녹음이 밖으로 나가지 않는다</td>
-<td>높음. GPU 서버 운영이 1인 운영에 부담</td>
+<td>서비스 요금 없음. GPU 서버 비용</td>
+<td>별도 도구 필요</td>
+<td>녹음이 밖으로 나가지 않음</td>
+<td>GPU 서버 운영이 1인 운영에 부담</td>
 </tr>
 <tr>
-<td>안드로이드 기기 안 인식</td>
+<td>기기 안 인식 (ML Kit)</td>
 <td>없음</td>
 <td>없음</td>
-<td>확인 필요</td>
-<td>녹음이 폰 밖으로 나가지 않는다</td>
-<td>긴 녹음과 한국어 오프라인이 되는지 불확실</td>
+<td>녹음이 폰 밖으로 나가지 않음</td>
+<td>파일 입력과 한국어(고급 모드)는 공식 안내에 있음. 지원 기기와 1시간 파일 처리 가능 여부는 확인 필요</td>
 </tr>
 </tbody>
 </table>
-<p>출처: <a href="https://www.ncloud.com/product/aiService/clovaSpeech">CLOVA Speech</a>, <a href="https://guide.ncloud-docs.com/docs/clovaspeech-spec">CLOVA Speech 사용 준비</a>, <a href="https://developers.openai.com/api/docs/models/gpt-4o-transcribe-diarize">OpenAI 화자 구분 모델</a>, <a href="https://cloud.google.com/speech-to-text/pricing">Google Speech-to-Text 가격</a>, <a href="https://aws.amazon.com/transcribe/pricing/">AWS Transcribe 가격</a>, <a href="https://azure.microsoft.com/pricing/details/speech/">Azure Speech 가격</a></p>
+<p>한국어 품질을 같은 조건으로 비교한 공개 자료는 찾지 못했다. 그래서 실측으로 정한다.</p>
+<p>출처: <a href="https://www.ncloud.com/charge/price/ko">CLOVA 요금</a>, <a href="https://guide.ncloud-docs.com/docs/clovaspeech-spec">CLOVA 제한</a>, <a href="https://developers.openai.com/api/docs/models/gpt-transcribe">OpenAI 모델·가격</a>, <a href="https://developers.openai.com/api/docs/deprecations">OpenAI 종료 일정</a>, <a href="https://developers.openai.com/api/docs/guides/speech-to-text">OpenAI 파일 전사</a>, <a href="https://developers.openai.com/api/docs/guides/your-data">OpenAI 데이터 정책</a>, <a href="https://cloud.google.com/speech-to-text/pricing">Google 가격</a>, <a href="https://docs.cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages">Google 언어·리전별 기능</a>, <a href="https://developers.deepgram.com/docs/models-languages-overview">Deepgram 언어</a>, <a href="https://developers.deepgram.com/docs/diarization">Deepgram 화자 구분</a>, <a href="https://aws.amazon.com/transcribe/pricing/">AWS 가격</a>, <a href="https://docs.aws.amazon.com/general/latest/gr/transcribe.html">AWS 리전</a>, <a href="https://developers.google.com/ml-kit/genai/speech-recognition/android">ML Kit 음성 인식</a></p>
 <h2 id="doc-decisions-009-speech-to-text--추천안과-이유">추천안과 이유</h2>
-<p>서버에서 외부 음성 인식 서비스를 부른다. 후보 세 곳을 실측해 하나를 고른다.</p>
+<p>서버에서 외부 음성 인식 서비스를 부른다.</p>
 <ul>
-<li>앱은 녹음 파일만 서버에 보낸다. API 키는 서버에만 둔다.</li>
-<li>서버의 회의 기록 모듈 안에 "녹음을 글로 바꾸는 기능" 약속(인터페이스)을 두고, 서비스는 인프라 계층에서 구현한다. 실측 결과가 바뀌거나 서비스가 종료되면 구현만 바꾼다.</li>
-<li>기기 안 인식은 긴 녹음에서 동작이 불확실하고, 직접 실행은 GPU 서버 운영 부담이 커서 뺀다.</li>
-<li>실측 후보: ① CLOVA Speech(한국어 전문) ② OpenAI(가장 쌈) ③ Google Chirp(로그인과 같은 클라우드)</li>
+<li>앱은 녹음 파일만 서버에 보내고, API 키는 서버에만 둔다.</li>
+<li>기기 안 인식은 1시간 파일 처리가 불확실하고, 직접 실행은 GPU 서버 운영 부담이 커서 뺀다.</li>
+<li>실측 후보: ① CLOVA Speech ② OpenAI <code>gpt-transcribe</code> ③ Google Chirp 3 ④ Deepgram Nova-3. 녹음을 국내에서 처리해야 한다면 AWS Transcribe(서울)를 더한다.</li>
 </ul>
+<p><strong>처리 흐름</strong>: 1시간 녹음은 한 번의 요청으로 기다릴 수 없다. 예를 들어 16kHz WAV 1시간은 약 115MB로, OpenAI의 25MB 제한과 Cloud Run의 요청 크기 한도(32MiB)를 모두 넘는다.
+1. 앱이 파일 크기를 확인하고 저장소에 올린다. 서버는 작업 번호를 돌려준다.
+2. 서버가 음성 인식과 요약을 차례로 처리한다.
+3. 앱은 작업 번호로 진행 상태를 확인한다.
+4. 끝나면 녹음 파일을 지운다. 저장소가 지운 파일을 일정 기간 복구용으로 남기는지도 확인해 삭제 약속에 포함한다(Cloud Storage는 기본 7일).</p>
+<p><strong>코드 구조</strong>: 회의 기록 모듈에 "녹음을 글로 바꾸는 기능" 약속을 두고 서비스별 구현은 인프라 계층에 둔다. 약속에는 작업 번호, 진행 상태, 시간 구간, 화자 구분 제공 여부, 실패 종류를 담는다. 파일 분할 방식과 재시도는 서비스마다 달라서 구현마다 검증한다. 파일을 나눠 보내면 조각마다 "화자 1"이 같은 사람이라는 보장이 없다.</p>
 <h2 id="doc-decisions-009-speech-to-text--실측-계획">실측 계획</h2>
 <ol>
-<li>실제 회의 녹음 3개를 준비한다. 길이는 5분, 20분, 60분이고, 그중 하나는 세 명 이상이 말한다. 녹음에 나오는 사람에게 사용 동의를 받는다.</li>
-<li>사람이 받아 쓴 정답 원고를 5분짜리 하나만 만든다. 이 원고로 글자 오류율을 잰다.</li>
-<li>세 서비스에 같은 파일을 보내고 다음을 기록한다: 글자 오류율, 화자 구분이 맞았는지, 처리 시간, 실제 청구 금액.</li>
-<li>변환된 글을 같은 Claude 요약 프롬프트에 넣고, 요약이 회의 내용을 빠짐없이 담는지 사람이 비교한다. 이 프로젝트에서 중요한 것은 받아쓰기보다 요약의 질이다.</li>
-<li>비용과 요약 질을 함께 보고 고른다. 실측은 돈이 들고 각 서비스 계정이 필요하므로 사용자 승인 뒤에 한다.</li>
+<li><strong>녹음 준비</strong>: 실제 회의 녹음 3개(5분, 20분, 60분). 하나는 세 명 이상이 말하고, 겹쳐 말하기, 소음, 사람 이름, 숫자가 들어가게 한다. 녹음에 나오는 사람에게 동의를 받는다. 개인정보 조건을 확인하기 전에는 민감한 내용이 없는 모의 녹음으로 연동만 시험한다.</li>
+<li><strong>정답 만들기</strong>: 5분 녹음은 전체를, 20분과 60분은 초반·중간·후반 구간을 사람이 받아 쓰고 화자와 시간을 표시한다. 띄어쓰기와 문장부호를 셀지 미리 정한다.</li>
+<li><strong>변환 비교</strong>: 같은 파일을 후보마다 보내고 기록한다. ① 글자 오류율 ② 화자 구분(누가 언제 말했는지 맞았는지) ③ 올리기부터 요약 표시까지 걸린 시간 ④ 실패와 재시도 ⑤ 실제 청구 금액.</li>
+<li><strong>요약 비교</strong>: 같은 Claude 모델과 프롬프트로 각 변환 결과와 사람 원고를 요약한다. 사람 원고의 요약과 비교하면 변환 오류와 요약 오류를 나눌 수 있다. 평가자는 서비스 이름을 가린 채 결정 사항, 담당자, 기한이 빠지거나 잘못 들어갔는지 본다.</li>
+<li><strong>합격 기준</strong>을 실측 전에 정하고, 비용과 요약 품질을 함께 보고 고른다.</li>
+<li>실측은 돈이 들고 서비스마다 계정이 필요하므로 사용자 승인 뒤에 한다.</li>
 </ol>
 <h2 id="doc-decisions-009-speech-to-text--감수하는-단점">감수하는 단점</h2>
 <ul>
-<li>녹음이 외부 서비스로 나간다. 개인정보처리방침에 적고, 서비스별 데이터 보관 정책을 실측 때 확인한다.</li>
-<li>회의 1시간마다 변환 비용이 든다. 무료 한도는 이 비용을 보고 정한다.</li>
-</ul>
-<h2 id="doc-decisions-009-speech-to-text--정해야-할-것">정해야 할 것</h2>
-<ul>
-<li>녹음 파일 보관: 변환이 끝나면 서버에서 바로 지울지, 며칠 둘지. 추천은 변환 성공 즉시 삭제다.</li>
-<li>실측 진행과 실측에 쓸 녹음 3개 준비</li>
+<li>녹음이 외부 서비스로 나간다. 서비스마다 전송 위치, 학습 사용, 보관 기간, 삭제 방법을 확인하고 개인정보처리방침에 적는다. 해외로 보내면 국외 이전 고지 요건을 확인한다. 출처: <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029332483">개인정보 보호법 제28조의8</a></li>
+<li>회의 1시간마다 변환 비용이 든다. 무료 한도는 실측 비용을 보고 정한다.</li>
 </ul>
 <h2 id="doc-decisions-009-speech-to-text--다시-검토할-조건">다시 검토할 조건</h2>
 <ul>
-<li>Claude API가 오디오 입력을 공식 지원하면 변환 단계를 합칠지 다시 비교한다.</li>
-<li>회의 녹음 사용량이 많아져 외부 서비스 비용이 GPU 서버 비용보다 커지면 직접 실행을 다시 본다.</li>
+<li>Claude API가 오디오 입력을 지원하면 변환 단계를 합칠지 다시 비교한다.</li>
+<li>사용량이 늘어 외부 서비스 비용이 GPU 서버 비용보다 커지면 직접 실행을 다시 본다.</li>
 </ul></article>
 <article id="doc-decisions-010-server-hosting" class="doc" hidden><p class="path">docs/decisions/010-server-hosting.md</p><h1 id="doc-decisions-010-server-hosting--010-서버를-올릴-곳">010. 서버를 올릴 곳</h1>
 <ul>
 <li>상태: 제안 (2026-11-28)</li>
-<li>추천: Google Cloud Run(서울 리전) + Cloud SQL for PostgreSQL 18(서울 리전)</li>
+<li>추천: Google Cloud Run + Cloud SQL for PostgreSQL, 둘 다 서울 리전. 서울 월 총액 견적과 시험 배포를 거쳐 확정한다.</li>
 </ul>
-<h2 id="doc-decisions-010-server-hosting--배경">배경</h2>
+<h2 id="doc-decisions-010-server-hosting--무엇을-고르나">무엇을 고르나</h2>
 <ul>
-<li>서버는 FastAPI(uvicorn)이고 데이터베이스는 PostgreSQL 18이다.</li>
-<li>사용자는 한국에 있다. 서울이나 가까운 리전이어야 응답이 빠르다.</li>
-<li>1인 운영이고 초기 사용자는 적다. 비용을 줄이되 데이터베이스는 관리형(백업을 대신 해 주는 서비스)을 쓰고 싶다.</li>
-<li>배포할 때 서버를 켜기 전에 표 구조 적용 명령(<code>python -m namecard_server.shared.migrate</code>)을 실행해야 한다.</li>
-<li>DB 비밀번호, AI 서비스 키 같은 비밀값을 안전하게 넣어야 하고, HTTPS가 필요하다.</li>
-<li>구글 로그인 때문에 구글 클라우드 프로젝트는 어차피 만든다.</li>
+<li>서버는 FastAPI(uvicorn)이고 DB는 PostgreSQL이다. 개발 환경은 18이다. 운영에서 18은 필수가 아니라 선호로 둔다. 17만 되는 곳이면 지금 SQL과 저장소 테스트를 17에서 돌려 보고 허용한다.</li>
+<li>사용자는 한국에 있다. 서울이나 가까운 리전이 좋다.</li>
+<li>1인 운영, 초기 사용자 적음. 비용을 줄이되 DB는 관리형(백업과 복구를 대신 해 주는 서비스)을 쓴다.</li>
+<li>배포 때 서버를 켜기 전에 DB 구조 변경(새 표나 열을 적용하는 작업)을 실행해야 한다.</li>
+<li>비밀값(DB 비밀번호, AI 서비스 키) 보관과 HTTPS가 필요하다.</li>
 </ul>
 <h2 id="doc-decisions-010-server-hosting--후보-비교">후보 비교</h2>
-<p>가격은 2026-11-28에 찾은 자료 기준이다. 서울 리전 가격 숫자를 직접 읽지 못한 곳은 "확인 필요"로 적었다.</p>
+<p>2026-11-28에 확인한 공식 자료 기준이다. 숫자를 확인하지 못한 곳은 "확인 필요"로 적었다.</p>
 <table>
 <thead>
 <tr>
 <th>후보</th>
-<th>서울 리전</th>
-<th>최소 월 비용</th>
+<th>리전</th>
+<th>최소 비용</th>
 <th>PostgreSQL 18</th>
-<th>잠자기</th>
 <th>운영 부담</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Google Cloud Run + Cloud SQL (추천)</td>
-<td>① 서버: 있음(asia-northeast3)<br>② DB: 있음</td>
-<td>① 서버: 무료 구간(매달 요청 200만 건 등) 안이면 거의 0원<br>② DB: 가장 작은 공유형이 미국 리전 약 8달러. 서울 가격은 확인 필요</td>
-<td>정식 지원</td>
-<td>요청이 없으면 0대로 줄고, 첫 요청에 몇 초 늦어짐. 1대를 늘 켜 두면 사라지지만 비용이 든다</td>
-<td>낮음. 백업, 비밀값 보관(Secret Manager), HTTPS 주소를 기본 제공</td>
+<td>Cloud Run + Cloud SQL (추천)</td>
+<td>서버와 DB 모두 서울</td>
+<td>① DB: 가장 작은 공유형(Enterprise 에디션)이 미국 리전 인스턴스 요금으로 월 약 8달러. 서울 총액은 확인 필요<br>② 서버: 서울은 요금이 높은 등급이고, 무료 구간은 낮은 등급 금액 기준이라 0원이라고 단정할 수 없음</td>
+<td>정식 지원. 18로 만들면 기본 에디션이 비싼 Enterprise Plus라서 Enterprise로 지정해야 함</td>
+<td>낮음. 백업, 비밀값 보관, HTTPS 주소 기본 제공</td>
 </tr>
 <tr>
-<td>Cloud Run + Neon(DB만)</td>
-<td>① 서버: 서울<br>② DB: 싱가포르가 가장 가까움</td>
-<td>① 서버: 위와 같음<br>② DB: 무료 플랜 있음</td>
-<td>지원</td>
-<td>Neon도 쓰지 않으면 잠들어 첫 연결이 늦다</td>
-<td>낮음. 서울과 싱가포르 사이 왕복 시간이 요청마다 붙는다</td>
-</tr>
-<tr>
-<td>Cloud Run + Supabase(DB만)</td>
-<td>① 서버: 서울<br>② DB: 서울 있음</td>
-<td>DB 무료 플랜은 1주 동안 쓰지 않으면 멈춘다. 유료는 월 25달러부터</td>
-<td>확인 필요(17은 확인)</td>
-<td>무료 플랜만 멈춤</td>
-<td>낮음</td>
-</tr>
-<tr>
-<td>AWS Lightsail(서버 + 관리형 DB)</td>
-<td>있음</td>
-<td>서울 가격은 확인 필요</td>
-<td>지원 안 함(16까지)</td>
-<td>없음</td>
-<td>중간. 서버를 직접 관리</td>
-</tr>
-<tr>
-<td>Fly.io</td>
-<td>없음(도쿄가 가장 가까움)</td>
-<td>관리형 Postgres 가장 작은 판 월 38달러</td>
+<td>AWS EC2 + RDS for PostgreSQL</td>
+<td>서울</td>
 <td>확인 필요</td>
-<td>설정에 따라 다름</td>
-<td>중간</td>
+<td>RDS 서울에서 지원</td>
+<td>중간. 서버는 직접 관리</td>
+</tr>
+<tr>
+<td>Cloud Run + Neon (DB만)</td>
+<td>① 서버: 서울<br>② DB: 싱가포르</td>
+<td>DB 무료 플랜 있음</td>
+<td>지원</td>
+<td>낮음. 쿼리마다 서울과 싱가포르 사이 왕복이 붙고, DB가 잠들면 첫 연결이 늦음</td>
+</tr>
+<tr>
+<td>Cloud Run + Supabase (DB만)</td>
+<td>서울</td>
+<td>무료 플랜은 1주 동안 안 쓰면 멈춤. 유료는 월 25달러부터</td>
+<td>확인 필요</td>
+<td>낮음. 구조 변경은 직접 연결이나 세션 방식으로 실행해야 함</td>
 </tr>
 <tr>
 <td>Render</td>
-<td>없음(싱가포르)</td>
+<td>싱가포르</td>
 <td>유료 서버 월 7달러부터. 무료 DB는 30일 뒤 만료되고 백업 없음</td>
-<td>확인 필요</td>
-<td>무료 서버는 15분 동안 요청이 없으면 잠든다</td>
+<td>기본값</td>
 <td>낮음</td>
 </tr>
 <tr>
 <td>Railway</td>
-<td>없음. 싱가포르는 Pro(월 20달러) 필요하다는 안내</td>
+<td>싱가포르(Hobby에서도 선택 가능)</td>
 <td>Hobby 월 5달러</td>
 <td>확인 필요</td>
-<td>없음</td>
-<td>낮음</td>
+<td>중간. DB가 컨테이너 방식이라 백업과 업그레이드를 따로 챙겨야 함</td>
+</tr>
+<tr>
+<td>Fly.io</td>
+<td>도쿄</td>
+<td>관리형 DB 기본 요금 월 38달러. 저장 공간과 서버 비용 별도</td>
+<td>확인 필요</td>
+<td>중간</td>
 </tr>
 <tr>
 <td>네이버 클라우드(NCP)</td>
-<td>있음</td>
-<td>관리형 DB 최소 사양이 2코어, 메모리 4GB로 보임. 가격은 확인 필요</td>
+<td>서울</td>
 <td>확인 필요</td>
-<td>없음</td>
+<td>17까지 확인. 18은 확인 필요</td>
+<td>중간</td>
+</tr>
+<tr>
+<td>AWS Lightsail</td>
+<td>서울</td>
+<td>확인 필요</td>
+<td>지원 안 함(16까지)</td>
 <td>중간</td>
 </tr>
 <tr>
 <td>작은 VPS에 직접 설치</td>
-<td>업체에 따라 있음</td>
-<td>가장 쌈</td>
-<td>직접 설치하므로 가능</td>
-<td>없음</td>
-<td>높음. 백업, 보안 패치, HTTPS 인증서를 직접 관리</td>
+<td>업체에 따라 서울</td>
+<td>서버 요금은 싸지만 백업·복구에 드는 시간까지 따지면 확인 필요</td>
+<td>직접 설치</td>
+<td>높음. 백업, 보안 패치, 인증서를 직접 관리</td>
 </tr>
 </tbody>
 </table>
-<p>출처: <a href="https://cloud.google.com/run/pricing">Cloud Run 가격</a>, <a href="https://cloud.google.com/sql/pricing">Cloud SQL 가격</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/db-versions">Cloud SQL 지원 버전</a>, <a href="https://neon.com/pricing">Neon 가격</a>, <a href="https://supabase.com/docs/guides/platform/regions">Supabase 리전</a>, <a href="https://supabase.com/pricing">Supabase 가격</a>, <a href="https://docs.aws.amazon.com/ko_kr/lightsail/latest/userguide/amazon-lightsail-choosing-a-database.html">Lightsail 데이터베이스</a>, <a href="https://fly.io/docs/mpg/overview">Fly.io Managed Postgres</a>, <a href="https://render.com/docs/free">Render 무료 플랜</a>, <a href="https://docs.railway.com/reference/pricing/plans">Railway 가격</a>, <a href="https://www.ncloud.com/product/database/cloudDbPostgresql">NCP Cloud DB for PostgreSQL</a></p>
+<p>출처: <a href="https://docs.cloud.google.com/run/docs/locations">Cloud Run 리전</a>, <a href="https://cloud.google.com/run/pricing">Cloud Run 가격</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/locations">Cloud SQL 리전</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/db-versions">Cloud SQL 지원 버전</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/choose-edition">Cloud SQL 에디션</a>, <a href="https://cloud.google.com/sql/pricing">Cloud SQL 가격</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RDS_Fea_Regions_DB-eng.Feature.MultiAZDBClusters.html">RDS 리전별 지원</a>, <a href="https://neon.com/docs/introduction/regions">Neon 리전</a>, <a href="https://neon.com/docs/introduction/scale-to-zero">Neon 절전</a>, <a href="https://supabase.com/docs/guides/platform/regions">Supabase 리전</a>, <a href="https://supabase.com/docs/guides/database/connecting-to-postgres">Supabase 연결 방식</a>, <a href="https://render.com/docs/postgresql-creating-connecting">Render DB</a>, <a href="https://render.com/docs/free">Render 무료 플랜</a>, <a href="https://docs.railway.com/platform/railway-metal">Railway 리전</a>, <a href="https://docs.railway.com/databases/postgresql">Railway PostgreSQL</a>, <a href="https://fly.io/mpg/">Fly.io 관리형 DB</a>, <a href="https://guide.ncloud-docs.com/docs/clouddbforpostgresql-releasenote">NCP 변경 기록</a>, <a href="https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-choosing-a-database.html">Lightsail DB</a></p>
 <h2 id="doc-decisions-010-server-hosting--추천안과-이유">추천안과 이유</h2>
-<p>Google Cloud Run과 Cloud SQL을 모두 서울 리전에 둔다.</p>
+<p>Cloud Run과 Cloud SQL(Enterprise 에디션, 공유형, 단일 영역)을 서울 리전에 둔다.</p>
 <ul>
-<li>서버와 DB가 같은 서울 리전이라 요청마다 붙는 왕복 시간이 가장 짧다.</li>
-<li>PostgreSQL 18을 정식 지원해서 개발 환경과 판이 같다.</li>
-<li>백업, 비밀값 보관, HTTPS 주소를 기본으로 준다. 1인 운영에 맞다.</li>
-<li>표 구조 적용은 Cloud Run의 일회성 작업(job)으로 배포 때마다 먼저 실행한다.</li>
-<li>구글 로그인 때문에 만드는 구글 클라우드 프로젝트를 같이 쓴다. 계정과 결제가 한곳에 모인다.</li>
-<li>초기 비용은 대부분 DB에서 나온다. 가장 작은 공유형 DB는 Cloud SQL 가용성 보장(SLA)에서 빠지지만, 초기 단계에는 감수할 만하다.</li>
+<li>서버와 DB가 같은 서울 리전이라 쿼리마다 붙는 왕복이 짧다.</li>
+<li>PostgreSQL 18을 정식 지원해 개발 환경과 판이 같다.</li>
+<li>백업, 비밀값 보관, HTTPS 주소를 기본으로 줘서 1인 운영에 맞다.</li>
+<li>같은 구글 클라우드 프로젝트를 로그인과 함께 쓰면 관리가 한곳에 모인다. 다만 로그인은 서버가 토큰을 직접 검증하는 방식이라, 이것이 호스팅을 고를 결정적인 이유는 아니다.</li>
+<li>가장 작은 공유형 DB는 Cloud SQL 가용성 보장에서 빠진다. 초기에는 감수한다.</li>
+</ul>
+<h2 id="doc-decisions-010-server-hosting--배포-방법">배포 방법</h2>
+<ol>
+<li>서버 이미지에 SQL 파일을 함께 넣는다.</li>
+<li>서울 Cloud Run 작업(job)으로 <code>python -m namecard_server.shared.migrate</code>를 실행하고, 성공한 뒤에만 새 판으로 요청을 넘긴다. 실패하면 넘기지 않는다.</li>
+<li>새 판으로 넘어가는 동안 이전 판도 돌기 때문에, DB 구조 변경은 이전 판과 새 판 모두에서 동작하게 만든다(예: 열을 지우기 전에 먼저 안 쓰게 바꾼다).</li>
+</ol>
+<h2 id="doc-decisions-010-server-hosting--배포-전에-고칠-것">배포 전에 고칠 것</h2>
+<p>지금 코드는 운영 배포를 바로 검증할 수 없는 상태다.
+- 상태 확인 주소(<code>/health</code>)가 DB를 확인하지 않는다.
+- DB 주소가 빠지면 서버가 메모리 저장소로 시작한다. 운영에서는 시작을 실패하게 해야 한다.
+- 운영 환경에서는 로그인이 아직 없어 보호된 요청이 모두 거절된다. 앱 릴리스 빌드의 서버 주소도 비어 있다.
+- 컨테이너가 Cloud Run이 주는 포트(<code>PORT</code>)로 떠야 한다.</p>
+<h2 id="doc-decisions-010-server-hosting--시험-배포에서-잴-것">시험 배포에서 잴 것</h2>
+<ul>
+<li>서울 리전 월 총액(DB 인스턴스, 저장 공간, 백업, 네트워크, 서버, 구조 변경 작업)</li>
+<li>한국에서 잰 응답 시간. 서버가 잠든 뒤의 첫 요청과 반복 요청을 나눠 잰다.</li>
+<li>동시 요청 때 DB 연결 수. 지금 연결 풀은 서버 프로세스마다 최대 10개다.</li>
+<li>백업에서 복원하는 데 걸린 시간</li>
+<li>로그인, 쓰기, 읽기가 실제로 되는지</li>
 </ul>
 <h2 id="doc-decisions-010-server-hosting--감수하는-단점">감수하는 단점</h2>
 <ul>
-<li>요청이 없으면 서버가 0대로 줄어 첫 요청이 몇 초 늦다. 사용자가 늘면 1대를 늘 켜 두는 설정을 검토한다.</li>
-<li>구글 클라우드에 묶인다. 서버는 일반 컨테이너이고 DB는 표준 PostgreSQL이라 옮기는 일은 가능하다.</li>
-<li>서울 리전 가격 숫자는 아직 직접 확인하지 못했다. 구글 클라우드 가격 계산기로 확인한 뒤 확정한다.</li>
+<li>요청이 없으면 서버가 0대로 줄어 첫 요청이 늦다. 사용자가 늘면 1대를 늘 켜 두는 설정을 검토한다.</li>
+<li>구글 클라우드에 묶인다. 서버는 일반 컨테이너이고 DB는 표준 PostgreSQL이라 옮길 수는 있다.</li>
 </ul>
 <h2 id="doc-decisions-010-server-hosting--정해야-할-것">정해야 할 것</h2>
 <ol>
-<li><strong>Cloud Run + Cloud SQL, 서울 (추천)</strong>: DB 비용이 월 몇 달러에서 10달러대로 예상된다(서울 가격은 확인 필요). 지연이 가장 짧고 운영이 가장 쉽다.</li>
-<li>Cloud Run + Neon 무료 DB: 초기 DB 비용이 0원에 가깝다. 대신 DB가 싱가포르에 있어 요청마다 왕복 시간이 붙고, 첫 연결이 늦다.</li>
-<li>작은 VPS에 직접 설치: 가장 싸지만 백업과 보안을 직접 챙겨야 한다.</li>
+<li><strong>Cloud Run + Cloud SQL, 서울 (추천)</strong>: 같은 리전이라 쿼리 왕복이 짧고, 관리형 백업과 HTTPS를 기본으로 받는다. 월 총액은 견적 뒤에 확정한다.</li>
+<li>Cloud Run + Neon 무료 DB: 초기 DB 비용이 0원에 가깝다. 대신 쿼리마다 싱가포르 왕복이 붙고 첫 연결이 늦다.</li>
+<li>AWS EC2 + RDS, 서울: 관리형 DB와 서울 리전을 모두 갖췄지만 서버를 직접 관리해야 한다.</li>
 </ol>
 <h2 id="doc-decisions-010-server-hosting--다시-검토할-조건">다시 검토할 조건</h2>
 <ul>
 <li>사용자가 늘어 DB를 키워야 할 때 가격을 다시 비교한다.</li>
-<li>구글 클라우드 무료 크레딧이나 가격이 크게 바뀌면 다시 본다.</li>
+<li>시험 배포에서 잰 월 총액이나 응답 시간이 예상과 크게 다르면 2번이나 3번을 다시 본다.</li>
 </ul></article></main>
 <script src="mermaid.min.js"></script>
 <script>
