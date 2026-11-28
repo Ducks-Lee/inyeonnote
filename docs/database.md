@@ -2,10 +2,20 @@
 
 서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 [006](decisions/006-database.md)에 있다.
 
-- **구현됨**: 지금 실제 데이터베이스에 있는 표.
-    - 업무용 표 세 개(`cards`, `card_notes`, `processed_requests`)는 `server/src/namecard_server/cards/migrations/`의 `0001_cards.sql`, `0002_card_notes.sql`과 같다.
-    - 계정 표 세 개(`users`, `login_identities`, `login_sessions`)는 `accounts/migrations/0003_accounts.sql`과 같고, 구글 로그인 일회용 번호 표(`login_nonces`)는 `accounts/migrations/0007_login_nonces.sql`과 같다.
-    - 명함 주인을 사용자 번호로 바꾼 것은 `cards/migrations/0004_cards_owner_users.sql`이다.
+- **구현됨**: 지금 실제 데이터베이스에 있는 표. 표를 만들거나 바꾼 SQL 파일은 `server/src/namecard_server/<모듈>/migrations/`에 있다.
+
+    | 모듈 | 표 | SQL 파일 |
+    |---|---|---|
+    | 명함 (`cards`) | `cards`, `card_notes`, `processed_requests` | `0001_cards.sql`, `0002_card_notes.sql`, `0004_cards_owner_users.sql`(명함 주인을 사용자 번호로), `0006_processed_request_note_ids.sql` |
+    | 명함 (`cards`) | `card_merges` | `0005_card_merges.sql`, `0009_card_merges_moved_links.sql` |
+    | 명함 (`cards`) | `card_scans` | `0011_card_scans.sql` |
+    | 계정 (`accounts`) | `users`, `login_identities`, `login_sessions` | `0003_accounts.sql` |
+    | 계정 (`accounts`) | `login_nonces` | `0007_login_nonces.sql` |
+    | 계정 (`accounts`) | `deleted_accounts` | `0012_deleted_accounts.sql` |
+    | 회의 기록 (`meetings`) | `meetings`, `meeting_attendees` | `0008_meetings.sql` |
+    | 사용량 (`usage`) | `usage_counters`, `daily_budget` | `0010_usage.sql` |
+    | 인맥 관리 (`relations`) | `relation_preferences`, `relation_groups`, `card_relations`, `contact_logs`, `relation_settings` | `0013_relations.sql` |
+
     - 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다.
     - 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
 - **계획**: 기획과 결정 기록을 바탕으로 이번에 설계한 표와 열. 만들 때 바뀔 수 있다.
@@ -872,9 +882,9 @@ QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md
 - **동시 수정 감지**: 명함과 회의 기록에 판 번호를 둔다. 읽을 때의 판 번호가 그대로일 때만 고치고, 아니면 충돌(409)로 알린다.
 - **삭제**: 사용자를 지우면 그 사용자의 모든 줄이 연쇄 삭제(`ON DELETE CASCADE`)되게 외래 키를 건다. 지우는 범위는 명함, 회의 기록, 인식 기록, 교환, 사용량, 관계 분류, 연락 기록과 알림 설정이다. 처리한 요청은 외래 키가 없어 명함·회의 모듈의 삭제 함수가 따로 지운다. 계정 삭제(`DELETE /me`)는 연쇄 삭제에만 기대지 않고 모듈마다 자기 표를 직접 지운다(구현됨, 흐름은 [흐름도 1번](flows.md#시스템-흐름-계정-삭제)). 데이터베이스 밖에 있는 것(임시 파일, 외부 AI·음성 서비스 쪽 보관분)은 연쇄 삭제가 닿지 않으므로 서비스별로 따로 처리한다. 기기 캘린더에 쓴 사본과 상대가 이미 저장한 명함은 지울 수 없다.
 - **개인정보 최소 보관**: 명함 사진 원본과 녹음 파일은 서버에 남기지 않는 안을 기준으로 했다. 교환 주소는 해시만 둔다. 서버 기록(로그)에는 접속 주소의 비밀번호, 교환 주소 원문, 개인정보를 남기지 않는다.
-- **구조 변경**: 주인 모듈의 `migrations/` 폴더에 번호 붙은 SQL 파일(예: `meetings/migrations/0002_meetings.sql`)을 추가하고 적용한다.
+- **구조 변경**: 주인 모듈의 `migrations/` 폴더에 번호 붙은 SQL 파일(예: `meetings/migrations/0014_meeting_notes.sql`. 번호는 모든 모듈을 통틀어 다음 번호를 쓴다)을 추가하고 적용한다.
     - 실행기는 모든 모듈의 파일을 모아 번호 순서대로 적용하므로, 번호는 모든 모듈을 통틀어 겹치지 않게 한다.
-    - 적용 명령은 `server` 폴더에서 `uv run python -m namecard_server.shared.migrate`이고, `NAMECARD_DATABASE_URL`이 설정돼 있어야 한다. 이 주소가 없으면 서버는 메모리 저장소를 쓴다.
+    - 적용 명령은 `server` 폴더에서 `uv run python -m namecard_server.shared.migrate`이고, `NAMECARD_DATABASE_URL`이 설정돼 있어야 한다. 이 주소가 없으면 개발과 시험 환경에서는 메모리 저장소를 쓰고(서버를 끄면 내용이 사라짐), 운영 환경(`NAMECARD_ENVIRONMENT=production`)에서는 서버가 켜지지 않는다.
     - 이미 적용한 파일은 고치지 않는다.
 
 ## 4. 정해야 할 것
