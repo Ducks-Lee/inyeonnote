@@ -46,7 +46,9 @@ class InMemoryScanRepository:
 
     def finish(self, record: ScanRecord) -> None:
         with self._lock:
-            self._records[record.id] = record
+            # 처리 중에 계정이 지워졌으면 기록이 없다. 되살리지 않는다(PostgreSQL의 UPDATE도 바꿀 줄이 없어 아무것도 안 한다)
+            if record.id in self._records:
+                self._records[record.id] = record
 
     def forget_readings(self, before: datetime) -> int:
         with self._lock:
@@ -54,6 +56,11 @@ class InMemoryScanRepository:
             for r in old:
                 self._records[r.id] = replace(r, reading=None)
             return len(old)
+
+    def erase_owner(self, owner_id: str) -> None:
+        with self._lock:
+            for scan_id in [r.id for r in self._records.values() if r.owner_id == owner_id]:
+                del self._records[scan_id]
 
     def get(self, scan_id: str) -> ScanRecord | None:
         """테스트용."""
@@ -174,6 +181,10 @@ class PostgresScanRepository:
             return conn.execute(
                 "UPDATE card_scans SET reading = NULL WHERE reading IS NOT NULL AND created_at < %s", (before,)
             ).rowcount
+
+    def erase_owner(self, owner_id: str) -> None:
+        with self._db.connection() as conn:
+            conn.execute("DELETE FROM card_scans WHERE owner_id = %s", (owner_id,))
 
     def get(self, scan_id: str) -> ScanRecord | None:
         """테스트용."""

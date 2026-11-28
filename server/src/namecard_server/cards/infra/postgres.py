@@ -597,6 +597,17 @@ class PostgresCardRepository:
         with self._db.connection() as conn:
             return conn.execute("DELETE FROM card_merges WHERE undo_until < %s", (now,)).rowcount
 
+    def lock_owner_cards(self, owner_id: str) -> None:
+        with self._db.connection() as conn:
+            conn.execute("SELECT 1 FROM cards WHERE owner_id = %s ORDER BY id FOR UPDATE", (owner_id,))
+
+    def erase_owner(self, owner_id: str) -> None:
+        # 메모, 합친 기록, 명함 순서로 지운다(외래 키 연쇄 삭제로도 지워지지만 무엇을 지우는지 드러나게 적는다)
+        with self._db.connection() as conn:
+            conn.execute("DELETE FROM card_notes WHERE owner_id = %s", (owner_id,))
+            conn.execute("DELETE FROM card_merges WHERE owner_id = %s", (owner_id,))
+            conn.execute("DELETE FROM cards WHERE owner_id = %s", (owner_id,))
+
 
 class PostgresProcessedRequests:
     """처리한 요청 기록의 저장과 되살리기. 사본 비우기와 오래된 기록 정리는 공통 모듈의 창구를 부른다."""
@@ -654,3 +665,7 @@ class PostgresProcessedRequests:
     def delete_older_than(self, cutoff: datetime) -> int:
         with self._db.connection() as conn:
             return processed_window.delete_older_than(conn, cutoff)
+
+    def erase_owner(self, owner_id: str) -> None:
+        with self._db.connection() as conn:
+            processed_window.delete_by_owner(conn, owner_id)

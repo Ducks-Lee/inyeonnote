@@ -94,7 +94,11 @@ def create_app(
     # API 키가 없으면 인식 기능만 꺼진다(인식 주소는 503). 서버는 켜진다
     scan_service = cards.create_scan_service(db, usage_service, recognition_settings, recognizer=recognizer)
     # 개발 환경에서만 X-Dev-User 시험 사용자를 받는다. 그 밖의 환경은 로그인 토큰만 받는다
-    account_service = accounts.create_account_service(db, account_settings, dev_login=settings.environment == "dev")
+    # 계정을 지울 때 각 모듈의 기록을 지우는 함수들. 명함 모듈은 명함을 잠근 뒤 회의 기록까지 함께 지운다
+    data_erasers = [scan_service.erase_owner, card_service.erase_owner, usage_service.erase_owner]
+    account_service = accounts.create_account_service(
+        db, account_settings, dev_login=settings.environment == "dev", data_erasers=data_erasers
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

@@ -4,10 +4,14 @@ import android.app.Application
 import dev.namecard.app.accounts.data.ApiAuthApi
 import dev.namecard.app.accounts.data.CredentialManagerGoogleSignIn
 import dev.namecard.app.accounts.data.KeystoreSessionStore
+import dev.namecard.app.accounts.data.PrefsDeletionMarkStore
+import dev.namecard.app.accounts.domain.DeletionMarkStore
+import dev.namecard.app.accounts.domain.LocalDataCleanup
 import dev.namecard.app.accounts.domain.AuthApi
 import dev.namecard.app.accounts.domain.SessionHolder
 import dev.namecard.app.cards.data.AndroidScanImageReader
 import dev.namecard.app.cards.data.ApiCardRepository
+import dev.namecard.app.cards.data.ExportFileStore
 import dev.namecard.app.calendar.data.DeviceCalendar
 import dev.namecard.app.cards.domain.CardRepository
 import dev.namecard.app.cards.domain.CardScanner
@@ -22,6 +26,8 @@ import dev.namecard.app.shared.createApiClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // 조립: 앱 전체에서 함께 쓰는 객체를 한 곳에서 만든다. 화면은 도메인 인터페이스로만 받는다.
 class NamecardApplication : Application() {
@@ -30,6 +36,15 @@ class NamecardApplication : Application() {
 
     /** 지금 로그인 상태. 폰에 보관한 토큰을 읽어 시작한다. */
     val sessionHolder: SessionHolder by lazy { SessionHolder(KeystoreSessionStore(this)) }
+
+    /** 계정 삭제 진행 표시. 삭제 요청 전에 쓰고, 로그아웃되면 폰 기록을 지운 뒤 지운다. */
+    val deletionMarks: DeletionMarkStore by lazy { PrefsDeletionMarkStore(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        // 계정 삭제 진행 표시가 있는 상태에서 로그아웃되면(삭제 성공, 401 등) 폰 기록을 지운다. 앱이 켜져 있는 동안 지켜본다
+        appScope.launch { LocalDataCleanup(sessionHolder, deletionMarks, ::clearLocalAccountData).watch() }
+    }
 
     // 모든 서버 요청에 로그인 토큰을 붙이고, 서버가 그 토큰을 받지 않으면(401) 로그아웃 상태로 바꾼다
     private val apiClient by lazy {
@@ -61,4 +76,18 @@ class NamecardApplication : Application() {
     val cardScanner: CardScanner get() = apiCards
 
     val scanImageReader: ScanImageReader by lazy { AndroidScanImageReader(this) }
+
+    /**
+     * 계정을 지운 뒤 이 폰에 남은 기록을 지운다: 내보내기 임시 파일, 구글 로그인 선택 상태.
+     * 회의와 캘린더 일정의 연결 기록은 남긴다. 캘린더에 쓴 일정과 저장하거나 보낸 파일도 앱 밖이라 남는다.
+     */
+    suspend fun clearLocalAccountData() {
+        withContext(Dispatchers.IO) {
+            ExportFileStore(this@NamecardApplication).apply {
+                clearPending()
+                clearShared()
+            }
+        }
+        googleSignIn.clearState()
+    }
 }

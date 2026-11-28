@@ -91,6 +91,12 @@ class InMemoryMeetingRepository:
                     self._meetings[m.id] = _bumped(m, set(m.attendee_ids) - {card_id}, at)
 
 
+    def erase_owner(self, owner_id: str) -> None:
+        with self._lock:
+            for meeting_id in [m.id for m in self._meetings.values() if m.owner_id == owner_id]:
+                del self._meetings[meeting_id]
+
+
 def _bumped(m: Meeting, attendee_ids: set[str], at: datetime) -> Meeting:
     """참석자가 바뀐 회의: 판 번호를 올려, 옛 판으로 고치려는 요청이 바뀐 참석자를 덮어쓰지 않게 한다."""
     return replace(m, attendee_ids=tuple(sorted(attendee_ids)), version=m.version + 1, updated_at=at)
@@ -122,3 +128,8 @@ class InMemoryMeetingRequests:
             for k, r in list(self._records.items()):
                 if k[0] == owner_id and isinstance(r, ProcessedMeeting) and r.response and r.response.id == meeting_id:
                     self._records[k] = ForgottenMeeting()
+
+    def erase_owner(self, owner_id: str) -> None:
+        with self._lock:
+            for k in [k for k in self._records if k[0] == owner_id]:
+                del self._records[k]

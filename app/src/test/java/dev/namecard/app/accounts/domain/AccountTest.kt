@@ -1,5 +1,8 @@
 package dev.namecard.app.accounts.domain
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,7 +22,7 @@ private class MemoryStore(var saved: Session? = null) : SessionStore {
     override fun clear() { saved = null }
 }
 
-private class FakeApi(var failLogout: Boolean = false) : AuthApi {
+private class FakeApi(var failLogout: Boolean = false, var deleteError: AuthError? = null) : AuthApi {
     val calls = mutableListOf<String>()
     override suspend fun issueNonce(): String = "nonce-1".also { calls += "nonce" }
     override suspend fun loginWithGoogle(idToken: String): Session {
@@ -29,6 +32,10 @@ private class FakeApi(var failLogout: Boolean = false) : AuthApi {
     override suspend fun logout(token: String) {
         calls += "logout:$token"
         if (failLogout) throw AuthError.Network(RuntimeException("꺼짐"))
+    }
+    override suspend fun deleteAccount(token: String) {
+        calls += "delete:$token"
+        deleteError?.let { throw it }
     }
 }
 
@@ -115,6 +122,175 @@ class AccountTest {
         assertEquals("ncs_new", holder.currentToken())
         holder.rejected("ncs_new")
         assertNull(holder.currentToken())
+    }
+
+    private class MemoryMarks(var mark: String? = null) : DeletionMarkStore {
+        override fun load() = mark
+        override fun save(mark: String) { this.mark = mark }
+        override fun clear() { mark = null }
+    }
+
+    private fun me() = SessionHolder(MemoryStore(Session("ncs_me", NOW.plusSeconds(60), "")), clock)
+
+    /** 앱 전체에서 도는 정리 감시를 시험 안에서 띄운다. 지운 횟수를 돌려준다. */
+    private fun TestScope.watch(holder: SessionHolder, marks: DeletionMarkStore, fail: Boolean = false): () -> Int {
+        var cleared = 0
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            LocalDataCleanup(holder, marks) {
+                cleared++
+                if (fail) throw java.io.IOException("디스크")
+            }.watch()
+        }
+        return { cleared }
+    }
+
+    @Test
+    fun delete_account_signs_out_and_clears_phone_data_after_server_deletes() = runTest {
+        val store = MemoryStore(Session("ncs_me", NOW.plusSeconds(60), ""))
+        val holder = SessionHolder(store, clock)
+        val api = FakeApi()
+        val marks = MemoryMarks()
+        val cleared = watch(holder, marks)
+        deleteAccount(api, holder, marks)
+        assertEquals(listOf("delete:ncs_me"), api.calls)
+        assertNull(holder.session.value)
+        assertNull(store.saved)
+        assertEquals(1, cleared())
+        assertNull(marks.mark)
+    }
+
+    @Test
+    fun mark_is_saved_before_request_and_holds_only_token_fingerprint() = runTest {
+        val holder = me()
+        val marks = MemoryMarks()
+        var seen: String? = null
+        val api = object : AuthApi by FakeApi() {
+            override suspend fun deleteAccount(token: String) {
+                seen = marks.mark
+                throw AuthError.Network(RuntimeException("꺼짐"))
+            }
+        }
+        try { deleteAccount(api, holder, marks) } catch (e: AuthError.Network) {}
+        assertEquals(deletionMark("ncs_me"), seen)
+        assertFalse(seen!!.contains("ncs_me"))
+    }
+
+    @Test
+    fun failed_delete_keeps_login_phone_data_and_mark_so_user_can_retry() = runTest {
+        for (error in listOf(AuthError.Network(RuntimeException("꺼짐")), AuthError.Failed("서버 오류가 났습니다"))) {
+            val holder = me()
+            val marks = MemoryMarks()
+            val cleared = watch(holder, marks)
+            try {
+                deleteAccount(FakeApi(deleteError = error), holder, marks)
+                fail("실패가 전달되지 않음")
+            } catch (e: AuthError) {
+                assertEquals("ncs_me", holder.currentToken())
+                assertEquals(0, cleared())
+                assertEquals(deletionMark("ncs_me"), marks.mark) // 지워졌는지 모르므로 남긴다
+            }
+        }
+    }
+
+    @Test
+    fun refusal_that_surely_did_not_delete_drops_mark() = runTest {
+        val holder = me()
+        val marks = MemoryMarks()
+        try {
+            deleteAccount(FakeApi(deleteError = AuthError.DeletionPending("삭제 대기 중")), holder, marks)
+            fail("실패가 전달되지 않음")
+        } catch (e: AuthError.DeletionPending) {
+            assertEquals("ncs_me", holder.currentToken())
+            assertNull(marks.mark)
+        }
+    }
+
+    @Test
+    fun delete_rejected_because_already_deleted_signs_out_and_clears() = runTest {
+        val holder = me()
+        val marks = MemoryMarks()
+        val cleared = watch(holder, marks)
+        try {
+            deleteAccount(FakeApi(deleteError = AuthError.Rejected("로그인이 필요합니다")), holder, marks)
+            fail("401이 전달되지 않음")
+        } catch (e: AuthError.Rejected) {
+            assertNull(holder.currentToken())
+            assertEquals(1, cleared())
+            assertNull(marks.mark)
+        }
+    }
+
+    @Test
+    fun late_delete_response_does_not_touch_newer_login() = runTest {
+        for (error in listOf(null, AuthError.Rejected("로그인이 필요합니다"))) {
+            val holder = me()
+            val marks = MemoryMarks()
+            val cleared = watch(holder, marks)
+            val api = object : AuthApi by FakeApi() {
+                override suspend fun deleteAccount(token: String) {
+                    // 응답을 기다리는 사이 로그아웃하고 다른 계정으로 로그인했다
+                    holder.signedOut()
+                    holder.signedIn(Session("ncs_other", NOW.plusSeconds(60), "다른 사람"))
+                    error?.let { throw it }
+                }
+            }
+            try { deleteAccount(api, holder, marks) } catch (e: AuthError.Rejected) {}
+            assertEquals("ncs_other", holder.currentToken())
+            assertNull(marks.mark)
+            assertEquals(1, cleared()) // 앞 계정이 로그아웃될 때 한 번만 지웠다
+        }
+    }
+
+    @Test
+    fun other_request_401_after_lost_delete_response_still_clears_phone_data() = runTest {
+        val holder = me()
+        val marks = MemoryMarks()
+        val cleared = watch(holder, marks)
+        try {
+            deleteAccount(FakeApi(deleteError = AuthError.Network(RuntimeException("응답 끊김"))), holder, marks)
+        } catch (e: AuthError.Network) {}
+        assertEquals(0, cleared())
+        holder.rejected("ncs_me") // 다른 서버 요청이 401을 받아 공용 연결이 로그아웃시킴
+        assertEquals(1, cleared())
+        assertNull(marks.mark)
+    }
+
+    @Test
+    fun app_start_signed_out_with_leftover_mark_clears_phone_data() = runTest {
+        val holder = SessionHolder(MemoryStore(null), clock)
+        val marks = MemoryMarks(deletionMark("ncs_me"))
+        val cleared = watch(holder, marks)
+        assertEquals(1, cleared())
+        assertNull(marks.mark)
+    }
+
+    @Test
+    fun app_start_with_another_login_and_leftover_mark_clears_phone_data() = runTest {
+        val holder = SessionHolder(MemoryStore(Session("ncs_other", NOW.plusSeconds(60), "")), clock)
+        val marks = MemoryMarks(deletionMark("ncs_me"))
+        val cleared = watch(holder, marks)
+        assertEquals(1, cleared())
+        assertNull(marks.mark)
+    }
+
+    @Test
+    fun ordinary_logout_without_mark_keeps_phone_data() = runTest {
+        val holder = me()
+        val marks = MemoryMarks()
+        val cleared = watch(holder, marks)
+        holder.signedOut()
+        assertEquals(0, cleared())
+    }
+
+    @Test
+    fun failure_while_clearing_phone_data_does_not_fail_deletion() = runTest {
+        val holder = me()
+        val marks = MemoryMarks()
+        val cleared = watch(holder, marks, fail = true)
+        deleteAccount(FakeApi(), holder, marks)
+        assertNull(holder.currentToken())
+        assertEquals(1, cleared())
+        assertNull(marks.mark)
     }
 
     @Test

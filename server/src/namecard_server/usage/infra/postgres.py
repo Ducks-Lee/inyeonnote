@@ -71,3 +71,7 @@ class PostgresUsageRepository:
                 "spent_micro_usd = b.spent_micro_usd + %(actual)s",
                 {"day": day, "reserved": reserved_micro_usd, "actual": actual_micro_usd},
             )
+
+    def erase_user(self, user_id: str) -> None:
+        with self._db.connection() as conn:
+            conn.execute("DELETE FROM usage_counters WHERE user_id = %s", (user_id,))

@@ -152,6 +152,12 @@ class PostgresMeetingRepository:
                 is not None
             )
 
+    def erase_owner(self, owner_id: str) -> None:
+        with self._db.connection() as conn:
+            # 잠금 순서: 명함(부른 쪽이 이미 잠금) → 회의 줄(번호 순) → 참석자 줄(회의를 지우면 연쇄로 지워진다)
+            conn.execute("SELECT 1 FROM meetings WHERE owner_id = %s ORDER BY id FOR UPDATE", (owner_id,))
+            conn.execute("DELETE FROM meetings WHERE owner_id = %s", (owner_id,))
+
     def move_attendance(
         self, owner_id: str, source_card_id: str, target_card_id: str, at: datetime
     ) -> list[MovedAttendance]:
@@ -353,3 +359,7 @@ class PostgresMeetingRequests:
     def forget_meeting(self, owner_id: str, meeting_id: str) -> None:
         with self._db.connection() as conn:
             processed_window.forget_by_meeting(conn, owner_id, meeting_id)
+
+    def erase_owner(self, owner_id: str) -> None:
+        with self._db.connection() as conn:
+            processed_window.delete_by_owner(conn, owner_id)

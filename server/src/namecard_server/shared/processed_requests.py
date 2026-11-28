@@ -40,3 +40,9 @@ def forget_by_meeting(conn: Connection, owner_id: str, meeting_id: str) -> None:
         "WHERE owner_id = %s AND %s = ANY(meeting_ids) AND forgotten_at IS NULL",
         (owner_id, meeting_id),
     )
+
+
+def delete_by_owner(conn: Connection, owner_id: str) -> None:
+    """계정 삭제용. 그 사용자의 기록을 모두 지운다(모든 모듈의 기록). 이 표는 사용자 표에 외래 키가 없어
+    사용자를 지워도 연쇄 삭제되지 않으므로 계정 삭제 트랜잭션 안에서 따로 부른다."""
+    conn.execute("DELETE FROM processed_requests WHERE owner_id = %s", (owner_id,))

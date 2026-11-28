@@ -1,8 +1,10 @@
 package dev.namecard.app.accounts.domain
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.security.MessageDigest
 import java.time.Clock
 import java.time.Instant
 
@@ -40,6 +42,8 @@ interface AuthApi {
     suspend fun loginWithGoogle(idToken: String): Session
     /** 서버에서 이 토큰을 폐기한다. */
     suspend fun logout(token: String)
+    /** 서버에서 계정과 모든 기록을 바로 지운다. 되돌릴 수 없다. 실패하면 AuthError를 던진다. */
+    suspend fun deleteAccount(token: String)
 }
 
 /** 구글 계정 선택 창을 띄워, 주어진 일회용 번호가 실린 구글 확인증(ID 토큰)을 받는다. 구현은 data 계층. */
@@ -91,7 +95,15 @@ class SessionHolder(private val store: SessionStore, private val clock: Clock = 
     /** 서버가 이 토큰을 받지 않았다(401). 지금 쓰는 토큰일 때만 로그아웃한다. */
     @Synchronized
     fun rejected(token: String) {
-        if (_session.value?.token == token) signedOut()
+        signedOutIf(token)
+    }
+
+    /** 지금 쓰는 토큰이 token일 때만 로그아웃하고 true. 그사이 다른 계정으로 로그인했으면 그대로 두고 false. */
+    @Synchronized
+    fun signedOutIf(token: String): Boolean {
+        if (_session.value?.token != token) return false
+        signedOut()
+        return true
     }
 }
 
@@ -114,5 +126,80 @@ suspend fun signOut(api: AuthApi, holder: SessionHolder) {
         } catch (e: AuthError) {
             // 서버가 꺼져 있어도 로그아웃은 된다. 남은 토큰은 서버에서 기한이 지나면 쓸 수 없다
         }
+    }
+}
+
+/**
+ * 계정 삭제 진행 표시를 폰에 두는 곳. 구현은 data 계층.
+ * 값은 삭제를 요청한 로그인 토큰의 지문(SHA-256)이다. 토큰 원문은 두지 않는다.
+ */
+interface DeletionMarkStore {
+    fun load(): String?
+    fun save(mark: String)
+    fun clear()
+}
+
+/** 토큰의 지문. 어느 로그인의 삭제 표시인지 가리는 데만 쓴다. */
+fun deletionMark(token: String): String =
+    MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
+
+/**
+ * 계정 삭제 요청. 폰 기록 정리는 여기서 하지 않고 [LocalDataCleanup]이 맡는다.
+ *
+ * 1. 요청 전에 "삭제 진행 중" 표시를 폰에 둔다. 서버는 지웠는데 응답을 못 받은 채 앱이 꺼지거나, 다른 요청이 401을
+ *    먼저 받아 로그아웃돼도 표시가 남아 있어서 폰 기록을 지울 수 있다.
+ * 2. 성공하면 보낸 토큰이 지금 토큰일 때만 로그아웃한다. 응답이 늦게 와서 그사이 다른 계정으로 로그인했으면
+ *    그 계정은 건드리지 않는다.
+ * 3. 401(이미 지워졌거나 서버에서 로그인이 끝남)도 2와 같다. AuthError.Rejected를 던진다.
+ * 4. 지워졌는지 모르는 실패(연결 끊김, 응답을 못 읽음, 서버 오류)는 표시를 남기고 던진다.
+ *    지우지 않았다고 확실한 실패(삭제 대기 계정 등)는 표시를 지우고 던진다.
+ */
+suspend fun deleteAccount(api: AuthApi, holder: SessionHolder, marks: DeletionMarkStore) {
+    val token = holder.currentToken() ?: throw AuthError.Rejected("로그인이 끝났습니다. 다시 로그인한 뒤 시도해 주세요")
+    marks.save(deletionMark(token))
+    try {
+        api.deleteAccount(token)
+    } catch (e: AuthError.Rejected) {
+        if (!holder.signedOutIf(token)) marks.clear()
+        throw e
+    } catch (e: AuthError.Network) {
+        throw e
+    } catch (e: AuthError.Failed) {
+        throw e
+    } catch (e: AuthError) {
+        marks.clear()
+        throw e
+    }
+    if (!holder.signedOutIf(token)) marks.clear()
+}
+
+/**
+ * 삭제 진행 표시가 있는 상태에서 로그아웃되면(삭제 성공, 401, 기한 만료 모두) 폰 안의 기록을 지우고 표시를 지운다.
+ * 앱을 켤 때 이미 로그아웃 상태인데 표시가 남아 있어도(지운 뒤 앱이 꺼짐) 지운다. 앱이 켜져 있는 동안 계속 지켜본다.
+ * 표시를 남긴 로그인과 다른 로그인이 보이면(표시를 남긴 로그인의 로그아웃을 놓침) 그때도 지운다.
+ */
+class LocalDataCleanup(
+    private val holder: SessionHolder,
+    private val marks: DeletionMarkStore,
+    private val clearLocalData: suspend () -> Unit,
+) {
+    suspend fun watch() {
+        holder.session.collect { session ->
+            val mark = marks.load() ?: return@collect
+            if (session == null || deletionMark(session.token) != mark) {
+                clearQuietly(clearLocalData)
+                marks.clear()
+            }
+        }
+    }
+}
+
+private suspend fun clearQuietly(clearLocalData: suspend () -> Unit) {
+    try {
+        clearLocalData()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // 폰 안의 기록(임시 파일)은 다음에 앱을 지우면 함께 지워진다
     }
 }

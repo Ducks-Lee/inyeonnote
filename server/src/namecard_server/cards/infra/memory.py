@@ -217,6 +217,18 @@ class InMemoryCardRepository:
                 del self._merges[merge_id]
             return len(expired)
 
+    def lock_owner_cards(self, owner_id: str) -> None:
+        pass  # 메모리 저장소는 트랜잭션이 없다. 각 작업이 저장소 잠금으로만 겹치지 않는다
+
+    def erase_owner(self, owner_id: str) -> None:
+        with self._lock:
+            for card_id in [c.id for c in self._cards.values() if c.owner_id == owner_id]:
+                del self._cards[card_id]
+            for note_id in [n.id for n in self._notes.values() if n.owner_id == owner_id]:
+                del self._notes[note_id]
+            for merge_id in [m.id for m in self._merges.values() if m.owner_id == owner_id]:
+                del self._merges[merge_id]
+
 
 class InMemoryProcessedRequests:
     def __init__(self, clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
@@ -258,3 +270,8 @@ class InMemoryProcessedRequests:
             for k in old:
                 del self._items[k]
             return len(old)
+
+    def erase_owner(self, owner_id: str) -> None:
+        with self._lock:
+            for k in [k for k in self._items if k[0] == owner_id]:
+                del self._items[k]

@@ -62,7 +62,9 @@
 | 흐름도 | [1. 처음 설치와 로그인](flows.md#1-처음-설치와-로그인) |
 | 결정 기록 | [007 구글 로그인](decisions/007-google-login.md) |
 | 학습 문서 | [06 구글 로그인](learning/06-google-login.md) |
-| 테스트 | ① 서버 `test_account_service.py`, `test_account_repository_contract.py`, `test_google_verifier.py`, `test_accounts_api.py`<br>② 앱 `app/src/test/.../accounts/`, `app/src/test/.../shared/ApiClientTest.kt` |
+| 계정 삭제 | ① 서버: 계정 모듈이 각 모듈의 사용자 기록 삭제 함수를 차례로 부른다(조립은 `main.py`)<br>② 앱: 계정 화면의 [계정 삭제], 지운 뒤 폰 기록 지우기는 `NamecardApplication.kt`<br>③ 흐름: [계정 삭제](flows.md#시스템-흐름-계정-삭제) |
+| 개인정보처리방침 | [초안](privacy-policy-draft.md) (법적 검토 전) |
+| 테스트 | ① 서버 `test_account_service.py`, `test_account_repository_contract.py`, `test_google_verifier.py`, `test_accounts_api.py`, `test_account_deletion.py`<br>② 앱 `app/src/test/.../accounts/`, `app/src/test/.../shared/ApiClientTest.kt` |
 
 ### 사용량 한도 (구현됨)
 
@@ -102,6 +104,7 @@
 | 명함 목록 검색 규칙 변경 | 앱 `cards/domain/Card.kt`(`matches`). 지금은 폰 안에서 거르고 서버 검색 주소는 없다 |
 | 오래된 기록 정리 주기와 대상 | 서버 `main.py`(`cleanup_steps`) |
 | 회의 기록 입력 규칙 변경 | 서버 `meetings/domain.py`와 앱 `meetings/domain/Meeting.kt`(둘 다 고친다) |
+| 사용자 기록을 담는 새 표 추가 | 그 모듈 저장소의 `erase_owner`(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 `test_account_deletion.py`가 실패한다 |
 
 ## 문서 전체 목록
 
@@ -116,4 +119,5 @@
 | [기술 결정](decisions/README.md) | 기술을 고른 이유 |
 | [학습 시작](learning/00-start.md) | 공부 순서와 개념 |
 | [기존 명함 앱 조사](research/remember.md) | 리멤버와 경쟁 앱을 우리 불편 네 가지 기준으로 비교, 참고할 점 |
+| [개인정보처리방침 초안](privacy-policy-draft.md) | 수집 항목, 외부 전송, 보관 기간, 삭제 방법 (법적 검토 전) |
 | [기능 가능성 조사](research/feasibility.md) | 구글 주소록, 구글 노트, 공지 기능, NFC 기본 교환의 조건과 위험 |

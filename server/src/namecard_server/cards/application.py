@@ -115,6 +115,16 @@ class CardService:
         """다른 모듈의 연결 창구를 붙인다. 회의 기록 모듈이 명함 서비스를 쓰므로 조립 순서상 나중에 붙인다."""
         self._links = links
 
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 명함, 메모, 합친 기록, 처리한 요청 기록을 지운다.
+        계정 모듈이 계정 삭제 트랜잭션 안에서 부른다. 다른 모듈의 연결(회의)은 명함을 잠근 뒤, 명함을 지우기 전에 지운다."""
+        with self._transaction():
+            self._cards.lock_owner_cards(owner_id)
+            if self._links is not None:
+                self._links.forget_owner_links(owner_id)
+            self._cards.erase_owner(owner_id)
+            self._processed.erase_owner(owner_id)
+
     def register(
         self,
         owner_id: str,
@@ -508,6 +518,10 @@ class ScanService:
         if outcome.status != ScanStatus.DONE or outcome.reading is None:
             raise ScanFailed(outcome.status, outcome.error_code)
         return ScanResult(record.id, outcome.reading, reused=False)
+
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 인식 기록을 지운다. 계정 삭제 트랜잭션 안에서 부른다."""
+        self._scans.erase_owner(owner_id)
 
     def purge_old_readings(self) -> int:
         """재사용 기간이 지난 인식 결과(이름·연락처·손글씨)를 비운다. 비용과 상태 기록은 남긴다. 비운 개수.

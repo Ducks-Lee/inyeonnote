@@ -52,6 +52,15 @@ class ApiAuthApiTest {
     }
 
     @Test
+    fun delete_account_sends_delete_me_with_token() = runTest {
+        api(HttpStatusCode.NoContent, "").deleteAccount("ncs_me")
+        val request = requests.single()
+        assertEquals("DELETE", request.method.value)
+        assertEquals("/me", request.url.encodedPath)
+        assertEquals("Bearer ncs_me", request.headers[HttpHeaders.Authorization])
+    }
+
+    @Test
     fun errors_map_to_auth_errors() = runTest {
         val err = """{"error":{"code":"invalid_credential","message":"구글 로그인 정보를 확인하지 못했습니다"}}"""
         assertLoginFails<AuthError.Rejected>(api(HttpStatusCode.Unauthorized, err))

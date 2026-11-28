@@ -54,6 +54,10 @@ class UsageService:
                 raise BudgetExhausted(period.day + timedelta(days=1))
         return Reservation(user_id, kind, period, max_cost_micro_usd)
 
+    def erase_owner(self, user_id: str) -> None:
+        """계정 삭제용. 그 사용자의 사용 횟수를 지운다. 계정 모듈이 계정 삭제 트랜잭션 안에서 부른다."""
+        self._repo.erase_user(user_id)
+
     def settle(self, reservation: Reservation, actual_micro_usd: int, *, refund_count: bool = False) -> None:
         """예약을 실제 비용으로 바꾼다. 자정을 넘겨도 예약한 날로 정산한다.
 

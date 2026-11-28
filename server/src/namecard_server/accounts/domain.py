@@ -168,6 +168,15 @@ class AccountRepository(Protocol):
 
     def identities_of(self, user_id: UUID) -> list[LoginIdentity]: ...
 
+    def lock_user(self, user_id: UUID) -> User | None:
+        """계정 삭제용. 사용자 줄을 트랜잭션이 끝날 때까지 잠그고 돌려준다. 없으면 None.
+        같은 계정의 삭제 요청이 동시에 와도 하나씩 처리된다."""
+        ...
+
+    def delete_user(self, user_id: UUID) -> None:
+        """사용자와 로그인 수단을 지운다. 없으면 아무것도 하지 않는다."""
+        ...
+
 
 class NonceRepository(Protocol):
     def add(self, nonce_hash: bytes, created_at: datetime, expires_at: datetime) -> None: ...
@@ -189,4 +198,8 @@ class SessionRepository(Protocol):
 
     def revoke(self, token_hash: bytes, at: datetime) -> None:
         """이미 폐기되었거나 없으면 아무것도 하지 않는다."""
+        ...
+
+    def delete_for_user(self, user_id: UUID) -> None:
+        """계정 삭제용. 그 사용자의 로그인 기록을 모두 지운다. 지운 뒤 그 토큰들은 쓸 수 없다."""
         ...

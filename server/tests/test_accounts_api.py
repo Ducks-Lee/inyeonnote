@@ -251,3 +251,43 @@ def test_dev_user_with_deletion_requested_is_rejected():
     user_id = UUID(client.get("/protected", headers={"X-Dev-User": "alice"}).json()["user_id"])
     accounts._users[user_id] = dc_replace(accounts._users[user_id], deletion_requested_at=datetime.now(UTC))
     assert client.get("/protected", headers={"X-Dev-User": "alice"}).status_code == 401
+
+
+def test_delete_me_removes_account_and_invalidates_token(client: TestClient):
+    first = _login(client)
+    token = first["access_token"]
+    other = _login(client)["access_token"]  # 같은 구글 계정의 다른 폰 로그인
+    response = client.delete("/me", headers=_auth(token))
+    assert response.status_code == 204
+    # 이 토큰도, 같은 계정의 다른 토큰도 바로 쓸 수 없다
+    assert client.get("/me", headers=_auth(token)).status_code == 401
+    assert client.get("/me", headers=_auth(other)).status_code == 401
+    assert client.delete("/me", headers=_auth(token)).status_code == 401
+    # 같은 구글 계정으로 다시 로그인하면 새 계정이 생긴다
+    again = _login(client)
+    assert again["created"] is True
+    assert again["user"]["id"] != first["user"]["id"]
+
+
+def test_delete_me_requires_login(client: TestClient):
+    assert client.delete("/me").status_code == 401
+
+
+def test_write_racing_account_deletion_gets_401_not_500():
+    """토큰 확인을 통과한 직후 계정 삭제가 끝나 저장이 외래 키 오류로 실패하면 401. 계정이 살아 있으면 500."""
+    from psycopg.errors import ForeignKeyViolation
+
+    app = _app()
+
+    @app.post("/write")
+    def write(delete_first: bool, user_id: UUID = Depends(current_account_id)) -> dict:
+        if delete_first:  # 다른 요청이 그사이 계정을 지운 상황
+            app.state.account_service.delete_account(user_id)
+        raise ForeignKeyViolation("사용자가 없음")
+
+    client = TestClient(app, raise_server_exceptions=False)
+    token = _login(client)["access_token"]
+    assert client.post("/write?delete_first=false", headers=_auth(token)).status_code == 500
+    response = client.post("/write?delete_first=true", headers=_auth(token))
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "unauthorized"

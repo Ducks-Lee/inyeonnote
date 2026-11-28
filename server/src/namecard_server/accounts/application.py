@@ -1,6 +1,6 @@
-"""계정 유스케이스: 일회용 번호 발급, 구글로 로그인, 토큰으로 사용자 확인, 로그아웃, 내 정보."""
+"""계정 유스케이스: 일회용 번호 발급, 구글로 로그인, 토큰으로 사용자 확인, 로그아웃, 내 정보, 계정 삭제."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -49,6 +49,10 @@ class IssuedNonce:
     expires_at: datetime
 
 
+# 계정 삭제 때 한 모듈이 그 사용자의 기록을 지우는 함수. 인자는 사용자 번호(문자열). main.py가 모듈마다 하나씩 넘긴다
+UserDataEraser = Callable[[str], None]
+
+
 @dataclass(frozen=True)
 class Profile:
     user: User
@@ -68,6 +72,7 @@ class AccountService:
         clock: Callable[[], datetime] = _now,
         token_factory: Callable[[], str] = new_token,
         dev_login: bool = False,
+        data_erasers: Sequence[UserDataEraser] = (),
     ):
         # verifier가 None이면 구글 로그인 설정이 없는 것이다. 로그인은 막고 이미 받은 토큰 확인은 계속한다.
         self._verifier = verifier
@@ -78,6 +83,7 @@ class AccountService:
         self._transaction = transaction
         self._clock = clock
         self._new_token = token_factory
+        self._erasers = tuple(data_erasers)
         # 개발 환경에서만 켠다(main.py가 설정의 environment == "dev"일 때만 True로 조립한다)
         self.dev_login_enabled = dev_login
 
@@ -169,3 +175,19 @@ class AccountService:
         if user is None:
             raise Unauthenticated()
         return Profile(user=user, identities=self._accounts.identities_of(user_id))
+
+    def delete_account(self, user_id: UUID) -> None:
+        """계정을 바로, 되돌릴 수 없게 지운다. 모든 모듈의 기록, 로그인 수단, 로그인 기록을 한 트랜잭션에서 지운다.
+
+        지운 뒤에는 그 사용자의 어떤 토큰도 쓸 수 없다(401). 이미 지워졌으면 Unauthenticated.
+        데이터베이스 밖에 있는 것(폰 캘린더에 쓴 일정, 내보낸 파일)은 여기서 지울 수 없다.
+        """
+        with self._transaction():
+            # 사용자 줄을 먼저 잠근다. 같은 계정의 삭제 요청이 동시에 오면 뒤 요청은 앞 요청이 끝난 뒤 "없음"을 본다
+            if self._accounts.lock_user(user_id) is None:
+                raise Unauthenticated()
+            owner = str(user_id)
+            for erase in self._erasers:
+                erase(owner)
+            self._sessions.delete_for_user(user_id)
+            self._accounts.delete_user(user_id)

@@ -5,6 +5,7 @@ import dev.namecard.app.accounts.domain.AuthError
 import dev.namecard.app.accounts.domain.Session
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -18,7 +19,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.OffsetDateTime
 
-// 데이터 계층: 서버의 계정 주소(/auth/nonce, /auth/google, /auth/logout).
+// 데이터 계층: 서버의 계정 주소(/auth/nonce, /auth/google, /auth/logout, 계정 삭제 DELETE /me).
 
 @Serializable
 internal data class NonceDto(val nonce: String)
@@ -67,6 +68,10 @@ class ApiAuthApi(private val client: HttpClient, private val baseUrl: String) : 
 
     override suspend fun logout(token: String) {
         send { client.post("auth/logout") { header(HttpHeaders.Authorization, "Bearer $token") } }
+    }
+
+    override suspend fun deleteAccount(token: String) {
+        send { client.delete("me") { header(HttpHeaders.Authorization, "Bearer $token") } }
     }
 
     /** 요청을 보내고, 실패는 모두 AuthError로 바꾼다. 코루틴 취소는 그대로 넘긴다. */

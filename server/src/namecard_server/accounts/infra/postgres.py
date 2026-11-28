@@ -108,6 +108,20 @@ class PostgresAccountRepository:
             ).fetchall()
         return [_identity(r) for r in rows]
 
+    def lock_user(self, user_id: UUID) -> User | None:
+        with self._db.connection() as conn:
+            # FOR NO KEY UPDATE: 같은 계정의 삭제 요청끼리는 막지만, 외래 키 확인 잠금(KEY SHARE)과는 겹치지 않는다.
+            # FOR UPDATE로 잡으면, 명함을 잠근 채 합친 기록을 넣으려는(사용자 줄에 KEY SHARE가 필요한) 합치기와
+            # 명함 잠금을 기다리는 삭제가 서로를 기다려 교착이 된다
+            row = conn.execute("SELECT * FROM users WHERE id = %s FOR NO KEY UPDATE", (user_id,)).fetchone()
+        return _user(row) if row else None
+
+    def delete_user(self, user_id: UUID) -> None:
+        # 로그인 수단과 로그인 기록은 외래 키 연쇄 삭제로 함께 지워진다. 다른 모듈의 기록은 삭제 절차가 먼저 지운다
+        # (남아 있어도 연쇄 삭제가 지운다. 외래 키가 없는 처리한 요청 기록만 따로 지워야 한다)
+        with self._db.connection() as conn:
+            conn.execute("DELETE FROM users WHERE id = %s", (user_id,))
+
 
 class PostgresSessionRepository:
     def __init__(self, db: PostgresDatabase):
@@ -139,6 +153,10 @@ class PostgresSessionRepository:
                 "UPDATE login_sessions SET revoked_at = %s WHERE token_hash = %s AND revoked_at IS NULL",
                 (at, token_hash),
             )
+
+    def delete_for_user(self, user_id: UUID) -> None:
+        with self._db.connection() as conn:
+            conn.execute("DELETE FROM login_sessions WHERE user_id = %s", (user_id,))
 
 
 class PostgresNonceRepository:

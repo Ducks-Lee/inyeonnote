@@ -222,6 +222,11 @@ class CardLinks(Protocol):
         """명함을 지울 때: 그 명함의 연결을 지운다."""
         ...
 
+    def forget_owner_links(self, owner_id: str) -> None:
+        """계정을 지울 때: 그 사용자가 그 모듈에 남긴 기록을 모두 지운다(예: 회의와 참석자 줄, 회의 저장 기록).
+        명함 모듈이 그 사용자의 명함을 모두 잠근 뒤, 명함을 지우기 전에 부른다."""
+        ...
+
 
 class CardRepository(Protocol):
     """명함과 그 메모들의 저장소. 메모는 명함에 딸린 것이라 같은 저장소가 다룬다."""
@@ -290,6 +295,14 @@ class CardRepository(Protocol):
 
     def delete_expired_merges(self, now: datetime) -> int:
         """되돌리기 기한이 지난 합친 기록을 지운다. 지운 개수."""
+        ...
+
+    def lock_owner_cards(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 명함을 모두 번호 순서로 잠근다(다른 작업과 같은 잠금 순서: 명함 → 회의 → 참석자)."""
+        ...
+
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 명함, 메모, 합친 기록을 모두 지운다. 계정 삭제 트랜잭션 안에서 부른다."""
         ...
 
 
@@ -395,6 +408,10 @@ class ProcessedRequests(Protocol):
 
     def delete_older_than(self, cutoff: datetime) -> int:
         """cutoff보다 먼저 만든 기록을 지운다. 지운 개수."""
+        ...
+
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 처리한 요청 기록을 모두 지운다(번호까지)."""
         ...
 
 
@@ -931,6 +948,10 @@ class ScanRepository(Protocol):
 
     def forget_readings(self, before: datetime) -> int:
         """before보다 먼저 만든 기록의 결과를 비운다. 비운 개수. 정리 작업이 부른다(아직 부르는 곳 없음)."""
+        ...
+
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 인식 기록(토큰 수, 비용 포함)을 모두 지운다."""
         ...
 
 

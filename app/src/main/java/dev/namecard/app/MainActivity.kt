@@ -66,7 +66,10 @@ class MainActivity : ComponentActivity() {
                     LoginScreen(viewModel { LoginViewModel(app.authApi, app.sessionHolder) }, googleSource)
                 } else {
                     AppNavigation(app) {
-                        AccountViewModel(app.authApi, app.sessionHolder, app.googleSignIn::clearState, app.appScope)
+                        AccountViewModel(
+                            app.authApi, app.sessionHolder, app.googleSignIn::clearState, app.appScope,
+                            deletionMarks = app.deletionMarks,
+                        )
                     }
                 }
             }

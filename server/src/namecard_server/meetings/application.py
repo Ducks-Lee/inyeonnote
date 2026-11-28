@@ -170,6 +170,11 @@ class MeetingService:
     def forget_card_links(self, owner_id: str, card_id: str) -> None:
         self._meetings.remove_card(owner_id, card_id, self._clock())
 
+    def forget_owner_links(self, owner_id: str) -> None:
+        """계정 삭제: 그 사용자의 회의, 참석자 줄, 회의 저장 기록을 지운다. 명함 모듈이 명함을 잠근 뒤 부른다."""
+        self._meetings.erase_owner(owner_id)
+        self._requests.erase_owner(owner_id)
+
     # ---
 
     def _hold_attendees(self, owner_id: str, must_exist: set[str], card_ids: tuple[str, ...]) -> None:

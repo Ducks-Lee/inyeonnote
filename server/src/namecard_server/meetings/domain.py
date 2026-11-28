@@ -210,6 +210,10 @@ class MeetingRepository(Protocol):
         """명함을 지울 때 그 명함의 참석자 줄을 지운다(회의는 남는다)."""
         ...
 
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 회의와 참석자 줄을 모두 지운다."""
+        ...
+
 
 class MeetingRequests(Protocol):
     """처리한 요청 기록(여러 모듈이 같이 쓰는 표) 중 회의 저장 기록."""
@@ -224,6 +228,10 @@ class MeetingRequests(Protocol):
 
     def forget_meeting(self, owner_id: str, meeting_id: str) -> None:
         """그 회의 내용이 담긴 기록의 사본을 비운다. 회의를 지우는 트랜잭션 안에서 부른다."""
+        ...
+
+    def erase_owner(self, owner_id: str) -> None:
+        """계정 삭제용. 그 사용자의 처리한 요청 기록을 모두 지운다."""
         ...
 
 

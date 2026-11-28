@@ -1,4 +1,4 @@
-"""계정 주소: 일회용 번호 발급, 구글로 로그인, 로그아웃, 내 정보. 그리고 다른 모듈이 쓰는 "요청한 사용자" 확인 의존성.
+"""계정 주소: 일회용 번호 발급, 구글로 로그인, 로그아웃, 내 정보, 계정 삭제. 그리고 다른 모듈이 쓰는 "요청한 사용자" 확인 의존성.
 
 앱은 먼저 POST /auth/nonce로 일회용 번호를 받아 구글 로그인 요청에 싣고, 받은 구글 확인증을 POST /auth/google로 보낸다.
 앱은 로그인 응답의 access_token을 이후 요청마다 Authorization: Bearer <토큰> 헤더로 보낸다.
@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, FastAPI, Header, Request, Response, stat
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from psycopg.errors import ForeignKeyViolation
 from pydantic import BaseModel, Field
 
 from namecard_server.accounts.application import AccountService
@@ -153,6 +154,16 @@ def me(user_id: UUID = Depends(current_account_id), service: AccountService = De
     )
 
 
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_me(user_id: UUID = Depends(current_account_id), service: AccountService = Depends(account_service)) -> Response:
+    """내 계정을 바로 지운다. 되돌릴 수 없다. 명함, 메모, 합친 기록, 회의, 명함 인식 기록, 사용량, 로그인 기록이 함께 지워진다.
+
+    성공하면 이 토큰을 포함한 모든 로그인 토큰을 더는 쓸 수 없다. 폰 캘린더에 쓴 일정과 내보낸 파일은 서버 밖이라 남는다.
+    """
+    service.delete_account(user_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 def install_error_handlers(app: FastAPI) -> None:
     """계정 규칙 오류를 공통 오류 형식으로 바꾼다. 오류 문구에 토큰을 넣지 않는다."""
 
@@ -167,6 +178,19 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(LoginUnavailable)
     def _unavailable(_: Request, __: LoginUnavailable) -> JSONResponse:
         return error_response(503, "login_unavailable", "지금은 로그인할 수 없습니다. 잠시 뒤 다시 시도해 주세요")
+
+    @app.exception_handler(ForeignKeyViolation)
+    def _deleted_meanwhile(request: Request, _: ForeignKeyViolation) -> JSONResponse:
+        # 토큰 확인을 통과한 직후 계정 삭제가 끝나면, 이 요청의 저장이 사라진 사용자를 가리켜 외래 키 오류가 난다.
+        # 그때는 토큰이 이제 무효이므로 401로 답한다. 토큰이 아직 유효하면 다른 원인이라 500으로 둔다
+        header = request.headers.get("authorization", "")
+        scheme, _, token = header.partition(" ")
+        if scheme.lower() == "bearer" and token:
+            try:
+                request.app.state.account_service.authenticate(token)
+            except Unauthenticated:
+                return error_response(401, "unauthorized", "로그인이 필요합니다", headers=_WWW_AUTHENTICATE)
+        return error_response(500, "internal_error", "서버 오류가 났습니다")
 
     @app.exception_handler(AccountDeletionPending)
     def _deletion(_: Request, __: AccountDeletionPending) -> JSONResponse:

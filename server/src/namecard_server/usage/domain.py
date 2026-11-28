@@ -107,3 +107,7 @@ class UsageRepository(Protocol):
     def settle(self, day: date, reserved_micro_usd: int, actual_micro_usd: int) -> None:
         """예약액에서 reserved를 빼고 확정 금액에 actual을 더한다."""
         ...
+
+    def erase_user(self, user_id: str) -> None:
+        """계정 삭제용. 그 사용자의 사용 횟수 줄을 모두 지운다. 운영 예산은 사용자와 이어지지 않아 그대로 둔다."""
+        ...

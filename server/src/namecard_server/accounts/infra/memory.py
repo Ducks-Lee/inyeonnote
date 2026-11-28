@@ -47,6 +47,16 @@ class InMemoryAccountRepository:
             found = [i for i in self._identities.values() if i.user_id == user_id]
         return sorted(found, key=lambda i: (i.created_at, str(i.id)))
 
+    def lock_user(self, user_id: UUID) -> User | None:
+        # 메모리 저장소는 트랜잭션이 없다. 삭제 중 동시 요청은 각 저장소의 잠금으로만 막는다
+        return self.get_user(user_id)
+
+    def delete_user(self, user_id: UUID) -> None:
+        with self._lock:
+            self._users.pop(user_id, None)
+            for key in [k for k, i in self._identities.items() if i.user_id == user_id]:
+                del self._identities[key]
+
     def request_deletion(self, user_id: UUID, at: datetime) -> None:
         """시험용: 계정 삭제 요청 상태를 만든다(삭제 기능은 아직 없다)."""
         with self._lock:
@@ -71,6 +81,11 @@ class InMemorySessionRepository:
             session = self._sessions.get(token_hash)
             if session is not None and session.revoked_at is None:
                 self._sessions[token_hash] = replace(session, revoked_at=at)
+
+    def delete_for_user(self, user_id: UUID) -> None:
+        with self._lock:
+            for token_hash in [h for h, s in self._sessions.items() if s.user_id == user_id]:
+                del self._sessions[token_hash]
 
 
 class InMemoryNonceRepository:

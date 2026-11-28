@@ -47,3 +47,8 @@ class InMemoryUsageRepository:
         with self._lock:
             reserved, spent = self.budget.get(day, [0, 0])
             self.budget[day] = [max(0, reserved - reserved_micro_usd), spent + actual_micro_usd]
+
+    def erase_user(self, user_id: str) -> None:
+        with self._lock:
+            for key in [k for k in self.counts if k[0] == user_id]:
+                del self.counts[key]
