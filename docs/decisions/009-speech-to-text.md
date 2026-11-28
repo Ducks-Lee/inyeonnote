@@ -47,7 +47,12 @@
 3. **나머지 기준 비교**: 남은 후보를 비용, 처리 시간, 한국어 품질 근거, 데이터 보관·처리 지역, 구현 부담, 업체 안정성으로 비교한다.
 4. **시험 대상 선정**: 아래 우선순위로 4곳을 고르고, 곳마다 확인할 질문과 대신 넣을 후보를 적는다.
 
-확인 방법: 가격과 정책은 2026-11-28에 공식 페이지와 공식 가격 자료를 직접 열어 확인했다. AWS는 가격 목록 API에서 서울 리전 Transcribe 일괄 처리 단가(초당 0.0001달러)를, Azure는 소매 가격 API에서 한국 중부 Speech 일괄 처리 단가(시간당 0.18달러)를 조회했다. 원화는 1달러 = 1,334.9원, 1유로 = 1,462.65원(2026-11-27 유럽중앙은행 기준)으로 환산했다. 금액은 모두 화자 구분을 끈 값이고, 원화 요금은 부가세 별도다.
+확인 방법: 가격과 정책은 2026-11-28에 공식 페이지와 공식 가격 자료를 직접 열어 확인했다.
+
+- AWS는 가격 목록 API에서 서울 리전 Transcribe 일괄 처리 단가(초당 0.0001달러)를 조회했다.
+- Azure는 소매 가격 API에서 한국 중부 Speech 일괄 처리 단가(시간당 0.18달러)를 조회했다.
+- 원화는 1달러 = 1,334.9원, 1유로 = 1,462.65원(2026-11-27 유럽중앙은행 기준)으로 환산했다.
+- 금액은 모두 화자 구분을 끈 값이고, 원화 요금은 부가세 별도다.
 
 ### 필수 조건 확인
 
@@ -89,7 +94,9 @@
 | ML Kit 음성 인식 | 충족(고급 모드 ko-KR, 기본 모드 ko-KR 베타) | 확인 필요 | **미충족**: 폰 안에서만 동작 | 해당 없음 | 해당 없음 | 해당 없음 | **탈락**: ③. 고급 모드는 픽셀 10·11과 일부 칩에서만 된다 |
 | 기기 안 Whisper(whisper.cpp 등) | 충족 | 확인 필요(폰에서 3시간 처리 시간과 배터리) | **미충족**: 폰 안에서만 동작 | 해당 없음 | 해당 없음 | 해당 없음 | **탈락**: ③ |
 
-기기 안 인식 세 가지는 녹음을 폰 밖으로 보내지 않을 수 있는 장점이 있지만(안드로이드 SpeechRecognizer는 기기에 따라 원격 서버로 보낼 수도 있다), 이번 설계(서버가 변환과 요약을 맡는 구조)의 필수 조건 ③을 채우지 못해 뺐다. 처음 판정에서 "확인하지 못함"을 이유로 뺐던 다글로, ElevenLabs, Rev.ai는 같은 기준을 적용해 다시 넣었다. ElevenLabs는 학습 사용을 누구나 끌 수 있다는 공식 안내를 확인했다.
+기기 안 인식 세 가지는 녹음을 폰 밖으로 보내지 않을 수 있는 장점이 있지만(안드로이드 SpeechRecognizer는 기기에 따라 원격 서버로 보낼 수도 있다), 이번 설계(서버가 변환과 요약을 맡는 구조)의 필수 조건 ③을 채우지 못해 뺐다.
+
+처음 판정에서 "확인하지 못함"을 이유로 뺐던 다글로, ElevenLabs, Rev.ai는 같은 기준을 적용해 다시 넣었다. ElevenLabs는 학습 사용을 누구나 끌 수 있다는 공식 안내를 확인했다.
 
 ### 나머지 기준 비교 (필수 조건을 통과한 후보)
 
@@ -151,7 +158,29 @@
 
 화자 구분이 필요 없어지면서 화자 구분 요금과 "조각마다 화자 번호가 달라지는" 문제는 고려하지 않는다.
 
-출처: [CLOVA 요금](https://www.ncloud.com/product/aiService/clovaSpeech), [CLOVA 제한](https://guide.ncloud-docs.com/docs/clovaspeech-spec), [리턴제로 요금](https://developers.rtzr.ai/docs/pricing/), [리턴제로 파일 인식](https://developers.rtzr.ai/docs/stt-file/), [리턴제로 보관](https://developers.rtzr.ai/docs/), [다글로 요금제](https://daglo.ai/pricing), [AWS 가격 목록 API(서울)](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json), [AWS 한도](https://docs.aws.amazon.com/general/latest/gr/transcribe.html), [AWS 언어](https://docs.aws.amazon.com/transcribe/latest/dg/supported-languages.html), [AWS 학습 거부](https://docs.aws.amazon.com/transcribe/latest/dg/opt-out.html), [Azure 소매 가격 API(한국 중부)](https://prices.azure.com/api/retail/prices), [Azure 음성 한도](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-services-quotas-and-limits), [Azure 빠른 전사](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create), [Azure 데이터 처리](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security), [AssemblyAI 가격](https://www.assemblyai.com/pricing), [AssemblyAI 언어](https://www.assemblyai.com/docs/pre-recorded-audio/supported-languages), [AssemblyAI 보관과 학습](https://www.assemblyai.com/docs/data-retention-and-model-training.md), [AssemblyAI 학습 거부](https://assemblyai.com/docs/faq/how-to-opt-out-of-data-sharing-for-our-model-improvement-program.md), [AssemblyAI 처리 지역](https://assemblyai.com/docs/pre-recorded-audio/select-the-region.md), [ElevenLabs 가격](https://elevenlabs.io/pricing/api), [ElevenLabs 음성 인식](https://elevenlabs.io/docs/capabilities/speech-to-text), [ElevenLabs 무보관 모드](https://elevenlabs.io/docs/developers/resources/zero-retention-mode), [Speechmatics 가격](https://www.speechmatics.com/pricing), [Speechmatics 언어](https://docs.speechmatics.com/speech-to-text/languages), [Speechmatics 한도](https://docs.speechmatics.com/speech-to-text/batch/limits), [Rev.ai 가격](https://www.rev.ai/pricing), [Rev.ai 언어](https://www.rev.ai/languages), [Rev.ai 모델](https://docs.rev.ai/api/asynchronous/transcribers.md), [Rev.ai 보관](https://docs.rev.ai/api/security.md), [Gladia 가격](https://www.gladia.io/pricing), [Gladia 언어](https://docs.gladia.io/chapters/language/supported-languages), [Gladia 파일 한도](https://docs.gladia.io/chapters/limits-and-specifications/supported-formats.md), [Gladia 보관](https://docs.gladia.io/chapters/limits-and-specifications/data-retention.md), [Deepgram 가격](https://deepgram.com/pricing), [Deepgram 파일 인식](https://developers.deepgram.com/docs/pre-recorded-audio), [Deepgram 언어](https://developers.deepgram.com/docs/models-languages-overview), [Deepgram 개선 프로그램](https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program), [OpenAI 가격](https://developers.openai.com/api/docs/pricing), [OpenAI 파일 전사](https://developers.openai.com/api/docs/guides/speech-to-text), [OpenAI 종료 일정](https://developers.openai.com/api/docs/deprecations), [OpenAI 데이터 정책](https://developers.openai.com/api/docs/guides/your-data), [Google 가격](https://cloud.google.com/speech-to-text/pricing), [Google 한도](https://docs.cloud.google.com/speech-to-text/v2/quotas), [Google Chirp 3](https://docs.cloud.google.com/speech-to-text/v2/docs/chirp_3-model), [Google 언어·리전](https://docs.cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages), [Google 데이터 기록 약관](https://cloud.google.com/speech-to-text/docs/data-logging-terms), [Gemini 오디오](https://aistudio.google.com/docs/audio), [Gemini 가격](https://aistudio.google.com/docs/pricing), [Whisper 저장소](https://github.com/openai/whisper), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Modal 가격](https://modal.com/pricing), [Replicate Whisper](https://replicate.com/openai/whisper), [Replicate 가격](https://replicate.com/pricing), [안드로이드 SpeechRecognizer](https://developer.android.com/reference/android/speech/SpeechRecognizer), [ML Kit 음성 인식](https://developers.google.com/ml-kit/genai/speech-recognition/android), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [CLOVA 비동기 결과 전달](https://api.ncloud-docs.com/docs/ai-application-service-clovaspeech-longsentence-local), [리턴제로 FAQ(무료 600분)](https://developers.rtzr.ai/docs/faq/), [KT AI API 명세서](https://cloud.kt.com/download/KT_AI_API_standard_v1.1.pdf), [NHN Cloud 음성 인식 API](https://docs.nhncloud.com/ko/AI%20Service/Speech%20to%20Text/ko/api-guide-v2.1/), [AWS 입력과 출력](https://docs.aws.amazon.com/transcribe/latest/dg/how-input.html), [AWS 작업 삭제 API](https://docs.aws.amazon.com/transcribe/latest/APIReference/API_DeleteTranscriptionJob.html), [AWS 무료 구간](https://aws.amazon.com/transcribe/pricing/), [Azure 언어](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=stt), [Azure 리전별 기능](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/regions), [Azure 일괄 처리 입력](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/batch-transcription-audio-data), [AssemblyAI 무료 계정](https://www.assemblyai.com/pricing), [AssemblyAI 삭제 API](https://assemblyai.com/docs/pre-recorded-audio/delete-transcripts.md), [ElevenLabs 학습 설정](https://elevenlabs.io/docs/help-center/legal/is-my-data-used-to-improve-eleven-labs-ai-models), [ElevenLabs 결과 삭제 API](https://elevenlabs.io/docs/api-reference/speech-to-text/delete), [Google 할인 일괄 처리](https://docs.cloud.google.com/speech-to-text/docs/reference/rpc/google.cloud.speech.v2), [Google Chirp 3 모델](https://docs.cloud.google.com/speech-to-text/docs/models/chirp-3), [Mistral 언어](https://docs.mistral.ai/studio/audio/specs-and-limits/languages), [Mistral 한도](https://docs.mistral.ai/studio/audio/specs-and-limits/limits), [Groq 음성 인식](https://console.groq.com/docs/speech-to-text)
+출처:
+
+- CLOVA: [CLOVA 요금](https://www.ncloud.com/product/aiService/clovaSpeech), [CLOVA 제한](https://guide.ncloud-docs.com/docs/clovaspeech-spec), [CLOVA 비동기 결과 전달](https://api.ncloud-docs.com/docs/ai-application-service-clovaspeech-longsentence-local)
+- 리턴제로: [리턴제로 요금](https://developers.rtzr.ai/docs/pricing/), [리턴제로 파일 인식](https://developers.rtzr.ai/docs/stt-file/), [리턴제로 보관](https://developers.rtzr.ai/docs/), [리턴제로 FAQ(무료 600분)](https://developers.rtzr.ai/docs/faq/)
+- 다글로: [다글로 요금제](https://daglo.ai/pricing)
+- AWS: [AWS 가격 목록 API(서울)](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json), [AWS 한도](https://docs.aws.amazon.com/general/latest/gr/transcribe.html), [AWS 언어](https://docs.aws.amazon.com/transcribe/latest/dg/supported-languages.html), [AWS 학습 거부](https://docs.aws.amazon.com/transcribe/latest/dg/opt-out.html), [AWS 입력과 출력](https://docs.aws.amazon.com/transcribe/latest/dg/how-input.html), [AWS 작업 삭제 API](https://docs.aws.amazon.com/transcribe/latest/APIReference/API_DeleteTranscriptionJob.html), [AWS 무료 구간](https://aws.amazon.com/transcribe/pricing/)
+- Azure: [Azure 소매 가격 API(한국 중부)](https://prices.azure.com/api/retail/prices), [Azure 음성 한도](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-services-quotas-and-limits), [Azure 빠른 전사](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create), [Azure 데이터 처리](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/speech-to-text/data-privacy-security), [Azure 언어](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=stt), [Azure 리전별 기능](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/regions), [Azure 일괄 처리 입력](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/batch-transcription-audio-data)
+- AssemblyAI: [AssemblyAI 가격](https://www.assemblyai.com/pricing), [AssemblyAI 언어](https://www.assemblyai.com/docs/pre-recorded-audio/supported-languages), [AssemblyAI 보관과 학습](https://www.assemblyai.com/docs/data-retention-and-model-training.md), [AssemblyAI 학습 거부](https://assemblyai.com/docs/faq/how-to-opt-out-of-data-sharing-for-our-model-improvement-program.md), [AssemblyAI 처리 지역](https://assemblyai.com/docs/pre-recorded-audio/select-the-region.md), [AssemblyAI 무료 계정](https://www.assemblyai.com/pricing), [AssemblyAI 삭제 API](https://assemblyai.com/docs/pre-recorded-audio/delete-transcripts.md)
+- ElevenLabs: [ElevenLabs 가격](https://elevenlabs.io/pricing/api), [ElevenLabs 음성 인식](https://elevenlabs.io/docs/capabilities/speech-to-text), [ElevenLabs 무보관 모드](https://elevenlabs.io/docs/developers/resources/zero-retention-mode), [ElevenLabs 학습 설정](https://elevenlabs.io/docs/help-center/legal/is-my-data-used-to-improve-eleven-labs-ai-models), [ElevenLabs 결과 삭제 API](https://elevenlabs.io/docs/api-reference/speech-to-text/delete)
+- Speechmatics: [Speechmatics 가격](https://www.speechmatics.com/pricing), [Speechmatics 언어](https://docs.speechmatics.com/speech-to-text/languages), [Speechmatics 한도](https://docs.speechmatics.com/speech-to-text/batch/limits)
+- Rev.ai: [Rev.ai 가격](https://www.rev.ai/pricing), [Rev.ai 언어](https://www.rev.ai/languages), [Rev.ai 모델](https://docs.rev.ai/api/asynchronous/transcribers.md), [Rev.ai 보관](https://docs.rev.ai/api/security.md)
+- Gladia: [Gladia 가격](https://www.gladia.io/pricing), [Gladia 언어](https://docs.gladia.io/chapters/language/supported-languages), [Gladia 파일 한도](https://docs.gladia.io/chapters/limits-and-specifications/supported-formats.md), [Gladia 보관](https://docs.gladia.io/chapters/limits-and-specifications/data-retention.md)
+- Deepgram: [Deepgram 가격](https://deepgram.com/pricing), [Deepgram 파일 인식](https://developers.deepgram.com/docs/pre-recorded-audio), [Deepgram 언어](https://developers.deepgram.com/docs/models-languages-overview), [Deepgram 개선 프로그램](https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program)
+- OpenAI: [OpenAI 가격](https://developers.openai.com/api/docs/pricing), [OpenAI 파일 전사](https://developers.openai.com/api/docs/guides/speech-to-text), [OpenAI 종료 일정](https://developers.openai.com/api/docs/deprecations), [OpenAI 데이터 정책](https://developers.openai.com/api/docs/guides/your-data)
+- Google: [Google 가격](https://cloud.google.com/speech-to-text/pricing), [Google 한도](https://docs.cloud.google.com/speech-to-text/v2/quotas), [Google Chirp 3](https://docs.cloud.google.com/speech-to-text/v2/docs/chirp_3-model), [Google 언어·리전](https://docs.cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages), [Google 데이터 기록 약관](https://cloud.google.com/speech-to-text/docs/data-logging-terms), [Gemini 오디오](https://aistudio.google.com/docs/audio), [Gemini 가격](https://aistudio.google.com/docs/pricing), [Google 할인 일괄 처리](https://docs.cloud.google.com/speech-to-text/docs/reference/rpc/google.cloud.speech.v2), [Google Chirp 3 모델](https://docs.cloud.google.com/speech-to-text/docs/models/chirp-3)
+- Whisper: [Whisper 저장소](https://github.com/openai/whisper), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+- Modal: [Modal 가격](https://modal.com/pricing)
+- Replicate: [Replicate Whisper](https://replicate.com/openai/whisper), [Replicate 가격](https://replicate.com/pricing)
+- 기기 안 인식: [안드로이드 SpeechRecognizer](https://developer.android.com/reference/android/speech/SpeechRecognizer), [ML Kit 음성 인식](https://developers.google.com/ml-kit/genai/speech-recognition/android)
+- KT: [KT AI API 명세서](https://cloud.kt.com/download/KT_AI_API_standard_v1.1.pdf)
+- NHN: [NHN Cloud 음성 인식 API](https://docs.nhncloud.com/ko/AI%20Service/Speech%20to%20Text/ko/api-guide-v2.1/)
+- Mistral: [Mistral 언어](https://docs.mistral.ai/studio/audio/specs-and-limits/languages), [Mistral 한도](https://docs.mistral.ai/studio/audio/specs-and-limits/limits)
+- Groq: [Groq 음성 인식](https://console.groq.com/docs/speech-to-text)
 
 
 ## 결정과 이유
@@ -182,9 +211,13 @@
 ### 녹음 삭제 범위
 
 "변환 성공 즉시 삭제"는 다음을 모두 지우는 것으로 정한다. 실패·취소·계정 삭제 때도 같다.
+
 - 폰에 남은 녹음 원본(서버가 업로드 완료를 확인한 뒤)
 - 서버 저장소의 녹음. Cloud Storage의 "지운 파일 보관"(기본 7일)은 0일로 꺼서 삭제 약속과 맞춘다.
-- 음성 인식 서비스에 올라간 원본과 처리 중간 파일. 서비스마다 삭제 방법과 지워졌는지 확인하는 방법이 다르다. 실제 회의 녹음을 보내기 전에 시험 대상 네 곳의 삭제 방법을 확인해 이 절에 적는다. 이때 "삭제를 요청한 시각"과 "실제로 지워진 시각"을 나눠 적는다. 예를 들어 AssemblyAI는 삭제 요청을 받으면 지운다고 밝히지만, 보관 시간을 지정해 자동으로 지울 때는 업체가 쓰는 저장소의 처리 시간 때문에 몇 시간에서 며칠 늦어질 수 있다고 적었다.
+- 음성 인식 서비스에 올라간 원본과 처리 중간 파일. 서비스마다 삭제 방법과 지워졌는지 확인하는 방법이 다르다.
+    - 실제 회의 녹음을 보내기 전에 시험 대상 네 곳의 삭제 방법을 확인해 이 절에 적는다.
+    - 이때 "삭제를 요청한 시각"과 "실제로 지워진 시각"을 나눠 적는다.
+    - 예를 들어 AssemblyAI는 삭제 요청을 받으면 지운다고 밝히지만, 보관 시간을 지정해 자동으로 지울 때는 업체가 쓰는 저장소의 처리 시간 때문에 몇 시간에서 며칠 늦어질 수 있다고 적었다.
 - 녹음을 학습에 쓰지 않게 하는 설정, 녹음 원본 삭제, 중간 파일 삭제, 변환 결과 보관은 서로 다른 항목이다. 하나가 된다고 나머지가 되는 것이 아니므로 하나씩 확인한다.
 
 국외 이전 검토에는 해외 음성 인식 서비스뿐 아니라 Claude로 보내는 회의 원고도 넣는다.
@@ -217,25 +250,29 @@
 - 리턴제로와 AssemblyAI: 파일을 직접 올린다.
 
 시험 순서:
+
 1. **녹음 준비**: 실제 회의 녹음 3개(5분, 30분, 3시간). 3시간 녹음은 실제 긴 회의 하나로 하고, 짧은 녹음을 이어 붙이지 않는다(이어 붙이면 소음과 말투가 실제와 달라진다). 세 명 이상이 말하고, 겹쳐 말하기, 소음, 사람 이름, 숫자가 들어가게 한다. 녹음에 나오는 사람에게 동의를 받는다.
-2. **먼저 모의 녹음으로 연동 시험**: 민감한 내용이 없는 3시간 녹음을 네 곳에 한 번씩 보낸다. 이때 ① 3시간 파일이 나누지 않고 처리되는지 ② 필수 조건 표의 "확인 필요" 칸(학습 사용 끄기, 개인 가입, 녹음 삭제 방법)을 확인한다. 확인이 안 되는 곳은 실제 녹음을 보내지 않고 대신 넣을 후보로 바꾼다. AssemblyAI는 유럽 서버를 쓰거나 유료 계정으로 바꿔 학습 사용을 끈 뒤에만 실제 녹음을 보낸다.
+2. **먼저 모의 녹음으로 연동 시험**: 민감한 내용이 없는 3시간 녹음을 네 곳에 한 번씩 보낸다.
+    - 이때 ① 3시간 파일이 나누지 않고 처리되는지 ② 필수 조건 표의 "확인 필요" 칸(학습 사용 끄기, 개인 가입, 녹음 삭제 방법)을 확인한다.
+    - 확인이 안 되는 곳은 실제 녹음을 보내지 않고 대신 넣을 후보로 바꾼다.
+    - AssemblyAI는 유럽 서버를 쓰거나 유료 계정으로 바꿔 학습 사용을 끈 뒤에만 실제 녹음을 보낸다.
 3. **형식 비교**: 5분 녹음을 WAV로 한 번 더 보내, AAC 32kbps와 정확도 차이를 본다.
 4. **정답 만들기**:
-   - 받아쓰기 정답: 5분 녹음은 전체를, 30분과 3시간은 초반·중간·후반에서 5분씩 사람이 받아 쓴다. 띄어쓰기와 문장부호를 셀지 미리 정한다.
-   - 요약 정답표: 회의 전체의 결정 사항, 담당자, 기한을 따로 표로 만든다. 3시간 회의는 회의 참석자가 회의 직후 정리한 결정 목록을 쓴다. 일부 구간 원고로 만든 요약과 전체 녹음 요약을 비교하면, 원고에 없는 구간의 결정 사항이 오류로 잘못 세어지기 때문이다.
+    - 받아쓰기 정답: 5분 녹음은 전체를, 30분과 3시간은 초반·중간·후반에서 5분씩 사람이 받아 쓴다. 띄어쓰기와 문장부호를 셀지 미리 정한다.
+    - 요약 정답표: 회의 전체의 결정 사항, 담당자, 기한을 따로 표로 만든다. 3시간 회의는 회의 참석자가 회의 직후 정리한 결정 목록을 쓴다. 일부 구간 원고로 만든 요약과 전체 녹음 요약을 비교하면, 원고에 없는 구간의 결정 사항이 오류로 잘못 세어지기 때문이다.
 5. **변환 비교**: 같은 파일을 서비스마다 보내고 기록한다.
-   - ① 글자 오류율: 받아쓰기 정답이 있는 같은 구간끼리만 비교한다.
-   - ② 올리기부터 결과까지 걸린 시간. 3시간 파일은 붐비는 시간과 한가한 시간에 한 번씩 보낸다. 이 두 번의 결과는 그 파일의 비교에만 쓴다. 서비스의 일반적인 실패율이나 붐빌 때 지연을 추정하기에는 표본이 너무 적다.
-   - ③ 실패와 재시도
-   - ④ 실제 청구 금액
-   - ⑤ 녹음 삭제 요청이 실제로 되는지(삭제 요청 시각과 조회에서 사라진 시각)
+    - ① 글자 오류율: 받아쓰기 정답이 있는 같은 구간끼리만 비교한다.
+    - ② 올리기부터 결과까지 걸린 시간. 3시간 파일은 붐비는 시간과 한가한 시간에 한 번씩 보낸다. 이 두 번의 결과는 그 파일의 비교에만 쓴다. 서비스의 일반적인 실패율이나 붐빌 때 지연을 추정하기에는 표본이 너무 적다.
+    - ③ 실패와 재시도
+    - ④ 실제 청구 금액
+    - ⑤ 녹음 삭제 요청이 실제로 되는지(삭제 요청 시각과 조회에서 사라진 시각)
 6. **요약 비교**: 같은 Claude 모델과 프롬프트로 각 변환 결과를 요약하고, 요약 정답표와 비교한다. 평가자는 서비스 이름을 가린 채 결정 사항, 담당자, 기한이 빠졌는지, 없던 것이 들어갔는지 센다.
 7. **합격 기준**을 시험 전에 정한다. 정할 것: ① 글자 오류율 상한 ② 빠지거나 잘못 들어간 결정 항목 수 ③ 3시간 파일의 허용 대기 시간 ④ 삭제 성공 조건. 비용과 요약 품질을 함께 보고 고른다.
 8. **예상 비용**: 서비스 한 곳에 모의 3시간 1회(180분), WAV 5분 1회(5분), 실제 녹음 3개(215분), 3시간 녹음 한 번 더(180분)를 보내 모두 580분이다.
-   - 무료 구간을 빼고 계산하면 약 25,500원이다(CLOVA 11,600원, 리턴제로 9,667원, Azure 2,323원, AssemblyAI 1,936원).
-   - 무료 구간을 쓰면 약 13,900원이다. 리턴제로는 무료 600분, AssemblyAI는 무료 계정 185시간 안에 들어가고, CLOVA 11,600원과 Azure 2,323원만 낸다.
-   - 부가세, 재시도, Claude 요약 비용, 임시 저장소와 전송 요금은 뺐다(임시 저장소는 녹음 몇 GB를 며칠 두는 정도라 수십 원 수준으로 본다).
-   - 시험은 돈이 들고 서비스마다 계정이 필요하므로 사용자 승인 뒤에 한다.
+    - 무료 구간을 빼고 계산하면 약 25,500원이다(CLOVA 11,600원, 리턴제로 9,667원, Azure 2,323원, AssemblyAI 1,936원).
+    - 무료 구간을 쓰면 약 13,900원이다. 리턴제로는 무료 600분, AssemblyAI는 무료 계정 185시간 안에 들어가고, CLOVA 11,600원과 Azure 2,323원만 낸다.
+    - 부가세, 재시도, Claude 요약 비용, 임시 저장소와 전송 요금은 뺐다(임시 저장소는 녹음 몇 GB를 며칠 두는 정도라 수십 원 수준으로 본다).
+    - 시험은 돈이 들고 서비스마다 계정이 필요하므로 사용자 승인 뒤에 한다.
 
 ### 무료로만 하는 시험 (2026-11-28 정함)
 

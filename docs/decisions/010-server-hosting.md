@@ -63,7 +63,11 @@
 | Oracle Cloud 무료 구간 | 춘천 | 관리형 PostgreSQL은 무료 대상이 아님. 직접 설치 | 0원 | Ampere A1 월 1,500 OCPU-시간, 9,000GB-시간(2 OCPU·12GB) | 7일 동안 사용률이 낮으면 회수될 수 있다 |
 | 작은 VPS 직접 운영 | ① Hetzner: 싱가포르<br>② Vultr: 서울은 확인 필요<br>③ Lightsail: 서울 | 직접 설치 | ① Hetzner 7.99유로(11,700원). 백업 +20%<br>② Vultr 1GB 5달러(6,700원). 백업 +20%<br>③ Lightsail 0.5GB 4.91달러 | 없음 | 없음 |
 
-Cloud Run 무료 구간: 서울은 요금이 높은 2등급 리전이다. 무료 구간은 사용량이 아니라 "1등급(미국 아이오와) 요금으로 계산한 금액"만큼 깎아 준다. 그 금액은 매달 약 6.02달러다(CPU 180,000 vCPU-초 4.32달러, 메모리 360,000 GiB-초 0.90달러, 요청 200만 건 0.80달러). 서울 단가는 vCPU-초 0.0000336달러, GiB-초 0.0000035달러, 요청 100만 건당 0.40달러라서, 서울에서 같은 양을 쓰면 8.11달러가 되고 할인 뒤 약 2.09달러가 청구된다. 초기 사용량은 이보다 훨씬 적다고 보고 서버 비용을 0원으로 잡았다.
+Cloud Run 무료 구간: 서울은 요금이 높은 2등급 리전이다. 무료 구간은 사용량이 아니라 "1등급(미국 아이오와) 요금으로 계산한 금액"만큼 깎아 준다.
+
+- 그 금액은 매달 약 6.02달러다(CPU 180,000 vCPU-초 4.32달러, 메모리 360,000 GiB-초 0.90달러, 요청 200만 건 0.80달러).
+- 서울 단가는 vCPU-초 0.0000336달러, GiB-초 0.0000035달러, 요청 100만 건당 0.40달러라서, 서울에서 같은 양을 쓰면 8.11달러가 되고 할인 뒤 약 2.09달러가 청구된다.
+- 초기 사용량은 이보다 훨씬 적다고 보고 서버 비용을 0원으로 잡았다.
 
 ### 표 2. 운영
 
@@ -89,8 +93,19 @@ Cloud Run 무료 구간: 서울은 요금이 높은 2등급 리전이다. 무료
 - Azure: [소매 가격 API(한국 중부)](https://prices.azure.com/api/retail/prices), [Container Apps 가격](https://azure.microsoft.com/en-us/pricing/details/container-apps/), [PostgreSQL 지원 판](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-supported-versions), [PostgreSQL 저장 공간](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-storage)
 - AWS: [가격 목록 API(서울)](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json), [App Runner 신규 고객 중단](https://docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html), [RDS PostgreSQL 판](https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-versions.html), [Aurora 0단위 자동 일시정지](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html), [Lightsail DB 판](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-choosing-a-database.html), [공인 IPv4 요금](https://aws.amazon.com/vpc/pricing/), [프리 티어](https://aws.amazon.com/free/)
 - DB 전용: [Supabase 가격](https://supabase.com/pricing), [Supabase 리전](https://supabase.com/docs/guides/platform/regions), [Supabase 업그레이드](https://supabase.com/docs/guides/platform/upgrading), [Neon 가격](https://neon.com/pricing), [Neon 리전](https://neon.com/docs/introduction/regions), [Neon 절전](https://neon.com/docs/introduction/scale-to-zero), [Neon 판 정책](https://neon.com/docs/postgresql/postgres-version-policy), [Crunchy Bridge 가격](https://www.crunchydata.com/pricing)
-- 컨테이너 호스팅: [Render 가격](https://render.com/pricing), [Render 리전](https://render.com/docs/regions), [Render DB](https://render.com/docs/postgresql-creating-connecting), [Render 무료 플랜](https://render.com/docs/free), [Railway 가격](https://railway.com/pricing), [Railway 리전](https://docs.railway.com/reference/deployment-regions), [Railway PostgreSQL](https://docs.railway.com/databases/postgresql), [Railway 백업](https://docs.railway.com/reference/backups), [Fly.io 가격](https://fly.io/docs/about/pricing/), [Fly.io 리전](https://fly.io/docs/reference/regions/), [Fly.io 관리형 DB](https://fly.io/docs/mpg/), [Koyeb 가격](https://www.koyeb.com/pricing), [Koyeb 리전](https://www.koyeb.com/docs/reference/regions), [Koyeb DB](https://www.koyeb.com/docs/databases), [DigitalOcean 앱 가격](https://www.digitalocean.com/pricing/app-platform), [DigitalOcean DB 가격](https://www.digitalocean.com/pricing/managed-databases), [DigitalOcean 리전](https://docs.digitalocean.com/platform/regional-availability/), [DigitalOcean Spaces](https://www.digitalocean.com/pricing/spaces-object-storage), [Heroku 가격](https://www.heroku.com/pricing), [Heroku Postgres](https://elements.heroku.com/addons/heroku-postgresql), [Heroku 리전](https://devcenter.heroku.com/articles/regions), [Heroku Postgres 판](https://devcenter.heroku.com/articles/heroku-postgres-version-support), [Vercel 파이썬](https://vercel.com/docs/functions/runtimes/python), [Vercel 함수 한도](https://vercel.com/docs/functions/limitations), [Vercel 리전](https://vercel.com/docs/edge-network/regions), [Netlify 함수](https://docs.netlify.com/functions/overview/)
-- 국내: [NCP PostgreSQL 요금](https://www.ncloud.com/product/database/cloudDbPostgresql#pricing), [NCP PostgreSQL 변경 기록](https://guide.ncloud-docs.com/docs/clouddbforpostgresql-releasenote), [NCP 서버 요금](https://www.ncloud.com/product/compute/server#pricing), [NCP 객체 저장소](https://www.ncloud.com/product/storage/objectStorage#pricing), [NCP 신규 크레딧](https://www.ncloud.com/main/creditEvent), [NHN PostgreSQL 요금](https://www.nhncloud.com/kr/pricing?c=Database&s=RDS%20for%20PostgreSQL), [NHN Cloud PostgreSQL 엔진](https://docs.nhncloud.com/ko/Database/RDS%20for%20PostgreSQL/ko/db-engine/), [NHN 백업](https://docs.nhncloud.com/ko/Database/RDS%20for%20PostgreSQL/ko/backup-and-restore/), [NHN 서버 요금](https://www.nhncloud.com/kr/pricing/by-service?c=Compute&s=Instance), [NHN NCS 요금](https://www.nhncloud.com/kr/pricing/by-service?c=Container&s=NHN%20Container%20Service%20(NCS)), [NHN 객체 저장소](https://www.nhncloud.com/kr/pricing/by-service?c=Storage&s=Object%20Storage), [KT PostgreSQL](https://cloud.kt.com/product/productDetail?prodId=P000000059), [KT 서버](https://cloud.kt.com/product/productDetail?prodId=P000000005), [KT 객체 저장소](https://cloud.kt.com/product/productDetail?prodId=P000000037), [KT 무료 체험](https://cloud.kt.com/free/). 국내 세 곳은 요금 페이지가 자바스크립트로만 보여 브라우저로 열어 확인했다.
+- 컨테이너 호스팅:
+    - [Render 가격](https://render.com/pricing), [Render 리전](https://render.com/docs/regions), [Render DB](https://render.com/docs/postgresql-creating-connecting), [Render 무료 플랜](https://render.com/docs/free)
+    - [Railway 가격](https://railway.com/pricing), [Railway 리전](https://docs.railway.com/reference/deployment-regions), [Railway PostgreSQL](https://docs.railway.com/databases/postgresql), [Railway 백업](https://docs.railway.com/reference/backups)
+    - [Fly.io 가격](https://fly.io/docs/about/pricing/), [Fly.io 리전](https://fly.io/docs/reference/regions/), [Fly.io 관리형 DB](https://fly.io/docs/mpg/)
+    - [Koyeb 가격](https://www.koyeb.com/pricing), [Koyeb 리전](https://www.koyeb.com/docs/reference/regions), [Koyeb DB](https://www.koyeb.com/docs/databases)
+    - [DigitalOcean 앱 가격](https://www.digitalocean.com/pricing/app-platform), [DigitalOcean DB 가격](https://www.digitalocean.com/pricing/managed-databases), [DigitalOcean 리전](https://docs.digitalocean.com/platform/regional-availability/), [DigitalOcean Spaces](https://www.digitalocean.com/pricing/spaces-object-storage)
+    - [Heroku 가격](https://www.heroku.com/pricing), [Heroku Postgres](https://elements.heroku.com/addons/heroku-postgresql), [Heroku 리전](https://devcenter.heroku.com/articles/regions), [Heroku Postgres 판](https://devcenter.heroku.com/articles/heroku-postgres-version-support)
+    - [Vercel 파이썬](https://vercel.com/docs/functions/runtimes/python), [Vercel 함수 한도](https://vercel.com/docs/functions/limitations), [Vercel 리전](https://vercel.com/docs/edge-network/regions)
+    - [Netlify 함수](https://docs.netlify.com/functions/overview/)
+- 국내: 세 곳 모두 요금 페이지가 자바스크립트로만 보여 브라우저로 열어 확인했다.
+    - [NCP PostgreSQL 요금](https://www.ncloud.com/product/database/cloudDbPostgresql#pricing), [NCP PostgreSQL 변경 기록](https://guide.ncloud-docs.com/docs/clouddbforpostgresql-releasenote), [NCP 서버 요금](https://www.ncloud.com/product/compute/server#pricing), [NCP 객체 저장소](https://www.ncloud.com/product/storage/objectStorage#pricing), [NCP 신규 크레딧](https://www.ncloud.com/main/creditEvent)
+    - [NHN PostgreSQL 요금](https://www.nhncloud.com/kr/pricing?c=Database&s=RDS%20for%20PostgreSQL), [NHN Cloud PostgreSQL 엔진](https://docs.nhncloud.com/ko/Database/RDS%20for%20PostgreSQL/ko/db-engine/), [NHN 백업](https://docs.nhncloud.com/ko/Database/RDS%20for%20PostgreSQL/ko/backup-and-restore/), [NHN 서버 요금](https://www.nhncloud.com/kr/pricing/by-service?c=Compute&s=Instance), [NHN NCS 요금](https://www.nhncloud.com/kr/pricing/by-service?c=Container&s=NHN%20Container%20Service%20(NCS)), [NHN 객체 저장소](https://www.nhncloud.com/kr/pricing/by-service?c=Storage&s=Object%20Storage)
+    - [KT PostgreSQL](https://cloud.kt.com/product/productDetail?prodId=P000000059), [KT 서버](https://cloud.kt.com/product/productDetail?prodId=P000000005), [KT 객체 저장소](https://cloud.kt.com/product/productDetail?prodId=P000000037), [KT 무료 체험](https://cloud.kt.com/free/)
 - 기타: [Oracle 무료 자원](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm), [Hetzner Cloud](https://www.hetzner.com/cloud/), [Hetzner 위치](https://docs.hetzner.com/cloud/general/locations/), [Vultr 가격](https://www.vultr.com/pricing/)
 
 ### 무료 크레딧과 무료 기간
@@ -105,7 +120,9 @@ Cloud Run 무료 구간: 서울은 요금이 높은 2등급 리전이다. 무료
 
 추천은 Cloud Run과 Cloud SQL(Enterprise 에디션, 가장 작은 공유형, 단일 영역)을 서울 리전에 두는 것이다.
 
-1. **견적을 확인한 조합 가운데, 꼭 필요한 조건과 있으면 좋은 조건(서울, 18, 한 업체)을 갖춘 곳 중 가장 싸다.** 이 조건을 갖춘 곳은 Google, Azure, AWS(RDS) 세 곳이다. 다만 Azure는 "새 서버를 켜기 전에 DB 구조 변경 실행"을 어떻게 하는지 아직 확인하지 못했다. 같은 기준(DB 최소 저장 공간 포함)으로 월 예상은 Google 12.2달러, Azure 23.2달러, AWS 32.8달러다.
+1. **견적을 확인한 조합 가운데, 꼭 필요한 조건과 있으면 좋은 조건(서울, 18, 한 업체)을 갖춘 곳 중 가장 싸다.**
+    - 이 조건을 갖춘 곳은 Google, Azure, AWS(RDS) 세 곳이다. 다만 Azure는 "새 서버를 켜기 전에 DB 구조 변경 실행"을 어떻게 하는지 아직 확인하지 못했다.
+    - 같은 기준(DB 최소 저장 공간 포함)으로 월 예상은 Google 12.2달러, Azure 23.2달러, AWS 32.8달러다.
 2. **싱가포르 후보보다 가깝다.** Render(13.3달러)는 값이 비슷하고 18도 되지만, 서버와 DB가 싱가포르라 한국 사용자 요청마다 왕복이 길어진다.
 3. **3시간 녹음 처리에 맞다.** 녹음은 서울 Cloud Storage에 바로 올리고, 긴 변환 작업은 Cloud Run 작업(최대 168시간)으로 돌릴 수 있다. 일반 요청은 최대 60분이고, 요청 본문은 HTTP/1 연결에서 32MiB가 한도라 녹음을 서버 요청으로 받지 않는다.
 4. **1인 운영에 맞다.** 백업, 시점 복구, 비밀값 보관, HTTPS 주소를 기본으로 준다. 서버는 일반 컨테이너, DB는 표준 PostgreSQL이라 나중에 옮길 수 있다.
@@ -113,10 +130,14 @@ Cloud Run 무료 구간: 서울은 요금이 높은 2등급 리전이다. 무료
 2순위 Azure는 같은 조건을 갖췄고 서버도 0대로 줄일 수 있다. 다만 같은 기준으로 약 1.9배(23.2달러 대 12.2달러) 비싸고, 일회성 작업으로 구조 변경을 실행하는 방법을 아직 확인하지 못했다.
 
 빠진 이유:
+
 - AWS: 서버를 직접 관리하거나(EC2), 부하 분산기 때문에 비싸다(Fargate). App Runner는 신규 고객을 받지 않고, Lightsail DB는 16까지만 된다. ECS Express Mode는 견적을 확인하지 못했다.
 - Fly.io: 17까지 되지만 서울이 없고(도쿄), 4달러 DB는 지원 창구와 연결 풀이 없으며, 그 위 플랜은 월 38달러다.
 - Koyeb: DB가 싱가포르에만 있고 유료 DB가 월 29.76달러부터다.
-- 국내 클라우드(NCP, NHN, KT): NCP와 NHN은 서울에 17까지 있어 필수 조건은 맞는다(KT는 판 확인 필요). 하지만 가장 작은 관리형 DB와 서버를 합친 월 비용이 KT 약 77,450원, NHN 약 82,100원, NCP 약 186,600원(부가세 별도)으로 추천안의 약 4.8배에서 11배다. 가장 작은 DB 사양이 크고, 요청이 없을 때 0대로 줄어드는 서버가 없거나(NCP, KT) 확인되지 않았다(NHN). 서버를 국내 업체에 두어야 할 이유가 생기면 KT와 NHN을 다시 본다.
+- 국내 클라우드(NCP, NHN, KT): NCP와 NHN은 서울에 17까지 있어 필수 조건은 맞는다(KT는 판 확인 필요).
+    - 하지만 가장 작은 관리형 DB와 서버를 합친 월 비용이 KT 약 77,450원, NHN 약 82,100원, NCP 약 186,600원(부가세 별도)으로 추천안의 약 4.8배에서 11배다.
+    - 가장 작은 DB 사양이 크고, 요청이 없을 때 0대로 줄어드는 서버가 없거나(NCP, KT) 확인되지 않았다(NHN).
+    - 서버를 국내 업체에 두어야 할 이유가 생기면 KT와 NHN을 다시 본다.
 - AlloyDB, Oracle 유료 관리형 DB: 이번에 확인하지 못했다.
 - Supabase·Neon 같은 DB 전용 조합: 무료로 시작할 수 있지만, 무료 플랜은 멈추거나(Supabase 1주, Neon 5분) 리전이 멀다(Neon 싱가포르). 업체도 둘로 늘어난다.
 - Heroku: 아시아 일반 리전이 없다. Vercel·Netlify: 긴 작업과 큰 업로드에 맞지 않는다.
