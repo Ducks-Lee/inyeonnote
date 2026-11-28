@@ -15,11 +15,11 @@
 |---|---|
 | 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `cards/migrations/` |
 | 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`) |
-| DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨)<br>② 계획: [card_merges](database.md#card_merges-명함-합친-기록-계획) |
-| 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② 계획: [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기), [8. 파일 내보내기](flows.md#8-파일-내보내기) |
+| DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨), [card_merges](database.md#card_merges-명함-합친-기록-구현됨) |
+| 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버만 구현됨)<br>③ 계획: [8. 파일 내보내기](flows.md#8-파일-내보내기) |
 | 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md) |
 | 학습 문서 | [04 FastAPI](learning/04-fastapi.md), [05 PostgreSQL](learning/05-postgresql.md), [02 Compose](learning/02-compose.md) |
-| 테스트 | ① 서버 `test_card_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 앱 `app/src/test/.../cards/` |
+| 테스트 | ① 서버 `test_card_rules.py`, `test_card_merge_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 앱 `app/src/test/.../cards/` |
 
 ### 캘린더 (실험 단계)
 
@@ -84,7 +84,7 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인 |
+| 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(`processed_requests.py`) |
 | 조립 | ① 서버 `main.py`<br>② 앱 `MainActivity.kt`(화면 이동), `NamecardApplication.kt`(조립) |
 | DB 표 | [schema_migrations](database.md#schema_migrations-적용한-구조-변경-기록-구현됨-관리용) |
 | 테스트 | 서버 `test_layers.py`(계층·모듈 경계 검사), `test_migration_files.py`, `test_health.py`, `test_routing_doc.py`(이 문서에 모든 모듈이 있는지) |

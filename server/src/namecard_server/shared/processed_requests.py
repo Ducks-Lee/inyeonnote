@@ -1,0 +1,33 @@
+"""처리한 요청 기록(processed_requests) 표의 정리 창구. 표의 주인은 공통 모듈이다.
+
+기능 모듈은 결과를 지울 때 이 함수들로 기록의 사본을 비운다. 사본을 비운 기록은 번호만 남아,
+같은 번호로 다시 온 요청에 "이미 지운 결과"로 답하는 데 쓰인다. 기록 저장과 되살리기(요청 종류별 JSON 모양)는
+아직 명함 모듈의 저장소(cards/infra/postgres.py)가 한다.
+"""
+
+from datetime import datetime
+
+from psycopg import Connection
+
+
+def forget_by_card(conn: Connection, owner_id: str, card_id: str) -> None:
+    """card_id 명함의 내용이 담긴 기록들의 요청·응답 사본을 비운다."""
+    conn.execute(
+        "UPDATE processed_requests SET request = NULL, response = NULL, forgotten_at = now() "
+        "WHERE owner_id = %s AND %s = ANY(card_ids) AND forgotten_at IS NULL",
+        (owner_id, card_id),
+    )
+
+
+def forget_by_note(conn: Connection, owner_id: str, note_id: str) -> None:
+    """note_id 메모의 내용이 담긴 기록들의 요청·응답 사본을 비운다."""
+    conn.execute(
+        "UPDATE processed_requests SET request = NULL, response = NULL, forgotten_at = now() "
+        "WHERE owner_id = %s AND %s = ANY(note_ids) AND forgotten_at IS NULL",
+        (owner_id, note_id),
+    )
+
+
+def delete_older_than(conn: Connection, cutoff: datetime) -> int:
+    """cutoff보다 먼저 만든 기록을 지운다. 지운 개수."""
+    return conn.execute("DELETE FROM processed_requests WHERE created_at < %s", (cutoff,)).rowcount

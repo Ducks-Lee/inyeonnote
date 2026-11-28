@@ -1,6 +1,6 @@
 """응용 계층: 명함 흐름. 저장소는 가짜 구현으로 바꿔 끼운다."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -16,27 +16,17 @@ from namecard_server.cards.domain import (
     NoteDraft,
     NoteNotFound,
     NoteSource,
-    ProcessedRequest,
+    ResultGone,
 )
-from namecard_server.cards.infra.memory import InMemoryCardRepository
+from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
 
 
 class FakeCards(InMemoryCardRepository):
     """응용 계층 시험용. 동작은 메모리 저장소와 같고, 시험마다 일부 메서드를 바꿔 끼운다."""
 
 
-class FakeProcessed:
-    def __init__(self):
-        self.items: dict[tuple[str, str], ProcessedRequest] = {}
-
-    def find(self, owner_id, key):
-        return self.items.get((owner_id, key))
-
-    def save_if_absent(self, owner_id, key, request):
-        earlier = self.items.get((owner_id, key))
-        if earlier is None:
-            self.items[(owner_id, key)] = request
-        return earlier
+class FakeProcessed(InMemoryProcessedRequests):
+    """응용 계층 시험용 처리 기록. 동작은 메모리 저장소와 같다."""
 
 
 @pytest.fixture
@@ -126,11 +116,56 @@ def test_replay_returns_first_result_even_after_edit(service):
     assert again == first
 
 
-def test_replay_works_after_delete(service):
+def test_replay_after_delete_says_gone(service):
+    # 명함을 지우면 처리 기록의 사본도 비운다. 같은 번호로 다시 보내면 지운 명함 내용 대신 "이미 지움"으로 답한다
     first = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
+    service.add_note("u1", first.id, NoteDraft("메모"), idempotency_key="n1")
     service.delete("u1", first.id)
-    assert service.register("u1", CardFields(name="홍길동"), idempotency_key="k1") == first
+    with pytest.raises(ResultGone):
+        service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
+    with pytest.raises(ResultGone):
+        service.add_note("u1", first.id, NoteDraft("메모"), idempotency_key="n1")
     assert service.list_mine("u1") == []
+
+
+def test_replay_after_note_delete_says_gone(service):
+    card = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
+    note = service.add_note("u1", card.id, NoteDraft("메모"), idempotency_key="n1")
+    service.delete_note("u1", card.id, note.id)
+    with pytest.raises(ResultGone):
+        service.add_note("u1", card.id, NoteDraft("메모"), idempotency_key="n1")
+    # 명함 등록 기록은 그대로다
+    assert service.register("u1", CardFields(name="홍길동"), idempotency_key="k1") == card
+
+
+def test_replay_after_deleting_initial_note_says_gone(service):
+    # 처음 메모를 넣어 등록한 뒤 그 메모를 지우면, 같은 번호로 다시 보내도 지운 메모가 돌아오지 않는다
+    card = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1", notes=(NoteDraft("지울 메모"),))
+    service.delete_note("u1", card.id, card.notes[0].id)
+    with pytest.raises(ResultGone):
+        service.register("u1", CardFields(name="홍길동"), idempotency_key="k1", notes=(NoteDraft("지울 메모"),))
+
+
+def test_other_users_records_are_not_forgotten(service):
+    mine = service.register("u1", CardFields(name="홍길동"), idempotency_key="k1")
+    service.register("u2", CardFields(name="홍길동"), idempotency_key="k1")
+    service._processed.forget_card("u2", mine.id)  # 남의 번호로는 내 기록을 비우지 못한다
+    assert service.register("u1", CardFields(name="홍길동"), idempotency_key="k1") == mine
+
+
+def test_purge_old_requests_keeps_last_24_hours():
+    now = [datetime(2026, 11, 28, tzinfo=UTC)]
+    processed = FakeProcessed(clock=lambda: now[0])
+    service = CardService(FakeCards(), processed, clock=lambda: now[0])
+    old = service.register("u1", CardFields(name="a"), idempotency_key="old")
+    now[0] += timedelta(hours=23)
+    service.register("u1", CardFields(name="b"), idempotency_key="new")
+    now[0] += timedelta(hours=1, seconds=1)  # old는 24시간 1초, new는 1시간 1초 지남
+    assert service.purge_old_requests() == 1
+    assert processed.find("u1", "old") is None
+    assert processed.find("u1", "new") is not None
+    # 기록을 지운 뒤 같은 번호로 오면 새 요청으로 처리한다(24시간이 지나면 다시 보내지 않는다고 본다)
+    assert service.register("u1", CardFields(name="a"), idempotency_key="old").id != old.id
 
 
 class FailingCards(FakeCards):
@@ -142,7 +177,7 @@ def test_failed_save_leaves_no_record():
     processed = FakeProcessed()
     with pytest.raises(RuntimeError):
         CardService(FailingCards(), processed).register("u1", CardFields(name="a"), idempotency_key="k1")
-    assert processed.items == {}
+    assert processed.find("u1", "k1") is None
     # 다시 보내면 정상 처리된다
     card = CardService(FakeCards(), processed).register("u1", CardFields(name="a"), idempotency_key="k1")
     assert card.fields.name == "a"
@@ -319,7 +354,7 @@ def test_update_note_after_concurrent_delete_is_not_found(service):
     def get_then_someone_deletes(note_id, *, owner_id):
         found = original(note_id, owner_id=owner_id)
         repo.get_note = original
-        repo.delete_note(note_id, owner_id=owner_id)
+        repo.delete_note(note_id, owner_id=owner_id, card_id=card.id)
         return found
 
     repo.get_note = get_then_someone_deletes

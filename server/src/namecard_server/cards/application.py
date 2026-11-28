@@ -1,4 +1,4 @@
-"""명함 등록·조회·수정·삭제와 메모 추가·수정·삭제 흐름."""
+"""명함 등록·조회·수정·삭제, 메모 추가·수정·삭제, 같은 사람 명함 합치기 흐름."""
 
 import uuid
 from collections.abc import Callable
@@ -15,7 +15,17 @@ from namecard_server.cards.domain import (
     CardNotFound,
     CardRegistration,
     CardRepository,
+    PROCESSED_REQUEST_TTL,
+    ForgottenRequest,
     IdempotencyConflict,
+    MergeCandidate,
+    MergeNotAllowed,
+    MergeNotFound,
+    MergeNotUndoable,
+    MergeRecord,
+    MergeRequest,
+    MergeResult,
+    MergeStatus,
     Note,
     NoteAddition,
     NoteAddResult,
@@ -24,9 +34,15 @@ from namecard_server.cards.domain import (
     NoteNotFound,
     ProcessedRequest,
     ProcessedRequests,
+    ResultGone,
+    UndoRequest,
+    UndoResult,
+    UndoStatus,
     checked,
     checked_note_drafts,
     checked_note_text,
+    find_merge_candidates,
+    plan_merge,
     too_many_notes,
 )
 
@@ -37,6 +53,23 @@ def _now() -> datetime:
 
 def _new_id() -> str:
     return uuid.uuid4().hex
+
+
+class _ReplayInstead(Exception):
+    """트랜잭션 안에서 같은 번호의 앞 기록을 발견했다. 트랜잭션을 되돌린 뒤 앞 결과를 돌려주려고 쓴다."""
+
+    def __init__(self, earlier: ProcessedRequest | ForgottenRequest):
+        super().__init__()
+        self.earlier = earlier
+
+
+def _is_canonical_uuid(value: str) -> bool:
+    """표준 모양(소문자 32자리와 하이픈 4개)인지. urn:uuid:, 중괄호, 하이픈 없는 모양은 받지 않는다.
+    합친 기록 번호는 서버가 표준 모양으로만 내준다."""
+    try:
+        return str(uuid.UUID(value)) == value
+    except ValueError:
+        return False
 
 
 class CardService:
@@ -101,7 +134,13 @@ class CardService:
             raise CardNotFound()
         return card
 
-    def update(self, owner_id: str, card_id: str, changes: dict[str, Any], expected_version: int) -> Card:
+    def update(
+        self,
+        owner_id: str,
+        card_id: str,
+        changes: dict[str, Any],
+        expected_version: int,
+    ) -> Card:
         """changes에 들어 있는 항목만 바꾼다.
 
         expected_version: 요청한 쪽이 마지막으로 본 판 번호. 지금 판 번호와 다르면 그사이 다른 곳에서 고친 것이므로
@@ -121,12 +160,21 @@ class CardService:
         return updated
 
     def delete(self, owner_id: str, card_id: str) -> None:
-        self.get(owner_id, card_id)
-        self._cards.delete(card_id, owner_id=owner_id)
+        # 명함을 지우면 그 명함 내용이 담긴 처리 기록의 사본도 같은 트랜잭션에서 비운다
+        with self._transaction():
+            self.get(owner_id, card_id)
+            self._cards.delete(card_id, owner_id=owner_id)
+            self._processed.forget_card(owner_id, card_id)
 
     # --- 메모 ---
 
-    def add_note(self, owner_id: str, card_id: str, draft: NoteDraft, idempotency_key: str | None = None) -> Note:
+    def add_note(
+        self,
+        owner_id: str,
+        card_id: str,
+        draft: NoteDraft,
+        idempotency_key: str | None = None,
+    ) -> Note:
         request = NoteAddition(card_id, NoteDraft(checked_note_text(draft.text), draft.source))
         if idempotency_key:
             # 다시 보낸 요청이면 개수 상한이나 명함 상태와 상관없이 처음 결과를 돌려준다
@@ -150,23 +198,146 @@ class CardService:
             if idempotency_key:
                 earlier = self._processed.save_if_absent(owner_id, idempotency_key, ProcessedRequest(request, note))
                 if earlier is not None:
-                    self._cards.delete_note(note.id, owner_id=owner_id)
+                    self._cards.delete_note(note.id, owner_id=owner_id, card_id=card_id)
                     return self._replayed(earlier, request)
         return note
 
-    def update_note(self, owner_id: str, card_id: str, note_id: str, text: str, expected_version: int) -> Note:
+    def update_note(
+        self,
+        owner_id: str,
+        card_id: str,
+        note_id: str,
+        text: str,
+        expected_version: int,
+    ) -> Note:
         note = self._my_note(owner_id, card_id, note_id)
         if note.version != expected_version:
             raise NoteChangedConcurrently()
-        updated = replace(note, text=checked_note_text(text), updated_at=self._clock(), version=note.version + 1)
+        updated = replace(
+            note,
+            text=checked_note_text(text),
+            updated_at=self._clock(),
+            version=note.version + 1,
+        )
         if not self._cards.update_note_if_version(updated, expected_version=note.version):
             self._my_note(owner_id, card_id, note_id)  # 지워졌으면 NoteNotFound
             raise NoteChangedConcurrently()
         return updated
 
     def delete_note(self, owner_id: str, card_id: str, note_id: str) -> None:
-        self._my_note(owner_id, card_id, note_id)
-        self._cards.delete_note(note_id, owner_id=owner_id)
+        with self._transaction():
+            self._my_note(owner_id, card_id, note_id)
+            # 읽은 뒤 합치기로 메모가 다른 명함으로 옮겨졌으면 지우지 않는다
+            if not self._cards.delete_note(note_id, owner_id=owner_id, card_id=card_id):
+                raise NoteNotFound()
+            self._processed.forget_note(owner_id, note_id)
+
+    # --- 같은 사람 명함 합치기 ---
+
+    def merge_candidates(self, owner_id: str, card_id: str) -> list[MergeCandidate]:
+        """card_id 명함과 같은 사람으로 보이는 내 명함들. 새 명함을 저장한 직후나 요청할 때 부른다."""
+        card = self.get(owner_id, card_id)
+        return find_merge_candidates(card, self._cards.list_by_owner(owner_id))
+
+    def merge(self, owner_id: str, request: MergeRequest, idempotency_key: str) -> MergeResult:
+        """두 명함을 합친다. 먼저 저장한 명함을 남기고 다른 명함의 메모를 옮긴 뒤 지운다."""
+        if request.first_id == request.second_id:
+            raise MergeNotAllowed("second_id", "같은 명함끼리는 합칠 수 없습니다")
+        # 1. 요청 고유 번호를 먼저 본다. 다시 보낸 요청이면 명함 상태와 상관없이 처음 결과를 돌려준다
+        earlier = self._processed.find(owner_id, idempotency_key)
+        if earlier is not None:
+            return self._replayed(earlier, request)
+        try:
+            first = self.get(owner_id, request.first_id)
+            second = self.get(owner_id, request.second_id)
+            if first.version != request.first_version or second.version != request.second_version:
+                raise CardChangedConcurrently()
+        except (CardNotFound, CardChangedConcurrently):
+            # 처음 확인한 뒤 같은 번호의 요청이 먼저 합치기를 끝냈을 수 있다(지운 명함이 없어 404가 된다)
+            earlier = self._processed.find(owner_id, idempotency_key)
+            if earlier is not None:
+                return self._replayed(earlier, request)
+            raise
+        plan = plan_merge(
+            first,
+            second,
+            request,
+            merge_id=str(uuid.uuid4()),
+            past_info_note_id=self._new_id(),
+            now=self._clock(),
+        )
+        try:
+            with self._transaction():
+                # 2. 두 명함을 번호 순서로 잠그고 3. 존재와 주인, 판 번호, 합친 뒤 메모 개수를 확인한 뒤 합친다
+                outcome = self._cards.merge_if_current(plan, MAX_NOTES)
+                if outcome.status != MergeStatus.MERGED:
+                    # 같은 번호의 요청이 동시에 와서 앞 요청이 먼저 합쳤을 수 있다. 그러면 앞 결과를 돌려준다
+                    earlier = self._processed.find(owner_id, idempotency_key)
+                    if earlier is not None:
+                        return self._replayed(earlier, request)
+                    if outcome.status == MergeStatus.CARD_MISSING:
+                        raise CardNotFound()
+                    if outcome.status == MergeStatus.CARD_CHANGED:
+                        raise CardChangedConcurrently()
+                    raise too_many_notes()
+                merged = self.get(owner_id, plan.target_id)
+                result = MergeResult(card=merged, merge_id=plan.merge_id, undo_until=plan.undo_until)
+                # 지운 명함 내용이 담긴 처리 기록의 사본을 비운다. 되돌리기용 사본은 합친 기록에 기한까지 둔다
+                self._processed.forget_card(owner_id, plan.source_id)
+                saved = self._processed.save_if_absent(owner_id, idempotency_key, ProcessedRequest(request, result))
+                if saved is not None:
+                    # 같은 번호로 다른 요청이 먼저 저장했다. 예외로 트랜잭션을 되돌려 이 합치기를 없던 일로 한다.
+                    # 한계: 메모리 저장소(개발·시험용)는 트랜잭션이 없어 되돌리지 못한다. 같은 번호로 서로 다른
+                    # 합치기가 동시에 오면 거절된 쪽의 합치기도 남는다. PostgreSQL에서는 생기지 않는다.
+                    raise _ReplayInstead(saved)
+        except _ReplayInstead as replay:
+            return self._replayed(replay.earlier, request)
+        return result
+
+    def undo_merge(self, owner_id: str, merge_id: str, idempotency_key: str) -> UndoResult:
+        """합치기를 되돌린다. 기한(30일) 안이고 아직 되돌리지 않았을 때만 된다."""
+        request = UndoRequest(merge_id)
+        earlier = self._processed.find(owner_id, idempotency_key)
+        if earlier is not None:
+            return self._replayed(earlier, request)
+        if not _is_canonical_uuid(merge_id):
+            raise MergeNotFound()
+        try:
+            with self._transaction():
+                outcome = self._cards.undo_merge_if_allowed(owner_id, merge_id, self._clock())
+                if outcome.status != UndoStatus.UNDONE:
+                    earlier = self._processed.find(owner_id, idempotency_key)
+                    if earlier is not None:
+                        return self._replayed(earlier, request)
+                    if outcome.status == UndoStatus.MISSING:
+                        raise MergeNotFound()
+                    raise MergeNotUndoable(outcome.status.value)
+                if outcome.target_card_id is None or outcome.source_card_id is None:
+                    raise RuntimeError("되돌린 결과에 명함 번호가 없습니다")
+                result = UndoResult(
+                    target=self.get(owner_id, outcome.target_card_id),
+                    restored=self.get(owner_id, outcome.source_card_id),
+                    target_fields_restored=outcome.target_fields_restored,
+                )
+                saved = self._processed.save_if_absent(owner_id, idempotency_key, ProcessedRequest(request, result))
+                if saved is not None:
+                    raise _ReplayInstead(saved)  # 위 합치기와 같은 이유. 메모리 저장소에서는 되돌려지지 않는다
+        except _ReplayInstead as replay:
+            return self._replayed(replay.earlier, request)
+        return result
+
+    def undoable_merges(self, owner_id: str, card_id: str) -> list[MergeRecord]:
+        """card_id 명함을 남긴 쪽으로 한 합치기 중 아직 되돌릴 수 있는 것. 최근 것부터."""
+        self.get(owner_id, card_id)
+        return self._cards.undoable_merges(owner_id, card_id, self._clock())
+
+    def purge_expired_merges(self) -> int:
+        """되돌리기 기한이 지난 합친 기록(지운 명함의 사본 포함)을 지운다. 지운 개수. 부르는 방식은 나중에 정한다."""
+        return self._cards.delete_expired_merges(self._clock())
+
+    def purge_old_requests(self) -> int:
+        """24시간이 지난 처리 기록을 지운다. 지운 개수. 부르는 방식은 나중에 정한다."""
+        return self._processed.delete_older_than(self._clock() - PROCESSED_REQUEST_TTL)
 
     def _my_note(self, owner_id: str, card_id: str, note_id: str) -> Note:
         self.get(owner_id, card_id)  # 명함이 없거나 남의 것이면 CardNotFound
@@ -187,8 +358,14 @@ class CardService:
         )
 
     @staticmethod
-    def _replayed(earlier: ProcessedRequest, request: CardRegistration | NoteAddition) -> Any:
-        """같은 번호로 다시 온 요청. 내용이 같으면 처음 결과, 다르면(종류가 달라도) 거절."""
+    def _replayed(
+        earlier: ProcessedRequest | ForgottenRequest,
+        request: CardRegistration | NoteAddition | MergeRequest | UndoRequest,
+    ) -> Any:
+        """같은 번호로 다시 온 요청. 내용이 같으면 처음 결과, 다르면(종류가 달라도) 거절.
+        처음 결과를 그사이 지워 사본을 비운 기록이면 "이미 지운 결과"(ResultGone)."""
+        if isinstance(earlier, ForgottenRequest):
+            raise ResultGone()
         if earlier.request != request:
             raise IdempotencyConflict()
         return earlier.response

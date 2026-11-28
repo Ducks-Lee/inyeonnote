@@ -211,3 +211,75 @@ def test_unknown_fields_are_rejected(client):
     card = client.post("/cards", json={"name": "홍길동"}).json()
     assert client.patch(f"/cards/{card['id']}", json={"memo": "판교", "version": 1}).status_code == 422
     assert client.post(f"/cards/{card['id']}/notes", json={"text": "a", "extra": 1}).status_code == 422
+
+
+# --- 같은 사람 명함 합치기 ---
+
+
+def _register(client, key, **fields):
+    response = client.post("/cards", json=fields, headers={"Idempotency-Key": key})
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_merge_candidates_merge_and_undo(client):
+    old = _register(client, "r1", name="홍길동", company="옛회사", phones=["010-1234-5678"], notes=[{"text": "옛 메모"}])
+    new = _register(client, "r2", name="홍길동", company="새회사", phones=["+82 10-1234-5678"])
+
+    candidates = client.get(f"/cards/{new['id']}/merge-candidates").json()
+    assert [(c["card"]["id"], c["strength"]) for c in candidates] == [(old["id"], "strong")]
+    assert "휴대폰 번호가 같아요" in candidates[0]["reasons"]
+
+    body = {
+        "first_id": old["id"], "first_version": old["version"],
+        "second_id": new["id"], "second_version": new["version"],
+        "choices": {"company": "first"},
+    }
+    merged = client.post("/cards/merges", json=body, headers={"Idempotency-Key": "m1"})
+    assert merged.status_code == 200
+    result = merged.json()
+    assert result["card"]["id"] == old["id"] and result["card"]["company"] == "옛회사"
+    assert [n["source"] for n in result["card"]["notes"]] == ["typed", "merged"]
+    assert client.get(f"/cards/{new['id']}").status_code == 404
+    assert client.post("/cards/merges", json=body, headers={"Idempotency-Key": "m1"}).json() == result
+    # 지운 명함의 등록 요청을 다시 보내면 지운 명함 내용 대신 410
+    gone = client.post("/cards", json={"name": "홍길동"}, headers={"Idempotency-Key": "r2"})
+    assert gone.status_code == 410 and gone.json()["error"]["code"] == "request_result_gone"
+
+    records = client.get(f"/cards/{old['id']}/merges").json()
+    assert [(r["merge_id"], r["source_name"]) for r in records] == [(result["merge_id"], "홍길동")]
+
+    undone = client.post(f"/cards/merges/{result['merge_id']}/undo", headers={"Idempotency-Key": "u1"})
+    assert undone.status_code == 200
+    assert undone.json()["restored"]["id"] == new["id"]
+    assert undone.json()["target"]["company"] == "옛회사" and undone.json()["target_fields_restored"] is True
+    again = client.post(f"/cards/merges/{result['merge_id']}/undo", headers={"Idempotency-Key": "u2"})
+    assert again.status_code == 409 and again.json()["error"]["code"] == "merge_already_undone"
+
+
+def test_merge_requires_idempotency_key_and_rejects_bad_body(client):
+    a = _register(client, "r1", name="a")
+    b = _register(client, "r2", name="b")
+    body = {"first_id": a["id"], "first_version": 1, "second_id": b["id"], "second_version": 1}
+    assert client.post("/cards/merges", json=body).status_code == 422
+    unknown_field = {**body, "choices": {"notes": "first"}}
+    assert client.post("/cards/merges", json=unknown_field, headers={"Idempotency-Key": "m1"}).status_code == 422
+    same = {**body, "second_id": a["id"]}
+    response = client.post("/cards/merges", json=same, headers={"Idempotency-Key": "m2"})
+    assert response.status_code == 422 and response.json()["error"]["code"] == "invalid_merge"
+    stale = {**body, "first_version": 5}
+    assert client.post("/cards/merges", json=stale, headers={"Idempotency-Key": "m3"}).status_code == 409
+    assert client.post("/cards/merges/xyz/undo").status_code == 422  # 요청 고유 번호 없음
+
+
+def test_other_user_cannot_merge_undo_or_see_merges(client):
+    a = _register(client, "r1", name="홍길동", phones=["010-1234-5678"])
+    b = _register(client, "r2", name="홍길동", phones=["010-1234-5678"])
+    body = {"first_id": a["id"], "first_version": 1, "second_id": b["id"], "second_version": 1}
+    other = {"X-Dev-User": "someone-else"}
+    assert client.post("/cards/merges", json=body, headers={**other, "Idempotency-Key": "m1"}).status_code == 404
+    assert client.get(f"/cards/{a['id']}/merge-candidates", headers=other).status_code == 404
+    merge_id = client.post("/cards/merges", json=body, headers={"Idempotency-Key": "m1"}).json()["merge_id"]
+    response = client.post(f"/cards/merges/{merge_id}/undo", headers={**other, "Idempotency-Key": "u1"})
+    assert response.status_code == 404 and response.json()["error"]["code"] == "merge_not_found"
+    assert client.get(f"/cards/{a['id']}/merges", headers=other).status_code == 404

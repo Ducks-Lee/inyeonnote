@@ -94,11 +94,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>DB 표</td>
-<td>① <a href="#doc-database--cards-명함-구현됨" data-doc="doc-database">cards</a>, <a href="#doc-database--card_notes-명함-메모-구현됨" data-doc="doc-database">card_notes</a>, <a href="#doc-database--processed_requests-처리한-요청-구현됨" data-doc="doc-database">processed_requests</a><br>② 계획: <a href="#doc-database--card_merges-명함-합친-기록-계획" data-doc="doc-database">card_merges</a></td>
+<td>① <a href="#doc-database--cards-명함-구현됨" data-doc="doc-database">cards</a>, <a href="#doc-database--card_notes-명함-메모-구현됨" data-doc="doc-database">card_notes</a>, <a href="#doc-database--processed_requests-처리한-요청-구현됨" data-doc="doc-database">processed_requests</a>, <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a></td>
 </tr>
 <tr>
 <td>흐름도</td>
-<td>① <a href="#doc-flows--2-명함-촬영-등록" data-doc="doc-flows">2. 명함 촬영 등록</a>, <a href="#doc-flows--3-직접-입력-등록-수정-삭제" data-doc="doc-flows">3. 직접 입력 등록, 수정, 삭제</a><br>② 계획: <a href="#doc-flows--7-같은-사람-명함-합치기" data-doc="doc-flows">7. 같은 사람 명함 합치기</a>, <a href="#doc-flows--8-파일-내보내기" data-doc="doc-flows">8. 파일 내보내기</a></td>
+<td>① <a href="#doc-flows--2-명함-촬영-등록" data-doc="doc-flows">2. 명함 촬영 등록</a>, <a href="#doc-flows--3-직접-입력-등록-수정-삭제" data-doc="doc-flows">3. 직접 입력 등록, 수정, 삭제</a><br>② <a href="#doc-flows--7-같은-사람-명함-합치기" data-doc="doc-flows">7. 같은 사람 명함 합치기</a>(서버만 구현됨)<br>③ 계획: <a href="#doc-flows--8-파일-내보내기" data-doc="doc-flows">8. 파일 내보내기</a></td>
 </tr>
 <tr>
 <td>결정 기록</td>
@@ -110,7 +110,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>테스트</td>
-<td>① 서버 <code>test_card_rules.py</code>, <code>test_card_service.py</code>, <code>test_cards_api.py</code>, <code>test_repository_contract.py</code><br>② 앱 <code>app/src/test/.../cards/</code></td>
+<td>① 서버 <code>test_card_rules.py</code>, <code>test_card_merge_rules.py</code>, <code>test_card_service.py</code>, <code>test_cards_api.py</code>, <code>test_repository_contract.py</code><br>② 앱 <code>app/src/test/.../cards/</code></td>
 </tr>
 </tbody>
 </table>
@@ -307,7 +307,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>서버 코드</td>
-<td>서버 <code>shared/</code>: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인</td>
+<td>서버 <code>shared/</code>: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(<code>processed_requests.py</code>)</td>
 </tr>
 <tr>
 <td>조립</td>
@@ -1040,7 +1040,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     J --&gt; K[&quot;수정 누르기&quot;] --&gt; L[&quot;명함 항목을 고치고 저장&lt;br&gt;(메모는 여기서 고치지 않음)&quot;]
     L --&gt; M{&quot;서버 응답&quot;}
     M -- &quot;성공&quot; --&gt; J
-    M -- &quot;다른 곳에서 먼저 고침&quot; --&gt; N[&quot;다시 불러오기 안내&lt;br&gt;(고치던 내용은 사라짐)&quot;] --&gt; L
+    M -- &quot;다른 곳에서 먼저 고침&quot; --&gt; N[&quot;다시 불러오기 안내&lt;br&gt;(고치던 내용은 남김)&quot;] --&gt; L
     M -- &quot;그사이 지워짐&quot; --&gt; O[&quot;오류 문구, 수정 화면에 남음&quot;]
     J --&gt; Q[&quot;삭제 누르기&quot;] --&gt; S{&quot;확인 창&quot;}
     S -- &quot;삭제&quot; --&gt; T{&quot;서버 응답&quot;}
@@ -1090,6 +1090,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         서버--&gt;&gt;앱: 고친 명함
     end
 </pre>
+<p>409 뒤 "다시 불러오기"를 누르면 앱은 고치던 내용을 버리지 않고 최신 내용과 칸마다 합친다(앱 구현됨).
+- 내가 고치지 않은 칸은 최신 값으로 바뀐다.
+- 내가 고친 칸은 내 값이 남는다.
+- 양쪽이 서로 다르게 고친 칸은 칸 아래에 "다른 곳에서 고친 값"을 보여 주고, 그 칸을 고치면 표시가 사라진다. 다시 불러오기를 한 번 더 해도 아직 확인하지 않은 표시는 남는다.
+- 전화번호는 서버가 목록 통째로 바꾸므로 목록 전체를 한 칸으로 본다.
+- 저장할 때는 최신 내용과 비교해 바뀐 칸만 보낸다.</p>
 <p>없는 명함이나 다른 사용자의 명함을 조회·수정·삭제하려 하면 서버는 "없음"(404)으로 답한다. 남의 명함이 있는지조차 알려 주지 않기 위해서다.</p>
 <h3 id="doc-flows--사용자-행동-메모-추가-수정-삭제">사용자 행동: 메모 추가, 수정, 삭제</h3>
 <p>명함 하나에 메모를 50개까지 붙인다. 메모마다 출처(펜 글씨, 직접 입력)와 만든 시각이 보이고, 고친 메모에는 "고침"이 붙는다.</p>
@@ -1248,7 +1254,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>하루를 나누는 시간대는 아직 정하지 않았다. 추천은 개인 한도와 운영 예산 모두 한국 시간이다.</li>
 </ul>
 <h2 id="doc-flows--7-같은-사람-명함-합치기">7. 같은 사람 명함 합치기</h2>
-<p>상태: <strong>설계만</strong>. 표 구조와 서버 처리 순서는 <a href="#doc-database--card_merges-명함-합친-기록-계획" data-doc="doc-database">card_merges</a>에 있다.</p>
+<p>상태: <strong>서버 구현됨, 앱 화면은 아직</strong>. 표 구조와 서버 처리 순서는 <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a>에 있다.</p>
 <p><strong>언제 묻나</strong>: 새 명함을 저장한 직후, 그리고 상세 화면의 "다른 명함과 합치기"에서. 저장은 먼저 끝내고 그다음 후보를 묻는다. 그래서 후보 찾기나 합치기가 실패해도 방금 찍은 명함은 남고, 명함 등록은 지금처럼 한 번만 처리하는 단순한 요청으로 남는다. 교환으로 받은 명함도 같은 합치기를 쓴다.</p>
 <p><strong>후보를 찾는 기준</strong> (내 명함첩 안에서만 찾고, 자동으로 합치지 않는다)</p>
 <table>
@@ -1349,7 +1355,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <p><strong>개인정보</strong>
 - 후보 찾기는 내 명함첩 안에서만 한다. 다른 사용자의 명함으로 칸을 채우거나 후보를 찾지 않는다.
 - 지운 명함의 사본은 되돌리기 기한까지만 둔다. 하루 한 번 정리 작업이 지우므로 길어야 기한보다 하루 더 남는다. 되돌리면 바로 비운다.
-- 처리 순서, 잠금, 되돌리기 규칙의 자세한 내용은 <a href="#doc-database--card_merges-명함-합친-기록-계획" data-doc="doc-database">card_merges</a>에 있다.</p>
+- 처리 순서, 잠금, 되돌리기 규칙의 자세한 내용은 <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a>에 있다.</p>
 <h2 id="doc-flows--8-파일-내보내기">8. 파일 내보내기</h2>
 <p>상태: <strong>설계만</strong>. 저장한 명함을 엑셀에서 여는 표 파일(CSV)이나 연락처 파일(VCF)로 내보낸다.</p>
 <p><strong>파일을 어디서 만드나</strong></p>
@@ -1681,6 +1687,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     users ||..o{ login_sessions : &quot;서버 로그인 기록&quot;
     users ||..o{ cards : &quot;명함 여러 장&quot;
     cards ||..o{ card_notes : &quot;메모 여러 개&quot;
+    cards ||..o{ card_merges : &quot;합친 기록 (남긴 명함)&quot;
     users {
         uuid id PK &quot;사용자 번호&quot;
         text display_name
@@ -1712,18 +1719,28 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         text card_id FK &quot;명함 번호&quot;
         uuid owner_id FK &quot;명함 주인과 같아야 함&quot;
         text text &quot;메모 내용&quot;
-        text source &quot;펜 글씨 또는 직접 입력&quot;
+        text source &quot;펜 글씨, 직접 입력, 예전 정보&quot;
         integer version &quot;메모 판 번호&quot;
+    }
+    card_merges {
+        uuid id PK &quot;합친 기록 번호&quot;
+        uuid owner_id FK
+        text target_card_id FK &quot;남긴 명함&quot;
+        text source_card_id &quot;지운 명함 번호 (외래 키 없음)&quot;
+        jsonb source_snapshot &quot;지운 명함 사본&quot;
+        timestamptz undo_until &quot;되돌리기 기한&quot;
     }
     processed_requests {
         uuid owner_id PK &quot;주인 (외래 키 없음)&quot;
         text idempotency_key PK &quot;요청 고유 번호&quot;
-        text kind &quot;명함 등록 또는 메모 추가&quot;
-        jsonb request &quot;정리한 요청 사본&quot;
-        jsonb response &quot;처음 돌려준 결과 사본&quot;
+        text kind &quot;명함 등록, 메모 추가, 합치기, 되돌리기&quot;
+        jsonb request &quot;정리한 요청 사본 (지우면 비움)&quot;
+        jsonb response &quot;처음 돌려준 결과 사본 (지우면 비움)&quot;
+        text[] card_ids &quot;사본에 담긴 명함 번호&quot;
+        text[] note_ids &quot;사본에 담긴 메모 번호&quot;
     }
 </pre>
-<p>처리한 요청 표는 일부러 다른 표와 연결하지 않았다. 처리한 요청 표는 처음 돌려준 결과의 <strong>사본</strong>을 들고 있어서, 명함이나 메모를 나중에 고치거나 지워도 같은 요청에는 같은 답을 돌려준다.</p>
+<p>처리한 요청 표는 일부러 다른 표와 연결하지 않았다. 처리한 요청 표는 처음 돌려준 결과의 <strong>사본</strong>을 들고 있어서, 명함이나 메모를 나중에 고쳐도 같은 요청에는 같은 답을 돌려준다. 명함이나 메모를 지우면 그 내용이 담긴 사본은 비운다(아래 processed_requests 절).</p>
 <h3 id="doc-database--전체-계획">전체 계획</h3>
 <pre class="mermaid">erDiagram
     users ||..o{ login_identities : &quot;로그인 수단 여러 개&quot;
@@ -1871,7 +1888,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>명함</td>
-<td>① <code>cards</code><br>② <code>card_notes</code><br>③ <code>card_scans</code><br>④ <code>card_merges</code> (계획)</td>
+<td>① <code>cards</code><br>② <code>card_notes</code><br>③ <code>card_scans</code> (계획)<br>④ <code>card_merges</code></td>
 <td><code>owner_id</code> → 계정</td>
 <td>회의 참석자와 교환이 <code>cards</code>를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다</td>
 </tr>
@@ -2095,7 +2112,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>CHECK: <code>handwriting</code>(펜 글씨, 촬영 인식), <code>typed</code>(직접 입력). 계획: 명함을 합칠 때 만드는 "예전 정보" 메모용 <code>merged</code> 추가</td>
+<td>CHECK: <code>handwriting</code>(펜 글씨, 촬영 인식), <code>typed</code>(직접 입력), <code>merged</code>(명함을 합칠 때 고르지 않은 예전 값을 적은 "예전 정보" 메모, 0005)</td>
 </tr>
 <tr>
 <td><code>created_at</code>, <code>updated_at</code></td>
@@ -2139,11 +2156,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>메모는 개인 기록이라 교환할 때 내보내지 않는다.</li>
 </ul>
 <h3 id="doc-database--processed_requests-처리한-요청-구현됨">processed_requests: 처리한 요청 (구현됨)</h3>
-<blockquote>
-<p>정함(2026-11-28): 명함을 지우면 그 명함이 담긴 처리 기록도 같은 트랜잭션에서 지우고, 지운 뒤 같은 요청이 오면 사본 대신 "이미 지운 명함"으로 답한다. 나머지 기록은 24시간 뒤 정리한다. 구현 중.</p>
-</blockquote>
 <p><strong>주인 모듈</strong>: 공통 (이유는 1.1절)</p>
-<p>앱이 응답을 못 받아 같은 요청을 다시 보내도 명함이나 메모가 하나만 생기게 한다. 지금은 명함 등록과 메모 추가가 쓴다.</p>
+<p>앱이 응답을 못 받아 같은 요청을 다시 보내도 명함이나 메모가 하나만 생기게 한다. 지금은 명함 등록, 메모 추가, 명함 합치기, 합치기 되돌리기가 쓴다. 표를 비우고 정리하는 SQL은 <code>server/src/namecard_server/shared/processed_requests.py</code>에 있고, 명함 모듈의 인프라만 부른다.</p>
 <table>
 <thead>
 <tr>
@@ -2174,21 +2188,42 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>예</td>
 <td></td>
-<td>요청 종류. CHECK: <code>register_card</code>(명함 등록), <code>add_note</code>(메모 추가). 계획: 인맥 관리의 <code>log_contact</code>, <code>delete_contact</code> 추가</td>
+<td>요청 종류. CHECK: <code>register_card</code>(명함 등록), <code>add_note</code>(메모 추가), <code>merge_cards</code>(합치기), <code>undo_merge</code>(되돌리기). 계획: 인맥 관리의 <code>log_contact</code>, <code>delete_contact</code> 추가</td>
 </tr>
 <tr>
 <td><code>request</code></td>
 <td>jsonb</td>
-<td>예</td>
+<td>아니오</td>
 <td></td>
-<td>정리·검사를 마친 요청 사본. 같은 번호로 다른 요청이 오면 409로 거절하는 데 쓴다</td>
+<td>정리·검사를 마친 요청 사본. 같은 번호로 다른 요청이 오면 409로 거절하는 데 쓴다. 사본을 비우면 빈 값</td>
 </tr>
 <tr>
 <td><code>response</code></td>
 <td>jsonb</td>
-<td>예</td>
+<td>아니오</td>
 <td></td>
-<td>처음 돌려준 결과(명함이나 메모)의 사본</td>
+<td>처음 돌려준 결과(명함이나 메모)의 사본. 사본을 비우면 빈 값</td>
+</tr>
+<tr>
+<td><code>card_ids</code></td>
+<td>text[]</td>
+<td>예</td>
+<td><code>'{}'</code></td>
+<td>응답 사본에 내용이 담긴 명함 번호 (0005)</td>
+</tr>
+<tr>
+<td><code>note_ids</code></td>
+<td>text[]</td>
+<td>예</td>
+<td><code>'{}'</code></td>
+<td>응답 사본에 내용이 담긴 메모 번호. 명함 등록이면 처음 메모들, 메모 추가면 그 메모, 합치기·되돌리기면 결과 명함의 메모들 (0006)</td>
+</tr>
+<tr>
+<td><code>forgotten_at</code></td>
+<td>timestamptz</td>
+<td>아니오</td>
+<td></td>
+<td>사본을 비운 시각. CHECK: 이 값이 있을 때만 <code>request</code>와 <code>response</code>가 빈 값이다</td>
 </tr>
 <tr>
 <td><code>created_at</code></td>
@@ -2205,7 +2240,28 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>PostgreSQL 저장소에서는 명함이나 메모 저장과 이 기록 저장을 한 트랜잭션으로 묶어, 하나만 남는 일이 없다.</li>
 <li>기본 키에 주인을 넣어서, 다른 사용자가 같은 요청 번호를 써도 섞이지 않는다.</li>
 <li><code>owner_id</code>는 0004에서 <code>uuid</code>로 맞췄다. 이 표는 공통 모듈 소유라 계정 모듈에 기대지 않도록 외래 키를 걸지 않았다.</li>
-<li>계정을 지울 때는 계정 모듈이 공통 모듈 창구로 그 사용자의 기록을 지운다. 계정 삭제 기능과 함께 만들 예정이고 아직 없다.</li>
+<li>계정을 지울 때는 계정 모듈이 공통 모듈 창구로 그 사용자의 기록을 지운다. 계정 삭제 기능과 함께 만들 예정이고 아직 없다. 그 전까지는 사용자를 지워도 그 사용자의 기록이 남는다(외래 키가 없어서).</li>
+</ul>
+<p><strong>지운 내용의 사본 비우기</strong>
+- 명함을 지우면(합치기로 지워진 명함 포함) <code>card_ids</code>에 그 명함이 있는 기록의 사본을 같은 트랜잭션에서 비운다. 메모를 지우면 <code>note_ids</code>에 그 메모가 있는 기록의 사본을 비운다. 메모 하나를 지워도 같은 명함의 다른 기록은 그대로 둔다.
+- 사본을 비운 기록에 같은 요청 번호가 다시 오면 410 <code>request_result_gone</code>으로 답한다. 404를 쓰면 "번호가 틀렸다"와 구별되지 않는다. 앱은 410을 받으면 "앞 요청은 성공했고 결과는 그 뒤에 지워졌다"로 보고 다시 보내지 않는다.
+- 합칠 때 지운 명함의 등록 기록은 비우고, 되돌려서 그 명함이 되살아나도 다시 채우지 않는다. 되살린 명함은 되돌리기 응답으로 이미 받았다.</p>
+<table>
+<thead>
+<tr>
+<th>색인</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(created_at)</code></td>
+<td>24시간이 지난 기록을 지우는 정리 작업 (0005)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>24시간 지난 기록을 지우는 정리 함수는 있지만, 아직 아무도 부르지 않는다. 서버를 클라우드에 올릴 때 부르는 방식(정기 작업 등)을 정한다.</li>
 </ul>
 <h3 id="doc-database--schema_migrations-적용한-구조-변경-기록-구현됨-관리용">schema_migrations: 적용한 구조 변경 기록 (구현됨, 관리용)</h3>
 <p><strong>주인 모듈</strong>: 공통</p>
@@ -2433,7 +2489,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>데이터베이스가 유출돼도 해시만으로는 로그인할 수 없다.</li>
 <li>만료되거나 폐기된 줄을 지우는 정리 작업은 아직 없다.</li>
 </ul>
-<h3 id="doc-database--card_merges-명함-합친-기록-계획">card_merges: 명함 합친 기록 (계획)</h3>
+<h3 id="doc-database--card_merges-명함-합친-기록-구현됨">card_merges: 명함 합친 기록 (구현됨)</h3>
 <p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
 <p>같은 사람의 명함 두 장을 한 장으로 합친 기록이다. 합치는 방식은 "한 장을 남기고, 다른 한 장의 메모와 연결을 옮긴 뒤 지운다"이다. 지운 명함의 사본은 이 표에 두고, 되돌리기 기한(4절 10번)이 지나면 이 줄을 지운다. 흐름은 <a href="#doc-flows--7-같은-사람-명함-합치기" data-doc="doc-flows">흐름도 7번</a>에 있다.</p>
 <table>
@@ -2515,14 +2571,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>uuid[]</td>
 <td>예</td>
 <td><code>'{}'</code></td>
-<td>옮긴 촬영 인식 기록 번호</td>
+<td>계획: 촬영 인식 기록 표가 생길 때 추가한다. 옮긴 촬영 인식 기록 번호</td>
 </tr>
 <tr>
 <td><code>moved_meetings</code></td>
 <td>jsonb</td>
 <td>예</td>
 <td><code>'[]'</code></td>
-<td>회의마다 회의 번호와 "새로 붙인 줄인지, 원래부터 있던 줄인지". 회의 기록 모듈이 생긴 뒤 채운다</td>
+<td>계획: 회의 참석자 표가 생길 때 추가한다. 회의마다 회의 번호와 "새로 붙인 줄인지, 원래부터 있던 줄인지"</td>
 </tr>
 <tr>
 <td><code>created_at</code></td>
@@ -2569,6 +2625,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
+<p>구현(0005)과 위 설계의 차이:
+- 칸을 고르지 않으면 나중에 저장한 명함의 값을 쓰고, 그 값이 비어 있으면 먼저 저장한 명함의 값을 쓴다.
+- "둘 다 내 명함이 아님"(<code>is_mine</code>) 확인은 그 칸이 아직 없어서 하지 않는다. 내 명함 기능을 만들 때 넣는다.
+- 기한 지난 기록을 지우는 정리 함수는 있지만 아직 아무도 부르지 않는다(처리한 요청 기록 정리와 같이 정한다).
+- 주소: <code>GET /cards/{id}/merge-candidates</code>(후보 최대 5장과 이유), <code>POST /cards/merges</code>, <code>POST /cards/merges/{merge_id}/undo</code>, <code>GET /cards/{id}/merges</code>(아직 되돌릴 수 있는 기록). 새 오류: 422 <code>invalid_merge</code>, 404 <code>merge_not_found</code>, 409 <code>merge_already_undone</code>·<code>merge_undo_expired</code>.
+- 개발용 메모리 저장소는 같은 요청 번호로 서로 다른 합치기가 동시에 오면, 거절된 쪽의 합치기를 되돌리지 못한다. PostgreSQL에서는 한 트랜잭션이라 생기지 않는다.</p>
 <p><strong>남길 명함과 칸 값</strong>
 - 남기는 쪽은 먼저 저장한 명함(예전 명함)이다. 회의와 촬영 기록이 이미 그 명함에 붙어 있을 가능성이 커서 옮길 양이 적다. 칸 값의 기본은 새 명함 값이고, 사용자가 칸마다 바꾼다. 앱에는 "어느 번호를 남기는지"가 보이지 않으므로 사용자가 고를 필요가 없다.
 - 앱은 칸마다 "어느 명함의 값"인지만 보낸다. 서버는 잠근 두 명함에서 그 값을 꺼내 새 칸 값을 만들고, 명함 등록과 같은 도메인 검사를 다시 한다.
@@ -2580,7 +2642,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 4. 남긴 명함의 칸을 바꾸고 판 번호를 1 올린다.
 5. 지운 명함의 메모와 촬영 인식 기록을 남긴 명함으로 옮긴다. 옮기는 메모의 판 번호를 1 올려서, 예전 화면에서 보낸 메모 수정이 409를 받게 한다. 회의 참석자 줄은 회의 기록 모듈 창구로 옮긴다. 회의마다 "남긴 명함에 새로 붙인 줄"인지 "남긴 명함이 원래부터 그 회의에 있었는지"를 기록에 남긴다(되돌리기에 필요).
 6. 고르지 않은 예전 값이 있으면 "예전 정보" 메모를 하나 만든다 (4절 11번). 칸 길이 상한을 모두 더해도(이름·회사·부서·직함 각 100자, 이메일 254자, 주소·홈페이지 각 300자, 전화번호 10개×30자) 설명 글자를 포함해 메모 상한 2000자 안에 들어간다.
-7. 이 표에 기록을 남기고 지운 명함을 지운다. 처리한 요청 기록도 같은 트랜잭션에 쓴다. 처리한 요청 기록의 응답 사본에는 합친 명함과 합친 기록 번호만 넣고, 지운 명함 사본은 넣지 않는다.</p>
+7. 이 표에 기록을 남기고 지운 명함을 지운다. 처리한 요청 기록도 같은 트랜잭션에 쓴다. 처리한 요청 기록의 응답 사본에는 합친 명함과 합친 기록 번호만 넣고, 지운 명함 사본은 넣지 않는다. 지운 명함이 담긴 이전 기록(그 명함의 등록 등)의 사본은 이때 비운다.</p>
 <p><strong>되돌리기</strong>
 1. 요청 고유 번호부터 본다(합치기와 같은 규칙).
 2. 잠금 순서는 모든 경로에서 "명함 먼저, 합친 기록 나중"으로 맞춘다. 되돌리기는 남긴 명함을 먼저 잠그고 합친 기록을 잠근다. 명함 삭제도 명함을 먼저 잠그고 연쇄 삭제로 기록을 지우므로 같은 순서다.
@@ -2597,9 +2659,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 처리한 요청 기록의 보관 기간은 4절 6번을 따른다. 위 7번처럼 응답 사본에 지운 명함 내용을 넣지 않으므로, 기한이 지난 뒤 사본이 처리한 요청 기록에 남지 않는다.
 - "예전 정보" 메모는 사용자의 메모이므로 기한과 상관없이 남는다. 사용자가 지울 수 있다.
 - 계정을 지우면 기록도 연쇄로 지워진다. 백업에서 되살릴 때의 처리는 백업 방식을 정할 때 함께 정한다.</p>
-<p><strong>구현할 때 함께 고칠 지금 코드</strong>
+<p><strong>함께 고친 코드</strong> (구현됨)
 - 메모 수정·삭제는 지금 "메모가 그 명함 것인지"를 먼저 읽고, 실제 쓰기에서는 명함 번호를 다시 확인하지 않는다. 합치기가 그 사이 메모를 옮기면 예전 명함 주소로 보낸 수정이 옮긴 메모를 고칠 수 있다. 쓰기 조건에 주인과 명함 번호를 넣는다.
-- 명함 목록은 지금 명함과 메모를 두 번에 나눠 읽는다. 그 사이 합치기가 끝나면 한 응답에 합치기 전 명함과 합친 뒤 메모가 섞일 수 있다. 두 읽기를 같은 시점으로 묶는다(<code>REPEATABLE READ</code> 트랜잭션).</p>
+- 명함 목록은 지금 명함과 메모를 두 번에 나눠 읽는다. 그 사이 합치기가 끝나면 한 응답에 합치기 전 명함과 합친 뒤 메모가 섞일 수 있다. 두 읽기를 같은 시점으로 묶는다. 구현에서는 격리 수준을 바꾸지 않고 명함과 메모를 JOIN 한 문장으로 읽었다.</p>
 <p><strong>다른 기능에 주는 영향</strong>
 - 교환으로 받은 명함을 합쳐 지우면 <code>origin_exchange_id</code>도 함께 사라진다. 그러면 지금 계획한 "고유 <code>(owner_id, origin_exchange_id)</code>로 교환 완료 재요청에도 한 장만" 장치가 다시 한 장을 만들 수 있다. 교환 모듈은 완료를 다시 요청받으면 명함이 있는지가 아니라 교환 상태(<code>completed</code>)를 먼저 보고 처음 결과를 돌려줘야 한다. 아래 <a href="#doc-database--exchanges-명함-교환-계획" data-doc="doc-database">exchanges</a> 절의 "복사본 한 장"도 이 규칙으로 고쳤다.
 - 교환 표가 가리키는 것은 양쪽의 내 명함뿐이고 내 명함은 합칠 수 없으므로, 합치기가 교환 표의 연결을 지우는 일은 없다.

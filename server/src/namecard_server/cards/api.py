@@ -1,4 +1,5 @@
-"""명함 주소: 등록, 목록, 조회, 수정, 삭제. 명함에 딸린 메모 주소: 추가, 수정, 삭제."""
+"""명함 주소: 등록, 목록, 조회, 수정, 삭제. 명함에 딸린 메모 주소: 추가, 수정, 삭제.
+같은 사람 명함 합치기 주소: 후보 찾기, 합치기, 되돌리기, 되돌릴 수 있는 기록."""
 
 from datetime import datetime
 from typing import Literal
@@ -17,11 +18,17 @@ from namecard_server.cards.domain import (
     CardNotFound,
     CardValidationError,
     IdempotencyConflict,
+    MergeNotAllowed,
+    MergeNotFound,
+    MergeNotUndoable,
+    MergeRequest,
+    MergeSide,
     Note,
     NoteChangedConcurrently,
     NoteDraft,
     NoteNotFound,
     NoteSource,
+    ResultGone,
 )
 from namecard_server.shared.errors import ERROR_RESPONSES, error_response
 
@@ -234,8 +241,148 @@ def delete_note(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# --- 같은 사람 명함 합치기 ---
+
+# 명함 번호 모양. 서버가 만든 번호는 영문 소문자와 숫자다. 그 밖의 글자(예: NUL)는 데이터베이스에 보내기 전에 거절한다
+_CARD_ID = r"^[0-9A-Za-z_-]+$"
+
+MergeFieldName = Literal["name", "company", "department", "title", "email", "address", "website"]
+
+
+class CandidateOut(BaseModel):
+    card: CardOut
+    strength: str  # strong(휴대폰 번호나 개인 이메일이 같음) 또는 medium(이름과 회사가 같음)
+    reasons: list[str]
+
+
+class MergeIn(BaseModel):
+    """두 명함 합치기. 먼저 저장한 명함을 남기고, 다른 명함의 메모를 옮긴 뒤 지운다.
+
+    first_version, second_version: 마지막으로 받은 두 명함의 판 번호. 그사이 고쳤으면 409.
+    choices: 칸마다 어느 명함의 값을 쓸지(first 또는 second). 적지 않은 칸은 나중에 저장한 명함의 값을 쓰고,
+    그 값이 비어 있으면 먼저 저장한 명함의 값을 쓴다. 고르지 않은 값은 "예전 정보" 메모로 남긴다.
+    phones: 남길 전화번호(두 명함에 있는 번호 중에서). 보내지 않으면 두 명함의 번호를 합치고 같은 번호를 뺀다.
+    합친 번호가 10개를 넘으면 반드시 보내야 한다.
+    """
+
+    model_config = _STRICT
+
+    first_id: str = Field(min_length=1, max_length=64, pattern=_CARD_ID)
+    first_version: int = Field(ge=1, strict=True)
+    second_id: str = Field(min_length=1, max_length=64, pattern=_CARD_ID)
+    second_version: int = Field(ge=1, strict=True)
+    choices: dict[MergeFieldName, Literal["first", "second"]] = Field(default_factory=dict)
+    phones: list[str] | None = None
+
+    def to_request(self) -> MergeRequest:
+        return MergeRequest(
+            first_id=self.first_id,
+            first_version=self.first_version,
+            second_id=self.second_id,
+            second_version=self.second_version,
+            choices=tuple(sorted((name, MergeSide(side)) for name, side in self.choices.items())),
+            phones=tuple(self.phones) if self.phones is not None else None,
+        )
+
+
+class MergeOut(BaseModel):
+    card: CardOut  # 합친 명함
+    merge_id: str  # 되돌릴 때 쓰는 번호
+    undo_until: datetime  # 이때까지 되돌릴 수 있다
+
+
+class UndoOut(BaseModel):
+    target: CardOut  # 남겼던 명함
+    restored: CardOut  # 되살린 명함
+    target_fields_restored: bool  # false면 합친 뒤 남긴 명함을 고친 적이 있어 칸 값은 그대로 두었다
+
+
+class MergeRecordOut(BaseModel):
+    merge_id: str
+    source_name: str  # 지운 명함의 이름(되돌리기 버튼에 보일 것)
+    created_at: datetime
+    undo_until: datetime
+
+
+_REQUIRED_KEY = Header(min_length=1, max_length=200)
+
+
+@router.get("/{card_id}/merge-candidates")
+def merge_candidates(
+    card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)
+) -> list[CandidateOut]:
+    """card_id 명함과 같은 사람으로 보이는 내 명함(최대 5장). 자동으로 합치지 않는다."""
+    return [
+        CandidateOut(card=CardOut.of(c.card), strength=c.strength.value, reasons=list(c.reasons))
+        for c in service.merge_candidates(user, card_id)
+    ]
+
+
+@router.post("/merges")
+def merge_cards(
+    body: MergeIn,
+    user: str = Depends(current_owner),
+    service: CardService = Depends(card_service),
+    idempotency_key: str = _REQUIRED_KEY,
+) -> MergeOut:
+    result = service.merge(user, body.to_request(), idempotency_key)
+    return MergeOut(card=CardOut.of(result.card), merge_id=result.merge_id, undo_until=result.undo_until)
+
+
+@router.post("/merges/{merge_id}/undo")
+def undo_merge(
+    merge_id: str,
+    user: str = Depends(current_owner),
+    service: CardService = Depends(card_service),
+    idempotency_key: str = _REQUIRED_KEY,
+) -> UndoOut:
+    result = service.undo_merge(user, merge_id, idempotency_key)
+    return UndoOut(
+        target=CardOut.of(result.target),
+        restored=CardOut.of(result.restored),
+        target_fields_restored=result.target_fields_restored,
+    )
+
+
+@router.get("/{card_id}/merges")
+def undoable_merges(
+    card_id: str, user: str = Depends(current_owner), service: CardService = Depends(card_service)
+) -> list[MergeRecordOut]:
+    """card_id 명함으로 합친 기록 중 아직 되돌릴 수 있는 것. 최근 것부터."""
+    return [
+        MergeRecordOut(
+            merge_id=m.id,
+            source_name=m.source_snapshot.fields.name if m.source_snapshot else "",
+            created_at=m.created_at,
+            undo_until=m.undo_until,
+        )
+        for m in service.undoable_merges(user, card_id)
+    ]
+
+
 def install_error_handlers(app: FastAPI) -> None:
     """명함 규칙 오류를 공통 오류 형식으로 바꾸는 처리기를 등록한다."""
+
+    @app.exception_handler(MergeNotAllowed)
+    def _merge_not_allowed(_: Request, exc: MergeNotAllowed) -> JSONResponse:
+        return error_response(422, "invalid_merge", exc.message, [{"field": exc.field, "message": exc.message}])
+
+    @app.exception_handler(MergeNotFound)
+    def _merge_not_found(_: Request, __: MergeNotFound) -> JSONResponse:
+        return error_response(404, "merge_not_found", "합친 기록을 찾을 수 없습니다")
+
+    @app.exception_handler(MergeNotUndoable)
+    def _merge_not_undoable(_: Request, exc: MergeNotUndoable) -> JSONResponse:
+        messages = {
+            "already_undone": ("merge_already_undone", "이미 되돌린 합치기입니다"),
+            "expired": ("merge_undo_expired", "되돌릴 수 있는 기간(30일)이 지났습니다"),
+        }
+        code, message = messages.get(exc.reason, ("merge_not_undoable", "되돌릴 수 없는 합치기입니다"))
+        return error_response(409, code, message)
+
+    @app.exception_handler(ResultGone)
+    def _result_gone(_: Request, __: ResultGone) -> JSONResponse:
+        return error_response(410, "request_result_gone", "이 요청으로 만든 결과는 이미 지워졌습니다")
 
     @app.exception_handler(CardValidationError)
     def _invalid(_: Request, exc: CardValidationError) -> JSONResponse:
