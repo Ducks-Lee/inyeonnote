@@ -244,6 +244,33 @@ class AccountService:
         if archived is not None and archived.scan_month is not None and archived.scan_month_count > 0:
             self._usage_carry_over(str(user_id), archived.scan_month, archived.scan_month_count)
 
+    def request_deletion_with_google(self, id_token: str) -> datetime | None:
+        """웹 계정 삭제 페이지용. 구글 확인증으로 본인을 확인하고 그 계정의 삭제를 요청한다.
+
+        앱의 [계정 삭제]와 같은 규칙이다(30일 뒤 삭제, 그 안에 로그인해 되살리기). 이 구글 계정으로 가입한 계정이
+        없으면 새로 가입시키지 않고 None을 돌려준다. 이미 삭제를 요청한 계정이면 처음 요청한 때 기준의 시각을 돌려준다.
+        """
+        if self._verifier is None:
+            raise LoginUnavailable()
+        identity = clean_identity(self._verifier.verify(id_token))  # 외부 호출은 트랜잭션 밖에서
+        if not looks_like_nonce(identity.nonce):
+            raise InvalidCredential("구글 신원 증명에 일회용 번호가 없습니다")
+        assert identity.nonce is not None
+        now = self._clock()
+        with self._transaction():
+            if not self._nonces.consume(hash_nonce(identity.nonce), now):
+                raise InvalidCredential("일회용 번호가 없거나, 이미 쓰였거나, 기한이 지났습니다")
+            found = self._accounts.find_user_by_identity(identity.provider, identity.subject)
+            if found is None:
+                return None
+            user = self._accounts.lock_user(found.id)
+            if user is None:  # 정리 작업이 방금 지웠다
+                return None
+            self._accounts.request_deletion(user.id, now)
+            self._sessions.delete_for_user(user.id)
+            requested = user.deletion_requested_at or now
+        return requested + self._grace
+
     def request_deletion(self, user_id: UUID) -> datetime:
         """계정 삭제 요청. 바로 지우지 않고 요청 시각을 적은 뒤 그 사용자의 모든 로그인을 끊는다. 지워질 시각을 돌려준다.
 

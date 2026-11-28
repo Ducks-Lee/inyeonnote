@@ -190,6 +190,7 @@ def create_app(
     app.state.card_service = card_service
     app.state.scan_service = scan_service
     app.state.account_service = account_service
+    app.state.account_web_client_id = account_settings.google_web_client_id.strip()
     app.state.meeting_service = meeting_service
     app.state.relation_service = relation_service
     app.state.exchange_service = exchange_service
@@ -207,6 +208,7 @@ def create_app(
     app.include_router(app_links_router)
     app.include_router(cards.router)
     app.include_router(accounts.router)
+    app.include_router(accounts.web_router)
     app.include_router(meetings.router)
     app.include_router(relations.router)
     app.include_router(exchanges.router)

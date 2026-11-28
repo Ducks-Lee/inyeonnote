@@ -7,7 +7,7 @@
 from collections.abc import Sequence
 from datetime import timedelta
 
-from namecard_server.accounts.api import current_account_id, install_error_handlers, router
+from namecard_server.accounts.api import current_account_id, install_error_handlers, router, web_router
 from namecard_server.accounts.application import (
     DEV_FINGERPRINT_KEY,
     AccountService,
@@ -39,6 +39,7 @@ __all__ = [
     "current_account_id",
     "install_error_handlers",
     "router",
+    "web_router",
 ]
 
 

@@ -336,7 +336,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>계정 삭제</td>
-<td>① 서버: 삭제 요청은 계정 모듈이 시각만 적고 로그인을 끊는다. 30일 뒤 1시간마다 도는 정리 작업(<code>main.py</code>의 정리 단계)이 각 모듈의 사용자 기록 삭제 함수를 차례로 부르고 최소 기록을 <code>deleted_accounts</code>에 남긴다<br>② 앱: 계정 화면의 [계정 삭제], 지운 뒤 폰 기록 지우기는 <code>NamecardApplication.kt</code><br>③ 흐름: <a href="#doc-flows--시스템-흐름-계정-삭제" data-doc="doc-flows">계정 삭제</a></td>
+<td>① 서버: 삭제 요청은 계정 모듈이 시각만 적고 로그인을 끊는다. 30일 뒤 1시간마다 도는 정리 작업(<code>main.py</code>의 정리 단계)이 각 모듈의 사용자 기록 삭제 함수를 차례로 부르고 최소 기록을 <code>deleted_accounts</code>에 남긴다<br>② 앱: 계정 화면의 [계정 삭제], 지운 뒤 폰 기록 지우기는 <code>NamecardApplication.kt</code><br>③ 웹: 서버 <code>accounts/web.py</code>(표현 계층)의 <code>/account/delete</code> 페이지. 구글 로그인으로 본인을 확인하고 앱과 같은 규칙으로 요청한다<br>④ 흐름: <a href="#doc-flows--시스템-흐름-계정-삭제" data-doc="doc-flows">계정 삭제</a></td>
 </tr>
 <tr>
 <td>개인정보처리방침</td>
@@ -1536,7 +1536,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>계정 삭제 기능</td>
 <td>일부</td>
-<td>① 앱에서 삭제를 요청하면 30일 뒤에 서버 정리 작업이 모두 지움. 그 전에 같은 구글 계정으로 로그인하면 되살릴 수 있음. 서버·앱 시험 있음<br>② 지울 때 최소 기록(구글 계정 지문, 그달 인식 횟수)을 1년 남겨 같은 달 재가입 때 무료 한도를 다시 받지 못하게 함<br>③ 폰에서 끝까지 눌러 보는 확인은 아직 안 함<br>④ 플레이 정책상 웹에서도 요청할 수 있어야 하는데 웹 요청 주소는 없음</td>
+<td>① 앱에서 삭제를 요청하면 30일 뒤에 서버 정리 작업이 모두 지움. 그 전에 같은 구글 계정으로 로그인하면 되살릴 수 있음. 서버·앱 시험 있음<br>② 지울 때 최소 기록(구글 계정 지문, 그달 인식 횟수)을 1년 남겨 같은 달 재가입 때 무료 한도를 다시 받지 못하게 함<br>③ 폰에서 끝까지 눌러 보는 확인은 아직 안 함<br>④ 웹에서 요청하는 페이지(<code>/account/delete</code>, 구글 로그인으로 본인 확인)를 만듦. 실제 구글 로그인 버튼은 배포 때 웹 client ID를 넣어야 동작하며 아직 해 보지 않음</td>
 </tr>
 </tbody>
 </table>
@@ -2013,7 +2013,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>1. 처음 설치와 로그인</td>
 <td>구현됨 (실제 구글 계정으로 끝까지 해 보는 확인은 남음)</td>
-<td>① 서버: 일회용 번호 발급, 구글 토큰 검증, 로그인 토큰 발급, 로그아웃, 내 정보(<code>POST /auth/nonce</code>, <code>POST /auth/google</code>, <code>POST /auth/logout</code>, <code>GET /me</code>)<br>② 앱: 로그인 화면, 로그인 토큰을 폰에 암호화해 보관, 모든 요청에 로그인 토큰을 붙임, 계정 화면의 로그아웃<br>③ 계정 삭제: 서버 <code>DELETE /me</code>, 앱 계정 화면의 [계정 삭제]</td>
+<td>① 서버: 일회용 번호 발급, 구글 토큰 검증, 로그인 토큰 발급, 로그아웃, 내 정보(<code>POST /auth/nonce</code>, <code>POST /auth/google</code>, <code>POST /auth/logout</code>, <code>GET /me</code>)<br>② 앱: 로그인 화면, 로그인 토큰을 폰에 암호화해 보관, 모든 요청에 로그인 토큰을 붙임, 계정 화면의 로그아웃<br>③ 계정 삭제: 서버 <code>DELETE /me</code>, 앱 계정 화면의 [계정 삭제], 웹 삭제 페이지 <code>/account/delete</code></td>
 </tr>
 <tr>
 <td>2. 명함 촬영 등록</td>
@@ -2167,6 +2167,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>유예 기간은 30일이다. 서버 설정(<code>NAMECARD_ACCOUNT_DELETION_GRACE_DAYS</code>)으로 바꿀 수 있다.</li>
 <li>유예 기간에는 토큰이 모두 끊겨 있고 새 로그인도 막히므로, 어떤 주소로도 그 계정의 기록을 읽거나 바꿀 수 없다.</li>
 <li>30일이 지나면 1시간마다 도는 서버 정리 작업이 그 계정을 완전히 지운다.</li>
+</ul>
+<h4 id="doc-flows--웹에서-삭제-요청">웹에서 삭제 요청</h4>
+<ul>
+<li>플레이 정책상 앱을 지운 사람도 웹에서 삭제를 요청할 수 있어야 한다. 주소는 <code>GET /account/delete</code>(로그인 없이 열림)다.</li>
+<li>페이지는 지우는 것, 30일 유예, 남는 것(폰 캘린더 일정, 폰 연락처, 내보낸 파일)을 안내한다.</li>
+<li>본인 확인은 구글 로그인 버튼으로 한다. 페이지가 <code>POST /auth/nonce</code>로 일회용 번호를 받아 구글 로그인 요청에 싣고, 받은 구글 확인증을 <code>POST /account/delete</code>로 보낸다. 보내기 전에 브라우저 확인 창으로 한 번 더 묻는다.</li>
+<li>서버는 앱 로그인과 같은 방식으로 확인증과 일회용 번호를 검사한 뒤, 앱의 <code>DELETE /me</code>와 같은 규칙으로 삭제를 요청한다(요청 시각 적기, 모든 로그인 끊기, 처음 요청 기준의 지워질 시각).</li>
+<li>그 구글 계정으로 가입한 계정이 없으면 새로 만들지 않고 "가입한 계정이 없습니다"를 보인다.</li>
+<li>웹 client ID 설정(<code>NAMECARD_GOOGLE_WEB_CLIENT_ID</code>)이 없으면 버튼 없이 앱에서 지우는 방법만 안내한다. 배포 때 구글 클라우드 콘솔에서 이 client ID의 "승인된 자바스크립트 원본"에 서버 주소를 넣고, 같은 값을 <code>NAMECARD_GOOGLE_CLIENT_IDS</code>에도 넣는다.</li>
 </ul>
 <pre class="mermaid">sequenceDiagram
     actor 사용자

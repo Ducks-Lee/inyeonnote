@@ -89,7 +89,7 @@
 | 흐름도 | [1. 처음 설치와 로그인](flows.md#1-처음-설치와-로그인) |
 | 결정 기록 | [007 구글 로그인](decisions/007-google-login.md) |
 | 학습 문서 | [06 구글 로그인](learning/06-google-login.md) |
-| 계정 삭제 | ① 서버: 삭제 요청은 계정 모듈이 시각만 적고 로그인을 끊는다. 30일 뒤 1시간마다 도는 정리 작업(`main.py`의 정리 단계)이 각 모듈의 사용자 기록 삭제 함수를 차례로 부르고 최소 기록을 `deleted_accounts`에 남긴다<br>② 앱: 계정 화면의 [계정 삭제], 지운 뒤 폰 기록 지우기는 `NamecardApplication.kt`<br>③ 흐름: [계정 삭제](flows.md#시스템-흐름-계정-삭제) |
+| 계정 삭제 | ① 서버: 삭제 요청은 계정 모듈이 시각만 적고 로그인을 끊는다. 30일 뒤 1시간마다 도는 정리 작업(`main.py`의 정리 단계)이 각 모듈의 사용자 기록 삭제 함수를 차례로 부르고 최소 기록을 `deleted_accounts`에 남긴다<br>② 앱: 계정 화면의 [계정 삭제], 지운 뒤 폰 기록 지우기는 `NamecardApplication.kt`<br>③ 웹: 서버 `accounts/api.py`(표현 계층)의 `/account/delete` 페이지. 구글 로그인으로 본인을 확인하고 앱과 같은 규칙으로 요청한다<br>④ 흐름: [계정 삭제](flows.md#시스템-흐름-계정-삭제) |
 | 개인정보처리방침 | [초안](privacy-policy-draft.md) (법적 검토 전) |
 | 테스트 | ① 서버 `test_account_service.py`, `test_account_repository_contract.py`, `test_google_verifier.py`, `test_accounts_api.py`, `test_account_deletion.py`<br>② 앱 `app/src/test/.../accounts/`, `app/src/test/.../shared/ApiClientTest.kt` |
 

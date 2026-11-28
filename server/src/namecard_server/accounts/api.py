@@ -6,12 +6,13 @@
 restore=true로 다시 로그인하면 되살아난다.
 """
 
+import html
 from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Request, Response, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.errors import ForeignKeyViolation
 from pydantic import BaseModel, Field, TypeAdapter
@@ -213,3 +214,139 @@ def install_error_handlers(app: FastAPI) -> None:
                 "delete_after": TypeAdapter(datetime).dump_python(exc.delete_after, mode="json"),
             }},
         )
+
+
+# ---- 웹 계정 삭제 페이지 ----
+# 플레이 정책상 앱을 지운 사람도 웹에서 계정 삭제를 요청할 수 있어야 한다. 앱과 같은 규칙으로 받는다.
+# GET /account/delete(안내와 구글 로그인 버튼), GET /account/delete.js(페이지 스크립트, CSP를 좁게 두려고 분리),
+# POST /account/delete(구글 확인증으로 본인 확인 뒤 삭제 요청. 가입한 계정이 없으면 새로 만들지 않는다).
+# 웹 client ID 설정(NAMECARD_GOOGLE_WEB_CLIENT_ID)이 없으면 버튼 없이 앱에서 지우는 방법만 안내한다.
+
+web_router = APIRouter(tags=["accounts-web"], responses=ERROR_RESPONSES)
+
+_GSI = "https://accounts.google.com"
+_HEADERS = {
+    "Cache-Control": "no-store, max-age=0",
+    "X-Content-Type-Options": "nosniff",
+    # 구글 로그인 버튼은 요청한 페이지의 출처를 확인하므로 출처만 보내는 기본값을 쓴다
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": (
+        f"default-src 'none'; script-src 'self' {_GSI}/gsi/client; connect-src 'self' {_GSI}/gsi/; "
+        f"frame-src {_GSI}/gsi/; style-src 'unsafe-inline' {_GSI}/gsi/style; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    ),
+}
+
+_PAGE = """<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>명함 앱 계정 삭제</title>
+<style>
+body{{font-family:system-ui,sans-serif;margin:0;background:#f4f4f6;color:#1d1d1f}}
+main{{max-width:32rem;margin:2rem auto;background:#fff;border-radius:1rem;padding:1.5rem;box-shadow:0 1px 4px #0002}}
+h1{{margin:0 0 1rem;font-size:1.5rem}} h2{{font-size:1.05rem;margin:1.4rem 0 .4rem}}
+li{{margin:.25rem 0}} #result{{margin-top:1rem;font-weight:600}} .err{{color:#b00020}}
+</style></head><body><main>
+<h1>명함 앱 계정 삭제</h1>
+<p>계정을 지우면 서버에 있는 내 기록을 모두 지웁니다.</p>
+<h2>지우는 것</h2>
+<ul>
+<li>명함, 메모, 명함 사진, 합친 기록</li>
+<li>회의 기록과 녹음에서 만든 글과 요약</li>
+<li>내 전자명함, 교환 기록, 연락 기록, 관계 분류</li>
+<li>사용량과 로그인 기록</li>
+</ul>
+<h2>언제 지워지나요</h2>
+<ul>
+<li>요청하면 바로 모든 기기에서 로그아웃되고, 30일 뒤에 완전히 지웁니다.</li>
+<li>30일 안에 앱에서 같은 구글 계정으로 로그인하고 되살리기를 고르면 그대로 돌아옵니다.</li>
+<li>같은 달에 다시 가입해 무료 한도를 다시 받는 것을 막으려고, 구글 계정을 알아볼 수 없게 바꾼 값과 그달 인식 횟수만 1년 동안 남깁니다.</li>
+<li>폰 캘린더에 쓴 일정, 폰 연락처에 저장한 명함, 내보낸 파일은 서버 밖에 있어 지워지지 않습니다.</li>
+</ul>
+<h2>앱에서 지우기</h2>
+<p>앱의 [계정] 화면에서 [계정 삭제]를 누릅니다.</p>
+<h2>여기서 지우기</h2>
+{action}
+<p id="result" role="status"></p>
+</main>{script}</body></html>"""
+
+_NO_BUTTON = "<p>지금은 웹에서 본인 확인을 할 수 없습니다. 앱에서 지워 주세요.</p>"
+
+
+def _web_client_id(request: Request) -> str:
+    return getattr(request.app.state, "account_web_client_id", "") or ""
+
+
+@web_router.get("/account/delete", response_class=HTMLResponse, include_in_schema=False)
+def deletion_page(request: Request) -> HTMLResponse:
+    client_id = _web_client_id(request)
+    if not client_id:
+        return HTMLResponse(_PAGE.format(action=_NO_BUTTON, script=""), headers=_HEADERS)
+    action = (
+        "<p>삭제할 계정의 구글 계정으로 로그인하면 한 번 더 물은 뒤 삭제를 요청합니다.</p>"
+        f'<div id="signin" data-client-id="{html.escape(client_id, quote=True)}"></div>'
+    )
+    script = f'<script src="{_GSI}/gsi/client" async></script><script src="/account/delete.js" defer></script>'
+    return HTMLResponse(_PAGE.format(action=action, script=script), headers=_HEADERS)
+
+
+# 버튼을 그리기 전에 일회용 번호를 받아 구글 로그인 요청에 싣는다(앱 로그인과 같은 재사용 방지)
+_SCRIPT = """(function () {
+  var box = document.getElementById('signin');
+  var out = document.getElementById('result');
+  function show(text, bad) { out.textContent = text; out.className = bad ? 'err' : ''; }
+  function start() {
+    if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(start, 200); return; }
+    fetch('/auth/nonce', { method: 'POST' }).then(function (r) {
+      if (!r.ok) throw new Error('nonce');
+      return r.json();
+    }).then(function (n) {
+      google.accounts.id.initialize({ client_id: box.dataset.clientId, nonce: n.nonce, callback: send });
+      google.accounts.id.renderButton(box, { text: 'continue_with', locale: 'ko' });
+    }).catch(function () { show('지금은 본인 확인을 시작할 수 없습니다. 잠시 뒤 다시 열어 주세요.', true); });
+  }
+  function send(resp) {
+    if (!window.confirm('이 구글 계정의 명함 앱 계정을 삭제할까요? 30일 뒤에 완전히 지워집니다.')) {
+      show('삭제하지 않았습니다. 다시 하려면 페이지를 새로 여세요.');
+      return;
+    }
+    show('요청하는 중입니다');
+    fetch('/account/delete', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: resp.credential })
+    }).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (x) {
+        if (!x.ok) { show('본인 확인에 실패했습니다. 페이지를 새로 열어 다시 해 주세요.', true); return; }
+        if (x.body.result === 'no_account') { show('이 구글 계정으로 가입한 명함 앱 계정이 없습니다.'); return; }
+        show('삭제를 요청했습니다. ' + new Date(x.body.delete_after).toLocaleDateString('ko-KR') + '에 완전히 지워집니다.');
+      }).catch(function () { show('서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.', true); });
+  }
+  start();
+})();
+"""
+
+
+@web_router.get("/account/delete.js", include_in_schema=False)
+def deletion_script() -> Response:
+    return Response(_SCRIPT, media_type="text/javascript; charset=utf-8", headers=_HEADERS)
+
+
+class WebDeletionIn(BaseModel):
+    id_token: str = Field(min_length=1, max_length=8192)
+
+
+class WebDeletionOut(BaseModel):
+    result: str  # requested: 삭제를 요청함, no_account: 이 구글 계정으로 가입한 계정이 없음
+    delete_after: datetime | None = None
+
+
+@web_router.post("/account/delete", response_model=WebDeletionOut)
+def request_deletion(
+    body: WebDeletionIn, response: Response, service: AccountService = Depends(account_service)
+) -> WebDeletionOut:
+    """웹 계정 삭제 요청. 구글 확인증(일회용 번호 포함)으로 본인을 확인한다. 실패하면 401, 로그인 설정이 없으면 503."""
+    response.headers["Cache-Control"] = "no-store"
+    delete_after = service.request_deletion_with_google(body.id_token)
+    if delete_after is None:
+        return WebDeletionOut(result="no_account")
+    return WebDeletionOut(result="requested", delete_after=delete_after)
