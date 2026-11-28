@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -112,9 +113,15 @@ fun RecordingSection(viewModel: RecordingViewModel, currentSummary: String, setS
             if (r.status == RecordingStatus.FAILED && r.error.isNotBlank()) Text(r.error, color = MaterialTheme.colorScheme.error)
             if (r.canRetrySummary) OutlinedButton(onClick = viewModel::retrySummary, enabled = !state.busy) { Text("요약 다시 하기") }
             if (r.summary.isNotBlank()) {
-                summaryLines(r.summary).forEach { line ->
+                // 빈 줄은 건너뛰고, 제목은 크게 굵게 그려 단락을 나눈다
+                summaryLines(r.summary).filter { it.text.isNotBlank() }.forEach { line ->
                     if (line.heading) {
-                        Text(line.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            line.text,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
                     } else {
                         Text(line.text, style = MaterialTheme.typography.bodyMedium)
                     }
