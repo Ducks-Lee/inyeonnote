@@ -760,3 +760,253 @@ def find_merge_candidates(card: Card, others: list[Card]) -> list[MergeCandidate
     found.sort(key=lambda c: (c.card.updated_at, c.card.id), reverse=True)
     found.sort(key=lambda c: c.strength != CandidateStrength.STRONG)  # 안정 정렬: 강한 후보가 앞
     return found[:MAX_MERGE_CANDIDATES]
+
+
+# --- 명함 촬영 인식 ---
+#
+# 사진을 유료 AI 모델로 읽어 칸별 값과 펜 글씨를 돌려준다. 결과는 명함으로 저장하지 않는다.
+# 사용자가 확인·수정 화면에서 고친 뒤 명함 등록(펜 글씨는 handwriting 메모)으로 저장한다.
+
+MAX_SCAN_IMAGE_BYTES = 4 * 1024 * 1024  # 올려 보낼 수 있는 사진 크기 상한. 앱은 줄여서 보내므로 보통 0.3MB 안팎
+SCAN_MEDIA_TYPES = ("image/jpeg", "image/png", "image/webp")
+# 같은 사진을 다시 보내면 이 시간 안에서는 저장해 둔 결과를 돌려주고 AI를 다시 부르지 않는다(요금이 두 번 나가지 않게).
+# 결과에 개인 정보가 들어 있으므로 짧게 둔다. 응답이 끊겨 다시 보내는 경우를 덮으면 충분하다.
+SCAN_REUSE_WINDOW = timedelta(hours=1)
+# 처리 중 기록이 이보다 오래되면 서버가 도중에 멈춘 것으로 보고 실패로 바꾼다
+SCAN_STALE_AFTER = timedelta(minutes=2)
+MAX_SCAN_TEXT = 2000  # 펜 글씨·기타 글자의 길이 상한(메모 하나의 상한과 같다)
+
+
+class ScanStatus(StrEnum):
+    PENDING = "pending"  # 처리 중
+    DONE = "done"  # 성공
+    FAILED = "failed"  # 연결 실패, 형식에 맞지 않는 응답 등
+    REFUSED = "refused"  # 모델이 응답을 거절
+    TRUNCATED = "truncated"  # 응답 길이 상한에 걸림
+
+
+@dataclass(frozen=True)
+class ScanReading:
+    """사진에서 읽은 내용. fields는 명함 칸, handwriting은 펜 글씨, other는 칸에 넣지 못한 인쇄 글자(팩스 등)."""
+
+    fields: CardFields
+    handwriting: str = ""
+    other: str = ""
+
+
+@dataclass(frozen=True)
+class TokenUsage:
+    """AI 호출 한 번의 토큰 수. 캐시 쓰기·읽기는 일반 입력과 따로 센다(값이 다르다)."""
+
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_write_tokens: int = 0
+    cache_read_tokens: int = 0
+
+
+@dataclass(frozen=True)
+class ModelPrice:
+    """모델의 백만 토큰당 값(달러). 캐시 쓰기·읽기는 입력 값에 곱하는 배수."""
+
+    input_per_mtok: float
+    output_per_mtok: float
+    cache_write_multiplier: float = 1.25
+    cache_read_multiplier: float = 0.1
+
+
+def cost_micro_usd(usage: TokenUsage, price: ModelPrice) -> int:
+    """호출 한 번의 비용(마이크로달러). 토큰 하나가 1마이크로달러보다 싸므로 합친 뒤 올림한다."""
+    micro = (
+        usage.input_tokens * price.input_per_mtok
+        + usage.cache_write_tokens * price.input_per_mtok * price.cache_write_multiplier
+        + usage.cache_read_tokens * price.input_per_mtok * price.cache_read_multiplier
+        + usage.output_tokens * price.output_per_mtok
+    )
+    whole = int(micro)
+    return whole if micro == whole else whole + 1
+
+
+@dataclass(frozen=True)
+class RecognitionOutcome:
+    """인식기 한 번의 결과.
+
+    비용 정산 규칙:
+    - usage가 있으면 실제 사용 토큰으로 정산한다.
+    - usage가 없고 may_be_billed가 True면 요금이 났는지 모른다(연결이 끊김, 응답 시간 초과 등). 최대 비용으로 정산한다.
+    - usage가 없고 may_be_billed가 False면 요금이 나지 않았다(AI 서비스가 실패 응답을 보냄). 0으로 정산한다.
+    refund_count가 True면 사용자 탓이 아닌 실패라 사용자 한도 1회를 돌려준다(운영 예산 정산과는 따로).
+    """
+
+    status: ScanStatus
+    reading: ScanReading | None = None
+    usage: TokenUsage | None = None
+    error_code: str | None = None
+    may_be_billed: bool = True
+    refund_count: bool = False
+
+
+class Recognizer(Protocol):
+    """명함 사진을 읽는 AI. 인프라(infra/claude.py)가 구현한다."""
+
+    model: str
+    price: ModelPrice
+
+    def max_cost_micro_usd(self) -> int:
+        """한 번 부를 때 나올 수 있는 최대 비용. 운영 예산을 미리 잡는 데 쓴다."""
+        ...
+
+    def prepare(self, image: bytes, media_type: str) -> tuple[bytes, str]:
+        """AI에 보낼 모양으로 사진을 줄인다(요금은 넓이에 비례). 읽을 수 없는 사진이면 ScanImageInvalid.
+
+        한도와 예산을 잡기 전에 부른다. 망가진 사진 때문에 한도가 줄지 않게 하기 위해서다.
+        """
+        ...
+
+    def recognize(self, image: bytes, media_type: str) -> RecognitionOutcome:
+        """prepare를 거친 사진을 읽는다. 예외를 내지 않고 결과(실패 포함)를 돌려준다."""
+        ...
+
+
+@dataclass(frozen=True)
+class ScanRecord:
+    """촬영 인식 한 번의 기록(card_scans). 실패해도 남긴다. 사진 원본은 두지 않는다."""
+
+    id: str
+    owner_id: str
+    image_sha256: str
+    model: str
+    created_at: datetime
+    status: ScanStatus = ScanStatus.PENDING
+    usage: TokenUsage | None = None
+    cost_micro_usd: int | None = None
+    error_code: str | None = None
+    reading: ScanReading | None = None  # 같은 사진을 다시 보냈을 때 돌려줄 결과. 재사용 기간이 지나면 비운다
+    finished_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class ScanResult:
+    scan_id: str
+    reading: ScanReading
+    reused: bool  # True면 같은 사진의 이전 결과를 돌려줬다(이번에는 요금과 한도를 쓰지 않음)
+
+
+class ScanUnavailable(Exception):
+    """인식 기능을 쓸 수 없다(API 키 설정이 없음)."""
+
+
+class ScanImageInvalid(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code  # image_too_large, unsupported_image, empty_image
+        self.message = message
+
+
+class ScanInProgress(Exception):
+    """같은 사진의 인식이 아직 처리 중이다. 잠시 뒤 같은 사진을 다시 보내면 결과를 받는다."""
+
+
+class ScanFailed(Exception):
+    def __init__(self, status: ScanStatus, error_code: str | None = None):
+        super().__init__(status.value)
+        self.status = status
+        self.error_code = error_code
+
+
+class ScanRepository(Protocol):
+    def find_reusable(self, owner_id: str, image_sha256: str, since: datetime) -> ScanRecord | None:
+        """since 뒤에 성공한 같은 사진의 기록(결과가 남아 있는 것) 중 가장 최근 것."""
+        ...
+
+    def start(self, record: ScanRecord, stale_before: datetime) -> bool:
+        """처리 중 기록을 넣는다. 같은 사진이 이미 처리 중이면 넣지 않고 False.
+
+        stale_before보다 먼저 시작한 처리 중 기록은 서버가 멈춘 것으로 보고 실패로 바꾼 뒤 넣는다.
+        """
+        ...
+
+    def finish(self, record: ScanRecord) -> None:
+        """처리 결과(상태, 토큰, 비용, 결과, 끝난 시각)를 저장한다."""
+        ...
+
+    def forget_readings(self, before: datetime) -> int:
+        """before보다 먼저 만든 기록의 결과를 비운다. 비운 개수. 정리 작업이 부른다(아직 부르는 곳 없음)."""
+        ...
+
+
+def check_scan_image(image: bytes, media_type: str) -> None:
+    """올려 보낸 사진의 크기와 종류를 본다. 문제가 있으면 ScanImageInvalid."""
+    if not image:
+        raise ScanImageInvalid("empty_image", "사진이 비어 있습니다")
+    if len(image) > MAX_SCAN_IMAGE_BYTES:
+        raise ScanImageInvalid("image_too_large", f"사진이 너무 큽니다({MAX_SCAN_IMAGE_BYTES // (1024 * 1024)}MB까지)")
+    if media_type not in SCAN_MEDIA_TYPES:
+        raise ScanImageInvalid("unsupported_image", "JPEG, PNG, WebP 사진만 보낼 수 있습니다")
+
+
+_PHONE_LABEL = re.compile(r"^[^0-9+]+")  # "M. 010…", "Tel 02…" 같은 앞 글자
+_PHONE_DOTS = re.compile(r"[.·]")
+# 앞부분의 번호만: "031-123-4567 (내선 210)"에서 "031-123-4567"
+_PHONE_HEAD = re.compile(r"\+?[0-9][0-9\-() ]*[0-9]")
+
+
+def _clean_text(value: object, limit: int) -> str:
+    text = value.replace("\x00", "").strip() if isinstance(value, str) else ""
+    return text[:limit]
+
+
+def _clean_phone(raw: str) -> tuple[str, bool]:
+    """앞 글자를 떼고 점을 하이픈으로 바꾼 뒤 앞부분의 번호만 남긴다. 뒤에 남은 글자(내선 등)가 있었으면 True."""
+    phone = _PHONE_DOTS.sub("-", _PHONE_LABEL.sub("", raw.strip()))
+    head = _PHONE_HEAD.match(phone)
+    if head is None:
+        return phone.strip(), False
+    rest = phone[head.end():].strip(" ()")
+    return head.group().strip(), bool(rest)
+
+
+def clean_reading(raw: dict) -> ScanReading:
+    """AI가 돌려준 값을 명함 칸 규칙에 맞게 다듬는다. 모델 출력은 믿지 않고 모양을 다시 본다.
+
+    - 칸마다 앞뒤 공백을 지우고 길이 상한에서 자른다.
+    - 전화번호는 앞의 "M.", "Tel" 같은 글자를 떼고 점을 하이픈으로 바꾼다. 뒤에 붙은 "(내선 210)" 같은 글자는 떼고,
+      원래 글자 전체를 기타 글자에도 남긴다. 그래도 모양이 아니면 기타 글자로만 옮긴다.
+      같은 번호는 한 번만 넣고 10개까지만 넣는다(나머지도 기타 글자로).
+    - 이메일 모양이 아니면 이메일 칸을 비우고 기타 글자로 옮긴다.
+    """
+    other_lines: list[str] = []
+    phones: list[str] = []
+    seen: set[str] = set()
+    raw_phones = raw.get("phones")
+    for item in raw_phones if isinstance(raw_phones, list) else []:
+        if not isinstance(item, str) or not item.replace("\x00", "").strip():
+            continue
+        item = item.replace("\x00", "").strip()
+        phone, had_extra = _clean_phone(item)
+        if phone_errors((phone,)) or len(phones) >= MAX_PHONES:
+            other_lines.append(item[:MAX_PHONE_LENGTH * 2])
+            continue
+        if had_extra:
+            other_lines.append(item[:MAX_PHONE_LENGTH * 2])
+        key = phone_key(phone)
+        if key not in seen:
+            seen.add(key)
+            phones.append(phone)
+
+    email = _clean_text(raw.get("email"), MAX_LENGTH["email"])
+    if email and not _EMAIL.match(email):
+        other_lines.append(email)
+        email = ""
+
+    fields = CardFields(
+        name=_clean_text(raw.get("name"), MAX_LENGTH["name"]),
+        company=_clean_text(raw.get("company"), MAX_LENGTH["company"]),
+        department=_clean_text(raw.get("department"), MAX_LENGTH["department"]),
+        title=_clean_text(raw.get("title"), MAX_LENGTH["title"]),
+        phones=tuple(phones),
+        email=email,
+        address=_clean_text(raw.get("address"), MAX_LENGTH["address"]),
+        website=_clean_text(raw.get("website"), MAX_LENGTH["website"]),
+    )
+    other = "\n".join(line for line in [_clean_text(raw.get("other"), MAX_SCAN_TEXT), *other_lines] if line)
+    return ScanReading(fields, _clean_text(raw.get("handwriting"), MAX_SCAN_TEXT), other[:MAX_SCAN_TEXT])

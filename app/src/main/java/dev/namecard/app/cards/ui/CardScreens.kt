@@ -464,9 +464,20 @@ fun CardEditScreen(
                 state.notice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             }
             if (state.loading) CircularProgressIndicator()
+            if (viewModel.canScan) CardScanSection(state, viewModel::scan, viewModel::retryScan)
             CardForm(state.form, state.fieldErrors, state.conflicts, editable, viewModel)
             // 메모는 새 명함일 때 첫 메모만 여기서 쓴다. 이미 있는 명함의 메모는 상세 화면의 메모 목록에서 다룬다.
             if (isNew) {
+                // 손글씨 메모는 촬영으로 읽었거나 사용자가 이미 적었을 때만 보인다
+                if (state.handwritingNote.isNotEmpty() || state.fieldErrors.containsKey(HANDWRITING_NOTE_ERROR_KEY)) {
+                    NoteTextField(
+                        text = state.handwritingNote,
+                        onChange = viewModel::changeHandwritingNote,
+                        enabled = editable,
+                        error = state.fieldErrors[HANDWRITING_NOTE_ERROR_KEY],
+                        label = "손글씨 메모(명함에 펜으로 적은 글씨)",
+                    )
+                }
                 NoteTextField(
                     text = state.firstNote,
                     onChange = viewModel::changeFirstNote,

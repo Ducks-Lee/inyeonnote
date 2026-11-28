@@ -181,4 +181,32 @@ class ApiCardRepositoryTest {
         val e = expectError<CardError.Server> { repository(HttpStatusCode.Gone, gone).undoMerge("m1", "k") }
         assertEquals(410, e.status)
     }
+
+    @Test
+    fun scan_sends_jpeg_bytes_and_reads_result() = runTest {
+        val body = """{"scan_id":"s1","card":{"name":"김민수","company":"한빛물산","department":"","title":"",
+            "phones":["010-2345-6789"],"email":"","address":"","website":""},"handwriting":"11/20 코엑스","other":"F. 1",
+            "reused":true}"""
+        val jpeg = byteArrayOf(-1, -40, -1, -32, 1, 2)
+        val result = repository(HttpStatusCode.OK, body).scan(jpeg)
+        assertEquals("s1", result.scanId)
+        assertEquals("김민수", result.fields.name)
+        assertEquals(listOf("010-2345-6789"), result.fields.phones)
+        assertEquals("11/20 코엑스", result.handwriting)
+        assertEquals("F. 1", result.other)
+        assertTrue(result.reused)
+        val request = requests.single()
+        assertEquals("/cards/scans", request.url.encodedPath)
+        assertEquals("image/jpeg", request.body.contentType.toString())
+        assertTrue(jpeg.contentEquals((request.body as OutgoingContent.ByteArrayContent).bytes()))
+    }
+
+    @Test
+    fun scan_limit_error_keeps_server_message() = runTest {
+        val body = """{"error":{"code":"usage_limit_exceeded","message":"오늘 쓸 수 있는 횟수를 다 썼습니다",
+            "fields":[{"field":"scope","message":"day"}]}}"""
+        val e = expectError<CardError.Server> { repository(HttpStatusCode.TooManyRequests, body).scan(byteArrayOf(1)) }
+        assertEquals(429, e.status)
+        assertEquals("오늘 쓸 수 있는 횟수를 다 썼습니다", e.message)
+    }
 }

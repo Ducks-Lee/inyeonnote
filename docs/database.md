@@ -158,8 +158,10 @@ erDiagram
         uuid id PK
         uuid owner_id FK
         text card_id FK "인식 뒤 저장한 명함"
+        text image_sha256 "같은 사진 알아보기"
         text status
         integer cost_micro_usd "1건 실제 비용"
+        jsonb reading "재사용 기간 동안의 결과"
     }
     meetings {
         uuid id PK
@@ -232,7 +234,7 @@ erDiagram
 | 주인 모듈 | 표 | 다른 모듈을 가리키는 외래 키 | 이 모듈을 떼어 낼 때 영향 |
 |---|---|---|---|
 | 계정 | ① `users`<br>② `login_identities`<br>③ `login_sessions`<br>④ `login_nonces` | 없음 | 다른 모든 모듈이 `users`를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다 |
-| 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans` (계획)<br>④ `card_merges` | `owner_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다 |
+| 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans`<br>④ `card_merges` | `owner_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다 |
 | 회의 기록 | ① `meetings`<br>② `meeting_attendees` | ① `owner_id` → 계정<br>② `card_id` → 명함 | 명함을 지우거나 합칠 때 명함 모듈이 회의 기록 창구(명함 연결 약속)를 부른다. 데이터베이스의 연쇄 삭제도 남아 있어, 떼어 낼 때는 그 외래 키만 번호 값으로 바꾸면 된다 |
 | 교환 | `exchanges` | ① `sender_id`, `receiver_id` → 계정<br>② `sender_card_id`, `receiver_card_id` → 명함 | 완료 시 명함 복사는 이미 명함 창구로 하므로 영향이 작다. 명함 외래 키만 번호 값으로 바꾼다 |
 | 인맥 관리 | ① `contact_logs`<br>② `relation_settings`<br>③ `relation_preferences` (모두 계획) | ① `owner_id`, `user_id` → 계정<br>② `card_id` → 명함 | 회의 기록·교환·명함 합치기가 이 모듈 창구를 부른다. 떼어 내면 그 호출을 모듈 사이 알림으로 바꾸고, 명함 외래 키를 번호 값으로 바꾼다 |
@@ -315,7 +317,7 @@ erDiagram
 - 외래 키에 주인을 함께 넣어서, 남의 명함에 메모가 붙을 수 없다.
 - 명함 하나에 메모는 50개까지다. 개수 확인과 저장을 한 번에 해서, 동시에 온 추가가 상한을 넘지 않는다.
 - 메모를 추가하거나 고쳐도 명함의 판 번호는 오르지 않는다. 명함 항목 수정과 메모 편집이 서로 충돌하지 않게 하기 위해서다.
-- 촬영 인식(계획)은 펜 글씨를 새 `handwriting` 메모로 붙이고, 있던 메모를 덮어쓰지 않는다.
+- 촬영 인식은 펜 글씨를 새 `handwriting` 메모로 붙이고, 있던 메모를 덮어쓰지 않는다.
 - 메모는 개인 기록이라 교환할 때 내보내지 않는다.
 
 ### processed_requests: 처리한 요청 (구현됨)
@@ -523,9 +525,9 @@ erDiagram
 - 회의 참석자는 회의 기록 모듈과 함께 붙였다(위 5번과 되돌리기 6번). 명함 모듈은 회의 기록을 모르고, 조립(`main.py`)에서 넘긴 "명함 연결 약속"(`CardLinks`)만 부른다. 합칠 때는 두 명함을 먼저 잠근 뒤 참석자 줄을 옮기고, 합치기가 거절되면 옮긴 줄을 돌려놓는다. 교환, 촬영 인식 연동은 그 모듈이 생길 때 붙인다. `merged` 메모 출처와 `merge_cards`·`undo_merge` 요청 종류는 합치기와 함께 추가하고, 서버의 메모 출처 목록과 앱의 메모 표시도 함께 고친다.
 - 후보 찾기는 요청한 사용자의 명함 안에서만 한다. 다른 사용자의 명함 정보는 후보 찾기에도, 칸 채우기에도 쓰지 않는다.
 
-### card_scans: 촬영 인식 기록 (계획)
+### card_scans: 촬영 인식 기록 (구현됨)
 
-**주인 모듈**: 명함 (`cards`)
+**주인 모듈**: 명함 (`cards`). 마이그레이션 `cards/migrations/0011_card_scans.sql`
 
 명함 사진을 AI로 읽은 한 번의 시도. 실패해도 남긴다. 모델 비교와 비용 측정에 쓴다.
 
@@ -533,17 +535,20 @@ erDiagram
 |---|---|---|---|---|
 | `id` | uuid | 예 | | PK |
 | `owner_id` | uuid | 예 | | FK `users.id`. 함께 지움 **[다른 모듈: 계정]** |
-| `card_id` | text | 아니오 | | 사용자가 결과를 확인해 저장하면 채움. 복합 FK `(owner_id, card_id)` → `cards(owner_id, id)`로 남의 명함을 가리키지 못하게 한다. 명함을 지우면 `card_id`만 비운다 |
-| `status` | text | 예 | `'pending'` | CHECK: `pending`(처리 중), `done`(성공), `failed`(실패), `refused`(모델이 응답 거절), `truncated`(응답 길이 초과) |
+| `card_id` | text | 아니오 | | 사용자가 결과를 확인해 저장하면 채울 칸(아직 채우지 않는다). 복합 FK `(owner_id, card_id)` → `cards(owner_id, id)`로 남의 명함을 가리키지 못하게 한다. 명함을 지우면 `card_id`만 비운다 |
+| `image_sha256` | text | 예 | | 보낸 사진 바이트의 SHA-256(16진수 64자). 같은 사진을 다시 보냈는지 알아보는 데만 쓴다 |
 | `model` | text | 예 | | 사용한 모델 이름 |
-| `input_tokens`, `output_tokens` | integer | 아니오 | | CHECK 0 이상 |
-| `cost_micro_usd` | integer | 아니오 | | 실제 비용(100만분의 1달러 단위). CHECK 0 이상. 정수라 더할 때 오차가 없다 |
-| `error_code` | text | 아니오 | | 실패 이유 분류 |
-| `created_at` | timestamptz | 예 | `now()` | |
+| `status` | text | 예 | `'pending'` | CHECK: `pending`(처리 중), `done`(성공), `failed`(실패), `refused`(모델이 응답 거절), `truncated`(응답 길이 초과) |
+| `input_tokens`, `output_tokens`, `cache_write_tokens`, `cache_read_tokens` | integer | 아니오 | | CHECK 0 이상. AI 서비스가 실패 응답을 보냈거나, 연결이 끊기거나 응답 시간이 지나 모르면 비어 있음 |
+| `cost_micro_usd` | integer | 아니오 | | 실제 비용(100만분의 1달러 단위). 요금이 났는지 모르면 예상 최대 비용. CHECK 0 이상. 정수라 더할 때 오차가 없다 |
+| `error_code` | text | 아니오 | | 실패 이유 분류(예: `refusal`, `max_tokens`, `timeout`, `connection`, `api_529`, `limit`, `abandoned`) |
+| `reading` | jsonb | 아니오 | | 인식 결과(칸 값, 펜 글씨, 칸 밖 글자). 같은 사진을 다시 보내면 이것을 돌려준다. 1시간이 지난 결과는 서버가 10분마다 비운다 |
+| `created_at` | timestamptz | 예 | | |
 | `finished_at` | timestamptz | 아니오 | | 처리 중이면 비어 있음. CHECK `finished_at >= created_at` |
 
-- **사진 원본 열은 두지 않는다.** 인식이 끝나면 서버에서 버리고 폰에만 남기는 안을 기준으로 했다. 보관 여부는 아직 정하지 않았다 (4절 4번).
-- 색인: ① `(owner_id, created_at DESC)` 내 인식 기록과 사용자별 집계 ② `(owner_id, card_id)` 명함을 지울 때 연결을 빨리 찾기.
+- **사진 원본 열은 두지 않는다.** 서버는 사진을 읽은 뒤 버린다.
+- **같은 사진 동시 처리 막기**: 처리 중(`pending`)인 줄에만 고유 `(owner_id, image_sha256)`를 둔다. 같은 사진이 처리 중이면 두 번째 요청은 넣지 못하고 "처리 중"으로 답한다. 2분 넘게 처리 중으로 남은 줄(서버가 도중에 멈춘 경우)은 다음 요청이 `failed`(`abandoned`)로 닫는다.
+- 색인: ① `(owner_id, created_at DESC)` 내 인식 기록과 사용자별 집계 ② `(owner_id, image_sha256, created_at DESC)` 같은 사진의 이전 결과 찾기 ③ 처리 중 고유 색인 ④ `(owner_id, card_id)` 명함을 지울 때 연결을 빨리 찾기 ⑤ `reading`이 남은 줄의 `created_at` 결과 비우기.
 
 ### meetings: 회의 기록 (구현됨)
 
@@ -643,9 +648,9 @@ QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md
 - **앱 없는 상대**: 웹 명함 페이지에서 보고 연락처로 저장만 한다. 이 표의 줄은 바뀌지 않는다. "보기"는 유효 기한 안에 여러 번 되고, "확정"만 로그인한 상대가 한 번 한다.
 - **신고·차단**은 교환 모듈이 맡는다. 표는 아직 설계하지 않았다.
 
-### usage_counters: 사용자별 사용량 (계획)
+### usage_counters: 사용자별 사용량 (구현됨)
 
-**주인 모듈**: 사용량 (`usage`)
+**주인 모듈**: 사용량 (`usage`). 마이그레이션 `usage/migrations/0010_usage.sql`
 
 | 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
 |---|---|---|---|---|
@@ -655,12 +660,12 @@ QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md
 | `period_start` | date | 예 | | 기본 키. 그날, 또는 그달 1일 (한국 시간 기준, 4절 5번) |
 | `count` | integer | 예 | `0` | CHECK `count >= 0` |
 
-- **한도 확인과 차감**: 하루 줄과 한 달 줄을 짧은 트랜잭션 하나에서 "한도보다 작을 때만 1 올리기"로 함께 올린다. 둘 중 하나라도 한도에 걸리면 모두 되돌린다. 한 달 사용량을 날짜 줄의 합으로 구하면, 자정 무렵 동시에 온 두 요청이 같은 합계를 읽고 둘 다 통과할 수 있어서 한 달 줄을 따로 둔다.
+- **한도 확인과 차감**: 하루 줄과 한 달 줄을 짧은 트랜잭션 하나에서 "한도보다 작을 때만 1 올리기"로 차례로 올린다. 한 달 줄이 한도에 걸리면 먼저 올린 하루 줄을 1 내린다. 이어서 운영 예산 예약이 실패해도 두 줄을 1씩 내린다. 한 달 사용량을 날짜 줄의 합으로 구하면, 자정 무렵 동시에 온 두 요청이 같은 합계를 읽고 둘 다 통과할 수 있어서 한 달 줄을 따로 둔다.
 - 줄이 아직 없으면 0으로 만들면서 올린다. 한도가 0이면 처음부터 거절한다.
 
-### daily_budget: 운영 전체 하루 예산 (계획)
+### daily_budget: 운영 전체 하루 예산 (구현됨)
 
-**주인 모듈**: 사용량 (`usage`)
+**주인 모듈**: 사용량 (`usage`). 마이그레이션 `usage/migrations/0010_usage.sql`
 
 | 열 | 타입 | 필수 | 기본값 | 설명 |
 |---|---|---|---|---|
@@ -670,7 +675,7 @@ QR·링크·NFC가 같은 표를 쓴다 ([005](decisions/005-contact-exchange.md
 
 - **호출 전 예약**: AI를 부르기 전에 "확정 금액 + 예약액 + 이번 예상 최대 비용"이 상한 이하일 때만 예약액을 올린다. 끝나면 예약을 빼고 실제 비용을 더한다. 사후 집계만 하면 동시에 온 호출이 함께 상한을 넘는다.
 - 응답이 끊겨 비용이 났는지 모르면 예상 최대 비용을 쓴 것으로 정산한다. 촬영 인식, 회의 요약, 음성을 글로 바꾸기를 모두 포함한다.
-- 상한 금액은 표가 아니라 서버 설정에 둔다. 구글 계정을 여러 개 만들어 사용자별 한도를 피해도 요금이 끝없이 늘지 않게 막는 마지막 장치다.
+- 상한 금액은 표가 아니라 서버 설정(`NAMECARD_DAILY_BUDGET_USD`, 기본 2달러)에 둔다. 구글 계정을 여러 개 만들어 사용자별 한도를 피해도 요금이 끝없이 늘지 않게 막는 마지막 장치다.
 - 회의 요약과 음성 변환의 호출 기록(촬영 인식 기록과 같은 표)은 4단계(음성 녹음 요약)에서 설계한다.
 
 ### contact_logs: 연락 기록 (계획)

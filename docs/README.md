@@ -13,13 +13,13 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `cards/migrations/` |
-| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`). 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt`. 같은 사람 명함 합치기: 도메인 `domain/CardMerge.kt`(칸 선택 규칙), 화면 `ui/CardMergeScreens.kt`, `ui/CardMergeViewModel.kt` |
-| DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨), [card_merges](database.md#card_merges-명함-합친-기록-구현됨) |
+| 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 촬영 인식: 응용 `ScanService`, Claude API 호출과 프롬프트 `infra/claude.py`, 인식 기록 저장소 `infra/scan_store.py`, 설정 `infra/settings.py`<br>④ 표 구조 `cards/migrations/` |
+| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`). 촬영 인식: 도메인 `domain/CardScan.kt`(사진 크기, 결과 채우기 규칙), 데이터 `data/AndroidScanImageReader.kt`(사진 줄이기)와 `data/ApiCardRepository.kt`(`scan`), 화면 `ui/CardScanUi.kt`(문서 스캐너, 읽는 중 표시). 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt`. 같은 사람 명함 합치기: 도메인 `domain/CardMerge.kt`(칸 선택 규칙), 화면 `ui/CardMergeScreens.kt`, `ui/CardMergeViewModel.kt` |
+| DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨), [card_merges](database.md#card_merges-명함-합친-기록-구현됨), [card_scans](database.md#card_scans-촬영-인식-기록-구현됨) |
 | 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버와 앱 구현됨)<br>③ [8. 파일 내보내기](flows.md#8-파일-내보내기)(앱 구현됨) |
-| 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md) |
-| 학습 문서 | [04 FastAPI](learning/04-fastapi.md), [05 PostgreSQL](learning/05-postgresql.md), [02 Compose](learning/02-compose.md) |
-| 테스트 | ① 서버 `test_card_rules.py`, `test_card_merge_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 앱 `app/src/test/.../cards/` |
+| 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md)(측정 수치와 요금 줄인 방법) |
+| 학습 문서 | [04 FastAPI](learning/04-fastapi.md), [05 PostgreSQL](learning/05-postgresql.md), [02 Compose](learning/02-compose.md), [07 Claude API](learning/07-claude-api.md) |
+| 테스트 | ① 서버 `test_card_rules.py`, `test_card_merge_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 서버 촬영 인식 `test_scan_rules.py`, `test_scan_service.py`, `test_scans_api.py`, `test_claude_recognizer.py`(실제 API를 부르지 않음)<br>③ 앱 `app/src/test/.../cards/` |
 
 ### 회의 기록과 캘린더 (구현됨)
 
@@ -64,14 +64,16 @@
 | 학습 문서 | [06 구글 로그인](learning/06-google-login.md) |
 | 테스트 | ① 서버 `test_account_service.py`, `test_account_repository_contract.py`, `test_google_verifier.py`, `test_accounts_api.py`<br>② 앱 `app/src/test/.../accounts/`, `app/src/test/.../shared/ApiClientTest.kt` |
 
-### 사용량 한도 (계획)
+### 사용량 한도 (구현됨)
 
 | 볼 것 | 위치 |
 |---|---|
-| 코드 | 아직 없음. 서버 `usage/`로 만든다 |
-| DB 표 | [usage_counters](database.md#usage_counters-사용자별-사용량-계획), [daily_budget](database.md#daily_budget-운영-전체-하루-예산-계획) |
+| 서버 코드 | ① 서버 `usage/` (공개 창구 `__init__.py`). 지금은 촬영 인식만 쓴다<br>② 표현 `api.py`(한도 초과 오류 형식), 응용 `application.py`(한도와 예산 잡기·정산), 도메인 `domain.py`(한국 시간 날짜, 다시 쓸 수 있는 날), 인프라 `infra/`(저장소, 설정)<br>③ 표 구조 `usage/migrations/` |
+| 설정 | 서버 `.env`의 `NAMECARD_SCAN_DAILY_LIMIT`, `NAMECARD_SCAN_MONTHLY_LIMIT`, `NAMECARD_DAILY_BUDGET_USD` |
+| DB 표 | [usage_counters](database.md#usage_counters-사용자별-사용량-구현됨), [daily_budget](database.md#daily_budget-운영-전체-하루-예산-구현됨) |
 | 흐름도 | [6. 무료 한도 초과](flows.md#6-무료-한도-초과) |
 | 학습 문서 | [07 Claude API](learning/07-claude-api.md) |
+| 테스트 | 서버 `test_usage_rules.py`, `test_scan_service.py`(한도·예산을 메모리와 PostgreSQL 두 저장소로 확인) |
 
 ### 공통 (구현됨)
 
@@ -92,7 +94,8 @@
 | 새 기능 모듈 추가 | ① 서버에 새 모듈 폴더, `main.py`에서 조립<br>② 앱에 새 기능 패키지<br>③ 이 문서에 모듈 절 추가(빠지면 테스트가 실패한다) |
 | 여러 모듈이 함께 쓰는 설정, 오류 형식, DB 연결 | 서버 `shared/` |
 | 데이터베이스 표 변경 | `<모듈>/migrations/`에 번호 붙은 SQL 파일 추가. 번호는 모든 모듈을 통틀어 겹치지 않게 한다. [DB 설계](database.md)도 함께 고친다 |
-| AI 모델이나 프롬프트 변경 | 해당 모듈의 `infra/` (명함 인식은 명함 모듈) |
+| AI 모델이나 프롬프트 변경 | 해당 모듈의 `infra/` (명함 인식은 서버 `cards/infra/claude.py`, 모델과 사진 크기 기본값은 `cards/infra/settings.py`) |
+| 사용량 한도와 예산 변경 | 서버 `usage/` (기본값은 `usage/infra/settings.py`) |
 | 화면 모양 변경 | 앱 `<기능>/ui/` |
 | 모든 서버 요청에 붙는 헤더, 로그인 만료 처리 | 앱 `shared/ApiClient.kt` |
 | NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` (기기 캘린더는 `calendar/data/`) |

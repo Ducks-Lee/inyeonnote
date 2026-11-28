@@ -5,6 +5,8 @@ import dev.namecard.app.cards.domain.CardChanges
 import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.cards.domain.CardScanner
+import dev.namecard.app.cards.domain.ScannedCard
 import dev.namecard.app.cards.domain.FieldProblem
 import dev.namecard.app.cards.domain.MergeCandidate
 import dev.namecard.app.cards.domain.MergeRecord
@@ -164,6 +166,35 @@ internal data class CardInDto(
     }
 }
 
+@Serializable
+internal data class ScanFieldsDto(
+    val name: String = "",
+    val company: String = "",
+    val department: String = "",
+    val title: String = "",
+    val phones: List<String> = emptyList(),
+    val email: String = "",
+    val address: String = "",
+    val website: String = "",
+)
+
+@Serializable
+internal data class ScanOutDto(
+    @SerialName("scan_id") val scanId: String,
+    val card: ScanFieldsDto,
+    val handwriting: String = "",
+    val other: String = "",
+    val reused: Boolean = false,
+) {
+    fun toDomain() = ScannedCard(
+        scanId,
+        with(card) { CardFields(name, company, department, title, phones, email, address, website) },
+        handwriting,
+        other,
+        reused,
+    )
+}
+
 // 서버의 모든 오류 응답 모양: {"error": {"code", "message", "fields": [{"field", "message"}]}}
 @Serializable
 internal data class ErrorDto(val error: ErrorBodyDto)
@@ -174,7 +205,7 @@ internal data class ErrorBodyDto(val code: String, val message: String, val fiel
 @Serializable
 internal data class FieldErrorDto(val field: String, val message: String)
 
-class ApiCardRepository(private val client: HttpClient, private val baseUrl: String) : CardRepository {
+class ApiCardRepository(private val client: HttpClient, private val baseUrl: String) : CardRepository, CardScanner {
 
     override suspend fun list(): List<Card> = send { client.get("cards") }.read<List<CardDto>>().map { it.toDomain() }
 
@@ -226,6 +257,14 @@ class ApiCardRepository(private val client: HttpClient, private val baseUrl: Str
 
     override suspend fun undoableMerges(cardId: String): List<MergeRecord> =
         send { client.get("cards/$cardId/merges") }.read<List<MergeRecordDto>>().map { it.toDomain() }
+
+    // 사진 바이트를 본문에 그대로 싣는다(여러 부분 양식보다 단순하고 크기가 작다). 같은 바이트를 다시 보내면 서버가 이전 결과를 돌려준다
+    override suspend fun scan(jpeg: ByteArray): ScannedCard = send {
+        client.post("cards/scans") {
+            contentType(ContentType.Image.JPEG)
+            setBody(jpeg)
+        }
+    }.read<ScanOutDto>().toDomain()
 
     private inline fun <reified T> HttpRequestBuilder.jsonBody(body: T) {
         contentType(ContentType.Application.Json)

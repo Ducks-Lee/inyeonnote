@@ -1,0 +1,67 @@
+"""사용량 흐름: 유료 AI를 부르기 전에 한도와 예산을 잡고, 끝나면 실제 비용으로 정산한다."""
+
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
+from datetime import UTC, datetime, timedelta
+
+from namecard_server.usage.domain import (
+    BudgetExhausted,
+    Limits,
+    LimitExceeded,
+    Reservation,
+    UsageKind,
+    UsageRepository,
+    period_of,
+    retry_day,
+)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+class UsageService:
+    def __init__(
+        self,
+        repository: UsageRepository,
+        limits: dict[UsageKind, Limits],
+        daily_budget_micro_usd: int,
+        *,
+        clock: Callable[[], datetime] = _now,
+        transaction: Callable[[], AbstractContextManager[None]] = nullcontext,
+    ):
+        self._repo = repository
+        self._limits = limits
+        self._budget = daily_budget_micro_usd
+        self._clock = clock
+        self._transaction = transaction
+
+    def reserve(self, user_id: str, kind: UsageKind, max_cost_micro_usd: int) -> Reservation:
+        """사용자 한도 1회와 운영 예산(이번 호출의 예상 최대 비용)을 함께 잡는다.
+
+        둘 중 하나라도 걸리면 아무것도 잡지 않고 LimitExceeded나 BudgetExhausted를 낸다.
+        "남았나 확인"과 "차감"을 한 문장으로 해서 동시에 온 요청이 같은 남은 양을 보고 둘 다 통과하지 않게 한다.
+        """
+        period = period_of(self._clock())
+        limits = self._limits.get(kind, Limits(0, 0))
+        with self._transaction():
+            exceeded = self._repo.try_count(user_id, kind, period, limits)
+            if exceeded is not None:
+                raise LimitExceeded(kind, exceeded, retry_day(exceeded, period))
+            if not self._repo.try_reserve(period.day, max_cost_micro_usd, self._budget):
+                # PostgreSQL에서는 예외로 트랜잭션 전체가 되돌아간다. 메모리 저장소를 위해 직접 되돌린다
+                self._repo.uncount(user_id, kind, period)
+                raise BudgetExhausted(period.day + timedelta(days=1))
+        return Reservation(user_id, kind, period, max_cost_micro_usd)
+
+    def settle(self, reservation: Reservation, actual_micro_usd: int, *, refund_count: bool = False) -> None:
+        """예약을 실제 비용으로 바꾼다. 자정을 넘겨도 예약한 날로 정산한다.
+
+        refund_count: 사용자 탓이 아닌 실패(AI에 닿지 못했거나 닿았는지 모름)일 때 True. 사용자 한도 1회를 돌려준다.
+        """
+        # 잠금 순서를 reserve와 같게(사용자 횟수 → 운영 예산) 한다. 순서가 반대면 같은 사용자의 새 요청과 정산이
+        # 서로의 잠금을 기다려 PostgreSQL이 한쪽을 실패시킨다(교착)
+        with self._transaction():
+            if refund_count:
+                self._repo.uncount(reservation.user_id, reservation.kind, reservation.period)
+            self._repo.settle(reservation.period.day, reservation.reserved_micro_usd, max(0, actual_micro_usd))

@@ -1,5 +1,5 @@
 """명함 주소: 등록, 목록, 조회, 수정, 삭제. 명함에 딸린 메모 주소: 추가, 수정, 삭제.
-같은 사람 명함 합치기 주소: 후보 찾기, 합치기, 되돌리기, 되돌릴 수 있는 기록."""
+같은 사람 명함 합치기 주소: 후보 찾기, 합치기, 되돌리기, 되돌릴 수 있는 기록. 촬영 인식 주소."""
 
 from datetime import datetime
 from typing import Literal
@@ -9,9 +9,18 @@ from fastapi import APIRouter, Depends, FastAPI, Header, Request, Response, stat
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from starlette.concurrency import run_in_threadpool
+
 from namecard_server.accounts import current_account_id
-from namecard_server.cards.application import CardService
+from namecard_server.cards.application import CardService, ScanService
 from namecard_server.cards.domain import (
+    MAX_SCAN_IMAGE_BYTES,
+    SCAN_MEDIA_TYPES,
+    ScanFailed,
+    ScanImageInvalid,
+    ScanInProgress,
+    ScanStatus,
+    ScanUnavailable,
     Card,
     CardChangedConcurrently,
     CardFields,
@@ -360,8 +369,112 @@ def undoable_merges(
     ]
 
 
+# --- 명함 촬영 인식 ---
+
+
+def scan_service(request: Request) -> ScanService:
+    return request.app.state.scan_service
+
+
+class ScanFieldsOut(BaseModel):
+    name: str
+    company: str
+    department: str
+    title: str
+    phones: list[str]
+    email: str
+    address: str
+    website: str
+
+
+class ScanOut(BaseModel):
+    """인식 결과. 명함으로 저장하지 않았다. 사용자가 확인·수정한 뒤 POST /cards로 저장한다
+    (펜 글씨는 source: handwriting 메모로)."""
+
+    scan_id: str
+    card: ScanFieldsOut
+    handwriting: str  # 펜으로 적은 글씨(메모·날짜·장소 등)
+    other: str  # 칸에 넣지 못한 인쇄 글자(팩스, 다른 언어 이름 등). 줄마다 하나
+    reused: bool  # true면 같은 사진의 이전 결과(이번에는 요금과 한도를 쓰지 않음)
+
+
+async def _read_limited(request: Request, limit: int) -> bytes:
+    """본문을 limit 바이트까지만 읽는다. 넘으면 다 읽기 전에 거절한다(큰 파일로 메모리를 채우지 못하게)."""
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > limit:
+        raise ScanImageInvalid("image_too_large", f"사진이 너무 큽니다({limit // (1024 * 1024)}MB까지)")
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise ScanImageInvalid("image_too_large", f"사진이 너무 큽니다({limit // (1024 * 1024)}MB까지)")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+@router.post(
+    "/scans",
+    openapi_extra={"requestBody": {"content": {t: {"schema": {"type": "string", "format": "binary"}} for t in SCAN_MEDIA_TYPES}}},
+)
+async def scan_card(
+    request: Request,
+    user: str = Depends(current_owner),
+    service: ScanService = Depends(scan_service),
+) -> ScanOut:
+    """명함 사진(본문에 JPEG·PNG·WebP 바이트 그대로, Content-Type으로 종류를 알림)을 읽는다.
+
+    같은 사진을 1시간 안에 다시 보내면 이전 결과를 돌려준다. 응답이 끊기면 같은 사진을 그대로 다시 보내면 된다.
+    """
+    if not service.available:
+        raise ScanUnavailable()
+    media_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    image = await _read_limited(request, MAX_SCAN_IMAGE_BYTES)
+    # AI 응답을 기다리는 몇 초 동안 이벤트 루프를 막지 않게 별도 스레드에서 돌린다
+    result = await run_in_threadpool(service.scan, user, image, media_type)
+    f = result.reading.fields
+    return ScanOut(
+        scan_id=result.scan_id,
+        card=ScanFieldsOut(
+            name=f.name,
+            company=f.company,
+            department=f.department,
+            title=f.title,
+            phones=list(f.phones),
+            email=f.email,
+            address=f.address,
+            website=f.website,
+        ),
+        handwriting=result.reading.handwriting,
+        other=result.reading.other,
+        reused=result.reused,
+    )
+
+
 def install_error_handlers(app: FastAPI) -> None:
     """명함 규칙 오류를 공통 오류 형식으로 바꾸는 처리기를 등록한다."""
+
+    @app.exception_handler(ScanUnavailable)
+    def _scan_unavailable(_: Request, __: ScanUnavailable) -> JSONResponse:
+        return error_response(503, "scan_unavailable", "지금은 명함 인식을 쓸 수 없습니다. 직접 입력해 주세요")
+
+    @app.exception_handler(ScanImageInvalid)
+    def _scan_image(_: Request, exc: ScanImageInvalid) -> JSONResponse:
+        return error_response(413 if exc.code == "image_too_large" else 422, exc.code, exc.message)
+
+    @app.exception_handler(ScanInProgress)
+    def _scan_in_progress(_: Request, __: ScanInProgress) -> JSONResponse:
+        return error_response(
+            409, "scan_in_progress", "같은 사진을 읽는 중입니다. 잠시 뒤 다시 보내 주세요", headers={"Retry-After": "3"}
+        )
+
+    @app.exception_handler(ScanFailed)
+    def _scan_failed(_: Request, exc: ScanFailed) -> JSONResponse:
+        if exc.status == ScanStatus.REFUSED:
+            return error_response(422, "scan_refused", "이 사진은 읽을 수 없습니다. 직접 입력해 주세요")
+        if exc.status == ScanStatus.TRUNCATED:
+            return error_response(422, "scan_truncated", "명함 내용이 너무 많아 다 읽지 못했습니다. 직접 입력해 주세요")
+        return error_response(502, "scan_failed", "명함을 읽지 못했습니다. 다시 시도하거나 직접 입력해 주세요")
 
     @app.exception_handler(MergeNotAllowed)
     def _merge_not_allowed(_: Request, exc: MergeNotAllowed) -> JSONResponse:

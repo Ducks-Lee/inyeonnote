@@ -1,5 +1,7 @@
-"""명함 등록·조회·수정·삭제, 메모 추가·수정·삭제, 같은 사람 명함 합치기 흐름."""
+"""명함 등록·조회·수정·삭제, 메모 추가·수정·삭제, 같은 사람 명함 합치기, 촬영 인식 흐름."""
 
+import hashlib
+import logging
 import uuid
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
@@ -39,6 +41,19 @@ from namecard_server.cards.domain import (
     UndoRequest,
     UndoResult,
     UndoStatus,
+    SCAN_REUSE_WINDOW,
+    SCAN_STALE_AFTER,
+    RecognitionOutcome,
+    Recognizer,
+    ScanFailed,
+    ScanInProgress,
+    ScanRecord,
+    ScanRepository,
+    ScanResult,
+    ScanStatus,
+    ScanUnavailable,
+    check_scan_image,
+    cost_micro_usd,
     checked,
     checked_note_drafts,
     checked_note_text,
@@ -46,6 +61,10 @@ from namecard_server.cards.domain import (
     plan_merge,
     too_many_notes,
 )
+from namecard_server.usage import UsageKind, UsageService
+
+
+logger = logging.getLogger(__name__)
 
 
 def _now() -> datetime:
@@ -402,3 +421,105 @@ class CardService:
         if earlier.request != request:
             raise IdempotencyConflict()
         return earlier.response
+
+
+class ScanService:
+    """명함 촬영 인식 흐름. 결과는 명함으로 저장하지 않고 돌려주기만 한다(저장은 사용자가 확인한 뒤 명함 등록으로).
+
+    요금을 아끼는 순서:
+    1. 같은 사진(같은 바이트)을 재사용 기간 안에 다시 보내면 저장해 둔 결과를 돌려준다. AI도 한도도 쓰지 않는다.
+       응답이 끊겨 앱이 같은 사진을 다시 보내는 경우가 여기에 들어간다. 그래서 요청 고유 번호가 필요 없다.
+    2. 같은 사진이 처리 중이면 AI를 또 부르지 않고 "처리 중"으로 답한다.
+    3. 사진을 줄인 뒤(읽을 수 없는 사진이면 한도를 쓰기 전에 거절), 사용자 한도와 운영 예산을 잡는다. 걸리면 AI를 부르지 않는다.
+    4. 끝나면 실제 비용으로 정산한다. 사용자 탓이 아닌 실패(연결 끊김, 시간 초과, AI 서비스 오류)는 사용자 한도 1회를
+       돌려준다. 그중 요금이 났는지 모르는 실패는 운영 예산을 최대 비용으로 정산한다.
+    """
+
+    def __init__(
+        self,
+        recognizer: Recognizer | None,
+        scans: ScanRepository,
+        usage: UsageService,
+        *,
+        clock: Callable[[], datetime] = _now,
+        new_id: Callable[[], str] = lambda: str(uuid.uuid4()),
+    ):
+        self._recognizer = recognizer
+        self._scans = scans
+        self._usage = usage
+        self._clock = clock
+        self._new_id = new_id
+
+    @property
+    def available(self) -> bool:
+        return self._recognizer is not None
+
+    def scan(self, owner_id: str, image: bytes, media_type: str) -> ScanResult:
+        recognizer = self._recognizer
+        if recognizer is None:
+            raise ScanUnavailable()
+        check_scan_image(image, media_type)
+        digest = hashlib.sha256(image).hexdigest()
+        now = self._clock()
+
+        earlier = self._scans.find_reusable(owner_id, digest, since=now - SCAN_REUSE_WINDOW)
+        if earlier is not None and earlier.reading is not None:
+            return ScanResult(earlier.id, earlier.reading, reused=True)
+
+        prepared, prepared_type = recognizer.prepare(image, media_type)
+        record = ScanRecord(self._new_id(), owner_id, digest, recognizer.model, created_at=now)
+        if not self._scans.start(record, stale_before=now - SCAN_STALE_AFTER):
+            raise ScanInProgress()
+        # 처음 찾아본 뒤 기록을 시작하기 전 사이에 같은 사진의 다른 요청이 끝났을 수 있다(처리 중 고유 색인은
+        # 끝난 기록을 막지 못한다). 시작한 뒤 한 번 더 찾아, 있으면 AI를 부르지 않고 그 결과를 돌려준다
+        earlier = self._scans.find_reusable(owner_id, digest, since=now - SCAN_REUSE_WINDOW)
+        if earlier is not None and earlier.reading is not None:
+            self._scans.finish(replace(record, status=ScanStatus.FAILED, error_code="reused", finished_at=self._clock()))
+            return ScanResult(earlier.id, earlier.reading, reused=True)
+        try:
+            reservation = self._usage.reserve(owner_id, UsageKind.SCAN, recognizer.max_cost_micro_usd())
+        except Exception:
+            # 한도·예산에 걸렸다. AI는 부르지 않았으므로 비용 없이 실패로 닫는다
+            self._scans.finish(replace(record, status=ScanStatus.FAILED, error_code="limit", finished_at=self._clock()))
+            raise
+
+        outcome = self._recognize(recognizer, prepared, prepared_type)
+        if outcome.usage is not None:
+            cost = cost_micro_usd(outcome.usage, recognizer.price)
+        elif outcome.may_be_billed:
+            cost = recognizer.max_cost_micro_usd()  # 요금이 났는지 모르면 최대 비용으로 정산한다
+        else:
+            cost = 0
+        try:
+            self._usage.settle(reservation, cost, refund_count=outcome.refund_count)
+        finally:
+            # 정산이 실패해도(DB 오류 등) 처리 중 기록이 2분 동안 같은 사진을 막지 않게 기록은 닫는다
+            self._scans.finish(
+                replace(
+                    record,
+                    status=outcome.status,
+                    usage=outcome.usage,
+                    cost_micro_usd=cost,
+                    error_code=outcome.error_code,
+                    reading=outcome.reading,
+                    finished_at=self._clock(),
+                )
+            )
+        if outcome.status != ScanStatus.DONE or outcome.reading is None:
+            raise ScanFailed(outcome.status, outcome.error_code)
+        return ScanResult(record.id, outcome.reading, reused=False)
+
+    def purge_old_readings(self) -> int:
+        """재사용 기간이 지난 인식 결과(이름·연락처·손글씨)를 비운다. 비용과 상태 기록은 남긴다. 비운 개수.
+        서버가 켜져 있는 동안 main.py가 10분마다 부른다."""
+        return self._scans.forget_readings(self._clock() - SCAN_REUSE_WINDOW)
+
+    @staticmethod
+    def _recognize(recognizer: Recognizer, image: bytes, media_type: str) -> RecognitionOutcome:
+        try:
+            return recognizer.recognize(image, media_type)
+        except Exception:
+            # 인식기는 예외를 내지 않기로 했지만, 예상하지 못한 오류에도 예약과 기록이 남지 않게 실패로 바꾼다.
+            # 요금이 났는지 모르므로 운영 예산은 최대 비용으로, 사용자 한도는 돌려준다
+            logger.exception("명함 인식: 예상하지 못한 오류")
+            return RecognitionOutcome(ScanStatus.FAILED, error_code="unexpected", refund_count=True)

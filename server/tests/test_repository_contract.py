@@ -112,7 +112,9 @@ def store(request: pytest.FixtureRequest) -> Store:
 
 def _empty_pg_store(db: PostgresDatabase) -> Store:
     with db.connection() as conn:
-        conn.execute("TRUNCATE cards, card_notes, card_merges, processed_requests, meetings, meeting_attendees")
+        conn.execute(
+            "TRUNCATE cards, card_notes, card_merges, processed_requests, meetings, meeting_attendees, card_scans"
+        )
         for user_id in (U1, U2, U3):
             conn.execute(
                 "INSERT INTO users (id, display_name) VALUES (%s, '시험') ON CONFLICT (id) DO NOTHING", (user_id,)

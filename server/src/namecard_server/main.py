@@ -1,13 +1,14 @@
 """앱 조립. uvicorn은 여기의 app을 띄운다."""
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from namecard_server import __version__, accounts, cards, meetings
+from namecard_server import __version__, accounts, cards, meetings, usage
 from namecard_server.shared.config import Settings, check_startup
 from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
@@ -16,7 +17,28 @@ from namecard_server.shared.health import router as health_router
 logger = logging.getLogger("uvicorn.error")
 
 
-def create_app(settings: Settings | None = None, account_settings: accounts.AccountSettings | None = None) -> FastAPI:
+SCAN_PURGE_INTERVAL_SECONDS = 600
+
+
+async def _purge_scan_readings(scan_service: cards.ScanService) -> None:
+    while True:
+        try:
+            cleared = await run_in_threadpool(scan_service.purge_old_readings)
+            if cleared:
+                logger.info("명함 인식 결과 %d건을 비웠습니다", cleared)
+        except Exception:
+            logger.exception("명함 인식 결과 비우기 실패(다음 주기에 다시 함)")
+        await asyncio.sleep(SCAN_PURGE_INTERVAL_SECONDS)
+
+
+def create_app(
+    settings: Settings | None = None,
+    account_settings: accounts.AccountSettings | None = None,
+    *,
+    usage_settings: usage.UsageSettings | None = None,
+    recognition_settings: cards.RecognitionSettings | None = None,
+    recognizer=None,  # 테스트용 가짜 명함 인식기
+) -> FastAPI:
     settings = settings or Settings()
     account_settings = account_settings or accounts.AccountSettings()
     # 위험하거나 모자란 설정이면 여기서 멈춘다(uvicorn이 앱을 불러오는 단계에서 실패해 서버가 켜지지 않는다)
@@ -34,17 +56,27 @@ def create_app(settings: Settings | None = None, account_settings: accounts.Acco
     meeting_service = meetings.create_meeting_service(db, card_service)
     # 명함을 합치거나 지울 때 회의 참석자 줄을 함께 다루도록, 회의 기록 창구를 명함 서비스에 붙인다
     card_service.attach_links(meeting_service)
+    usage_service = usage.create_usage_service(db, usage_settings)
+    # API 키가 없으면 인식 기능만 꺼진다(인식 주소는 503). 서버는 켜진다
+    scan_service = cards.create_scan_service(db, usage_service, recognition_settings, recognizer=recognizer)
     # 개발 환경에서만 X-Dev-User 시험 사용자를 받는다. 그 밖의 환경은 로그인 토큰만 받는다
     account_service = accounts.create_account_service(db, account_settings, dev_login=settings.environment == "dev")
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         logger.info("저장소: %s", storage)
+        logger.info("명함 인식: %s", "켜짐" if scan_service.available else "꺼짐(NAMECARD_ANTHROPIC_API_KEY 없음)")
         if db is not None:
             await run_in_threadpool(db.open)  # 접속을 기다리는 동안 이벤트 루프를 막지 않게
+        # 1시간이 지난 명함 인식 결과(이름·연락처·손글씨)를 10분마다 비운다. 응답 경로와 떼어 둬서 비우기가 늦거나
+        # 실패해도 인식 응답을 막지 않는다
+        purge = asyncio.create_task(_purge_scan_readings(scan_service))
         try:
             yield
         finally:
+            purge.cancel()
+            with suppress(asyncio.CancelledError):
+                await purge
             if db is not None:
                 await run_in_threadpool(db.close)
 
@@ -59,10 +91,12 @@ def create_app(settings: Settings | None = None, account_settings: accounts.Acco
     )
     app.state.settings = settings
     app.state.card_service = card_service
+    app.state.scan_service = scan_service
     app.state.account_service = account_service
     app.state.meeting_service = meeting_service
     install_error_handlers(app)
     cards.install_error_handlers(app)
+    usage.install_error_handlers(app)
     accounts.install_error_handlers(app)
     meetings.install_error_handlers(app)
     app.include_router(health_router)

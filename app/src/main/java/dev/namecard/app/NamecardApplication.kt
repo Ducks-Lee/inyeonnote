@@ -6,9 +6,12 @@ import dev.namecard.app.accounts.data.CredentialManagerGoogleSignIn
 import dev.namecard.app.accounts.data.KeystoreSessionStore
 import dev.namecard.app.accounts.domain.AuthApi
 import dev.namecard.app.accounts.domain.SessionHolder
+import dev.namecard.app.cards.data.AndroidScanImageReader
 import dev.namecard.app.cards.data.ApiCardRepository
 import dev.namecard.app.calendar.data.DeviceCalendar
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.cards.domain.CardScanner
+import dev.namecard.app.cards.domain.ScanImageReader
 import dev.namecard.app.meetings.data.ApiMeetingRepository
 import dev.namecard.app.meetings.data.DeviceMeetingCalendar
 import dev.namecard.app.meetings.data.PrefsCalendarLinkStore
@@ -43,12 +46,19 @@ class NamecardApplication : Application() {
         CredentialManagerGoogleSignIn(this, BuildConfig.GOOGLE_WEB_CLIENT_ID)
     }
 
-    val cardRepository: CardRepository by lazy { ApiCardRepository(apiClient, BuildConfig.API_BASE_URL) }
-
     val meetingRepository: MeetingRepository by lazy { ApiMeetingRepository(apiClient, BuildConfig.API_BASE_URL) }
 
     val meetingCalendar: MeetingCalendar by lazy { DeviceMeetingCalendar(DeviceCalendar(contentResolver)) }
 
     /** 회의와 기기 캘린더 일정의 연결(폰 안에만 둔다). */
     val calendarLinks: CalendarLinkStore by lazy { PrefsCalendarLinkStore(this) }
+
+    private val apiCards by lazy { ApiCardRepository(apiClient, BuildConfig.API_BASE_URL) }
+
+    val cardRepository: CardRepository get() = apiCards
+
+    /** 명함 촬영 인식. 명함 저장소와 같은 서버 통신 객체가 맡는다. */
+    val cardScanner: CardScanner get() = apiCards
+
+    val scanImageReader: ScanImageReader by lazy { AndroidScanImageReader(this) }
 }

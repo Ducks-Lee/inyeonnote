@@ -75,6 +75,8 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
+    // 명함 촬영: 구글 문서 스캐너(명함 테두리를 찾아 잘라 주고 바로 세운다). 카메라 권한이 필요 없다
+    implementation(libs.mlkit.document.scanner)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

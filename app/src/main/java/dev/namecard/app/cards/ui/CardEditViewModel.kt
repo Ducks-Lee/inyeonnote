@@ -8,6 +8,12 @@ import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardField
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.cards.domain.CardScanner
+import dev.namecard.app.cards.domain.NoteSource
+import dev.namecard.app.cards.domain.ScanImageReader
+import dev.namecard.app.cards.domain.appendOtherText
+import dev.namecard.app.cards.domain.fillFromScan
+import dev.namecard.app.cards.domain.scanRetryable
 import dev.namecard.app.cards.domain.NOTE_MAX_LENGTH
 import dev.namecard.app.cards.domain.NoteDraft
 import dev.namecard.app.cards.domain.PHONES_KEY
@@ -15,6 +21,7 @@ import dev.namecard.app.cards.domain.mergeAfterConflict
 import dev.namecard.app.cards.domain.noteLength
 import dev.namecard.app.cards.domain.RequestKeyMemory
 import dev.namecard.app.cards.domain.RequestKeys
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +35,14 @@ data class CardEditState(
     val form: CardFields = CardFields(phones = listOf("")),
     /** 새 명함에 처음 붙일 메모. 이미 있는 명함의 메모는 상세 화면의 메모 목록에서 다룬다. */
     val firstNote: String = "",
+    /** 새 명함에 붙일 손글씨 메모(촬영 인식으로 읽은 펜 글씨). 사용자가 고칠 수 있다. */
+    val handwritingNote: String = "",
+    /** 명함 사진을 서버에서 읽는 중. */
+    val scanning: Boolean = false,
+    /** 촬영 인식 실패 안내(한도 초과, 기능 꺼짐, 읽지 못함 등). */
+    val scanError: String? = null,
+    /** 같은 사진을 다시 보내 볼 수 있는 실패(연결 끊김 등). */
+    val canRetryScan: Boolean = false,
     val loading: Boolean = false,
     val saving: Boolean = false,
     /** 칸별 오류. 키는 항목 이름(예: "email"), 전화번호는 "phones:0" 모양. */
@@ -50,7 +65,8 @@ data class CardEditState(
     val gone: Boolean = false,
 ) {
     // 저장이 끝났거나(savedId) 명함이 지워졌으면(gone) 화면이 닫히기 전이라도 다시 저장하지 않는다
-    val editable: Boolean get() = !loading && !saving && !changedElsewhere && !loadFailed && savedId == null && !gone
+    val editable: Boolean get() =
+        !loading && !saving && !scanning && !changedElsewhere && !loadFailed && savedId == null && !gone
 }
 
 fun phoneErrorKey(index: Int) = "phones:$index"
@@ -58,11 +74,17 @@ fun phoneErrorKey(index: Int) = "phones:$index"
 /** 처음 붙일 메모 칸의 오류 키 */
 const val FIRST_NOTE_ERROR_KEY = "note"
 
+/** 손글씨 메모 칸의 오류 키 */
+const val HANDWRITING_NOTE_ERROR_KEY = "handwritingNote"
+
 class CardEditViewModel(
     private val cardId: String?, // null이면 새 명함
     private val repository: CardRepository,
     // 앱이 정리됐다 다시 떠도 남는 저장소. 새 명함의 입력 내용과 등록 요청 번호를 둔다.
     private val saved: SavedStateHandle = SavedStateHandle(),
+    // 촬영 인식(새 명함에서만). 둘 중 하나라도 없으면 촬영 버튼을 보이지 않는다
+    private val scanner: CardScanner? = null,
+    private val imageReader: ScanImageReader? = null,
     newKey: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
     private val requestKeys = RequestKeys(SavedRequestKeyMemory(saved), newKey)
@@ -72,6 +94,7 @@ class CardEditViewModel(
         else CardEditState(
             form = saved.readFields(FORM) ?: CardFields(phones = listOf("")),
             firstNote = saved[NOTE] ?: "",
+            handwritingNote = saved[HANDWRITING] ?: "",
         ),
     )
     val state: StateFlow<CardEditState> = _state
@@ -80,6 +103,13 @@ class CardEditViewModel(
     private var original: CardFields? = null
     private var originalVersion: Int? = null
     private var loadJob: Job? = null
+
+    // 마지막으로 보낸 사진. 응답을 못 받았을 때 같은 바이트를 다시 보내면 서버가 이전 결과를 돌려준다(두 번 요금이 나지 않음).
+    // 크기(수백 KB)가 저장 상태 한도에 부담이 되어 메모리에만 둔다
+    private var lastScanImage: ByteArray? = null
+
+    /** 이 화면에서 촬영 인식을 쓸 수 있는지(새 명함이고 인식 기능이 연결됨). */
+    val canScan: Boolean get() = cardId == null && scanner != null && imageReader != null
 
     init {
         if (cardId != null) load(cardId)
@@ -147,6 +177,65 @@ class CardEditViewModel(
         it.copy(firstNote = value, fieldErrors = it.fieldErrors - FIRST_NOTE_ERROR_KEY)
     }
 
+    fun changeHandwritingNote(value: String) = edit {
+        it.copy(handwritingNote = value, fieldErrors = it.fieldErrors - HANDWRITING_NOTE_ERROR_KEY)
+    }
+
+    /** 고른 사진(주소)을 줄여서 서버로 보내 읽고, 결과를 입력 칸에 채운다. 저장은 사용자가 확인한 뒤 한다. */
+    fun scan(imageUri: String) {
+        val reader = imageReader ?: return
+        if (!canScan || !_state.value.editable) return
+        _state.update { it.copy(scanning = true, scanError = null, canRetryScan = false, message = null, notice = null) }
+        viewModelScope.launch {
+            val image = try {
+                reader.read(imageUri)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(scanning = false, scanError = "사진을 읽지 못했습니다. 다른 사진으로 해 주세요") }
+                return@launch
+            }
+            lastScanImage = image
+            send(image)
+        }
+    }
+
+    /** 실패한 사진을 그대로 다시 보낸다. */
+    fun retryScan() {
+        val image = lastScanImage ?: return
+        if (!canScan || !_state.value.editable) return
+        _state.update { it.copy(scanning = true, scanError = null, canRetryScan = false) }
+        viewModelScope.launch { send(image) }
+    }
+
+    private suspend fun send(image: ByteArray) {
+        try {
+            val result = checkNotNull(scanner).scan(image)
+            lastScanImage = null
+            edit {
+                it.copy(
+                    form = fillFromScan(it.form, result.fields).withPhoneRow(),
+                    handwritingNote = result.handwriting.ifBlank { it.handwritingNote },
+                    firstNote = appendOtherText(it.firstNote, result.other),
+                    scanning = false,
+                    fieldErrors = emptyMap(),
+                    notice = "명함을 읽었습니다. 틀린 곳이 없는지 확인한 뒤 저장하세요.",
+                )
+            }
+        } catch (e: CardError) {
+            val retry = scanRetryable(e)
+            if (!retry) lastScanImage = null
+            _state.update { it.copy(scanning = false, scanError = e.message, canRetryScan = retry) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // 저장소는 CardError만 던지기로 했지만, 예상하지 못한 오류에도 "읽는 중"에 갇혀 입력이 잠기지 않게 한다
+            _state.update {
+                it.copy(scanning = false, scanError = "명함을 읽지 못했습니다. 다시 시도하거나 직접 입력해 주세요", canRetryScan = true)
+            }
+        }
+    }
+
     // 빈 칸을 더하거나 빼는 것만으로는 보낼 전화번호가 바뀌지 않으므로 충돌 표시를 남긴다
     fun addPhone() = edit { it.copy(form = it.form.copy(phones = it.form.phones + "")) }
 
@@ -163,7 +252,7 @@ class CardEditViewModel(
     // 입력을 바꾸고, 새 명함이면 입력 내용을 앱이 정리돼도 남는 곳에 같이 적는다
     private fun edit(change: (CardEditState) -> CardEditState) {
         _state.update(change)
-        if (cardId == null) saved.writeDraft(_state.value.form, _state.value.firstNote)
+        if (cardId == null) saved.writeDraft(_state.value.form, _state.value.firstNote, _state.value.handwritingNote)
     }
 
     fun save() {
@@ -172,14 +261,30 @@ class CardEditViewModel(
         // 서버와 같은 정리를 먼저 해서, 서버가 알려 주는 전화번호 순번과 화면의 순번을 맞춘다
         val cleaned = current.form.normalized()
         // 서버가 거절할 길이는 보내지 않는다. 화면의 글자 수 표시와 같은 기준이다
-        if (cardId == null && noteLength(current.firstNote) > NOTE_MAX_LENGTH) {
-            _state.update { it.copy(fieldErrors = it.fieldErrors + (FIRST_NOTE_ERROR_KEY to "${NOTE_MAX_LENGTH}자를 넘을 수 없습니다")) }
-            return
+        if (cardId == null) {
+            val tooLong = buildMap {
+                if (noteLength(current.firstNote) > NOTE_MAX_LENGTH) put(FIRST_NOTE_ERROR_KEY, "${NOTE_MAX_LENGTH}자를 넘을 수 없습니다")
+                if (noteLength(current.handwritingNote) > NOTE_MAX_LENGTH) {
+                    put(HANDWRITING_NOTE_ERROR_KEY, "${NOTE_MAX_LENGTH}자를 넘을 수 없습니다")
+                }
+            }
+            if (tooLong.isNotEmpty()) {
+                _state.update { it.copy(fieldErrors = it.fieldErrors + tooLong) }
+                return
+            }
         }
         val note = current.firstNote.trim()
-        val notes = if (note.isEmpty()) emptyList() else listOf(NoteDraft(note))
+        val handwriting = current.handwritingNote.trim()
+        // 손글씨 메모를 먼저 붙인다. 서버 오류의 "notes[0]"이 어느 칸인지 순서로 알아낸다
+        val notes = buildList {
+            if (handwriting.isNotEmpty()) add(NoteDraft(handwriting, NoteSource.HANDWRITING))
+            if (note.isNotEmpty()) add(NoteDraft(note))
+        }
         edit {
-            it.copy(form = cleaned.withPhoneRow(), firstNote = note, saving = true, fieldErrors = emptyMap(), message = null, notice = null)
+            it.copy(
+                form = cleaned.withPhoneRow(), firstNote = note, handwritingNote = handwriting, saving = true,
+                fieldErrors = emptyMap(), message = null, notice = null, scanError = null, canRetryScan = false,
+            )
         }
         viewModelScope.launch {
             try {
@@ -191,13 +296,13 @@ class CardEditViewModel(
                     if (!changes.isEmpty) repository.update(cardId, changes, checkNotNull(originalVersion))
                     cardId
                 }
-                if (cardId == null) listOf(FORM, NOTE, KEY, KEY_TAG).forEach { saved.remove<Any>(it) }
+                if (cardId == null) listOf(FORM, NOTE, HANDWRITING, KEY, KEY_TAG).forEach { saved.remove<Any>(it) }
                 _state.update { it.copy(saving = false, savedId = savedId) }
             } catch (e: CardError.Invalid) {
                 val errors = e.problems.associate { p ->
                     val key = when {
                         p.phoneIndex != null -> phoneErrorKey(p.phoneIndex)
-                        p.field.startsWith("notes") -> FIRST_NOTE_ERROR_KEY // "notes[0]"
+                        p.field.startsWith("notes") -> noteErrorKey(p.field, notes) // "notes[0]"
                         else -> p.field
                     }
                     key to p.message
@@ -216,6 +321,7 @@ class CardEditViewModel(
 // 메모 칸을 뺀 새 저장 형식. 예전 형식("form", 메모 포함 9칸)을 잘못 읽어 메모가 전화번호로 들어가지 않게 이름을 바꿨다.
 private const val FORM = "form2"
 private const val NOTE = "firstNote"
+private const val HANDWRITING = "handwritingNote"
 private const val KEY = "requestKey"
 private const val KEY_TAG = "requestKeyTag"
 
@@ -234,15 +340,24 @@ internal class SavedRequestKeyMemory(private val saved: SavedStateHandle) : Requ
 }
 
 // SavedStateHandle에는 문자열 목록만 넣는다. 글자 항목(CardField 순서) 뒤에 전화번호를 잇는다. 처음 메모는 따로 둔다.
-private fun SavedStateHandle.writeDraft(fields: CardFields, firstNote: String) {
+private fun SavedStateHandle.writeDraft(fields: CardFields, firstNote: String, handwritingNote: String) {
     val list = CardField.entries.map { fields[it] } + fields.phones
-    if (list.sumOf { it.length } + firstNote.length > SAVED_FORM_MAX_CHARS) {
+    if (list.sumOf { it.length } + firstNote.length + handwritingNote.length > SAVED_FORM_MAX_CHARS) {
         remove<Any>(FORM)
         remove<Any>(NOTE)
+        remove<Any>(HANDWRITING)
     } else {
         set(FORM, ArrayList(list))
         set(NOTE, firstNote)
+        set(HANDWRITING, handwritingNote)
     }
+}
+
+/** 서버 오류의 "notes[0]" 같은 칸 이름을 화면의 메모 칸(손글씨, 일반)으로 바꾼다. */
+private fun noteErrorKey(field: String, notes: List<NoteDraft>): String {
+    val index = Regex("[0-9]+").find(field)?.value?.toIntOrNull()
+    val source = index?.let { notes.getOrNull(it)?.source }
+    return if (source == NoteSource.HANDWRITING) HANDWRITING_NOTE_ERROR_KEY else FIRST_NOTE_ERROR_KEY
 }
 
 private fun SavedStateHandle.readFields(name: String): CardFields? {

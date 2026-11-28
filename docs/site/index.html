@@ -86,15 +86,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>서버 코드</td>
-<td>① 서버 <code>cards/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>, 응용 <code>application.py</code>, 도메인 <code>domain.py</code>, 인프라 <code>infra/</code><br>③ 표 구조 <code>cards/migrations/</code></td>
+<td>① 서버 <code>cards/</code> (공개 창구 <code>__init__.py</code>)<br>② 표현 <code>api.py</code>, 응용 <code>application.py</code>, 도메인 <code>domain.py</code>, 인프라 <code>infra/</code><br>③ 촬영 인식: 응용 <code>ScanService</code>, Claude API 호출과 프롬프트 <code>infra/claude.py</code>, 인식 기록 저장소 <code>infra/scan_store.py</code>, 설정 <code>infra/settings.py</code><br>④ 표 구조 <code>cards/migrations/</code></td>
 </tr>
 <tr>
 <td>앱 코드</td>
-<td>앱 <code>cards/</code> (<code>ui/</code>, <code>domain/</code>, <code>data/</code>). 파일 내보내기: <code>domain/CardExport.kt</code>, <code>data/ExportFileStore.kt</code>, <code>ui/CardExportUi.kt</code>. 같은 사람 명함 합치기: 도메인 <code>domain/CardMerge.kt</code>(칸 선택 규칙), 화면 <code>ui/CardMergeScreens.kt</code>, <code>ui/CardMergeViewModel.kt</code></td>
+<td>앱 <code>cards/</code> (<code>ui/</code>, <code>domain/</code>, <code>data/</code>). 촬영 인식: 도메인 <code>domain/CardScan.kt</code>(사진 크기, 결과 채우기 규칙), 데이터 <code>data/AndroidScanImageReader.kt</code>(사진 줄이기)와 <code>data/ApiCardRepository.kt</code>(<code>scan</code>), 화면 <code>ui/CardScanUi.kt</code>(문서 스캐너, 읽는 중 표시). 파일 내보내기: <code>domain/CardExport.kt</code>, <code>data/ExportFileStore.kt</code>, <code>ui/CardExportUi.kt</code>. 같은 사람 명함 합치기: 도메인 <code>domain/CardMerge.kt</code>(칸 선택 규칙), 화면 <code>ui/CardMergeScreens.kt</code>, <code>ui/CardMergeViewModel.kt</code></td>
 </tr>
 <tr>
 <td>DB 표</td>
-<td>① <a href="#doc-database--cards-명함-구현됨" data-doc="doc-database">cards</a>, <a href="#doc-database--card_notes-명함-메모-구현됨" data-doc="doc-database">card_notes</a>, <a href="#doc-database--processed_requests-처리한-요청-구현됨" data-doc="doc-database">processed_requests</a>, <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a></td>
+<td>① <a href="#doc-database--cards-명함-구현됨" data-doc="doc-database">cards</a>, <a href="#doc-database--card_notes-명함-메모-구현됨" data-doc="doc-database">card_notes</a>, <a href="#doc-database--processed_requests-처리한-요청-구현됨" data-doc="doc-database">processed_requests</a>, <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a>, <a href="#doc-database--card_scans-촬영-인식-기록-구현됨" data-doc="doc-database">card_scans</a></td>
 </tr>
 <tr>
 <td>흐름도</td>
@@ -102,15 +102,15 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>결정 기록</td>
-<td><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003 명함 인식</a></td>
+<td><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003 명함 인식</a>(측정 수치와 요금 줄인 방법)</td>
 </tr>
 <tr>
 <td>학습 문서</td>
-<td><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">04 FastAPI</a>, <a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">05 PostgreSQL</a>, <a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">02 Compose</a></td>
+<td><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">04 FastAPI</a>, <a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">05 PostgreSQL</a>, <a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">02 Compose</a>, <a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">07 Claude API</a></td>
 </tr>
 <tr>
 <td>테스트</td>
-<td>① 서버 <code>test_card_rules.py</code>, <code>test_card_merge_rules.py</code>, <code>test_card_service.py</code>, <code>test_cards_api.py</code>, <code>test_repository_contract.py</code><br>② 앱 <code>app/src/test/.../cards/</code></td>
+<td>① 서버 <code>test_card_rules.py</code>, <code>test_card_merge_rules.py</code>, <code>test_card_service.py</code>, <code>test_cards_api.py</code>, <code>test_repository_contract.py</code><br>② 서버 촬영 인식 <code>test_scan_rules.py</code>, <code>test_scan_service.py</code>, <code>test_scans_api.py</code>, <code>test_claude_recognizer.py</code>(실제 API를 부르지 않음)<br>③ 앱 <code>app/src/test/.../cards/</code></td>
 </tr>
 </tbody>
 </table>
@@ -250,7 +250,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
-<h3 id="doc-README--사용량-한도-계획">사용량 한도 (계획)</h3>
+<h3 id="doc-README--사용량-한도-구현됨">사용량 한도 (구현됨)</h3>
 <table>
 <thead>
 <tr>
@@ -260,12 +260,16 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </thead>
 <tbody>
 <tr>
-<td>코드</td>
-<td>아직 없음. 서버 <code>usage/</code>로 만든다</td>
+<td>서버 코드</td>
+<td>① 서버 <code>usage/</code> (공개 창구 <code>__init__.py</code>). 지금은 촬영 인식만 쓴다<br>② 표현 <code>api.py</code>(한도 초과 오류 형식), 응용 <code>application.py</code>(한도와 예산 잡기·정산), 도메인 <code>domain.py</code>(한국 시간 날짜, 다시 쓸 수 있는 날), 인프라 <code>infra/</code>(저장소, 설정)<br>③ 표 구조 <code>usage/migrations/</code></td>
+</tr>
+<tr>
+<td>설정</td>
+<td>서버 <code>.env</code>의 <code>NAMECARD_SCAN_DAILY_LIMIT</code>, <code>NAMECARD_SCAN_MONTHLY_LIMIT</code>, <code>NAMECARD_DAILY_BUDGET_USD</code></td>
 </tr>
 <tr>
 <td>DB 표</td>
-<td><a href="#doc-database--usage_counters-사용자별-사용량-계획" data-doc="doc-database">usage_counters</a>, <a href="#doc-database--daily_budget-운영-전체-하루-예산-계획" data-doc="doc-database">daily_budget</a></td>
+<td><a href="#doc-database--usage_counters-사용자별-사용량-구현됨" data-doc="doc-database">usage_counters</a>, <a href="#doc-database--daily_budget-운영-전체-하루-예산-구현됨" data-doc="doc-database">daily_budget</a></td>
 </tr>
 <tr>
 <td>흐름도</td>
@@ -274,6 +278,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>학습 문서</td>
 <td><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">07 Claude API</a></td>
+</tr>
+<tr>
+<td>테스트</td>
+<td>서버 <code>test_usage_rules.py</code>, <code>test_scan_service.py</code>(한도·예산을 메모리와 PostgreSQL 두 저장소로 확인)</td>
 </tr>
 </tbody>
 </table>
@@ -339,7 +347,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>AI 모델이나 프롬프트 변경</td>
-<td>해당 모듈의 <code>infra/</code> (명함 인식은 명함 모듈)</td>
+<td>해당 모듈의 <code>infra/</code> (명함 인식은 서버 <code>cards/infra/claude.py</code>, 모델과 사진 크기 기본값은 <code>cards/infra/settings.py</code>)</td>
+</tr>
+<tr>
+<td>사용량 한도와 예산 변경</td>
+<td>서버 <code>usage/</code> (기본값은 <code>usage/infra/settings.py</code>)</td>
 </tr>
 <tr>
 <td>화면 모양 변경</td>
@@ -1012,8 +1024,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>2. 명함 촬영 등록</td>
-<td>설계만</td>
-<td>없음</td>
+<td>구현됨 (실제 폰 촬영 확인과 실제 사용자 손글씨 정확도 측정은 남음)</td>
+<td>① 서버: 촬영 인식 주소(<code>POST /cards/scans</code>), Claude API 호출, 인식 기록, 같은 사진 결과 재사용<br>② 앱: 입력 화면의 명함 촬영(구글 문서 스캐너)과 사진 고르기, 사진 줄이기, 읽는 중 표시, 결과를 칸과 손글씨 메모에 채우기</td>
 </tr>
 <tr>
 <td>3. 직접 입력 등록, 수정, 삭제</td>
@@ -1032,8 +1044,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>6. 무료 한도 초과</td>
-<td>설계만</td>
-<td>없음</td>
+<td>구현됨</td>
+<td>① 서버 사용량 모듈: 사용자 하루·한 달 한도, 운영 전체 하루 예산, 한도 초과와 예산 소진 오류<br>② 앱: 서버가 준 안내 문구를 보여 주고 직접 입력을 이어 가게 함</td>
 </tr>
 <tr>
 <td>7. 같은 사람 명함 합치기</td>
@@ -1140,56 +1152,114 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 서버에 구글 등록 번호 설정이 없거나 구글 공개 키를 받지 못함: 503(지금은 로그인할 수 없습니다). 이미 받은 로그인 토큰 확인은 계속 된다.
 - 계정 삭제를 요청한 사용자: 403(<code>account_deletion_pending</code>).</p>
 <h2 id="doc-flows--2-명함-촬영-등록">2. 명함 촬영 등록</h2>
-<p>상태: <strong>설계만</strong>. 펜으로 적은 메모를 읽어 "펜 글씨" 메모로 붙이는 것이 이 앱의 핵심이다.</p>
+<p>상태: <strong>구현됨</strong>. 펜으로 적은 메모를 읽어 "손글씨" 메모로 붙이는 것이 이 앱의 핵심이다. 요금을 줄인 방법과 측정 수치는 <a href="#doc-decisions-003-card-recognition--구현과-측정-2026-11-28" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>에 있다.</p>
 <h3 id="doc-flows--사용자-행동_1">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
-    A[&quot;명함 목록에서 촬영 누르기&quot;] --&gt; P{&quot;카메라 권한&quot;}
-    P -- &quot;거부&quot; --&gt; M[&quot;직접 입력 화면 (사진 없음)&quot;]
-    P -- &quot;허용&quot; --&gt; B[&quot;명함을 화면 틀에 맞춰 찍기&quot;]
-    B --&gt; C[&quot;읽는 중 표시&quot;]
+    A[&quot;명함 추가 화면에서 「명함 촬영」 누르기&quot;] --&gt; S{&quot;구글 문서 스캐너를 쓸 수 있나&quot;}
+    S -- &quot;예&quot; --&gt; B[&quot;스캐너 화면에서 명함 찍기&lt;br&gt;(테두리를 찾아 잘라 줌)&quot;]
+    S -- &quot;아니오&quot; --&gt; G[&quot;사진 선택기에서 명함 사진 고르기&quot;]
+    A2[&quot;「사진에서 고르기」 누르기&quot;] --&gt; G
+    B --&gt; C[&quot;읽는 중 표시 (입력 칸 잠금)&quot;]
+    G --&gt; C
     C --&gt; D{&quot;결과&quot;}
-    D -- &quot;성공&quot; --&gt; E[&quot;확인·수정 화면&lt;br&gt;인쇄 글자는 각 칸에, 펜 글씨는 「펜 글씨」 메모로&quot;]
-    D -- &quot;보내기 실패&quot; --&gt; R[&quot;다시 보내기 또는 직접 입력&quot;]
-    D -- &quot;인식 실패, 너무 느림&quot; --&gt; F[&quot;직접 입력 화면 (사진은 폰에 남음)&quot;]
-    D -- &quot;무료 한도 초과&quot; --&gt; F
+    D -- &quot;성공&quot; --&gt; E[&quot;인쇄 글자는 각 칸에, 펜 글씨는 「손글씨 메모」 칸에&lt;br&gt;칸에 못 넣은 글자(팩스 등)는 메모 칸에&quot;]
+    D -- &quot;연결 끊김, 일시 오류&quot; --&gt; R[&quot;「다시 시도」: 같은 사진을 그대로 다시 보내기&quot;]
+    D -- &quot;읽지 못함, 기능 꺼짐&quot; --&gt; F[&quot;안내를 보고 직접 입력&quot;]
+    D -- &quot;한도 초과&quot; --&gt; F
     R --&gt; C
-    E --&gt; H[&quot;필요하면 칸 고치기&lt;br&gt;메모 속 전화번호는 전화번호 칸으로 옮기기&quot;]
+    E --&gt; H[&quot;틀린 칸 고치기&quot;]
     H --&gt; I[&quot;저장 누르기&quot;]
     F --&gt; I
-    M --&gt; I
     I --&gt; J[&quot;명함 상세 화면&quot;]
 </pre>
+<ul>
+<li>카메라 권한을 받지 않는다. 스캐너 화면은 구글 플레이 서비스가 띄우고, 사진 선택기도 권한이 필요 없다.</li>
+<li>결과에 값이 있는 칸만 바꾼다. 결과가 빈 칸은 사용자가 적은 값을 그대로 둔다.</li>
+</ul>
 <h3 id="doc-flows--시스템-흐름_1">시스템 흐름</h3>
 <pre class="mermaid">sequenceDiagram
     participant 앱
     participant 서버
     participant DB as 데이터베이스
     participant AI as AI 모델
-    앱-&gt;&gt;앱: 명함 영역만 잘라 긴 변 1280픽셀 안팎으로 줄이기
-    앱-&gt;&gt;서버: 사진 보내기 (요청 고유 번호 포함)
-    서버-&gt;&gt;서버: 사진 크기 제한 확인
-    서버-&gt;&gt;DB: 한 묶음으로: 개인 한도 차감 + 운영 예산 예약
-    alt 한도나 예산 초과
-        서버--&gt;&gt;앱: 한도 초과 → 시나리오 6
-    else 통과
-        서버-&gt;&gt;AI: 사진과 정해진 응답 형식 보내기
-        AI--&gt;&gt;서버: 이름, 회사, 전화번호 목록, 펜 글씨 메모 등
-        서버-&gt;&gt;DB: 인식 기록 남기기, 예약을 실제 비용으로 정산
-        서버-&gt;&gt;서버: 응답이 끊기거나 거절됐는지, 전화번호·이메일 모양 확인
-        서버--&gt;&gt;앱: 인식 결과 (아직 명함으로 저장 안 함)
+    앱-&gt;&gt;앱: 긴 변 1024픽셀 JPEG로 줄이기 (사진 방향 바로 세우기)
+    앱-&gt;&gt;서버: POST /cards/scans (본문에 사진 바이트 그대로)
+    서버-&gt;&gt;서버: 크기(4MB)와 형식 확인, 사진 해시 계산
+    서버-&gt;&gt;DB: 같은 사용자의 같은 사진 결과가 1시간 안에 있나
+    alt 있음
+        서버--&gt;&gt;앱: 저장한 결과 (AI 호출, 한도 차감 없음)
+    else 없음
+        서버-&gt;&gt;서버: 사진을 긴 변 1024 JPEG로 맞추기 (읽을 수 없는 사진이면 여기서 거절)
+        서버-&gt;&gt;DB: 처리 중 기록 남기기 (같은 사진이 처리 중이면 409)
+        서버-&gt;&gt;DB: 사용자 한도 1 올리기 + 운영 예산에 최대 비용 예약 → 시나리오 6
+        서버-&gt;&gt;AI: 고정 지시문(캐시) + 사진, 짧은 키 JSON 형식
+        AI--&gt;&gt;서버: 칸 값, 펜 글씨, 칸 밖 글자, 사용 토큰
+        서버-&gt;&gt;서버: 전화번호·이메일 모양 정리 (틀린 값은 칸 밖 글자로)
+        서버-&gt;&gt;DB: 예약을 실제 비용으로 정산, 인식 기록 마치기
+        서버--&gt;&gt;앱: 인식 결과 (명함으로 저장 안 함)
     end
-    Note over 앱: 사용자가 확인·수정 화면에서 고친다
-    앱-&gt;&gt;서버: 저장 누르면 명함 등록 → 시나리오 3과 같은 처리
+    Note over 앱: 사용자가 확인·수정한다
+    앱-&gt;&gt;서버: 저장 누르면 명함 등록 (손글씨 메모는 source: handwriting) → 시나리오 3
 </pre>
 <p>실패하면:</p>
+<table>
+<thead>
+<tr>
+<th>경우</th>
+<th>서버 응답</th>
+<th>비용과 한도</th>
+<th>앱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API 키 없음</td>
+<td>503 <code>scan_unavailable</code></td>
+<td>없음</td>
+<td>안내, 직접 입력</td>
+</tr>
+<tr>
+<td>사진이 너무 큼, 형식이 다름, 읽을 수 없음</td>
+<td>413 또는 422</td>
+<td>없음</td>
+<td>안내, 다른 사진</td>
+</tr>
+<tr>
+<td>같은 사진이 처리 중</td>
+<td>409 <code>scan_in_progress</code></td>
+<td>없음</td>
+<td>다시 시도</td>
+</tr>
+<tr>
+<td>AI가 거절, 내용이 너무 많아 잘림</td>
+<td>422 <code>scan_refused</code>, <code>scan_truncated</code></td>
+<td>실제 비용, 한도 1번 씀</td>
+<td>안내, 직접 입력</td>
+</tr>
+<tr>
+<td>AI 서비스가 실패 응답을 보냄(4xx, 5xx)</td>
+<td>502 <code>scan_failed</code></td>
+<td>0원, 한도 돌려줌</td>
+<td>다시 시도</td>
+</tr>
+<tr>
+<td>연결 끊김, AI 응답 시간 초과</td>
+<td>502 <code>scan_failed</code></td>
+<td>요금이 났는지 몰라 운영 예산은 최대 비용, 한도는 돌려줌</td>
+<td>다시 시도</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>AI 모델이 거절하거나 응답이 형식에 맞지 않으면 서버가 실패로 돌려주고, 앱은 직접 입력으로 넘어간다.</li>
-<li>사진 원본은 서버에 남기지 않고 인식 뒤 버리는 안을 추천한 상태다.</li>
+<li>응답이 끊겨 앱이 같은 사진을 다시 보내면, 서버가 끝낸 결과를 그대로 돌려준다. 요청 고유 번호 대신 사진 해시로 알아본다.</li>
+<li>사진 원본은 서버에 저장하지 않는다. 1시간이 지난 결과는 서버가 10분마다 비운다(비용 기록은 남김).</li>
+<li>서버는 실패한 호출을 스스로 다시 보내지 않는다(예산 예약 한 번에 호출 한 번).</li>
 </ul>
-<p>아직 정하지 않은 것:</p>
+<p>아직 남은 것:</p>
 <ul>
-<li>인식에 실패했을 때 차감한 개인 한도를 돌려줄지</li>
-<li>응답이 끊겨 같은 사진을 같은 요청 번호로 다시 보낼 때, 한도를 다시 차감하거나 AI를 다시 부르지 않게 하는 규칙</li>
+<li>실제 폰으로 스캐너 촬영부터 저장까지 해 보는 확인</li>
+<li>실제 사용자 명함의 손글씨 정확도 측정</li>
+<li>인식 기록과 저장한 명함 잇기(<code>card_scans.card_id</code>)</li>
 </ul>
 <h2 id="doc-flows--3-직접-입력-등록-수정-삭제">3. 직접 입력 등록, 수정, 삭제</h2>
 <p>상태: <strong>구현됨</strong>. 앱 화면, 서버, PostgreSQL까지 연결돼 있다. 등록·수정·충돌·삭제는 폰에서 직접 눌러 확인했다. 메모 여러 개 화면은 아직 폰에서 확인하지 않았다.</p>
@@ -1397,14 +1467,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>상대의 승인을 화면에 바로 알리는 방법(주기적으로 다시 묻기, 푸시 알림)은 아직 정하지 않았다.</li>
 </ul>
 <h2 id="doc-flows--6-무료-한도-초과">6. 무료 한도 초과</h2>
-<p>상태: <strong>설계만</strong>. 한도 수치는 AI 모델을 측정한 뒤 정한다.</p>
+<p>상태: <strong>구현됨</strong>. 기본값은 사용자 하루 30번, 한 달 300번, 운영 전체 하루 2달러다(이유는 <a href="#doc-decisions-003-card-recognition--정한-기본값" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>).</p>
 <h3 id="doc-flows--사용자-행동_4">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
     A[&quot;명함 촬영&quot;] --&gt; B{&quot;서버 판단&quot;}
     B -- &quot;통과&quot; --&gt; C[&quot;평소처럼 인식 결과 화면&quot;]
-    B -- &quot;개인 하루·한 달 한도를 다 씀&quot; --&gt; D[&quot;한도를 다 썼다는 안내와 다시 쓸 수 있는 날&quot;]
-    B -- &quot;운영 전체 하루 예산이 바닥남&quot; --&gt; D2[&quot;지금은 인식을 쓸 수 없다는 안내 (내일 다시)&quot;]
-    D --&gt; E[&quot;직접 입력 화면으로 이어서 등록&quot;]
+    B -- &quot;개인 하루·한 달 한도를 다 씀&quot; --&gt; D[&quot;「오늘(이번 달) 쓸 수 있는 횟수를 다 썼습니다. ○월 ○일부터 다시 쓸 수 있습니다」&quot;]
+    B -- &quot;운영 전체 하루 예산이 바닥남&quot; --&gt; D2[&quot;「지금은 인식 기능을 쓸 수 없습니다. 내일 다시 써 주세요」&quot;]
+    D --&gt; E[&quot;같은 입력 화면에서 직접 입력&quot;]
     D2 --&gt; E
 </pre>
 <h3 id="doc-flows--시스템-흐름_4">시스템 흐름</h3>
@@ -1414,18 +1484,19 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     participant DB as 데이터베이스
     participant AI as AI 모델
     앱-&gt;&gt;서버: 명함 사진 인식 요청
-    서버-&gt;&gt;DB: 한 묶음으로 처리
-    Note over DB: ① 개인 하루·한 달 사용량을 한도보다 작을 때만 1 올리기&lt;br&gt;② 운영 예산을 상한 이하일 때만 이번 예상 비용만큼 예약&lt;br&gt;하나라도 걸리면 모두 되돌림
+    서버-&gt;&gt;DB: 한 트랜잭션으로 처리
+    Note over DB: ① 개인 하루 사용량, 한 달 사용량을 각각 한도보다 작을 때만 1 올리기&lt;br&gt;② 운영 예산을 상한 이하일 때만 이번 최대 비용만큼 예약&lt;br&gt;하나라도 걸리면 올린 것을 되돌림
     alt 걸림
-        서버--&gt;&gt;앱: 한도 초과 (AI 모델은 부르지 않음)
+        서버--&gt;&gt;앱: 429 usage_limit_exceeded 또는 503 service_budget_exhausted (AI는 부르지 않음)
     else 통과
         서버-&gt;&gt;AI: 인식 요청 → 시나리오 2
-        서버-&gt;&gt;DB: 끝나면 예약을 실제 비용으로 정산
+        서버-&gt;&gt;DB: 끝나면 예약을 실제 비용으로 정산 (사용자 탓이 아닌 실패면 한도 1 돌려주기)
     end
 </pre>
 <ul>
 <li>"남았나 확인"과 "차감"을 따로 하면, 동시에 온 요청 두 개가 같은 남은 양을 보고 둘 다 통과한다. 그래서 "남았을 때만 올리기" 한 문장으로 처리한다.</li>
-<li>하루를 나누는 시간대는 아직 정하지 않았다. 추천은 개인 한도와 운영 예산 모두 한국 시간이다.</li>
+<li>하루와 한 달은 한국 시간으로 나눈다. 개인 한도와 운영 예산 모두 같다.</li>
+<li>한도 초과 응답에는 어느 한도인지(<code>scope</code>: day, month)와 다시 쓸 수 있는 날(<code>retry_on</code>)이 들어 있다.</li>
 </ul>
 <h2 id="doc-flows--7-같은-사람-명함-합치기">7. 같은 사람 명함 합치기</h2>
 <p>상태: <strong>구현됨(서버와 앱)</strong>. 표 구조와 서버 처리 순서는 <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a>에 있다.</p>
@@ -2022,8 +2093,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
         uuid id PK
         uuid owner_id FK
         text card_id FK &quot;인식 뒤 저장한 명함&quot;
+        text image_sha256 &quot;같은 사진 알아보기&quot;
         text status
         integer cost_micro_usd &quot;1건 실제 비용&quot;
+        jsonb reading &quot;재사용 기간 동안의 결과&quot;
     }
     meetings {
         uuid id PK
@@ -2107,7 +2180,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>명함</td>
-<td>① <code>cards</code><br>② <code>card_notes</code><br>③ <code>card_scans</code> (계획)<br>④ <code>card_merges</code></td>
+<td>① <code>cards</code><br>② <code>card_notes</code><br>③ <code>card_scans</code><br>④ <code>card_merges</code></td>
 <td><code>owner_id</code> → 계정</td>
 <td>회의 참석자와 교환이 <code>cards</code>를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다</td>
 </tr>
@@ -2371,7 +2444,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>외래 키에 주인을 함께 넣어서, 남의 명함에 메모가 붙을 수 없다.</li>
 <li>명함 하나에 메모는 50개까지다. 개수 확인과 저장을 한 번에 해서, 동시에 온 추가가 상한을 넘지 않는다.</li>
 <li>메모를 추가하거나 고쳐도 명함의 판 번호는 오르지 않는다. 명함 항목 수정과 메모 편집이 서로 충돌하지 않게 하기 위해서다.</li>
-<li>촬영 인식(계획)은 펜 글씨를 새 <code>handwriting</code> 메모로 붙이고, 있던 메모를 덮어쓰지 않는다.</li>
+<li>촬영 인식은 펜 글씨를 새 <code>handwriting</code> 메모로 붙이고, 있던 메모를 덮어쓰지 않는다.</li>
 <li>메모는 개인 기록이라 교환할 때 내보내지 않는다.</li>
 </ul>
 <h3 id="doc-database--processed_requests-처리한-요청-구현됨">processed_requests: 처리한 요청 (구현됨)</h3>
@@ -2960,8 +3033,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 교환 표가 가리키는 것은 양쪽의 내 명함뿐이고 내 명함은 합칠 수 없으므로, 합치기가 교환 표의 연결을 지우는 일은 없다.
 - 회의 참석자는 회의 기록 모듈과 함께 붙였다(위 5번과 되돌리기 6번). 명함 모듈은 회의 기록을 모르고, 조립(<code>main.py</code>)에서 넘긴 "명함 연결 약속"(<code>CardLinks</code>)만 부른다. 합칠 때는 두 명함을 먼저 잠근 뒤 참석자 줄을 옮기고, 합치기가 거절되면 옮긴 줄을 돌려놓는다. 교환, 촬영 인식 연동은 그 모듈이 생길 때 붙인다. <code>merged</code> 메모 출처와 <code>merge_cards</code>·<code>undo_merge</code> 요청 종류는 합치기와 함께 추가하고, 서버의 메모 출처 목록과 앱의 메모 표시도 함께 고친다.
 - 후보 찾기는 요청한 사용자의 명함 안에서만 한다. 다른 사용자의 명함 정보는 후보 찾기에도, 칸 채우기에도 쓰지 않는다.</p>
-<h3 id="doc-database--card_scans-촬영-인식-기록-계획">card_scans: 촬영 인식 기록 (계획)</h3>
-<p><strong>주인 모듈</strong>: 명함 (<code>cards</code>)</p>
+<h3 id="doc-database--card_scans-촬영-인식-기록-구현됨">card_scans: 촬영 인식 기록 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 명함 (<code>cards</code>). 마이그레이션 <code>cards/migrations/0011_card_scans.sql</code></p>
 <p>명함 사진을 AI로 읽은 한 번의 시도. 실패해도 남긴다. 모델 비교와 비용 측정에 쓴다.</p>
 <table>
 <thead>
@@ -2993,14 +3066,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>text</td>
 <td>아니오</td>
 <td></td>
-<td>사용자가 결과를 확인해 저장하면 채움. 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>로 남의 명함을 가리키지 못하게 한다. 명함을 지우면 <code>card_id</code>만 비운다</td>
+<td>사용자가 결과를 확인해 저장하면 채울 칸(아직 채우지 않는다). 복합 FK <code>(owner_id, card_id)</code> → <code>cards(owner_id, id)</code>로 남의 명함을 가리키지 못하게 한다. 명함을 지우면 <code>card_id</code>만 비운다</td>
 </tr>
 <tr>
-<td><code>status</code></td>
+<td><code>image_sha256</code></td>
 <td>text</td>
 <td>예</td>
-<td><code>'pending'</code></td>
-<td>CHECK: <code>pending</code>(처리 중), <code>done</code>(성공), <code>failed</code>(실패), <code>refused</code>(모델이 응답 거절), <code>truncated</code>(응답 길이 초과)</td>
+<td></td>
+<td>보낸 사진 바이트의 SHA-256(16진수 64자). 같은 사진을 다시 보냈는지 알아보는 데만 쓴다</td>
 </tr>
 <tr>
 <td><code>model</code></td>
@@ -3010,31 +3083,45 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>사용한 모델 이름</td>
 </tr>
 <tr>
-<td><code>input_tokens</code>, <code>output_tokens</code></td>
+<td><code>status</code></td>
+<td>text</td>
+<td>예</td>
+<td><code>'pending'</code></td>
+<td>CHECK: <code>pending</code>(처리 중), <code>done</code>(성공), <code>failed</code>(실패), <code>refused</code>(모델이 응답 거절), <code>truncated</code>(응답 길이 초과)</td>
+</tr>
+<tr>
+<td><code>input_tokens</code>, <code>output_tokens</code>, <code>cache_write_tokens</code>, <code>cache_read_tokens</code></td>
 <td>integer</td>
 <td>아니오</td>
 <td></td>
-<td>CHECK 0 이상</td>
+<td>CHECK 0 이상. AI 서비스가 실패 응답을 보냈거나, 연결이 끊기거나 응답 시간이 지나 모르면 비어 있음</td>
 </tr>
 <tr>
 <td><code>cost_micro_usd</code></td>
 <td>integer</td>
 <td>아니오</td>
 <td></td>
-<td>실제 비용(100만분의 1달러 단위). CHECK 0 이상. 정수라 더할 때 오차가 없다</td>
+<td>실제 비용(100만분의 1달러 단위). 요금이 났는지 모르면 예상 최대 비용. CHECK 0 이상. 정수라 더할 때 오차가 없다</td>
 </tr>
 <tr>
 <td><code>error_code</code></td>
 <td>text</td>
 <td>아니오</td>
 <td></td>
-<td>실패 이유 분류</td>
+<td>실패 이유 분류(예: <code>refusal</code>, <code>max_tokens</code>, <code>timeout</code>, <code>connection</code>, <code>api_529</code>, <code>limit</code>, <code>abandoned</code>)</td>
+</tr>
+<tr>
+<td><code>reading</code></td>
+<td>jsonb</td>
+<td>아니오</td>
+<td></td>
+<td>인식 결과(칸 값, 펜 글씨, 칸 밖 글자). 같은 사진을 다시 보내면 이것을 돌려준다. 1시간이 지난 결과는 서버가 10분마다 비운다</td>
 </tr>
 <tr>
 <td><code>created_at</code></td>
 <td>timestamptz</td>
 <td>예</td>
-<td><code>now()</code></td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -3047,8 +3134,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <ul>
-<li><strong>사진 원본 열은 두지 않는다.</strong> 인식이 끝나면 서버에서 버리고 폰에만 남기는 안을 기준으로 했다. 보관 여부는 아직 정하지 않았다 (4절 4번).</li>
-<li>색인: ① <code>(owner_id, created_at DESC)</code> 내 인식 기록과 사용자별 집계 ② <code>(owner_id, card_id)</code> 명함을 지울 때 연결을 빨리 찾기.</li>
+<li><strong>사진 원본 열은 두지 않는다.</strong> 서버는 사진을 읽은 뒤 버린다.</li>
+<li><strong>같은 사진 동시 처리 막기</strong>: 처리 중(<code>pending</code>)인 줄에만 고유 <code>(owner_id, image_sha256)</code>를 둔다. 같은 사진이 처리 중이면 두 번째 요청은 넣지 못하고 "처리 중"으로 답한다. 2분 넘게 처리 중으로 남은 줄(서버가 도중에 멈춘 경우)은 다음 요청이 <code>failed</code>(<code>abandoned</code>)로 닫는다.</li>
+<li>색인: ① <code>(owner_id, created_at DESC)</code> 내 인식 기록과 사용자별 집계 ② <code>(owner_id, image_sha256, created_at DESC)</code> 같은 사진의 이전 결과 찾기 ③ 처리 중 고유 색인 ④ <code>(owner_id, card_id)</code> 명함을 지울 때 연결을 빨리 찾기 ⑤ <code>reading</code>이 남은 줄의 <code>created_at</code> 결과 비우기.</li>
 </ul>
 <h3 id="doc-database--meetings-회의-기록-구현됨">meetings: 회의 기록 (구현됨)</h3>
 <p><strong>주인 모듈</strong>: 회의 기록 (<code>meetings</code>)</p>
@@ -3366,8 +3454,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li><strong>앱 없는 상대</strong>: 웹 명함 페이지에서 보고 연락처로 저장만 한다. 이 표의 줄은 바뀌지 않는다. "보기"는 유효 기한 안에 여러 번 되고, "확정"만 로그인한 상대가 한 번 한다.</li>
 <li><strong>신고·차단</strong>은 교환 모듈이 맡는다. 표는 아직 설계하지 않았다.</li>
 </ul>
-<h3 id="doc-database--usage_counters-사용자별-사용량-계획">usage_counters: 사용자별 사용량 (계획)</h3>
-<p><strong>주인 모듈</strong>: 사용량 (<code>usage</code>)</p>
+<h3 id="doc-database--usage_counters-사용자별-사용량-구현됨">usage_counters: 사용자별 사용량 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 사용량 (<code>usage</code>). 마이그레이션 <code>usage/migrations/0010_usage.sql</code></p>
 <table>
 <thead>
 <tr>
@@ -3417,11 +3505,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <ul>
-<li><strong>한도 확인과 차감</strong>: 하루 줄과 한 달 줄을 짧은 트랜잭션 하나에서 "한도보다 작을 때만 1 올리기"로 함께 올린다. 둘 중 하나라도 한도에 걸리면 모두 되돌린다. 한 달 사용량을 날짜 줄의 합으로 구하면, 자정 무렵 동시에 온 두 요청이 같은 합계를 읽고 둘 다 통과할 수 있어서 한 달 줄을 따로 둔다.</li>
+<li><strong>한도 확인과 차감</strong>: 하루 줄과 한 달 줄을 짧은 트랜잭션 하나에서 "한도보다 작을 때만 1 올리기"로 차례로 올린다. 한 달 줄이 한도에 걸리면 먼저 올린 하루 줄을 1 내린다. 이어서 운영 예산 예약이 실패해도 두 줄을 1씩 내린다. 한 달 사용량을 날짜 줄의 합으로 구하면, 자정 무렵 동시에 온 두 요청이 같은 합계를 읽고 둘 다 통과할 수 있어서 한 달 줄을 따로 둔다.</li>
 <li>줄이 아직 없으면 0으로 만들면서 올린다. 한도가 0이면 처음부터 거절한다.</li>
 </ul>
-<h3 id="doc-database--daily_budget-운영-전체-하루-예산-계획">daily_budget: 운영 전체 하루 예산 (계획)</h3>
-<p><strong>주인 모듈</strong>: 사용량 (<code>usage</code>)</p>
+<h3 id="doc-database--daily_budget-운영-전체-하루-예산-구현됨">daily_budget: 운영 전체 하루 예산 (구현됨)</h3>
+<p><strong>주인 모듈</strong>: 사용량 (<code>usage</code>). 마이그레이션 <code>usage/migrations/0010_usage.sql</code></p>
 <table>
 <thead>
 <tr>
@@ -3459,7 +3547,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li><strong>호출 전 예약</strong>: AI를 부르기 전에 "확정 금액 + 예약액 + 이번 예상 최대 비용"이 상한 이하일 때만 예약액을 올린다. 끝나면 예약을 빼고 실제 비용을 더한다. 사후 집계만 하면 동시에 온 호출이 함께 상한을 넘는다.</li>
 <li>응답이 끊겨 비용이 났는지 모르면 예상 최대 비용을 쓴 것으로 정산한다. 촬영 인식, 회의 요약, 음성을 글로 바꾸기를 모두 포함한다.</li>
-<li>상한 금액은 표가 아니라 서버 설정에 둔다. 구글 계정을 여러 개 만들어 사용자별 한도를 피해도 요금이 끝없이 늘지 않게 막는 마지막 장치다.</li>
+<li>상한 금액은 표가 아니라 서버 설정(<code>NAMECARD_DAILY_BUDGET_USD</code>, 기본 2달러)에 둔다. 구글 계정을 여러 개 만들어 사용자별 한도를 피해도 요금이 끝없이 늘지 않게 막는 마지막 장치다.</li>
 <li>회의 요약과 음성 변환의 호출 기록(촬영 인식 기록과 같은 표)은 4단계(음성 녹음 요약)에서 설계한다.</li>
 </ul>
 <h3 id="doc-database--contact_logs-연락-기록-계획">contact_logs: 연락 기록 (계획)</h3>
@@ -4602,68 +4690,103 @@ def verify_google(token: str, client_id: str) -&gt; str:
 <article id="doc-learning-07-claude-api" class="doc" hidden><p class="path">docs/learning/07-claude-api.md</p><h1 id="doc-learning-07-claude-api--claude-api로-명함-읽기">Claude API로 명함 읽기</h1>
 <h2 id="doc-learning-07-claude-api--이-프로젝트에서-어디에-쓰나">이 프로젝트에서 어디에 쓰나</h2>
 <p>서버가 명함 사진을 Claude API에 보내고, 이름·회사·연락처·손글씨 메모를 정해진 형식으로 받는다. 회의 글 요약에도 Claude API를 쓰는 안을 제안한 상태다(확정 전).</p>
+<p>실제 코드: 서버 <code>cards/infra/claude.py</code>(요청 만들기, 응답 해석, 사진 줄이기). 요금을 줄인 방법과 측정 수치는 <a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>에 있다.</p>
 <h2 id="doc-learning-07-claude-api--핵심-개념">핵심 개념</h2>
 <ol>
-<li><strong>API 키는 서버에만</strong>: 앱에 키를 넣으면 누구나 꺼내 쓸 수 있다. 앱은 우리 서버만 부른다.</li>
-<li><strong>사진 입력</strong>: 사진을 base64 문자열로 바꿔 메시지에 넣는다. 사진이 클수록 토큰(요금)이 늘어서, 명함 영역만 잘라 긴 변 1280픽셀 안팎으로 보낸다. <code>media_type</code>은 실제 사진 형식과 맞춘다(JPEG면 <code>image/jpeg</code>).</li>
-<li><strong>형식 강제 출력</strong>: Pydantic 모델로 원하는 형식을 정하고 <code>client.messages.parse()</code>를 부르면, 그 형식에 맞는 결과를 받는다.</li>
-<li><strong>모델이 보는 것은 형식과 설명뿐</strong>: 파이썬 주석은 모델에 전달되지 않는다. 항목마다 무엇을 넣을지는 <code>Field(description=...)</code>에 적어야 모델이 본다.</li>
-<li><strong>종료 상태 확인</strong>: 모델이 응답을 거절하면(<code>stop_reason</code>이 <code>"refusal"</code>) 또는 길이 한도에 걸리면(<code>"max_tokens"</code>) 결과가 없거나 잘린다. 이때 <code>parse()</code>가 형식 검증 오류를 먼저 낼 수도 있다. 어느 쪽이 먼저인지는 확인 필요라서, 아래 예시는 두 경우를 모두 처리한다.</li>
-<li><strong>값 검증은 서버, 내용 확인은 사용자</strong>: 형식이 맞아도 내용이 맞다는 보장은 없다. 서버는 전화번호와 이메일의 모양만 검증하고(도메인 계층), 내용은 사용자가 확인·수정 화면에서 보고 고친다.</li>
-<li><strong>모델과 요금</strong>: 모델이 생각하는 데 쓴 토큰도 출력 요금에 들어간다. 세 모델(Haiku 5.5, Sonnet 5.5, Opus 5.5)을 실제 명함으로 재서 고른다.</li>
+<li><strong>API 키는 서버에만</strong>: 앱에 키를 넣으면 누구나 꺼내 쓸 수 있다. 앱은 우리 서버만 부른다. 서버는 <code>.env</code>의 <code>NAMECARD_ANTHROPIC_API_KEY</code>에서 읽고, 비어 있으면 인식 기능만 끈다(나머지 기능은 그대로 돈다).</li>
+<li><strong>사진 입력과 요금</strong>: 사진을 base64 문자열로 바꿔 메시지에 넣는다. 사진 토큰은 넓이에 거의 비례한다(실측: 긴 변 768, 1024, 1280, 1600에서 512, 859, 1,342, 2,096토큰). 긴 변을 1600에서 1024로 줄이자 입력 토큰이 2,096에서 859로 줄었고 결과는 같았다. 명함 테두리 밖 배경도 토큰이라 앱에서 잘라 보낸다.</li>
+<li><strong>형식 강제 출력</strong>: <code>output_config</code>의 <code>format</code>에 JSON 형식(JSON Schema)을 주면 그 형식에 맞는 JSON만 돌아온다. 키 이름도 출력 토큰이므로 한 글자 키(<code>n</code>=이름, <code>p</code>=전화번호 목록, <code>h</code>=손글씨 등)를 쓰고 서버에서 원래 이름으로 바꾼다.</li>
+<li><strong>모델이 보는 것은 지시문과 형식뿐</strong>: 파이썬 주석은 모델에 전달되지 않는다. 칸마다 무엇을 넣을지는 지시문(system)에 적는다.</li>
+<li><strong>프롬프트 캐시</strong>: 매번 같은 앞부분(지시문)에 <code>cache_control</code>을 붙이면, 5분 안의 다음 호출은 그 부분을 10분의 1 값으로 읽는다. 처음 한 번은 1.25배로 쓴다. Haiku 5.5는 512토큰 이상이어야 캐시가 된다. 캐시가 됐는지는 응답의 <code>usage.cache_creation_input_tokens</code>(쓰기)와 <code>usage.cache_read_input_tokens</code>(읽기)로 확인한다. 매번 바뀌는 사진은 캐시 지점 뒤(사용자 메시지)에 둔다.</li>
+<li><strong>생각과 노력 단계</strong>: 모델이 생각하는 데 쓴 토큰도 출력 요금이다. 명함 읽기는 생각이 필요 없어 <code>thinking: {"type": "disabled"}</code>, <code>output_config.effort: "low"</code>로 둔다. 생각 설정을 바꾸면 캐시가 깨진다.</li>
+<li><strong>Haiku 5.5에서 보내면 안 되는 값</strong>: <code>temperature</code>, <code>top_p</code>, <code>top_k</code>, 그리고 답의 앞부분을 미리 채우는 방식(prefill)은 400 오류가 난다.</li>
+<li><strong>종료 상태 확인</strong>: 모델이 거절하면 <code>stop_reason</code>이 <code>"refusal"</code>, 출력 상한에 걸리면 <code>"max_tokens"</code>다. 둘 다 결과가 없거나 잘렸으므로 실패로 처리한다. 요금은 났으니 사용 토큰은 기록한다.</li>
+<li><strong>값 검증은 서버, 내용 확인은 사용자</strong>: 형식이 맞아도 내용이 맞다는 보장은 없다. 서버는 전화번호와 이메일의 모양만 정리하고(틀린 값은 "칸 밖 글자"로 옮김), 내용은 사용자가 입력 화면에서 보고 고친다.</li>
+<li><strong>오류와 비용</strong>: AI 서비스의 실패 응답(4xx, 5xx)은 요금이 나지 않는다. 연결 오류(<code>APIConnectionError</code>)와 응답 시간 초과는 요금이 났는지 알 수 없다. 응답을 읽다가 끊긴 경우도 연결 오류로 오기 때문이다. SDK는 실패하면 기본 2번 다시 보내는데, 그러면 요금이 여러 번 날 수 있어 <code>max_retries=0</code>으로 껐다. 다시 시도는 앱이 같은 사진을 다시 보내는 것으로 한다.</li>
 </ol>
 <h2 id="doc-learning-07-claude-api--코드-예시">코드 예시</h2>
 <pre><code class="language-python">import base64
+import json
 import anthropic
-import pydantic
-from pydantic import BaseModel, Field
 
-class CardFields(BaseModel):
-    name: str
-    company: str
-    department: str
-    title: str
-    phones: list[str] = Field(description=&quot;명함에 인쇄된 전화번호. 펜으로 고쳐 쓴 번호는 넣지 않는다&quot;)
-    email: str
-    address: str
-    website: str
-    handwritten_memo: str = Field(
-        description=&quot;펜으로 쓴 글씨 전체를 적힌 그대로. 만난 날짜·장소 같은 메모가 주로 들어간다. &quot;
-                    &quot;펜으로 고쳐 쓴 전화번호도 여기에 둔다&quot;)
+client = anthropic.Anthropic(api_key=api_key, max_retries=0, timeout=30)
 
-client = anthropic.Anthropic()  # API 키는 환경 변수 ANTHROPIC_API_KEY에서 읽는다
+SCHEMA = {  # 한 글자 키. 모든 키를 꼭 넣게 하고 다른 키는 막는다
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;n&quot;: {&quot;type&quot;: &quot;string&quot;},                          # 이름
+        &quot;p&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}},  # 전화번호 목록
+        &quot;h&quot;: {&quot;type&quot;: &quot;string&quot;},                          # 펜으로 쓴 글씨
+        # ... 회사, 부서, 직함, 이메일, 주소, 웹사이트, 칸 밖 글자
+    },
+    &quot;required&quot;: [&quot;n&quot;, &quot;p&quot;, &quot;h&quot;],
+    &quot;additionalProperties&quot;: False,
+}
 
-def read_card(image_bytes: bytes, model: str) -&gt; CardFields:
-    image_data = base64.standard_b64encode(image_bytes).decode(&quot;utf-8&quot;)
-    try:
-        response = client.messages.parse(
-            model=model,                 # 측정 후 정한다
-            max_tokens=16000,
-            messages=[{
-                &quot;role&quot;: &quot;user&quot;,
-                &quot;content&quot;: [
-                    {&quot;type&quot;: &quot;image&quot;, &quot;source&quot;: {
-                        &quot;type&quot;: &quot;base64&quot;, &quot;media_type&quot;: &quot;image/jpeg&quot;, &quot;data&quot;: image_data}},
-                    {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;:
-                        &quot;명함의 인쇄 글자를 항목별로 나누고, 펜으로 쓴 글씨는 &quot;
-                        &quot;handwritten_memo에 넣어라. 없는 글자 항목은 빈 문자열, &quot;
-                        &quot;전화번호가 없으면 빈 목록.&quot;},
-                ],
-            }],
-            output_format=CardFields,
-        )
-    except pydantic.ValidationError as e:
-        raise RuntimeError(&quot;인식 실패: 결과가 형식에 맞지 않음&quot;) from e
-    if response.stop_reason in (&quot;refusal&quot;, &quot;max_tokens&quot;) or response.parsed_output is None:
+def read_card(jpeg: bytes) -&gt; dict:
+    response = client.messages.create(
+        model=&quot;claude-haiku-5-5&quot;,
+        max_tokens=800,
+        # 고정 지시문(약 700토큰)에 캐시 표시. 5분 안의 다음 호출은 10분의 1 값으로 읽는다
+        system=[{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: SYSTEM_PROMPT, &quot;cache_control&quot;: {&quot;type&quot;: &quot;ephemeral&quot;}}],
+        messages=[{
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: [{&quot;type&quot;: &quot;image&quot;, &quot;source&quot;: {
+                &quot;type&quot;: &quot;base64&quot;, &quot;media_type&quot;: &quot;image/jpeg&quot;,
+                &quot;data&quot;: base64.standard_b64encode(jpeg).decode()}}],
+        }],
+        thinking={&quot;type&quot;: &quot;disabled&quot;},
+        output_config={&quot;effort&quot;: &quot;low&quot;, &quot;format&quot;: {&quot;type&quot;: &quot;json_schema&quot;, &quot;schema&quot;: SCHEMA}},
+    )
+    if response.stop_reason in (&quot;refusal&quot;, &quot;max_tokens&quot;):
         raise RuntimeError(f&quot;인식 실패: {response.stop_reason}&quot;)
-    return response.parsed_output
+    text = next(b.text for b in response.content if b.type == &quot;text&quot;)
+    return json.loads(text)
 </code></pre>
-<p>이 코드는 인프라 계층에 둔다. 응용 계층은 "명함 읽기" 인터페이스만 알고, 어떤 AI 서비스인지는 모른다. 인식에 실패하면 사진은 폰에 남기고 직접 입력 화면으로 넘긴다.</p>
-<p>이 SDK 함수는 응답이 올 때까지 기다리는 방식이다. FastAPI의 <code>async def</code> 안에서 그대로 부르면 그동안 서버가 다른 요청을 못 받는다. 일반 <code>def</code> 경로 함수에서 부르거나 비동기 클라이언트(<code>anthropic.AsyncAnthropic</code>)를 쓴다.</p>
+<p>이 코드는 인프라 계층에 둔다. 응용 계층은 "명함 읽기" 인터페이스(<code>Recognizer</code>)만 알고, 어떤 AI 서비스인지는 모른다.</p>
+<p>이 SDK 함수는 응답이 올 때까지 기다리는 방식이다. FastAPI의 <code>async def</code> 안에서 그대로 부르면 그동안 서버가 다른 요청을 못 받는다. 이 프로젝트는 <code>run_in_threadpool</code>로 별도 스레드에서 부른다.</p>
+<h2 id="doc-learning-07-claude-api--요금-계산-예-실측-한-장-긴-변-1024">요금 계산 예 (실측 한 장, 긴 변 1024)</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>토큰</th>
+<th>단가(100만 토큰당)</th>
+<th>비용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>입력(사진)</td>
+<td>859</td>
+<td>0.10달러</td>
+<td>85.9마이크로달러</td>
+</tr>
+<tr>
+<td>캐시 읽기(지시문)</td>
+<td>686</td>
+<td>0.01달러</td>
+<td>6.9마이크로달러</td>
+</tr>
+<tr>
+<td>출력</td>
+<td>173</td>
+<td>0.50달러</td>
+<td>86.5마이크로달러</td>
+</tr>
+<tr>
+<td>합계</td>
+<td></td>
+<td></td>
+<td>약 180마이크로달러(약 0.25원)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="doc-learning-07-claude-api--더-볼-공식-문서">더 볼 공식 문서</h2>
 <ul>
 <li><a href="https://platform.claude.com/docs/en/build-with-claude/vision">사진 입력</a></li>
 <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">형식 강제 출력</a></li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">프롬프트 캐시</a></li>
 <li><a href="https://platform.claude.com/docs/en/about-claude/pricing">모델과 요금</a></li>
 <li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">기술 결정 기록: 명함 인식</a></li>
 </ul></article>
@@ -5500,7 +5623,7 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 </ul></article>
 <article id="doc-decisions-003-card-recognition" class="doc" hidden><p class="path">docs/decisions/003-card-recognition.md</p><h1 id="doc-decisions-003-card-recognition--003-명함-인식-방식">003. 명함 인식 방식</h1>
 <ul>
-<li>상태: 확정 (2026-11-28)</li>
+<li>상태: 확정 (2026-11-28), 구현됨 (2026-11-28)</li>
 <li>선택: C. 서버의 유료 AI 모델만 쓰는 방식으로 시작한다</li>
 </ul>
 <h2 id="doc-decisions-003-card-recognition--확정-내용">확정 내용</h2>
@@ -5510,6 +5633,209 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <li>응답 시간을 실제 명함으로 잰다. 느리면 A(기기 내 문자 인식으로 초안을 바로 표시)를 덧붙인다.</li>
 <li>요금이 부담되면 B(폰 내장 AI 모델)를 덧붙이는 방안을 다시 비교한다.</li>
 </ul>
+<h2 id="doc-decisions-003-card-recognition--구현과-측정-2026-11-28">구현과 측정 (2026-11-28)</h2>
+<p>서버와 앱에 C 방식을 구현했다. 아래 수치는 시험용 명함 사진 5장(합성 사진, 인쇄 글자와 손글씨 메모 포함)으로 실제 Claude API를 불러 잰 값이다. 실제 사용자 명함, 특히 사람이 쓴 손글씨의 정확도는 아직 재지 않았다(확인 필요).</p>
+<h3 id="doc-decisions-003-card-recognition--정한-기본값">정한 기본값</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>모델</td>
+<td>Claude Haiku 5.5</td>
+<td>가장 싼 모델. 시험 명함에서 칸 8개를 모두 맞혔다</td>
+</tr>
+<tr>
+<td>사진 긴 변</td>
+<td>1024픽셀</td>
+<td>1600과 결과가 같고 요금은 약 43% 적다. 768은 더 싸지만 작은 글씨 여유가 없어 한 단계 크게 잡았다</td>
+</tr>
+<tr>
+<td>생각(thinking)</td>
+<td>끔</td>
+<td>끄는 설정이어야 생각 토큰이 절대 나오지 않는다</td>
+</tr>
+<tr>
+<td>응답 형식</td>
+<td>짧은 키(한 글자) JSON, 출력 상한 800토큰</td>
+<td>실제 출력은 136–176토큰</td>
+</tr>
+<tr>
+<td>같은 사진 재사용 기간</td>
+<td>1시간</td>
+<td>응답이 끊겨 다시 보낸 사진은 저장한 결과를 돌려준다</td>
+</tr>
+<tr>
+<td>사용자 한도</td>
+<td>하루 30번, 한 달 300번</td>
+<td>행사에서 하루에 명함을 많이 받는 경우를 넉넉히 덮는다</td>
+</tr>
+<tr>
+<td>운영 전체 하루 예산</td>
+<td>2달러</td>
+<td>한 장 약 170마이크로달러로 하루 약 1만 장. 계정을 여러 개 만들어 쓰는 경우의 상한</td>
+</tr>
+</tbody>
+</table>
+<p>바꾸는 방법: 서버 <code>.env</code>의 <code>NAMECARD_SCAN_MODEL</code>, <code>NAMECARD_SCAN_MAX_IMAGE_EDGE</code>, <code>NAMECARD_SCAN_DAILY_LIMIT</code>, <code>NAMECARD_SCAN_MONTHLY_LIMIT</code>, <code>NAMECARD_DAILY_BUDGET_USD</code>.</p>
+<h3 id="doc-decisions-003-card-recognition--측정-결과-haiku-55-지시문-캐시가-읽힌-상태">측정 결과 (Haiku 5.5, 지시문 캐시가 읽힌 상태)</h3>
+<table>
+<thead>
+<tr>
+<th>사진 긴 변</th>
+<th>입력 토큰(캐시 제외)</th>
+<th>한 장 비용</th>
+<th>응답 시간</th>
+<th>칸 정확도</th>
+<th>손글씨 일치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1600</td>
+<td>2,096</td>
+<td>285–303마이크로달러</td>
+<td>2.7–2.8초</td>
+<td>8/8</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>1280</td>
+<td>1,342</td>
+<td>210–216마이크로달러</td>
+<td>2.1–3.6초</td>
+<td>8/8</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>1024</td>
+<td>822–859</td>
+<td>161–180마이크로달러</td>
+<td>1.8–3.2초</td>
+<td>8/8</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>768</td>
+<td>484–512</td>
+<td>127–145마이크로달러</td>
+<td>2.2–3.6초</td>
+<td>8/8</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>칸 정확도는 채점 방식의 오류 두 가지를 빼고 셌다. ① 내선 번호가 붙은 전화번호를 서버 정리 규칙이 잘못 버린 것(고쳤다) ② 주소에 우편번호를 함께 읽은 것(맞게 읽은 것이다).</li>
+<li>명함 테두리를 자르지 않은 사진(명함이 사진의 55%)은 같은 1024에서 입력 토큰이 1,044로 늘고 이메일의 점 하나를 놓쳤다. 그래서 앱이 문서 스캐너로 명함만 잘라 보낸다.</li>
+<li>한 장 비용은 약 170마이크로달러, 1달러 1,400원으로 잡으면 <strong>약 0.24원</strong>이다. 한 사용자가 한 달 한도 300번을 다 써도 약 71원이다.</li>
+<li>서버 전체 경로(앱이 보내는 모양의 JPEG → <code>POST /cards/scans</code> → Claude API)를 실제 키로 한 번 확인했다. 같은 사진을 다시 보내자 AI를 부르지 않고 저장한 결과가 돌아왔다.</li>
+</ul>
+<h3 id="doc-decisions-003-card-recognition--요금을-줄인-방법과-효과">요금을 줄인 방법과 효과</h3>
+<table>
+<thead>
+<tr>
+<th>방법</th>
+<th>효과 (한 장 기준)</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가장 싼 모델(Haiku 5.5)</td>
+<td>Sonnet 5.5보다 약 20분의 1</td>
+<td>같은 토큰 수로 계산한 추정. 입력·출력 단가가 20배 차이</td>
+</tr>
+<tr>
+<td>사진 긴 변 1024로 줄이기</td>
+<td>1600 대비 약 43% 절감(평균 293 → 168마이크로달러)</td>
+<td>실측</td>
+</tr>
+<tr>
+<td>앱에서 명함만 잘라 보내기</td>
+<td>입력 토큰 약 18% 절감(1,044 → 859)과 정확도 개선</td>
+<td>실측 1장</td>
+</tr>
+<tr>
+<td>고정 지시문 캐시(686토큰)</td>
+<td>캐시가 읽힌 호출은 약 62마이크로달러 절감(약 27%). 5분 안에 첫 호출만 약 17마이크로달러 더 냄</td>
+<td>실측: 첫 호출 쓰기 686, 이후 모든 호출 읽기 686</td>
+</tr>
+<tr>
+<td>생각 끄기</td>
+<td>시험 명함에서는 차이 없음(출력 173 → 174토큰). 낮은 노력 단계에서 모델이 생각을 건너뛰었기 때문</td>
+<td>실측. 끄는 설정은 생각 토큰이 나오지 않게 보장하려고 둔다</td>
+</tr>
+<tr>
+<td>짧은 키 JSON, 작은 출력 상한</td>
+<td>출력이 늘어날 여지를 막는다. 긴 키 대비 약 30토큰(약 15마이크로달러) 절감</td>
+<td>추정</td>
+</tr>
+<tr>
+<td>같은 사진 재사용(사진 해시)</td>
+<td>다시 보낸 사진은 0원, 한도도 쓰지 않음</td>
+<td>실측</td>
+</tr>
+<tr>
+<td>같은 사진 동시 요청 막기</td>
+<td>처리 중이면 AI를 다시 부르지 않고 "처리 중"으로 답함</td>
+<td>테스트</td>
+</tr>
+<tr>
+<td>사용자 한도와 운영 예산</td>
+<td>AI를 부르기 전에 막는다. 예산은 호출마다 최대 비용(818마이크로달러)을 예약하고 끝나면 실제 비용으로 정산</td>
+<td>테스트</td>
+</tr>
+<tr>
+<td>SDK 자동 재시도 끔</td>
+<td>예산 예약 한 번에 실제 호출도 한 번. 서버가 몰래 다시 보내 요금이 두 번 나는 일이 없다. 다시 시도는 앱이 같은 사진을 보내는 것으로 하고, 그때는 같은 사진 재사용이 먼저 걸린다</td>
+<td>설정</td>
+</tr>
+</tbody>
+</table>
+<p>쓰지 않은 방법:</p>
+<ul>
+<li><strong>묶음 처리(Batch API)</strong>: 요금이 절반이지만 결과가 몇 분에서 길게는 하루 뒤에 온다. 사용자는 찍고 바로 확인 화면을 봐야 하므로 쓰지 않는다. 한 장 0.24원에서 0.12원을 아끼는 것보다 응답 시간이 중요하다.</li>
+<li><strong>사진 768로 더 줄이기</strong>: 한 장 약 30마이크로달러(0.04원) 더 싸지만 작은 글씨에 여유가 없다. 실제 사용자 사진으로 768도 충분하면 바꾼다.</li>
+</ul>
+<h3 id="doc-decisions-003-card-recognition--기록과-정리">기록과 정리</h3>
+<ul>
+<li>모든 호출을 <code>card_scans</code> 표에 남긴다(토큰 네 종류, 비용, 상태, 실패 이유). 실패해도 남긴다.</li>
+<li>사진 원본은 저장하지 않는다. 같은 사진을 알아보는 해시와, 재사용 기간 동안 돌려줄 결과만 둔다. 재사용 기간이 지난 결과는 서버가 10분마다 비운다(응답 경로와 따로 돌아 비우기가 실패해도 인식 응답을 막지 않는다).</li>
+<li>실패했을 때 운영 예산과 사용자 한도는 따로 정한다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>실패</th>
+<th>운영 예산</th>
+<th>사용자 한도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 서비스가 실패 응답을 보냄(4xx, 5xx)</td>
+<td>0원(요금이 나지 않음)</td>
+<td>돌려줌</td>
+</tr>
+<tr>
+<td>연결 끊김, 응답 시간 초과, 예상하지 못한 오류</td>
+<td>최대 비용(요청이 닿아 요금이 났을 수 있음)</td>
+<td>돌려줌(사용자 탓이 아님)</td>
+</tr>
+<tr>
+<td>AI가 거절, 출력 상한에 걸림, 형식이 틀린 응답</td>
+<td>실제 비용</td>
+<td>1번 씀</td>
+</tr>
+</tbody>
+</table>
+<p>연결 끊김을 0원으로 보면 안 되는 이유: 응답을 읽다가 끊긴 경우도 같은 오류로 오는데, 이때는 Claude가 이미 사진을 받아 요금을 매겼을 수 있다. 운영 예산은 요금 상한을 지키는 장치라 넉넉하게 센다.</p>
 <h2 id="doc-decisions-003-card-recognition--배경">배경</h2>
 <p>기존 명함 앱에서 겪은 불편 두 가지를 해결해야 한다.</p>
 <ul>

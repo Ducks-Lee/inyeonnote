@@ -118,7 +118,11 @@ private fun AppNavigation(app: NamecardApplication, accountViewModel: () -> Acco
         composable<CardEditRoute> { entry ->
             val id = entry.toRoute<CardEditRoute>().id
             CardEditScreen(
-                viewModel = viewModel { CardEditViewModel(id, repository, createSavedStateHandle()) },
+                viewModel = viewModel {
+                    CardEditViewModel(
+                        id, repository, createSavedStateHandle(), scanner = app.cardScanner, imageReader = app.scanImageReader,
+                    )
+                },
                 isNew = id == null,
                 onBack = { nav.popBackStack() },
                 // 새 명함은 저장 뒤 상세 화면으로, 수정은 앞의 상세 화면으로 돌아간다
