@@ -284,6 +284,28 @@ class MeetingEditViewModelTest {
     }
 
     @Test
+    fun account_default_calendar_is_preferred_over_shared_family_calendar() {
+        // 폰에서 본 실제 순서: 폰 전용, 가족(공유), 계정 기본 캘린더
+        val list = listOf(
+            CalendarChoice(1, "account_name_local", CalendarChoice.LOCAL_ACCOUNT_TYPE, "calendar_displayname_local", true),
+            CalendarChoice(4, "me@gmail.com", "com.google", "가족", true),
+            CalendarChoice(5, "me@gmail.com", "com.google", "me@gmail.com", true),
+        )
+        assertEquals(5L, preferredCalendar(list)?.id)
+        assertEquals(4L, preferredCalendar(list.dropLast(1))?.id)
+    }
+
+    @Test
+    fun internal_calendar_names_are_shown_in_plain_words() {
+        val local = CalendarChoice(1, "account_name_local", CalendarChoice.LOCAL_ACCOUNT_TYPE, "calendar_displayname_local", true)
+        assertEquals("이 폰 캘린더", local.label)
+        assertEquals("", local.accountLabel)
+        val family = CalendarChoice(4, "me@gmail.com", "com.google", "가족", true)
+        assertEquals("가족", family.label)
+        assertEquals("me@gmail.com", family.accountLabel)
+    }
+
+    @Test
     fun conflict_then_reload_latest_keeps_my_edits_and_takes_the_rest() {
         val m = Meeting("m7", "단가 협의", Instant.parse("2026-12-01T05:00:00Z"), Instant.parse("2026-12-01T06:00:00Z"),
             "Asia/Seoul", "", "", listOf("c1"), 1)

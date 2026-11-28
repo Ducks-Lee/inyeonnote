@@ -120,7 +120,19 @@ data class CalendarChoice(
     /** 이 폰에만 저장되는 캘린더인지. 구글캘린더 웹이나 다른 폰에서는 보이지 않는다. */
     val phoneOnly: Boolean get() = accountType == LOCAL_ACCOUNT_TYPE || !syncEvents
 
+    /**
+     * 화면에 보일 캘린더 이름. 일부 제조사 폰은 폰 전용 캘린더 이름에
+     * "calendar_displayname_local" 같은 내부 이름을 그대로 넣어 두므로 쉬운 이름으로 바꾼다.
+     */
+    val label: String get() = if (looksInternal(displayName)) "이 폰 캘린더" else displayName
+
+    /** 화면에 보일 계정 이름. 내부 이름이면 비워 둔다. */
+    val accountLabel: String get() = if (looksInternal(accountName)) "" else accountName
+
     companion object {
+        private val INTERNAL_NAME = Regex("^[a-z]+(_[a-z]+)+$")
+        private fun looksInternal(name: String) = name.isBlank() || INTERNAL_NAME.matches(name)
+
         const val LOCAL_ACCOUNT_TYPE = "LOCAL" // CalendarContract.ACCOUNT_TYPE_LOCAL
     }
 }

@@ -337,9 +337,9 @@ private fun CalendarSection(state: MeetingEditState, viewModel: MeetingEditViewM
         ) {
             RadioButton(selected = cal.id == state.calendarId, onClick = { viewModel.chooseCalendar(cal.id) })
             Column {
-                Text(cal.displayName)
+                Text(cal.label)
                 Text(
-                    cal.accountName + if (cal.phoneOnly) " · 이 폰에만 저장됨" else "",
+                    listOfNotNull(cal.accountLabel.ifBlank { null }, if (cal.phoneOnly) "이 폰에만 저장됨" else null).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

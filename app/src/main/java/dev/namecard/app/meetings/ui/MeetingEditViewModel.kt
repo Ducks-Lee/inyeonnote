@@ -379,7 +379,7 @@ class MeetingEditViewModel(
                 val newLink = CalendarLink(meeting.id, chosen.id, eventId, s.includeSummary)
                 links.put(newLink)
                 _state.update { it.copy(link = newLink, writeCalendar = false) }
-                CalendarOutcome.Written(chosen.displayName, chosen.phoneOnly)
+                CalendarOutcome.Written(chosen.label, chosen.phoneOnly)
             },
             onFailure = { CalendarOutcome.Failed(it.message ?: "알 수 없는 오류") },
         )
@@ -430,9 +430,13 @@ private val LAST_MINUTE: LocalTime = LocalTime.of(23, 59)
 private fun overnightOffset(start: LocalTime, end: LocalTime, current: Long): Long =
     if (current > 0 && !end.isAfter(start)) current else 0
 
-/** 기본 캘린더: 구글 계정 캘린더 → 그 밖의 동기화 캘린더 → 아무거나. */
+/**
+ * 기본 캘린더: 구글 계정의 기본 캘린더 → 그 밖의 구글 캘린더 → 그 밖의 동기화 캘린더 → 아무거나.
+ * 구글 계정에는 "가족"처럼 다른 사람과 함께 쓰는 캘린더도 있어서, 계정 이름과 같은 이름의 기본 캘린더를 먼저 고른다.
+ */
 internal fun preferredCalendar(list: List<CalendarChoice>): CalendarChoice? =
-    list.firstOrNull { !it.phoneOnly && it.accountType == "com.google" }
+    list.firstOrNull { !it.phoneOnly && it.accountType == "com.google" && it.displayName == it.accountName }
+        ?: list.firstOrNull { !it.phoneOnly && it.accountType == "com.google" }
         ?: list.firstOrNull { !it.phoneOnly }
         ?: list.firstOrNull()
 

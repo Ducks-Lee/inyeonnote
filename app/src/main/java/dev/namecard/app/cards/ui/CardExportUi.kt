@@ -30,6 +30,7 @@ import android.net.Uri
 import dev.namecard.app.cards.data.ExportFailed
 import dev.namecard.app.cards.data.ExportFileStore
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import dev.namecard.app.cards.domain.ExportFormat
@@ -67,7 +68,9 @@ fun ExportEffects(state: ExportState, viewModel: CardListViewModel) {
     val saveVcf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.VCF.mimeType), ::onPicked)
 
     val ready = state.ready
-    LaunchedEffect(ready, state.launched) {
+    // 열쇠는 준비된 파일 하나만 둔다. 아래에서 exportLaunched()로 launched가 바뀌는데,
+    // launched까지 열쇠에 넣으면 그 순간 이 작업이 스스로 취소되어 저장 화면과 공유 창이 뜨지 않는다
+    LaunchedEffect(ready) {
         if (ready == null || state.launched) return@LaunchedEffect
         when (state.action) {
             ExportAction.SAVE -> {
@@ -91,6 +94,8 @@ fun ExportEffects(state: ExportState, viewModel: CardListViewModel) {
                     val intent = withContext(Dispatchers.IO) { store.shareIntent(ready) }
                     context.startActivity(intent)
                     "명함 ${ready.count}장을 보낼 앱을 고르세요."
+                } catch (e: CancellationException) {
+                    throw e // 화면을 떠나 취소된 것은 실패 안내로 바꾸지 않는다
                 } catch (e: Exception) {
                     "파일을 보내지 못했습니다. (${e.message})"
                 }
