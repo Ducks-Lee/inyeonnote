@@ -14,26 +14,27 @@ class InMemoryUsageRepository:
         # 날 → [예약액, 확정 금액]
         self.budget: dict[date, list[int]] = {}
 
-    def try_count(self, user_id: str, kind: UsageKind, period: Period, limits: Limits) -> LimitScope | None:
+    def try_count(
+        self, user_id: str, kind: UsageKind, period: Period, limits: Limits, amount: int = 1
+    ) -> LimitScope | None:
         day_key = (user_id, kind.value, LimitScope.DAY.value, period.day)
         month_key = (user_id, kind.value, LimitScope.MONTH.value, period.month_start)
         with self._lock:
-            if self.counts.get(day_key, 0) >= limits.per_day:
+            if self.counts.get(day_key, 0) + amount > limits.per_day:
                 return LimitScope.DAY
-            if self.counts.get(month_key, 0) >= limits.per_month:
+            if self.counts.get(month_key, 0) + amount > limits.per_month:
                 return LimitScope.MONTH
-            self.counts[day_key] = self.counts.get(day_key, 0) + 1
-            self.counts[month_key] = self.counts.get(month_key, 0) + 1
+            self.counts[day_key] = self.counts.get(day_key, 0) + amount
+            self.counts[month_key] = self.counts.get(month_key, 0) + amount
             return None
 
-    def uncount(self, user_id: str, kind: UsageKind, period: Period) -> None:
+    def uncount(self, user_id: str, kind: UsageKind, period: Period, amount: int = 1) -> None:
         with self._lock:
             for key in (
                 (user_id, kind.value, LimitScope.DAY.value, period.day),
                 (user_id, kind.value, LimitScope.MONTH.value, period.month_start),
             ):
-                if self.counts.get(key, 0) > 0:
-                    self.counts[key] -= 1
+                self.counts[key] = max(0, self.counts.get(key, 0) - amount)
 
     def try_reserve(self, day: date, amount_micro_usd: int, cap_micro_usd: int) -> bool:
         with self._lock:

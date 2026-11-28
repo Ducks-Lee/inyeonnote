@@ -17,7 +17,7 @@ class UsageKind(StrEnum):
 
     SCAN = "scan"  # 명함 촬영 인식
     SUMMARY = "summary"  # 회의 요약(4단계)
-    SPEECH = "speech"  # 음성을 글로 바꾸기(4단계)
+    SPEECH = "speech"  # 음성을 글로 바꾸기(4단계). 한 번이 아니라 녹음 분(分)으로 센다
 
 
 class LimitScope(StrEnum):
@@ -49,6 +49,7 @@ class Reservation:
     kind: UsageKind
     period: Period
     reserved_micro_usd: int
+    amount: int = 1  # 잡아 둔 횟수(녹음은 분)
 
 
 class LimitExceeded(Exception):
@@ -89,15 +90,17 @@ def retry_day(scope: LimitScope, period: Period) -> date:
 
 
 class UsageRepository(Protocol):
-    def try_count(self, user_id: str, kind: UsageKind, period: Period, limits: Limits) -> LimitScope | None:
-        """하루 줄과 한 달 줄을 한도보다 작을 때만 1씩 올린다. 둘 다 올렸으면 None.
+    def try_count(
+        self, user_id: str, kind: UsageKind, period: Period, limits: Limits, amount: int = 1
+    ) -> LimitScope | None:
+        """하루 줄과 한 달 줄을 올린 뒤에도 한도 이하일 때만 amount씩 올린다. 둘 다 올렸으면 None.
 
         하나라도 한도에 걸리면 아무것도 올리지 않고 걸린 쪽(하루가 먼저)을 돌려준다.
         """
         ...
 
-    def uncount(self, user_id: str, kind: UsageKind, period: Period) -> None:
-        """try_count로 올린 1을 되돌린다(0 밑으로는 내리지 않는다)."""
+    def uncount(self, user_id: str, kind: UsageKind, period: Period, amount: int = 1) -> None:
+        """try_count로 올린 amount를 되돌린다(0 밑으로는 내리지 않는다)."""
         ...
 
     def try_reserve(self, day: date, amount_micro_usd: int, cap_micro_usd: int) -> bool:

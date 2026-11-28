@@ -64,6 +64,12 @@ class MeetingService:
         self._clock = clock
         self._new_id = new_id
         self._transaction = transaction
+        # 회의를 지운 뒤 함께 지울 다른 모듈의 기록(예: 회의 녹음). (주인, 회의 번호)를 받는다
+        self._delete_listeners: list[Callable[[str, str], None]] = []
+
+    def add_delete_listener(self, listener: Callable[[str, str], None]) -> None:
+        """회의를 지울 때 같은 트랜잭션 안에서 부를 함수를 붙인다. 서버 조립(main.py)이 부른다."""
+        self._delete_listeners.append(listener)
 
     def create(self, owner_id: str, draft: MeetingDraft, idempotency_key: str | None = None) -> Meeting:
         cleaned = checked(draft)
@@ -119,6 +125,13 @@ class MeetingService:
             raise MeetingNotFound()
         return meeting
 
+    def title_of(self, owner_id: str, meeting_id: str) -> str | None:
+        """내 회의면 제목, 없거나 남의 회의면 None. 회의 녹음 모듈이 회의 확인에 쓴다."""
+        try:
+            return self.get(owner_id, meeting_id).title
+        except MeetingNotFound:
+            return None
+
     def update(self, owner_id: str, meeting_id: str, changes: MeetingChanges, expected_version: int) -> Meeting:
         meeting = self.get(owner_id, meeting_id)
         if meeting.version != expected_version:
@@ -151,6 +164,10 @@ class MeetingService:
             meeting = self.get(owner_id, meeting_id)
             # 잠금 순서를 "명함 → 회의 → 참석자"로 맞춘다(합치기·명함 삭제와 같은 순서)
             self._cards.hold_cards(owner_id, tuple(sorted(meeting.attendee_ids)))
+            # 회의에 붙은 기록(회의 녹음 등)을 먼저 지우게 한다. 회의를 먼저 지우면 데이터베이스의 연쇄 삭제로
+            # 그 기록이 사라져, 녹음 모듈이 지울 녹음 파일 번호를 알 수 없다. 트랜잭션 안이라 실패하면 함께 되돌아간다
+            for listener in self._delete_listeners:
+                listener(owner_id, meeting_id)
             if not self._meetings.delete(meeting_id, owner_id=owner_id):
                 raise MeetingNotFound()
             self._requests.forget_meeting(owner_id, meeting_id)

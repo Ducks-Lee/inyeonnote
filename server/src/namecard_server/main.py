@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from namecard_server import __version__, accounts, cards, exchanges, meetings, relations, usage
+from namecard_server import __version__, accounts, cards, exchanges, meetings, recordings, relations, usage
 from namecard_server.shared.config import Settings, check_startup
 from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
@@ -40,9 +40,13 @@ def cleanup_steps(
     card_service: cards.CardService,
     account_service: accounts.AccountService,
     exchange_service: exchanges.ExchangeService | None = None,
+    recording_service: recordings.RecordingService | None = None,
 ) -> list[CleanupStep]:
     """주기적으로 지울 오래된 기록. (이름, 지운 개수를 돌려주는 함수)."""
-    steps: list[CleanupStep] = [
+    steps: list[CleanupStep] = []
+    if recording_service is not None:
+        steps.append(("처리하다 남은 회의 녹음 파일", recording_service.purge_leftover_files))
+    steps += [
         ("되돌리기 기한이 지난 합친 기록", card_service.purge_expired_merges),
         ("24시간 지난 처리한 요청 기록", card_service.purge_old_requests),
         ("기한이 지난 로그인 일회용 번호", account_service.purge_expired_nonces),
@@ -81,6 +85,11 @@ def create_app(
     usage_settings: usage.UsageSettings | None = None,
     recognition_settings: cards.RecognitionSettings | None = None,
     recognizer=None,  # 테스트용 가짜 명함 인식기
+    recording_settings: recordings.RecordingSettings | None = None,
+    speech=None,  # 테스트용 가짜 음성 인식기
+    summarizer=None,  # 테스트용 가짜 요약기
+    audio_store=None,  # 테스트용 녹음 파일 보관소
+    job_runner=None,  # 테스트용 작업 실행기
 ) -> FastAPI:
     settings = settings or Settings()
     account_settings = account_settings or accounts.AccountSettings()
@@ -105,13 +114,21 @@ def create_app(
     usage_service = usage.create_usage_service(db, usage_settings)
     # API 키가 없으면 인식 기능만 꺼진다(인식 주소는 503). 서버는 켜진다
     scan_service = cards.create_scan_service(db, usage_service, recognition_settings, recognizer=recognizer)
+    # 회의 녹음 요약. 설정에서 켜지 않으면 녹음 주소만 503이다
+    recording_settings = recording_settings or recordings.RecordingSettings()
+    recording_service = recordings.create_recording_service(
+        db, meeting_service, usage_service, recording_settings,
+        speech=speech, summarizer=summarizer, store=audio_store, runner=job_runner, production=production,
+    )
     # 개발 환경에서만 X-Dev-User 시험 사용자를 받는다. 그 밖의 환경은 로그인 토큰만 받는다
     # 계정을 지울 때 각 모듈의 기록을 지우는 함수들. 명함 모듈은 명함을 잠근 뒤 회의 기록과 인맥 관리 기록까지 함께 지운다
     # 명함 교환: 승인하면 양쪽 명함 목록에 명함을 넣고(명함 창구) 연락 기록 "교환"을 남긴다(인맥 관리 창구)
     exchange_service = exchanges.create_exchange_service(db, card_service, relation_service)
+    # 녹음 기록은 회의가 지워지기 전에(녹음 파일 번호를 알 수 있을 때) 지운다.
     # 내 전자명함과 교환 요청은 명함 목록과 따로 있으므로 계정 삭제 때 따로 지운다
     data_erasers = [
         scan_service.erase_owner,
+        recording_service.erase_owner,
         exchange_service.erase_owner,
         card_service.erase_owner,
         usage_service.erase_owner,
@@ -130,14 +147,25 @@ def create_app(
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         logger.info("저장소: %s", storage)
         logger.info("명함 인식: %s", "켜짐" if scan_service.available else "꺼짐(NAMECARD_ANTHROPIC_API_KEY 없음)")
+        logger.info(
+            "회의 녹음: %s, 요약: %s",
+            "켜짐" if recording_service.available else "꺼짐(NAMECARD_SPEECH_PROVIDER=none)",
+            recording_service.summarizer_name,
+        )
         if db is not None:
             await run_in_threadpool(db.open)  # 접속을 기다리는 동안 이벤트 루프를 막지 않게
+        # 지난번에 처리하다 끊긴 녹음은 실패로 바꾼다(작업은 서버 프로세스 안에서만 돈다)
+        interrupted = await run_in_threadpool(recording_service.recover_interrupted)
+        if interrupted:
+            logger.info("처리하다 끊긴 회의 녹음 %d건을 실패로 바꿨습니다", interrupted)
         # 1시간이 지난 명함 인식 결과(이름·연락처·손글씨)를 10분마다 비운다. 응답 경로와 떼어 둬서 비우기가 늦거나
         # 실패해도 인식 응답을 막지 않는다
         purge = asyncio.create_task(_purge_scan_readings(scan_service))
         # 오래된 합친 기록, 처리한 요청 기록, 로그인 일회용 번호, 유예 기간이 끝난 계정, 1년 지난 삭제 계정 기록을
         # 1시간마다 지운다
-        cleanup = asyncio.create_task(_cleanup_loop(cleanup_steps(card_service, account_service, exchange_service)))
+        cleanup = asyncio.create_task(
+            _cleanup_loop(cleanup_steps(card_service, account_service, exchange_service, recording_service))
+        )
         try:
             yield
         finally:
@@ -164,6 +192,8 @@ def create_app(
     app.state.meeting_service = meeting_service
     app.state.relation_service = relation_service
     app.state.exchange_service = exchange_service
+    app.state.recording_service = recording_service
+    app.state.recording_max_bytes = recording_settings.max_bytes()
     install_error_handlers(app)
     cards.install_error_handlers(app)
     usage.install_error_handlers(app)
@@ -171,6 +201,7 @@ def create_app(
     meetings.install_error_handlers(app)
     relations.install_error_handlers(app)
     exchanges.install_error_handlers(app)
+    recordings.install_error_handlers(app)
     app.include_router(health_router)
     app.include_router(cards.router)
     app.include_router(accounts.router)
@@ -178,6 +209,7 @@ def create_app(
     app.include_router(relations.router)
     app.include_router(exchanges.router)
     app.include_router(exchanges.web_router)
+    app.include_router(recordings.router)
     return app
 
 

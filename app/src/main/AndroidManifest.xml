@@ -15,6 +15,10 @@
     <uses-permission android:name="android.permission.NFC" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
+    <!-- 회의 녹음: 마이크, 화면을 꺼도 녹음이 이어지도록 앞에서 도는 서비스(마이크 종류) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <!-- 공지를 카카오톡 대화방 공유 화면으로 바로 열려면 카카오톡의 공유 화면 목록을 봐야 한다 -->
     <queries>
@@ -59,6 +63,11 @@
                 android:name="android.nfc.cardemulation.host_apdu_service"
                 android:resource="@xml/apdu_service" />
         </service>
+        <!-- 회의 녹음 서비스. 이 앱 안에서만 시작한다 -->
+        <service
+            android:name=".recordings.data.RecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <!-- 내보낸 명함 파일을 다른 앱으로 보낼 때, 그 파일 하나만 잠깐 읽게 해 준다 -->
         <provider

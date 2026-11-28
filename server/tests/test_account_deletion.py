@@ -10,6 +10,7 @@ from collections.abc import Callable
 from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -41,6 +42,10 @@ from namecard_server.exchanges.domain import CardContent
 from namecard_server.exchanges.domain import Channel as ExchangeChannel
 from namecard_server.exchanges.infra.memory import InMemoryExchangeRepository
 from namecard_server.exchanges.infra.postgres import PostgresExchangeRepository
+from namecard_server.recordings.application import RecordingService
+from namecard_server.recordings.infra.files import LocalAudioStore
+from namecard_server.recordings.infra.memory import InMemoryRecordingRepository, InlineJobRunner
+from namecard_server.recordings.infra.postgres import PostgresRecordingRepository
 from namecard_server.relations.application import LogEntry, RelationService
 from namecard_server.relations.domain import Channel, Source
 from namecard_server.relations.infra.memory import InMemoryRelationRepository
@@ -52,6 +57,7 @@ from namecard_server.usage.infra.memory import InMemoryUsageRepository
 from namecard_server.usage.infra.postgres import PostgresUsageRepository
 
 from test_repository_contract import _empty_pg_store, _test_database_url, pg_database  # noqa: F401
+from test_recordings import FakeSpeech, FakeSummarizer
 from test_scan_service import JPEG, FakeRecognizer
 
 T0 = datetime(2026, 12, 1, 5, 0, tzinfo=UTC)
@@ -79,6 +85,8 @@ class Stack:
     shift: list[timedelta]  # 시계를 앞으로 돌리는 양. shift[0] += timedelta(days=30) 식으로 쓴다
     relations: RelationService
     exchanges: ExchangeService
+    recordings: RecordingService
+    recording_dir: Path
 
     def login(self, sub: str) -> tuple[str, str]:
         """가입하고 (사용자 번호, 로그인 토큰)을 돌려준다."""
@@ -93,15 +101,15 @@ class Stack:
 
 
 @pytest.fixture(params=["memory", "postgres"])
-def stack(request: pytest.FixtureRequest) -> Stack:
-    return _build(request.getfixturevalue("pg_database") if request.param == "postgres" else None)
+def stack(request: pytest.FixtureRequest, tmp_path: Path) -> Stack:
+    return _build(request.getfixturevalue("pg_database") if request.param == "postgres" else None, tmp_path)
 
 
-def _build(pg: PostgresDatabase | None) -> Stack:
+def _build(pg: PostgresDatabase | None, tmp_path: Path) -> Stack:
     ticks = iter(range(1_000_000))
     shift = [timedelta(0)]
     clock: Callable[[], datetime] = lambda: T0 + shift[0] + timedelta(seconds=next(ticks))  # noqa: E731
-    limits = {UsageKind.SCAN: Limits(30, 300)}
+    limits = {UsageKind.SCAN: Limits(30, 300), UsageKind.SPEECH: Limits(240, 600)}
     if pg is None:
         db = None
         tx: Callable[[], Any] = nullcontext
@@ -135,16 +143,26 @@ def _build(pg: PostgresDatabase | None) -> Stack:
     usage = UsageService(usage_repo, limits, 10_000_000, clock=clock, transaction=tx)
     recognizer = FakeRecognizer()
     scans = ScanService(recognizer, scan_repo, usage, clock=clock)
+    recording_repo = InMemoryRecordingRepository() if db is None else PostgresRecordingRepository(db)
+    recording_dir = tmp_path / "recordings"
+    recordings = RecordingService(
+        recording_repo, LocalAudioStore(recording_dir), meetings, usage, InlineJobRunner(),
+        FakeSpeech(), FakeSummarizer(), clock=clock,
+    )
+    meetings.add_delete_listener(recordings.forget_meeting)
     accounts = AccountService(
         FakeVerifier(),
         *account_repos,
         transaction=tx,
         clock=clock,
-        data_erasers=[scans.erase_owner, exchanges.erase_owner, cards.erase_owner, usage.erase_owner],
+        data_erasers=[scans.erase_owner, recordings.erase_owner, exchanges.erase_owner, cards.erase_owner, usage.erase_owner],
         usage_snapshot=usage.month_snapshot,
         usage_carry_over=usage.carry_over_month,
     )
-    return Stack(accounts, cards, meetings, scans, usage_repo, db, recognizer, scan_repo, usage, shift, relations, exchanges)
+    return Stack(
+        accounts, cards, meetings, scans, usage_repo, db, recognizer, scan_repo, usage, shift, relations,
+        exchanges, recordings, recording_dir,
+    )
 
 
 def _fill(s: Stack, owner: str, tag: str) -> None:
@@ -154,7 +172,9 @@ def _fill(s: Stack, owner: str, tag: str) -> None:
     c = s.cards.register(owner, CardFields(name="이영희"))
     s.cards.add_note(owner, c.id, NoteDraft("메모"), f"{tag}-note")
     start = T0 + timedelta(days=1)
-    s.meetings.create(owner, MeetingDraft("회의", start, start + timedelta(hours=1), "Asia/Seoul", attendee_ids=(b.id, c.id)), f"{tag}-meet")
+    meeting = s.meetings.create(owner, MeetingDraft("회의", start, start + timedelta(hours=1), "Asia/Seoul", attendee_ids=(b.id, c.id)), f"{tag}-meet")
+    # 회의 녹음(글과 요약)
+    s.recordings.upload(owner, meeting.id, 60, b"audio", "audio/mp4")
     a, b = s.cards.get(owner, a.id), s.cards.get(owner, b.id)
     s.cards.merge(owner, MergeRequest(a.id, a.version, b.id, b.version), f"{tag}-merge")
     s.scans.scan(owner, JPEG + tag.encode(), "image/jpeg")
@@ -216,6 +236,7 @@ def test_delete_account_erases_every_module_and_keeps_other_users(stack: Stack):
     # 기록이 모두 사라졌다
     assert stack.cards.list_mine(u1) == []
     assert stack.meetings.list_mine(u1) == []
+    assert stack.recordings._repo.ids_for_owner(u1) == []  # noqa: SLF001
     assert not any(k[0] == u1 for k in getattr(stack.usage_repo, "counts", {}))
     if stack.db is not None:
         after = _rows_per_owner_table(stack.db, u1)
@@ -280,12 +301,12 @@ def test_scan_finishing_after_deletion_does_not_restore_record(stack: Stack):
         assert _rows_per_owner_table(stack.db, u1)["card_scans"] == 0
 
 
-def test_delete_does_not_deadlock_with_foreign_key_check(pg_database: PostgresDatabase):  # noqa: F811
+def test_delete_does_not_deadlock_with_foreign_key_check(pg_database: PostgresDatabase, tmp_path: Path):  # noqa: F811
     """합치기처럼 명함을 잠근 뒤 사용자 줄에 외래 키 확인 잠금(KEY SHARE)을 거는 작업과 계정 삭제가 겹쳐도 교착이 없다.
 
     다른 연결 하나로 "명함 잠금 → 사용자 줄 KEY SHARE"를 흉내 내고, 그 사이에 삭제가 사용자 줄을 잠근 뒤 명함을 기다리게 한다.
     """
-    s = _build(pg_database)
+    s = _build(pg_database, tmp_path)
     u1, _ = s.login("sub-lock")
     card = s.cards.register(u1, CardFields(name="김민수"))
     errors: list[BaseException] = []
@@ -489,12 +510,12 @@ def _wait_for_lock_waiter(conn: psycopg.Connection) -> int:
     return 0
 
 
-def test_login_racing_deletion_request_gets_no_token(pg_database: PostgresDatabase):  # noqa: F811
+def test_login_racing_deletion_request_gets_no_token(pg_database: PostgresDatabase, tmp_path: Path):  # noqa: F811
     """삭제 요청이 사용자 줄을 잠근 사이 들어온 로그인은 기다렸다가, 요청이 끝난 상태를 보고 403을 받는다.
 
     잠그지 않으면 로그인이 "정상"을 읽은 뒤 삭제 요청이 토큰을 모두 지운 다음에 새 토큰을 넣어, 되살린 뒤 그 토큰이 살아난다.
     """
-    s = _build(pg_database)
+    s = _build(pg_database, tmp_path)
     u1, _ = s.login("sub-race")
     outcome: list[object] = []
 
@@ -521,9 +542,9 @@ def test_login_racing_deletion_request_gets_no_token(pg_database: PostgresDataba
         assert conn.execute("SELECT count(*) AS n FROM login_sessions WHERE user_id = %s", (u1,)).fetchone()["n"] == 0
 
 
-def test_restore_racing_final_deletion_signs_up_fresh_instead_of_failing(pg_database: PostgresDatabase):  # noqa: F811
+def test_restore_racing_final_deletion_signs_up_fresh_instead_of_failing(pg_database: PostgresDatabase, tmp_path: Path):  # noqa: F811
     """정리 작업이 계정을 지우는 중에 되살리기 로그인이 겹치면, 지운 뒤를 보고 빈 새 계정으로 가입한다(500이 아니다)."""
-    s = _build(pg_database)
+    s = _build(pg_database, tmp_path)
     u1, _ = s.login("sub-race2")
     s.accounts.request_deletion(UUID(u1))
     outcome: list[object] = []

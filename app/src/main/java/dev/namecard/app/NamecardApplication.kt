@@ -24,6 +24,12 @@ import dev.namecard.app.meetings.data.PrefsCalendarLinkStore
 import dev.namecard.app.meetings.domain.CalendarLinkStore
 import dev.namecard.app.meetings.domain.MeetingCalendar
 import dev.namecard.app.meetings.domain.MeetingRepository
+import dev.namecard.app.recordings.data.ApiRecordingRepository
+import dev.namecard.app.recordings.data.ServiceAudioRecorder
+import dev.namecard.app.recordings.data.WorkManagerRecordingUploads
+import dev.namecard.app.recordings.domain.AudioRecorder
+import dev.namecard.app.recordings.domain.RecordingRepository
+import dev.namecard.app.recordings.domain.RecordingUploads
 import dev.namecard.app.relations.data.ApiRelationRepository
 import dev.namecard.app.relations.data.ReminderScheduler
 import dev.namecard.app.relations.data.cancelReminder
@@ -90,6 +96,11 @@ class NamecardApplication : Application() {
 
     /** 회의와 기기 캘린더 일정의 연결(폰 안에만 둔다). */
     val calendarLinks: CalendarLinkStore by lazy { PrefsCalendarLinkStore(this) }
+
+    /** 회의 녹음 요약: 서버 주소, 녹음기(앞에서 도는 서비스), 녹음 파일 올리기(예약 작업). */
+    val recordingRepository: RecordingRepository by lazy { ApiRecordingRepository(apiClient, BuildConfig.API_BASE_URL) }
+    val audioRecorder: AudioRecorder by lazy { ServiceAudioRecorder(this) }
+    val recordingUploads: RecordingUploads by lazy { WorkManagerRecordingUploads(this) }
 
     val relationRepository: RelationRepository by lazy { ApiRelationRepository(apiClient, BuildConfig.API_BASE_URL) }
 

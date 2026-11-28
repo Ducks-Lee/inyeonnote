@@ -54,6 +54,8 @@ import dev.namecard.app.meetings.ui.MeetingEditViewModel
 import dev.namecard.app.meetings.ui.MeetingListScreen
 import dev.namecard.app.meetings.ui.MeetingListViewModel
 import dev.namecard.app.notices.ui.NoticeScreen
+import dev.namecard.app.recordings.ui.RecordingSection
+import dev.namecard.app.recordings.ui.RecordingViewModel
 import dev.namecard.app.notices.ui.NoticeViewModel
 import dev.namecard.app.relations.data.EXTRA_OPEN_OVERDUE
 import dev.namecard.app.relations.data.RelationNoticeBridge
@@ -369,6 +371,17 @@ private fun AppNavigation(
                 },
                 onBack = { nav.popBackStack() },
                 onDone = { nav.popBackStack() },
+                recordingSection = route.id?.let { meetingId ->
+                    { summary, setSummary ->
+                        RecordingSection(
+                            viewModel(key = "recording-$meetingId") {
+                                RecordingViewModel(meetingId, app.recordingRepository, app.audioRecorder, app.recordingUploads)
+                            },
+                            summary,
+                            setSummary,
+                        )
+                    }
+                },
             )
         }
         // 계정(로그아웃) 화면. 명함 목록 화면 위쪽 "계정" 버튼에서 들어간다

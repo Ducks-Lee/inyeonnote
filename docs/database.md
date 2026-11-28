@@ -16,6 +16,7 @@
     | 사용량 (`usage`) | `usage_counters`, `daily_budget` | `0010_usage.sql` |
     | 인맥 관리 (`relations`) | `relation_preferences`, `relation_groups`, `card_relations`, `contact_logs`, `relation_settings` | `0013_relations.sql`, `0016_contact_log_exchange.sql`(연락 기록 수단 "교환" 추가) |
     | 교환 (`exchanges`) | `my_cards`, `exchange_requests` | `0014_exchanges.sql` |
+    | 회의 녹음 (`recordings`) | `meeting_recordings` | `0015_meeting_recordings.sql` |
 
     - 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다.
     - 처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.
@@ -39,6 +40,7 @@ erDiagram
     users ||..o{ meetings : "회의 기록"
     meetings ||--o{ meeting_attendees : "참석자"
     cards ||--o{ meeting_attendees : "참석한 회의"
+    meetings ||--o| meeting_recordings : "녹음 처리 기록"
     users ||..o| relation_preferences : "인맥 관리 기본 설정"
     users ||..o{ relation_groups : "관계 분류"
     cards ||..o{ card_relations : "붙은 분류"
@@ -263,6 +265,7 @@ erDiagram
 | 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans`<br>④ `card_merges` | `owner_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다 |
 | 회의 기록 | ① `meetings`<br>② `meeting_attendees` | ① `owner_id` → 계정<br>② `card_id` → 명함 | 명함을 지우거나 합칠 때 명함 모듈이 회의 기록 창구(명함 연결 약속)를 부른다. 데이터베이스의 연쇄 삭제도 남아 있어, 떼어 낼 때는 그 외래 키만 번호 값으로 바꾸면 된다 |
 | 교환 | ① `my_cards`<br>② `exchange_requests` | `user_id`, `owner_id`, `requester_id` → 계정 | ① 명함 표를 가리키지 않는다. 승인할 때 명함 모듈 창구(`register`)로 양쪽 명함 목록에 저장하고, 생긴 명함 번호는 값으로만 남긴다<br>② 연락 기록은 인맥 관리 창구(`record_exchange`)로 남긴다 |
+| 회의 녹음 | `meeting_recordings` | ① `(owner_id, meeting_id)` → 회의 기록 | ① 회의를 지우면 데이터베이스가 함께 지우고, 메모리 저장소에서는 회의 기록 모듈이 삭제 알림 함수로 부른다<br>② 회의 확인은 회의 기록 창구(`title_of`)로 한다<br>③ 떼어 내면 회의 외래 키를 번호 값으로 바꾼다 |
 | 인맥 관리 | ① `relation_preferences`<br>② `relation_groups`<br>③ `card_relations`<br>④ `contact_logs`<br>⑤ `relation_settings` | ① `owner_id`, `user_id` → 계정<br>② `card_id` → 명함 | ① 명함을 합치거나 지울 때, 계정을 지울 때 명함 모듈이 인맥 관리 창구(명함 연결 약속)를 부른다<br>② 인맥 관리는 회의 기록 창구로 회의 날짜를 읽는다<br>③ 떼어 내면 명함 외래 키를 번호 값으로 바꾸고, 회의 날짜는 창구로 받는다 |
 | 사용량 | ① `usage_counters`<br>② `daily_budget` | `user_id` → 계정 | 사용자 외래 키 하나만 바꾸면 된다. 가장 떼어 내기 쉽다 |
 | 공통 | ① `processed_requests`<br>② `schema_migrations` | 없음 | 해당 없음 |
@@ -640,8 +643,33 @@ erDiagram
 | `created_at`, `updated_at` | timestamptz | 예 | | |
 
 - 색인: `(owner_id, starts_at DESC)`. 내 회의 목록용.
-- 녹음 파일은 글로 바꾼 뒤 지우는 안을 기준으로, 녹음 열은 두지 않았다.
+- 녹음 파일은 글로 바꾼 뒤 지우는 안을 기준으로, 녹음 열은 두지 않았다. 녹음 처리 상태와 전체 글, 요약은 [meeting_recordings](#meeting_recordings-회의-녹음-처리-기록-구현됨)에 둔다. 녹음 요약은 사용자가 [요약을 회의 내용에 넣기]를 누르고 저장할 때만 이 표의 `summary`에 들어간다.
 - 기기 캘린더에 쓰는 사본에는 기본으로 제목과 참석자만 넣고, 요약은 사용자가 고를 때만 넣는다. 어느 캘린더에 썼는지와 일정 번호는 서버가 아니라 폰에 둔다 (4절 3번). 앱 저장과 캘린더 쓰기의 성공 여부는 따로 표시한다.
+
+### meeting_recordings: 회의 녹음 처리 기록 (구현됨)
+
+**주인 모듈**: 회의 녹음 (`recordings`)
+
+회의 하나에 녹음 기록 하나. 녹음 파일은 서버 디스크에 잠깐 두고 글로 바꾸면 바로 지운다 ([009](decisions/009-speech-to-text.md)). 이 표에는 파일이 없다.
+
+| 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
+|---|---|---|---|---|
+| `id` | uuid | 예 | | PK. 녹음 파일 이름으로도 쓴다. 다시 올리면 새 번호로 바뀐다 |
+| `owner_id`, `meeting_id` | uuid | 예 | | FK `(owner_id, meeting_id)` → `meetings (owner_id, id)`. 함께 지움 **[다른 모듈: 회의 기록]**. 고유 `(owner_id, meeting_id)` |
+| `status` | text | 예 | | `transcribing`(글로 바꾸는 중), `summarizing`(요약 중), `done`(완료), `failed`(실패) |
+| `duration_seconds` | integer | 예 | | 0부터 10800(3시간)까지. 올릴 때는 앱이 잰 길이, 글로 바꾼 뒤에는 실제 길이 |
+| `transcript` | text | 예 | `''` | 전체 글. 40만 자까지 |
+| `summary` | text | 예 | `''` | 요약. 5000자까지(회의 요약 칸과 같음) |
+| `error` | text | 예 | `''` | 실패 이유(사용자에게 보이는 문구). 500자까지 |
+| `upload_key` | uuid | 아니요 | | 앱이 녹음 한 건마다 만든 번호. 응답을 못 받은 앱이 같은 녹음을 다시 보내면 분량을 다시 잡지 않고 이 기록을 그대로 돌려준다 |
+| `billed_minutes` | integer | 예 | `0` | 올릴 때 잡은 녹음 분량(분). 0부터 180까지 |
+| `billed_on` | date | 아니요 | | 분량을 잡은 날(한국 시간). 글로 바꾸는 중에 서버가 다시 켜지면 이 날의 한도에서 `billed_minutes`를 돌려준다 |
+| `created_at`, `updated_at` | timestamptz | 예 | | |
+
+- 색인: 처리 중인 줄(`transcribing`, `summarizing`)만 담은 부분 색인. 서버를 켤 때 끊긴 처리를 실패로 바꾸는 데 쓴다.
+- 처리 중일 때 다시 올리면 거절한다(409). 끝났거나 실패한 기록은 새 녹음으로 바뀐다.
+- 계정을 지우면 회의와 함께 지워진다. 계정 삭제 순서에서 회의보다 먼저 이 모듈 창구를 불러 남은 녹음 파일도 지운다.
+- 녹음 분량 한도는 사용량 표(`usage_counters`, 종류 `speech`)에 분 단위로 센다. 요약은 녹음 한 건에 한 번(종류 `summary`, [요약 다시 하기] 포함)으로 세고, 유료 요약 모델의 비용은 호출마다 운영 전체 하루 예산(`daily_budget`)에 넣는다.
 
 ### meeting_attendees: 회의 참석자 (구현됨)
 
@@ -753,7 +781,7 @@ B가 A의 웹 명함(QR, 링크, NFC)을 보고 [교환 요청]을 누르면 생
 | `kind` | text | 예 | | 기본 키. CHECK: `scan`(촬영 인식), `summary`(회의 요약), `speech`(음성을 글로 바꾸기) |
 | `period` | text | 예 | | 기본 키. CHECK: `day`, `month` |
 | `period_start` | date | 예 | | 기본 키. 그날, 또는 그달 1일 (한국 시간 기준, 4절 5번) |
-| `count` | integer | 예 | `0` | CHECK `count >= 0` |
+| `count` | integer | 예 | `0` | CHECK `count >= 0`. 촬영 인식은 횟수, 음성(`speech`)은 녹음 분(1분 미만도 1분) |
 
 - **한도 확인과 차감**: 하루 줄과 한 달 줄을 짧은 트랜잭션 하나에서 "한도보다 작을 때만 1 올리기"로 차례로 올린다. 한 달 줄이 한도에 걸리면 먼저 올린 하루 줄을 1 내린다. 이어서 운영 예산 예약이 실패해도 두 줄을 1씩 내린다. 한 달 사용량을 날짜 줄의 합으로 구하면, 자정 무렵 동시에 온 두 요청이 같은 합계를 읽고 둘 다 통과할 수 있어서 한 달 줄을 따로 둔다.
 - 줄이 아직 없으면 0으로 만들면서 올린다. 한도가 0이면 처음부터 거절한다.

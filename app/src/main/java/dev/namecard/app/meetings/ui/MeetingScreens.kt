@@ -119,7 +119,13 @@ fun CardMeetingsSection(viewModel: MeetingListViewModel, onOpen: (String) -> Uni
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDone: () -> Unit) {
+fun MeetingEditScreen(
+    viewModel: MeetingEditViewModel,
+    onBack: () -> Unit,
+    onDone: () -> Unit,
+    // 저장한 회의에만 보이는 녹음 칸(회의 녹음 모듈이 채운다). 요약 칸의 지금 내용과 바꾸는 함수를 넘긴다
+    recordingSection: (@Composable (currentSummary: String, setSummary: (String) -> Unit) -> Unit)? = null,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -232,6 +238,7 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (recordingSection != null && state.existing != null) recordingSection(state.summary, viewModel::changeSummary)
 
             // 3. 캘린더
             CalendarSection(state, viewModel, onTurnOn = {
