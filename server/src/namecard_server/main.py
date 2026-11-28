@@ -14,6 +14,7 @@ from namecard_server.shared.config import Settings, check_startup
 from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
 from namecard_server.shared.health import router as health_router
+from namecard_server.shared.log_privacy import install_access_log_masking
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -92,6 +93,7 @@ def create_app(
     audio_store=None,  # 테스트용 녹음 파일 보관소
     job_runner=None,  # 테스트용 작업 실행기
 ) -> FastAPI:
+    install_access_log_masking()  # 접속 기록에 웹 명함 주소 값이 남지 않게
     settings = settings or Settings()
     account_settings = account_settings or accounts.AccountSettings()
     # 위험하거나 모자란 설정이면 여기서 멈춘다(uvicorn이 앱을 불러오는 단계에서 실패해 서버가 켜지지 않는다)
