@@ -42,8 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.namecard.app.cards.domain.CardField
 import dev.namecard.app.cards.domain.CardFields
+import dev.namecard.app.cards.domain.NOTE_MAX_LENGTH
 import dev.namecard.app.cards.domain.Note
 import dev.namecard.app.cards.domain.NoteSource
+import dev.namecard.app.cards.domain.PHONES_KEY
+import dev.namecard.app.cards.domain.noteLength
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -244,23 +247,55 @@ private fun NoteEditorDialog(editor: NoteEditor, viewModel: CardDetailViewModel)
                 editor.latestText?.let { latest ->
                     LabeledValue("다른 곳에서 고친 최신 내용", latest)
                 }
-                OutlinedTextField(
-                    value = editor.text,
-                    onValueChange = viewModel::changeNoteText,
+                NoteTextField(
+                    text = editor.text,
+                    onChange = viewModel::changeNoteText,
                     enabled = !editor.saving,
-                    isError = editor.error != null,
-                    supportingText = editor.error?.let { { Text(it) } },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
+                    error = editor.error,
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = viewModel::saveNote, enabled = !editor.saving && editor.text.isNotBlank()) {
+            val tooLong = noteLength(editor.text) > NOTE_MAX_LENGTH
+            TextButton(onClick = viewModel::saveNote, enabled = !editor.saving && editor.text.isNotBlank() && !tooLong) {
                 Text(if (editor.saving) "저장 중" else "저장")
             }
         },
         dismissButton = { TextButton(onClick = viewModel::cancelNote, enabled = !editor.saving) { Text("취소") } },
+    )
+}
+
+/**
+ * 메모 입력 칸. 아래에 글자 수("1850/2000")를 보여 주고, 상한을 넘으면 칸과 글자 수를 오류 색으로 바꾼다.
+ * 서버가 거절하기 전에 넘었음을 알 수 있게 하기 위해서다.
+ */
+@Composable
+private fun NoteTextField(
+    text: String,
+    onChange: (String) -> Unit,
+    enabled: Boolean,
+    error: String?,
+    label: String? = null,
+) {
+    val length = noteLength(text)
+    val tooLong = length > NOTE_MAX_LENGTH
+    OutlinedTextField(
+        value = text,
+        onValueChange = onChange,
+        label = label?.let { { Text(it) } },
+        enabled = enabled,
+        isError = error != null || tooLong,
+        supportingText = {
+            Row {
+                Text(
+                    error ?: if (tooLong) "${NOTE_MAX_LENGTH}자를 넘을 수 없습니다" else "",
+                    modifier = Modifier.weight(1f),
+                )
+                Text("$length/$NOTE_MAX_LENGTH")
+            }
+        },
+        minLines = 3,
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
@@ -323,21 +358,18 @@ fun CardEditScreen(
                 }
             } else {
                 state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                state.notice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             }
             if (state.loading) CircularProgressIndicator()
-            CardForm(state.form, state.fieldErrors, editable, viewModel)
+            CardForm(state.form, state.fieldErrors, state.conflicts, editable, viewModel)
             // 메모는 새 명함일 때 첫 메모만 여기서 쓴다. 이미 있는 명함의 메모는 상세 화면의 메모 목록에서 다룬다.
             if (isNew) {
-                val error = state.fieldErrors[FIRST_NOTE_ERROR_KEY]
-                OutlinedTextField(
-                    value = state.firstNote,
-                    onValueChange = viewModel::changeFirstNote,
-                    label = { Text("메모") },
+                NoteTextField(
+                    text = state.firstNote,
+                    onChange = viewModel::changeFirstNote,
                     enabled = editable,
-                    isError = error != null,
-                    supportingText = error?.let { { Text(it) } },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
+                    error = state.fieldErrors[FIRST_NOTE_ERROR_KEY],
+                    label = "메모",
                 )
             }
         }
@@ -345,16 +377,28 @@ fun CardEditScreen(
 }
 
 @Composable
-private fun CardForm(form: CardFields, errors: Map<String, String>, enabled: Boolean, viewModel: CardEditViewModel) {
+private fun CardForm(
+    form: CardFields,
+    errors: Map<String, String>,
+    conflicts: Map<String, String>,
+    enabled: Boolean,
+    viewModel: CardEditViewModel,
+) {
     FIELD_LABELS.forEach { (field, label) ->
         val error = errors[field.key]
+        val conflict = conflicts[field.key]
         OutlinedTextField(
             value = form[field],
             onValueChange = { viewModel.change(field, it) },
             label = { Text(label) },
             enabled = enabled,
             isError = error != null,
-            supportingText = error?.let { { Text(it) } },
+            // 오류가 먼저다. 충돌 칸은 다른 곳에서 고친 값을 보여 주고, 내 값을 그대로 둘지 사용자가 정한다
+            supportingText = when {
+                error != null -> { { Text(error) } }
+                conflict != null -> { { ConflictText(conflict) } }
+                else -> null
+            },
             singleLine = field != CardField.ADDRESS,
             keyboardOptions = KeyboardOptions(
                 keyboardType = when (field) {
@@ -365,13 +409,28 @@ private fun CardForm(form: CardFields, errors: Map<String, String>, enabled: Boo
             ),
             modifier = Modifier.fillMaxWidth(),
         )
-        if (field == CardField.TITLE) PhoneFields(form.phones, errors, enabled, viewModel)
+        if (field == CardField.TITLE) PhoneFields(form.phones, errors, conflicts[PHONES_KEY], enabled, viewModel)
     }
 }
 
 @Composable
-private fun PhoneFields(phones: List<String>, errors: Map<String, String>, enabled: Boolean, viewModel: CardEditViewModel) {
+private fun ConflictText(latest: String) {
+    Text(
+        "다른 곳에서 고친 값: ${latest.ifEmpty { "(빈 칸)" }}",
+        color = MaterialTheme.colorScheme.tertiary,
+    )
+}
+
+@Composable
+private fun PhoneFields(
+    phones: List<String>,
+    errors: Map<String, String>,
+    conflict: String?,
+    enabled: Boolean,
+    viewModel: CardEditViewModel,
+) {
     errors["phones"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    conflict?.let { ConflictText(it) }
     phones.forEachIndexed { index, phone ->
         val error = errors[phoneErrorKey(index)]
         Row(verticalAlignment = Alignment.CenterVertically) {

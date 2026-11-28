@@ -86,6 +86,19 @@ data class Note(
     val version: Int,
 )
 
+/** 메모 하나의 글자 수 상한. 서버와 같은 값이다. */
+const val NOTE_MAX_LENGTH = 2000
+
+/**
+ * 서버와 같은 기준으로 센 메모 글자 수: 앞뒤 공백을 뺀 뒤, 이모지처럼 두 칸을 쓰는 글자도 한 글자로 센다.
+ * 화면이 저장 전에 상한을 넘었는지 알려 주는 데 쓴다.
+ */
+fun noteLength(text: String): Int {
+    // Kotlin의 trim()은 U+0085(다음 줄 문자)를 남기지만 서버(Python strip)는 지운다. 그 차이를 맞춘다
+    val trimmed = text.trim { it.isWhitespace() || it == '' }
+    return trimmed.codePointCount(0, trimmed.length)
+}
+
 /** 새로 붙일 메모 내용. */
 data class NoteDraft(val text: String, val source: NoteSource = NoteSource.TYPED)
 
@@ -109,6 +122,57 @@ data class CardChanges(
             phones = after.phones.takeIf { it != before.phones },
         )
     }
+}
+
+/** 전화번호 목록 전체를 한 칸처럼 다룰 때 쓰는 키. */
+const val PHONES_KEY = "phones"
+
+/**
+ * 다른 곳에서 먼저 고쳐 저장하지 못한 뒤 최신 내용을 다시 불러온 결과.
+ * fields: 화면에 채울 내용. conflicts: 내가 고친 칸인데 다른 곳에서도 다르게 고친 칸(키 → 다른 곳에서 고친 값).
+ */
+data class ReloadMerge(val fields: CardFields, val conflicts: Map<String, String>)
+
+/**
+ * 충돌 뒤 다시 불러올 때 입력하던 내용을 잃지 않게 칸마다 합친다.
+ * - 내가 고치지 않은 칸(불러온 값과 같음): 다른 곳에서 고친 최신 값으로 바꾼다.
+ * - 내가 고친 칸: 내 값을 그대로 둔다. 다른 곳에서도 다른 값으로 고쳤으면 충돌로 표시해 사용자가 보고 정하게 한다.
+ * 전화번호는 목록 전체를 한 칸으로 본다. 서버도 전화번호를 목록 통째로 바꾸기 때문이다.
+ * 비교는 저장할 때와 같은 정리(앞뒤 공백 제거, 빈 전화번호 제외)를 한 값으로 한다.
+ * previousConflicts: 앞서 다시 불러왔을 때 표시했는데 사용자가 아직 손대지 않은 칸. 또 충돌이 나서 다시 불러와도
+ * 내 값이 최신 값과 다르면 표시를 남긴다. 기준이 앞선 최신 값으로 바뀌어 표시가 조용히 사라지는 것을 막기 위해서다.
+ */
+fun mergeAfterConflict(
+    base: CardFields,
+    mine: CardFields,
+    latest: CardFields,
+    previousConflicts: Set<String> = emptySet(),
+): ReloadMerge {
+    val cleanMine = mine.normalized()
+    var fields = latest
+    val conflicts = linkedMapOf<String, String>()
+    CardField.entries.forEach { field ->
+        if (cleanMine[field] != base[field]) {
+            fields = fields.with(field, mine[field])
+            if (latest[field] != base[field] && latest[field] != cleanMine[field]) conflicts[field.key] = latest[field]
+        }
+    }
+    if (cleanMine.phones != base.phones) {
+        fields = fields.copy(phones = mine.phones)
+        if (latest.phones != base.phones && latest.phones != cleanMine.phones) {
+            conflicts[PHONES_KEY] = latest.phones.joinToString(", ")
+        }
+    }
+    previousConflicts.forEach { key ->
+        if (key in conflicts) return@forEach
+        if (key == PHONES_KEY) {
+            if (cleanMine.phones != latest.phones) conflicts[key] = latest.phones.joinToString(", ")
+        } else {
+            val field = CardField.entries.firstOrNull { it.key == key } ?: return@forEach
+            if (cleanMine[field] != latest[field]) conflicts[key] = latest[field]
+        }
+    }
+    return ReloadMerge(fields, conflicts)
 }
 
 /** 서버 검증에서 걸린 칸. phoneIndex는 전화번호 칸일 때 몇 번째인지(정리한 목록 기준). */

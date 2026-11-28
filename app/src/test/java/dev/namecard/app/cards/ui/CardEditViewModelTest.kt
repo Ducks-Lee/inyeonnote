@@ -104,6 +104,44 @@ class CardEditViewModelTest {
         vm.reload()
         assertEquals("다른 기기", vm.state.value.form.company)
         assertFalse(vm.state.value.changedElsewhere)
+        // 입력하던 직함은 남고, 양쪽이 다르게 고친 칸이 없으니 충돌 표시도 없다
+        assertEquals("팀장", vm.state.value.form.title)
+        assertTrue(vm.state.value.conflicts.isEmpty())
+        vm.save()
+        assertEquals(mapOf(CardField.TITLE to "팀장"), repo.updates.last().text)
+        assertEquals(2, repo.updateVersions.last())
+        assertEquals("다른 기기", repo.cards.getValue("c1").fields.company)
+    }
+
+    @Test
+    fun reload_after_conflict_marks_fields_both_sides_changed() {
+        repo.cards["c1"] = Card("c1", CardFields(name = "김민수", title = "과장", phones = listOf("010-1111-2222")), 1)
+        val vm = CardEditViewModel("c1", repo)
+        vm.change(CardField.TITLE, "팀장")
+        vm.changePhone(0, "010-3333-4444")
+        // 다른 기기가 직함과 전화번호, 홈페이지를 먼저 고쳤다
+        repo.cards["c1"] = Card(
+            "c1",
+            CardFields(name = "김민수", title = "부장", phones = listOf("010-5555-6666"), website = "https://pc.example.com"),
+            2,
+        )
+        vm.save()
+        vm.reload()
+        val s = vm.state.value
+        assertEquals("팀장", s.form.title)
+        assertEquals(listOf("010-3333-4444"), s.form.phones)
+        assertEquals("https://pc.example.com", s.form.website)
+        assertEquals(mapOf("title" to "부장", "phones" to "010-5555-6666"), s.conflicts)
+        assertTrue(s.notice!!.contains("표시된 칸"))
+
+        vm.change(CardField.TITLE, "부장") // 칸을 고치면 그 칸의 표시가 사라진다
+        assertEquals(setOf("phones"), vm.state.value.conflicts.keys)
+        vm.addPhone() // 빈 칸만 더한 것은 번호를 고친 것이 아니다
+        assertEquals(setOf("phones"), vm.state.value.conflicts.keys)
+        vm.removePhone(1)
+        assertEquals(setOf("phones"), vm.state.value.conflicts.keys)
+        vm.changePhone(0, "010-5555-6666")
+        assertTrue(vm.state.value.conflicts.isEmpty())
     }
 
     @Test
@@ -166,7 +204,9 @@ class CardEditViewModelTest {
 
         vm.reload()
         assertFalse(vm.state.value.changedElsewhere)
-        assertEquals("가나", vm.state.value.form.company)
+        // 다시 불러와도 입력하던 회사 이름은 남는다(다른 곳에서는 회사를 고치지 않았으니 충돌 표시 없음)
+        assertEquals("다라", vm.state.value.form.company)
+        assertTrue(vm.state.value.conflicts.isEmpty())
     }
 
     @Test
@@ -221,6 +261,19 @@ class CardEditViewModelTest {
         vm.save()
         assertEquals(listOf(NoteDraft("판교 세미나에서 만남")), repo.createNotes.last())
         assertEquals("c1", vm.state.value.savedId)
+    }
+
+    @Test
+    fun too_long_first_note_is_not_sent() {
+        val vm = newCardViewModel()
+        vm.change(CardField.NAME, "김민수")
+        vm.changeFirstNote("가".repeat(2001))
+        vm.save()
+        assertTrue(repo.createKeys.isEmpty())
+        assertEquals("2000자를 넘을 수 없습니다", vm.state.value.fieldErrors["note"])
+        vm.changeFirstNote("가".repeat(2000))
+        vm.save()
+        assertEquals(1, repo.createKeys.size)
     }
 
     @Test

@@ -8,7 +8,11 @@ import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardField
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.cards.domain.NOTE_MAX_LENGTH
 import dev.namecard.app.cards.domain.NoteDraft
+import dev.namecard.app.cards.domain.PHONES_KEY
+import dev.namecard.app.cards.domain.mergeAfterConflict
+import dev.namecard.app.cards.domain.noteLength
 import dev.namecard.app.cards.domain.RequestKeyMemory
 import dev.namecard.app.cards.domain.RequestKeys
 import kotlinx.coroutines.Job
@@ -31,6 +35,13 @@ data class CardEditState(
     val message: String? = null,
     /** 다른 곳에서 먼저 고쳐 저장하지 못한 상태. 다시 불러와야 한다. */
     val changedElsewhere: Boolean = false,
+    /**
+     * 충돌 뒤 다시 불러왔을 때, 내가 고친 칸인데 다른 곳에서도 다르게 고친 칸.
+     * 키는 항목 이름(전화번호는 "phones"), 값은 다른 곳에서 고친 값. 그 칸을 고치면 표시를 지운다.
+     */
+    val conflicts: Map<String, String> = emptyMap(),
+    /** 오류가 아닌 안내(예: 최신 내용을 불러왔고 입력하던 내용은 남겼음). */
+    val notice: String? = null,
     /** 저장이 끝난 명함 번호. 화면은 이 값을 보고 앞 화면으로 돌아간다. */
     val savedId: String? = null,
     /** 고칠 명함을 아직 불러오지 못했다. 불러오기 전에는 입력과 저장을 막는다. */
@@ -74,12 +85,19 @@ class CardEditViewModel(
         if (cardId != null) load(cardId)
     }
 
-    /** 다른 곳에서 먼저 고쳤을 때: 입력하던 내용을 버리고 서버의 최신 내용을 다시 불러온다. */
+    /**
+     * 다시 불러온다. 다른 곳에서 먼저 고친 뒤라면 입력하던 내용을 버리지 않고 최신 내용과 칸마다 합친다
+     * (내가 고치지 않은 칸은 최신 값, 내가 고친 칸은 내 값. 양쪽이 다르게 고친 칸은 표시).
+     */
     fun reload() {
-        cardId?.let { load(it) }
+        val id = cardId ?: return
+        val base = original
+        // 처음 불러오기에 실패한 경우에는 합칠 입력이 없다
+        val mine = if (_state.value.changedElsewhere && base != null) _state.value.form else null
+        load(id, base, mine, _state.value.conflicts.keys)
     }
 
-    private fun load(id: String) {
+    private fun load(id: String, base: CardFields? = null, mine: CardFields? = null, previousConflicts: Set<String> = emptySet()) {
         if (loadJob?.isActive == true) return // 불러오는 중에 다시 누르면 무시한다
         _state.update { it.copy(loading = true, message = null) }
         loadJob = viewModelScope.launch {
@@ -87,7 +105,22 @@ class CardEditViewModel(
                 val card = repository.get(id)
                 original = card.fields
                 originalVersion = card.version
-                _state.update { CardEditState(form = card.fields.withPhoneRow()) }
+                _state.update {
+                    if (base != null && mine != null) {
+                        val merged = mergeAfterConflict(base, mine, card.fields, previousConflicts)
+                        CardEditState(
+                            form = merged.fields.withPhoneRow(),
+                            conflicts = merged.conflicts,
+                            notice = if (merged.conflicts.isEmpty()) {
+                                "최신 내용을 불러왔습니다. 입력하던 내용은 그대로 남겼습니다."
+                            } else {
+                                "최신 내용을 불러왔습니다. 표시된 칸은 다른 곳에서도 고쳤습니다. 확인한 뒤 저장하세요."
+                            },
+                        )
+                    } else {
+                        CardEditState(form = card.fields.withPhoneRow())
+                    }
+                }
             } catch (e: CardError.NotFound) {
                 _state.update { it.copy(loading = false, gone = true, message = e.message) }
             } catch (e: CardError) {
@@ -98,24 +131,33 @@ class CardEditViewModel(
     }
 
     fun change(field: CardField, value: String) = edit {
-        it.copy(form = it.form.with(field, value), fieldErrors = it.fieldErrors - field.key)
+        it.copy(form = it.form.with(field, value), fieldErrors = it.fieldErrors - field.key, conflicts = it.conflicts - field.key)
     }
 
     fun changePhone(index: Int, value: String) = edit {
         val phones = it.form.phones.toMutableList().also { list -> list[index] = value }
-        it.copy(form = it.form.copy(phones = phones), fieldErrors = it.fieldErrors - phoneErrorKey(index))
+        it.copy(
+            form = it.form.copy(phones = phones),
+            fieldErrors = it.fieldErrors - phoneErrorKey(index),
+            conflicts = it.conflicts.withoutPhonesIfChanged(it.form.phones, phones),
+        )
     }
 
     fun changeFirstNote(value: String) = edit {
         it.copy(firstNote = value, fieldErrors = it.fieldErrors - FIRST_NOTE_ERROR_KEY)
     }
 
+    // 빈 칸을 더하거나 빼는 것만으로는 보낼 전화번호가 바뀌지 않으므로 충돌 표시를 남긴다
     fun addPhone() = edit { it.copy(form = it.form.copy(phones = it.form.phones + "")) }
 
     fun removePhone(index: Int) = edit {
         val phones = it.form.phones.filterIndexed { i, _ -> i != index }.ifEmpty { listOf("") }
         // 순번이 밀리므로 전화번호 오류 표시는 모두 지운다
-        it.copy(form = it.form.copy(phones = phones), fieldErrors = it.fieldErrors.filterKeys { k -> !k.startsWith("phones") })
+        it.copy(
+            form = it.form.copy(phones = phones),
+            fieldErrors = it.fieldErrors.filterKeys { k -> !k.startsWith("phones") },
+            conflicts = it.conflicts.withoutPhonesIfChanged(it.form.phones, phones),
+        )
     }
 
     // 입력을 바꾸고, 새 명함이면 입력 내용을 앱이 정리돼도 남는 곳에 같이 적는다
@@ -129,10 +171,15 @@ class CardEditViewModel(
         if (!current.editable) return
         // 서버와 같은 정리를 먼저 해서, 서버가 알려 주는 전화번호 순번과 화면의 순번을 맞춘다
         val cleaned = current.form.normalized()
+        // 서버가 거절할 길이는 보내지 않는다. 화면의 글자 수 표시와 같은 기준이다
+        if (cardId == null && noteLength(current.firstNote) > NOTE_MAX_LENGTH) {
+            _state.update { it.copy(fieldErrors = it.fieldErrors + (FIRST_NOTE_ERROR_KEY to "${NOTE_MAX_LENGTH}자를 넘을 수 없습니다")) }
+            return
+        }
         val note = current.firstNote.trim()
         val notes = if (note.isEmpty()) emptyList() else listOf(NoteDraft(note))
         edit {
-            it.copy(form = cleaned.withPhoneRow(), firstNote = note, saving = true, fieldErrors = emptyMap(), message = null)
+            it.copy(form = cleaned.withPhoneRow(), firstNote = note, saving = true, fieldErrors = emptyMap(), message = null, notice = null)
         }
         viewModelScope.launch {
             try {
@@ -205,6 +252,12 @@ private fun SavedStateHandle.readFields(name: String): CardFields? {
     var fields = CardFields(phones = list.drop(count))
     CardField.entries.forEachIndexed { i, field -> fields = fields.with(field, list[i]) }
     return fields
+}
+
+/** 정리한(빈 칸 제외, 공백 제거) 전화번호 목록이 실제로 바뀌었을 때만 전화번호 충돌 표시를 지운다. */
+private fun Map<String, String>.withoutPhonesIfChanged(before: List<String>, after: List<String>): Map<String, String> {
+    fun clean(list: List<String>) = list.map { p -> p.trim() }.filter { p -> p.isNotEmpty() }
+    return if (clean(before) != clean(after)) this - PHONES_KEY else this
 }
 
 // 입력 화면에는 전화번호 칸이 적어도 하나 보이게 한다
