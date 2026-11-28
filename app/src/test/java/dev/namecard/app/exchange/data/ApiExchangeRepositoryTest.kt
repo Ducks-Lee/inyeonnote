@@ -74,10 +74,13 @@ class ApiExchangeRepositoryTest {
         assertFalse(requests.last().url.toString().contains(token))
         assertTrue(sentBody().contains(token))
 
-        val sent = repository(HttpStatusCode.Created, """{"id":"r1","status":"pending","channel":"nfc"}""")
-        sent.requestExchange(token, ExchangeChannel.NFC)
+        val sent = repository(HttpStatusCode.Created, """{"id":"r1","status":"pending","channel":"nfc","card_id":null}""")
+        assertEquals(null, sent.requestExchange(token, ExchangeChannel.NFC))
         assertEquals("/exchanges", requests.last().url.encodedPath)
         assertTrue(sentBody().contains(""""channel":"nfc""""))
+        // 상대가 먼저 요청해 두었으면 서버가 바로 교환하고 내 명함 목록에 생긴 명함 번호를 준다
+        val mutual = repository(HttpStatusCode.Created, """{"id":"r0","status":"approved","channel":"qr","card_id":"c7"}""")
+        assertEquals("c7", mutual.requestExchange(token, ExchangeChannel.LINK))
     }
 
     @Test

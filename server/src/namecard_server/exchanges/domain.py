@@ -18,6 +18,9 @@ LINK_TOKEN_BYTES = 24  # 웹 명함 주소 값. 192비트 난수(base64url 32자
 REQUEST_TTL = timedelta(days=7)  # 교환 요청은 7일 안에 승인해야 한다
 REQUEST_LIMIT_WINDOW = timedelta(hours=1)
 MAX_REQUESTS_PER_WINDOW = 30  # 한 사람이 한 시간에 보낼 수 있는 교환 요청 수(무작정 뿌리기 방지)
+# 같은 두 사람이 이 시간 안에 교환을 마쳤으면 다시 요청해도 새 요청을 만들지 않고 그 결과를 돌려준다
+# (응답을 못 받은 앱이 다시 보내 명함이 두 벌 생기는 일을 막는다)
+RECENT_EXCHANGE_WINDOW = timedelta(minutes=10)
 KEEP_DECIDED_FOR = timedelta(days=30)  # 끝났거나 기한이 지난 요청을 지우기까지 남겨 두는 기간
 
 
@@ -256,6 +259,10 @@ class ExchangeRepository(Protocol):
 
     def pending_between(self, owner_id: str, requester_id: str) -> ExchangeRequest | None:
         """두 사람 사이의 승인 기다리는 요청(기한이 지난 것 포함)."""
+        ...
+
+    def approved_between(self, user_a: str, user_b: str, since: datetime) -> ExchangeRequest | None:
+        """두 사람 사이(방향 상관없이)에서 since 뒤에 승인된 요청 중 가장 최근 것."""
         ...
 
     def add_request(self, request: ExchangeRequest) -> None: ...

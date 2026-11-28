@@ -147,6 +147,16 @@ class PostgresExchangeRepository:
             ).fetchone()
         return _request(row) if row else None
 
+    def approved_between(self, user_a: str, user_b: str, since: datetime) -> ExchangeRequest | None:
+        with self._db.connection() as conn:
+            row = conn.execute(
+                f"SELECT {_REQUEST_COLUMNS} FROM exchange_requests "
+                "WHERE ((owner_id = %s AND requester_id = %s) OR (owner_id = %s AND requester_id = %s)) "
+                "AND status = 'approved' AND decided_at >= %s ORDER BY decided_at DESC LIMIT 1",
+                (user_a, user_b, user_b, user_a, since),
+            ).fetchone()
+        return _request(row) if row else None
+
     def add_request(self, request: ExchangeRequest) -> None:
         with self._db.connection() as conn:
             conn.execute(

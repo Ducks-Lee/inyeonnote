@@ -121,6 +121,7 @@ data class PreviewState(
     val preview: CardPreview? = null,
     val sending: Boolean = false,
     val sent: Boolean = false,
+    val exchangedCardId: String? = null, // 상대가 먼저 요청해 두어 바로 교환됐을 때 내 명함 목록에 생긴 명함
     val needMyCard: Boolean = false,
     val error: String? = null,
 )
@@ -149,8 +150,8 @@ class PreviewViewModel(
         _state.update { it.copy(sending = true, error = null, needMyCard = false) }
         viewModelScope.launch {
             try {
-                repo.requestExchange(token, channel)
-                _state.update { it.copy(sending = false, sent = true) }
+                val cardId = repo.requestExchange(token, channel)
+                _state.update { it.copy(sending = false, sent = true, exchangedCardId = cardId) }
             } catch (e: ExchangeError.MyCardRequired) {
                 _state.update { it.copy(sending = false, needMyCard = true, error = e.message) }
             } catch (e: ExchangeError) {

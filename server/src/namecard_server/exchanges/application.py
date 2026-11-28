@@ -16,6 +16,7 @@ from namecard_server.exchanges.domain import (
     DEFAULT_PUBLIC,
     KEEP_DECIDED_FOR,
     LINK_TOKEN_BYTES,
+    RECENT_EXCHANGE_WINDOW,
     REQUEST_LIMIT_WINDOW,
     REQUEST_TTL,
     CardBook,
@@ -161,18 +162,46 @@ class ExchangeService:
 
     def request_exchange(self, requester_id: str, token: str, channel: Channel) -> ExchangeRequest:
         """B(requester)가 A의 웹 명함 주소로 교환을 요청한다. B의 공개 명함을 함께 보낸다.
-        두 사람 사이에 승인 기다리는 요청이 있으면 새로 만들지 않고 그 요청의 내용과 기한을 새로 한다."""
+        두 사람 사이에 승인 기다리는 요청이 있으면 새로 만들지 않고 그 요청의 내용과 기한을 새로 한다.
+        A가 이미 B에게 보낸 요청이 승인을 기다리고 있으면(서로 요청), 새 요청을 만들지 않고 그 요청을 B가 승인한 것으로
+        처리한다. 이때 돌려주는 요청은 B가 받은 쪽(owner)이고 상태가 승인이다.
+        두 사람이 RECENT_EXCHANGE_WINDOW 안에 교환을 마쳤으면 새 요청 없이 그 승인된 요청을 돌려준다."""
         owner = self.card_by_link(token)
         if owner.user_id == requester_id:
             raise SelfExchange()
-        mine = self._exchanges.get_my_card(requester_id)
-        if mine is None:
+        if self._exchanges.get_my_card(requester_id) is None:
             raise MyCardRequired()
         now = self._clock()
         with self._transaction():
-            # 같은 두 사람의 요청이 동시에 와도 하나만 남게, 요청하는 사람의 전자명함 줄을 잠근다
-            self._exchanges.lock_my_card(requester_id)
+            # 같은 두 사람의 요청이 동시에 와도(같은 방향이든 서로 반대 방향이든) 하나만 남게,
+            # 두 사람의 전자명함 줄을 늘 같은 순서로 잠근다
+            locked = {uid: self._exchanges.lock_my_card(uid) for uid in sorted((owner.user_id, requester_id))}
+            mine, them = locked[requester_id], locked[owner.user_id]
+            if mine is None:
+                raise MyCardRequired()
+            # 잠그기 전에 주인이 [링크 새로 만들기]를 눌렀으면 이 주소는 이미 막혔다
+            if them is None or them.link_token != token:
+                raise LinkNotFound()
+            recent = self._exchanges.approved_between(requester_id, owner.user_id, now - RECENT_EXCHANGE_WINDOW)
+            if recent is not None:
+                return recent
             earlier = self._exchanges.pending_between(owner.user_id, requester_id)
+            reverse = self._exchanges.pending_between(requester_id, owner.user_id)
+            if reverse is not None and reverse.status_at(now) == Status.PENDING:
+                # 상대의 공개 명함은 잠근 뒤 읽은 최신 내용(지금 웹 명함에 보이는 것)으로 저장한다
+                done = self._complete(replace(reverse, requester_card=them.public_content), mine, now).request
+                if earlier is not None:
+                    # 반대 방향 요청도 남아 있었으면(이전 판에서 생긴 경우) 같은 교환으로 닫는다. 나중에 승인해 두 벌이 생기지 않게
+                    self._exchanges.replace_request(
+                        replace(
+                            earlier,
+                            status=Status.APPROVED,
+                            decided_at=now,
+                            owner_card_id=done.requester_card_id,
+                            requester_card_id=done.owner_card_id,
+                        )
+                    )
+                return done
             if earlier is not None and earlier.status_at(now) == Status.PENDING:
                 refreshed = replace(earlier, requester_card=mine.public_content, channel=channel, expires_at=now + REQUEST_TTL)
                 self._exchanges.replace_request(refreshed)
@@ -223,19 +252,24 @@ class ExchangeService:
             owner = self._exchanges.get_my_card(owner_id)
             if owner is None:  # 승인하기 전에 내 전자명함을 지울 수는 없지만, 계정 삭제 중일 수 있다
                 raise ExchangeNotFound()
-            for_owner = self._save_received(owner_id, request.requester_card)
-            for_requester = self._save_received(request.requester_id, owner.public_content)
-            self._contacts.record_exchange(owner_id, for_owner)
-            self._contacts.record_exchange(request.requester_id, for_requester)
-            done = replace(
-                request,
-                status=Status.APPROVED,
-                decided_at=now,
-                owner_card_id=for_owner,
-                requester_card_id=for_requester,
-            )
-            self._exchanges.replace_request(done)
-            return ApproveResult(done, for_owner)
+            return self._complete(request, owner, now)
+
+    def _complete(self, request: ExchangeRequest, owner: MyCard, now: datetime) -> ApproveResult:
+        """트랜잭션 안에서 부른다. 양쪽 명함 목록에 서로의 공개 명함을 저장하고 연락 기록 "교환"을 남긴 뒤 승인으로 바꾼다."""
+        owner_id = owner.user_id
+        for_owner = self._save_received(owner_id, request.requester_card)
+        for_requester = self._save_received(request.requester_id, owner.public_content)
+        self._contacts.record_exchange(owner_id, for_owner)
+        self._contacts.record_exchange(request.requester_id, for_requester)
+        done = replace(
+            request,
+            status=Status.APPROVED,
+            decided_at=now,
+            owner_card_id=for_owner,
+            requester_card_id=for_requester,
+        )
+        self._exchanges.replace_request(done)
+        return ApproveResult(done, for_owner)
 
     def reject(self, owner_id: str, request_id: str) -> ExchangeRequest:
         if not _is_uuid(request_id):

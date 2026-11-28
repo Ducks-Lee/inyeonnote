@@ -44,7 +44,9 @@ private class FakeRepo : ExchangeRepository {
 
     override suspend fun preview(token: String): CardPreview = throw NotImplementedError()
 
-    override suspend fun requestExchange(token: String, channel: ExchangeChannel) = Unit
+    var exchangedCardId: String? = null
+
+    override suspend fun requestExchange(token: String, channel: ExchangeChannel): String? = exchangedCardId
 
     override suspend fun incoming(): List<IncomingRequest> = emptyList()
 
@@ -112,5 +114,18 @@ class MyCardViewModelTest {
         vm.edit { it.copy(title = "부장") }
         vm.renewLink()
         assertEquals("$base/c/$TOKEN_A", vm.state.value.webLink)
+    }
+
+    @Test
+    fun mutual_request_shows_exchange_done() {
+        val repo = FakeRepo().apply { exchangedCardId = "c7" }
+        val vm = PreviewViewModel(repo, TOKEN_A, ExchangeChannel.LINK)
+        vm.request()
+        assertTrue(vm.state.value.sent)
+        assertEquals("c7", vm.state.value.exchangedCardId)
+        val waiting = PreviewViewModel(FakeRepo(), TOKEN_A, ExchangeChannel.QR)
+        waiting.request()
+        assertTrue(waiting.state.value.sent)
+        assertEquals(null, waiting.state.value.exchangedCardId)
     }
 }

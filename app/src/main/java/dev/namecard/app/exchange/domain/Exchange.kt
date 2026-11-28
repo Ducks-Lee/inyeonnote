@@ -133,7 +133,11 @@ interface ExchangeRepository {
 
     suspend fun preview(token: String): CardPreview
 
-    suspend fun requestExchange(token: String, channel: ExchangeChannel)
+    /**
+     * 교환 요청. 상대가 먼저 나에게 보낸 요청이 있으면 서버가 바로 교환을 끝내고, 내 명함 목록에 생긴 상대 명함 번호를 돌려준다.
+     * 그 밖에는(상대 승인을 기다림) null.
+     */
+    suspend fun requestExchange(token: String, channel: ExchangeChannel): String?
 
     suspend fun incoming(): List<IncomingRequest>
 

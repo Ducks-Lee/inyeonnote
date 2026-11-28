@@ -44,6 +44,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- 앱 링크: 웹 명함 주소(/c/{주소 값})를 누르면 앱의 명함 미리보기로 연다.
+                 방식과 도메인은 빌드 설정(app/build.gradle.kts의 appLinkScheme, appLinkHost)에서 넣는다.
+                 서버의 /.well-known/assetlinks.json이 이 앱을 가리키면 폰이 묻지 않고 바로 앱으로 연다.
+                 연락처 파일(/c/{주소 값}.vcf)도 이 경로에 걸리지만, 앱이 받으면 브라우저로 넘긴다(MainActivity) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="${appLinkScheme}"
+                    android:host="${appLinkHost}"
+                    android:pathPrefix="/c/" />
+            </intent-filter>
         </activity>
 
         <!-- 연락 알림의 [연락함], [1주 뒤 다시] 버튼. 이 앱의 알림에서만 불린다 -->

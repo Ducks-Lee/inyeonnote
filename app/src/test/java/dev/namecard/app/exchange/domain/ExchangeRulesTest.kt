@@ -24,6 +24,8 @@ class ExchangeRulesTest {
     @Test
     fun only_this_server_link_is_accepted() {
         assertNull(WebCardLink.tokenOf("https://evil.example.com/c/$token", base))
+        // 연락처 파일 주소는 앱 링크로 받아도 미리보기로 열지 않는다(브라우저로 넘김)
+        assertNull(WebCardLink.tokenOf("https://api.example.com/c/$token.vcf", base))
         assertNull(WebCardLink.tokenOf("http://api.example.com/c/$token", base)) // 방식이 다름
         assertNull(WebCardLink.tokenOf("https://api.example.com:8443/c/$token", base))
         assertNull(WebCardLink.tokenOf("https://api.example.com.evil.com/c/$token", base))

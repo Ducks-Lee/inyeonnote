@@ -453,7 +453,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["A가 [내 명함] 화면의 QR을 보여 줌<br>(또는 [링크 보내기])"] --> B{"B의 폰"}
-    B -- "명함 앱 있음" --> C["B가 명함 목록 위 [QR 읽기]<br>(카메라 권한 필요 없음)"]
+    B -- "명함 앱 있음" --> C["B가 명함 목록 위 [QR 읽기]<br>(카메라 권한 필요 없음)<br>링크를 받았으면 누르면 바로 앱이 열림"]
     B -- "앱 없음" --> D["B 폰 카메라로 읽으면 웹 명함 페이지가 열림<br>공개한 칸만 보이고 [연락처에 저장]만 됨"]
     C --> E["앱 안 미리보기: A의 공개 칸"]
     E --> F["B가 [교환 요청]<br>B의 공개 명함이 함께 감"]
@@ -465,6 +465,8 @@ flowchart TD
 ```
 
 - B가 같은 A에게 여러 번 요청해도 기다리는 요청은 하나만 남는다(내용과 기한만 새로 함).
+- **서로 요청**: A가 이미 B에게 보낸 요청이 승인을 기다리는데 B가 A에게 [교환 요청]을 누르면, 새 요청을 만들지 않고 A의 요청을 B가 승인한 것으로 처리한다. B 화면에 "교환을 마쳤습니다"와 [받은 명함 보기]가 나온다.
+- **방금 교환한 사이**: 두 사람이 10분 안에 교환을 마쳤으면 다시 [교환 요청]을 눌러도 새 요청을 만들지 않고 그 교환 결과를 돌려준다. 응답을 못 받은 앱이 다시 보내 명함이 두 벌 생기는 일을 막는다.
 - 같은 사람 명함이 이미 있어도 자동으로 합치지 않는다. 합치기는 사용자가 한다.
 - 푸시 알림은 없다. A가 앱을 열거나 명함 목록으로 돌아올 때 받은 요청 수를 다시 센다.
 
@@ -495,7 +497,7 @@ sequenceDiagram
     B->>서버: POST /exchanges/preview (주소 값은 본문에)
     서버-->>B: A의 공개 칸만
     B->>서버: POST /exchanges (주소 값, 읽은 방법)
-    서버->>DB: B의 줄을 잠그고, 기다리는 요청이 있으면 새로 하고 없으면 만듦
+    서버->>DB: 두 사람의 줄을 같은 순서로 잠금. 주소 값이 그사이 바뀌었으면 404. 10분 안에 교환을 마쳤으면 그 결과. A가 B에게 보낸 요청이 기다리면 그것을 승인, B가 보낸 요청이 기다리면 새로 함, 없으면 만듦
     A->>서버: GET /exchanges/incoming (앱을 열 때)
     A->>서버: POST /exchanges/{id}/approve
     서버->>DB: 한 묶음으로: 양쪽 명함 저장(명함 창구) + 연락 기록 "교환"(인맥 관리 창구) + 요청 승인
@@ -507,9 +509,16 @@ sequenceDiagram
 - **NFC**: 보내는 폰은 NFC Forum Type 4 태그를 흉내 내어(HCE) 웹 명함 주소 하나를 담은 NDEF 메시지를 돌려준다. 받는 폰은 읽기 모드로 그 태그를 읽는다. 읽기 모드에서는 받는 폰의 태그 흉내가 꺼지므로 두 폰이 서로를 읽지 않는다.
     - 보내는 폰은 [내 명함] 화면이 앞에 보이고 잠금이 풀려 있을 때만 답한다. 홈 버튼으로 내리면 바로 멈춘다.
     - 카드 흉내를 못 하는 폰은 [내 명함] 화면에서 QR이나 링크로 주라고 안내한다.
+- **앱 링크**: 앱이 깔린 폰에서 웹 명함 주소를 누르면 브라우저 대신 앱의 미리보기가 열린다(읽은 방법은 "링크"). 로그인 전이면 로그인한 뒤 이어서 연다.
+    - 앱은 이 앱 서버의 `/c/{주소 값}` 주소만 미리보기로 연다. 연락처 파일(`.vcf`)이나 형식이 틀린 주소는 브라우저로 넘긴다.
+    - 폰이 묻지 않고 바로 앱으로 열려면, 서버가 `GET /.well-known/assetlinks.json`으로 앱 패키지 이름과 서명 인증서 지문을 알려야 한다. 설정이 비면 이 주소는 404이고 폰은 브라우저로 연다.
+    - **배포 때 바꿀 설정**
+        - 서버: `NAMECARD_ANDROID_PACKAGE`(앱 패키지 이름 `dev.namecard.app`), `NAMECARD_ANDROID_CERT_SHA256`(서명 인증서 SHA-256 지문, 여러 개면 쉼표로. Play 앱 서명을 쓰면 Play Console에 나오는 앱 서명 키 지문)
+        - 앱: `app/build.gradle.kts` release의 `API_BASE_URL`과 `appLinkHost`(지금은 예약 도메인 `namecard.invalid`)를 운영 도메인으로
+    - 개발 빌드는 `http://localhost`라 폰이 자동 확인을 하지 않는다. 앱 정보에서 "지원되는 링크 열기"를 켜거나 adb로 시험한다.
 - **본 것을 승인**: 승인할 때 화면에서 본 요청의 기한을 함께 보낸다. 그사이 상대가 다시 요청해 내용이 바뀌었으면 409 `exchange_changed`를 받고 목록을 다시 불러온다.
 - **계정 삭제 유예 중**: 그 사람의 웹 명함은 열리지 않고, 그 사람이 보낸 요청은 받은 요청 목록에 보이지 않는다.
-- **주소**: `GET /me/card`, `PUT /me/card`(판 번호를 보내면 다른 폰이 먼저 고쳤는지 확인), `POST /me/card/link`, `POST /exchanges/preview`, `POST /exchanges`, `GET /exchanges/incoming`, `GET /exchanges/outgoing`, `POST /exchanges/{id}/approve`, `POST /exchanges/{id}/reject`.
+- **주소**: `GET /.well-known/assetlinks.json`(로그인 없음), `GET /me/card`, `PUT /me/card`(판 번호를 보내면 다른 폰이 먼저 고쳤는지 확인), `POST /me/card/link`, `POST /exchanges/preview`, `POST /exchanges`(서로 요청으로 바로 교환되면 응답의 `status`가 `approved`이고 `card_id`에 내 목록에 생긴 명함 번호), `GET /exchanges/incoming`, `GET /exchanges/outgoing`, `POST /exchanges/{id}/approve`, `POST /exchanges/{id}/reject`.
 - **오류**: 404 `my_card_not_found`·`card_link_not_found`·`exchange_not_found`, 409 `my_card_required`·`my_card_changed`·`exchange_changed`·`exchange_approved`·`exchange_rejected`·`exchange_expired`, 422 `invalid_my_card`·`self_exchange`, 429 `too_many_exchanges`.
 
 ## 6. 무료 한도 초과

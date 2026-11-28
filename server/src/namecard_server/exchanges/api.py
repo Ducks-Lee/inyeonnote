@@ -38,6 +38,7 @@ from namecard_server.exchanges.domain import (
     MyCardChanged,
     MyCardRequired,
     SelfExchange,
+    Status,
     TooManyRequests,
     to_vcard,
 )
@@ -181,6 +182,8 @@ class RequestOut(BaseModel):
     created_at: datetime
     expires_at: datetime
     decided_at: datetime | None
+    # 상대가 먼저 나에게 보낸 요청이 있어 바로 교환됐을 때(서로 요청), 내 명함 목록에 생긴 상대 명함. 그 밖에는 null
+    card_id: str | None = None
 
 
 class IncomingOut(BaseModel):
@@ -254,7 +257,10 @@ def request_exchange(
     body: ExchangeIn, owner: str = Depends(current_owner), service: ExchangeService = Depends(exchange_service)
 ) -> RequestOut:
     r = service.request_exchange(owner, body.token, Channel(body.channel))
-    return _request_out(r, service.now())
+    out = _request_out(r, service.now())
+    if r.status == Status.APPROVED:  # 서로 요청이거나 방금 교환을 마친 사이: 내 목록에 생긴 상대 명함을 알려 준다
+        out.card_id = r.owner_card_id if r.owner_id == owner else r.requester_card_id
+    return out
 
 
 @router.get("/exchanges/incoming", response_model=IncomingListOut)

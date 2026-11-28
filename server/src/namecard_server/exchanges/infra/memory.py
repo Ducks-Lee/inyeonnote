@@ -46,6 +46,19 @@ class InMemoryExchangeRepository:
                 None,
             )
 
+    def approved_between(self, user_a: str, user_b: str, since: datetime) -> ExchangeRequest | None:
+        pair = {user_a, user_b}
+        with self._lock:
+            found = [
+                r
+                for r in self._requests.values()
+                if {r.owner_id, r.requester_id} == pair
+                and r.status == Status.APPROVED
+                and r.decided_at is not None
+                and r.decided_at >= since
+            ]
+        return max(found, key=lambda r: r.decided_at, default=None)
+
     def add_request(self, request: ExchangeRequest) -> None:
         with self._lock:
             self._requests[request.id] = request

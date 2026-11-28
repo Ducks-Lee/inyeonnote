@@ -1,6 +1,8 @@
 package dev.namecard.app
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -39,6 +41,7 @@ import dev.namecard.app.cards.ui.CardMergeScreen
 import dev.namecard.app.cards.ui.CardMergeViewModel
 import dev.namecard.app.cards.ui.ShareToCardScreen
 import dev.namecard.app.exchange.domain.ExchangeChannel
+import dev.namecard.app.exchange.domain.WebCardLink
 import dev.namecard.app.exchange.ui.CardPreviewScreen
 import dev.namecard.app.exchange.ui.ExchangeBadgeViewModel
 import dev.namecard.app.exchange.ui.ExchangeBar
@@ -105,11 +108,37 @@ class MainActivity : ComponentActivity() {
     // 연락 알림을 눌러 열렸으면 참. 화면 쪽에서 "오래 연락 안 한 사람" 화면을 연 뒤 거짓으로 돌린다
     private val openOverdue = mutableStateOf(false)
 
+    // 앱이 이미 떠 있을 때 웹 명함 주소로 들어온 주소 값. 화면 쪽에서 받아 가면 비운다
+    private val newLink = mutableStateOf<String?>(null)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         sharedTextOf(intent)?.let { newShared.value = it }
         if (intent.getBooleanExtra(EXTRA_OPEN_OVERDUE, false)) openOverdue.value = true
+        linkTokenOf(intent)?.let { newLink.value = it }
+    }
+
+    /**
+     * 웹 명함 주소로 열렸으면 주소 값을 돌려준다. 이 앱 서버의 웹 명함 주소가 아니거나(다른 사이트, 주소 값 형식이 틀림)
+     * 연락처 파일(.vcf)이면 앱에서 다루지 않고 브라우저로 넘긴 뒤 null.
+     */
+    private fun linkTokenOf(intent: Intent): String? {
+        val uri = intent.data?.takeIf { intent.action == Intent.ACTION_VIEW } ?: return null
+        WebCardLink.tokenOf(uri.toString(), BuildConfig.API_BASE_URL)?.let { return it }
+        openInBrowser(uri)
+        return null
+    }
+
+    private fun openInBrowser(uri: Uri) {
+        // 브라우저 앱을 골라 연다. 그냥 보내면 같은 주소를 받는 이 앱이 다시 받을 수 있다
+        val view = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+        view.selector = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER)
+        try {
+            startActivity(view)
+        } catch (_: ActivityNotFoundException) {
+            // 브라우저가 없는 폰이면 할 수 있는 일이 없다
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -120,7 +149,22 @@ class MainActivity : ComponentActivity() {
         // 다른 앱에서 [보내기]로 글을 받아 열렸는지. 화면이 다시 만들어질 때는 아래 rememberSaveable이 이어서 들고 있다
         val sharedText = if (savedInstanceState == null) intent?.let(::sharedTextOf) else null
         if (savedInstanceState == null && intent?.getBooleanExtra(EXTRA_OPEN_OVERDUE, false) == true) openOverdue.value = true
+        // 웹 명함 주소로 열렸는지. 앱에서 다루지 않는 주소(연락처 파일 등)로만 열렸으면 브라우저로 넘기고 닫는다
+        val linkToken = if (savedInstanceState == null) intent?.let(::linkTokenOf) else null
+        if (savedInstanceState == null && linkToken == null && intent?.action == Intent.ACTION_VIEW && intent?.data != null) {
+            finish()
+            return
+        }
         setContent {
+            // 로그인 전에 웹 명함 주소로 열렸으면 로그인한 뒤 이어서 미리보기를 연다
+            var pendingLink by rememberSaveable { mutableStateOf(linkToken) }
+            val linkArrived = newLink.value
+            LaunchedEffect(linkArrived) {
+                if (linkArrived != null) {
+                    pendingLink = linkArrived
+                    newLink.value = null
+                }
+            }
             // 로그인 전에 받았으면 로그인한 뒤 이어서 명함을 고르게 한다
             var incoming by rememberSaveable { mutableStateOf(sharedText) }
             // 글을 받으려고 새로 열린 화면이면 취소할 때 닫아서 보낸 앱으로 돌아간다. 이미 쓰던 화면이면 닫지 않는다
@@ -150,6 +194,8 @@ class MainActivity : ComponentActivity() {
                         },
                         openOverdue = openOverdue.value,
                         onOverdueOpened = { openOverdue.value = false },
+                        openLink = pendingLink,
+                        onLinkOpened = { pendingLink = null },
                     ) {
                         AccountViewModel(
                             app.authApi, app.sessionHolder, app.googleSignIn::clearState, app.appScope,
@@ -176,6 +222,8 @@ private fun AppNavigation(
     onIncomingCancelled: () -> Unit,
     openOverdue: Boolean,
     onOverdueOpened: () -> Unit,
+    openLink: String?,
+    onLinkOpened: () -> Unit,
     accountViewModel: () -> AccountViewModel,
 ) {
     val repository: CardRepository = app.cardRepository
@@ -194,6 +242,13 @@ private fun AppNavigation(
         if (openOverdue) {
             if (nav.currentBackStackEntry?.destination?.hasRoute<OverdueRoute>() != true) nav.navigate(OverdueRoute)
             onOverdueOpened()
+        }
+    }
+    // 웹 명함 주소로 들어왔으면 그 명함의 미리보기를 연다(읽은 방법: 링크)
+    LaunchedEffect(openLink) {
+        if (openLink != null) {
+            nav.navigate(CardPreviewRoute(openLink, ExchangeChannel.LINK.wire))
+            onLinkOpened()
         }
     }
     NavHost(nav, startDestination = CardListRoute) {
@@ -236,6 +291,7 @@ private fun AppNavigation(
                 viewModel = viewModel { PreviewViewModel(app.exchangeRepository, route.token, channel) },
                 onBack = { nav.popBackStack() },
                 onMyCard = { nav.navigate(MyCardRoute) },
+                onOpenCard = { nav.navigate(CardDetailRoute(it)) { popUpTo<CardPreviewRoute> { inclusive = true } } },
             )
         }
         composable<IncomingRoute> {
@@ -371,16 +427,15 @@ private fun AppNavigation(
                 },
                 onBack = { nav.popBackStack() },
                 onDone = { nav.popBackStack() },
-                recordingSection = route.id?.let { meetingId ->
-                    { summary, setSummary ->
-                        RecordingSection(
-                            viewModel(key = "recording-$meetingId") {
-                                RecordingViewModel(meetingId, app.recordingRepository, app.audioRecorder, app.recordingUploads)
-                            },
-                            summary,
-                            setSummary,
-                        )
-                    }
+                // 새 회의도 저장한 직후 회의 번호가 생기면 바로 녹음 칸을 보여 준다
+                recordingSection = { meetingId, summary, setSummary ->
+                    RecordingSection(
+                        viewModel(key = "recording-$meetingId") {
+                            RecordingViewModel(meetingId, app.recordingRepository, app.audioRecorder, app.recordingUploads)
+                        },
+                        summary,
+                        setSummary,
+                    )
                 },
             )
         }

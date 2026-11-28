@@ -221,7 +221,7 @@ def test_delete_account_erases_every_module_and_keeps_other_users(stack: Stack):
     stack.exchanges.save_my_card(u3, CardContent(name="셋째"))
     # 교환 요청: u1이 받은 요청, u1이 보낸 요청, u2가 u1과 상관없이 받은 요청
     _exchange(stack, u2, u1)
-    _exchange(stack, u1, u2)
+    _exchange(stack, u1, u3)  # u2에게 보내면 서로 요청이라 바로 교환된다
     _exchange(stack, u3, u2)
     if stack.db is not None:
         before = _rows_per_owner_table(stack.db, u1)

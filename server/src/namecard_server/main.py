@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
 from namecard_server import __version__, accounts, cards, exchanges, meetings, recordings, relations, usage
+from namecard_server.shared.app_links import router as app_links_router
 from namecard_server.shared.config import Settings, check_startup
 from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
@@ -203,6 +204,7 @@ def create_app(
     exchanges.install_error_handlers(app)
     recordings.install_error_handlers(app)
     app.include_router(health_router)
+    app.include_router(app_links_router)
     app.include_router(cards.router)
     app.include_router(accounts.router)
     app.include_router(meetings.router)

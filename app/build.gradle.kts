@@ -38,10 +38,17 @@ android {
         debug {
             // 폰에서 adb reverse tcp:8000 tcp:8000 으로 PC의 개발 서버에 연결한다
             buildConfigField("String", "API_BASE_URL", "\"http://localhost:8000\"")
+            // 앱 링크(웹 명함 주소를 누르면 앱이 열림)는 공유 주소(API_BASE_URL)와 같은 방식·도메인이어야 한다.
+            // 개발 빌드는 http라 폰이 자동 확인을 하지 않는다. 앱 정보의 "지원되는 링크 열기"를 켜거나 adb로 시험한다
+            manifestPlaceholders["appLinkScheme"] = "http"
+            manifestPlaceholders["appLinkHost"] = "localhost"
         }
         release {
             // 운영 서버(HTTPS) 주소는 서버를 올릴 곳이 정해지면 넣는다
             buildConfigField("String", "API_BASE_URL", "\"\"")
+            // 운영 도메인이 정해지면 API_BASE_URL과 같은 도메인으로 바꾼다. 그때까지는 어떤 주소와도 맞지 않는 예약 도메인
+            manifestPlaceholders["appLinkScheme"] = "https"
+            manifestPlaceholders["appLinkHost"] = "namecard.invalid"
         }
     }
 

@@ -124,7 +124,7 @@ fun MeetingEditScreen(
     onBack: () -> Unit,
     onDone: () -> Unit,
     // 저장한 회의에만 보이는 녹음 칸(회의 녹음 모듈이 채운다). 요약 칸의 지금 내용과 바꾸는 함수를 넘긴다
-    recordingSection: (@Composable (currentSummary: String, setSummary: (String) -> Unit) -> Unit)? = null,
+    recordingSection: (@Composable (meetingId: String, currentSummary: String, setSummary: (String) -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -238,7 +238,7 @@ fun MeetingEditScreen(
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (recordingSection != null && state.existing != null) recordingSection(state.summary, viewModel::changeSummary)
+            state.existing?.let { meeting -> recordingSection?.invoke(meeting.id, state.summary, viewModel::changeSummary) }
 
             // 3. 캘린더
             CalendarSection(state, viewModel, onTurnOn = {

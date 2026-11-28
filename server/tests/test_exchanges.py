@@ -242,6 +242,79 @@ def test_duplicate_requests_collapse_into_one(w: World):
     assert len(incoming) == 1 and incoming[0].requester_card.title == "과장" and incoming[0].channel == Channel.NFC
 
 
+def test_mutual_requests_complete_exchange_at_once(w: World):
+    """B가 A에게 요청해 둔 상태에서 A가 B의 웹 명함으로 요청하면, 새 요청 없이 B의 요청이 승인된다."""
+    a_token, _ = _both_cards(w)
+    b_token = w.ex.my_card(U2).link_token
+    b_req = w.ex.request_exchange(U2, a_token, Channel.QR)
+    w.clock.now = T0 + timedelta(days=1)
+    w.ex.save_my_card(U2, replace(B_CARD, title="차장"))  # 그사이 B가 공개 명함을 고쳤다
+    done = w.ex.request_exchange(U1, b_token, Channel.LINK)
+    assert done.id == b_req.id and done.status == Status.APPROVED and done.owner_id == U1
+    assert done.decided_at == w.clock.now and done.owner_card_id is not None
+    a_list, b_list = w.cards.list_mine(U1), w.cards.list_mine(U2)
+    assert [(c.fields.name, c.fields.title) for c in a_list] == [("이요청", "차장")]  # 최신 공개 명함
+    assert [c.fields.name for c in b_list] == ["김교환"] and b_list[0].fields.phones == ()
+    assert a_list[0].id == done.owner_card_id
+    for owner, card_id in ((U1, a_list[0].id), (U2, b_list[0].id)):
+        logs = w.relations.card_view(owner, card_id).recent_logs
+        assert [lg.channel for lg in logs] == [LogChannel.EXCHANGE]
+    assert w.ex.incoming(U1) == [] and w.ex.incoming(U2) == []
+    assert [r.status for r in w.ex.outgoing(U2)] == [Status.APPROVED]
+    assert w.ex.outgoing(U1) == []
+    # 응답을 못 받은 앱이 곧바로 다시 보내도 새 요청을 만들지 않고 같은 결과를 돌려준다(명함이 두 벌 생기지 않게)
+    w.clock.now += timedelta(minutes=5)
+    retry = w.ex.request_exchange(U1, b_token, Channel.LINK)
+    assert retry.id == done.id and retry.status == Status.APPROVED
+    assert len(w.cards.list_mine(U1)) == 1 and w.ex.incoming(U2) == []
+    # 10분이 지나면 다시 교환을 요청할 수 있다(B에게 가는 새 요청)
+    w.clock.now += timedelta(minutes=6)
+    again = w.ex.request_exchange(U1, b_token, Channel.QR)
+    assert again.status == Status.PENDING and again.owner_id == U2
+
+
+def test_request_with_link_renewed_before_lock_is_not_found(w: World):
+    """주소를 찾은 뒤 잠그기 전에 주인이 [링크 새로 만들기]를 누르면, 막힌 주소로는 교환하지 않는다."""
+    a_token, _ = _both_cards(w)
+    old = w.ex.card_by_link(a_token)
+    w.ex.renew_link(U1)
+    w.ex.card_by_link = lambda _token: old  # 잠그기 전에 읽은 주소(이미 바뀜)
+    with pytest.raises(LinkNotFound):
+        w.ex.request_exchange(U2, a_token, Channel.QR)
+    assert w.ex.incoming(U1) == []
+
+
+def test_mutual_request_also_closes_leftover_same_direction_request(w: World):
+    """이전 판에서 양쪽 방향 요청이 함께 남아 있었으면, 서로 요청으로 교환할 때 둘 다 닫는다."""
+    from namecard_server.exchanges.domain import ExchangeRequest
+
+    a_token, _ = _both_cards(w)
+    b_token = w.ex.my_card(U2).link_token
+    a_to_b = w.ex.request_exchange(U1, b_token, Channel.QR)  # A가 B에게(B가 받음)
+    leftover = ExchangeRequest(
+        id="00000000-0000-4000-8000-0000000000e1", owner_id=U1, requester_id=U2,
+        requester_card=w.ex.my_card(U2).public_content, channel=Channel.QR, status=Status.PENDING,
+        created_at=T0, expires_at=T0 + timedelta(days=7),
+    )
+    w.ex._exchanges.add_request(leftover)  # noqa: SLF001  B가 A에게(A가 받음). 지금 판에서는 생기지 않는 상태
+    done = w.ex.request_exchange(U2, a_token, Channel.QR)
+    assert done.id == a_to_b.id and done.status == Status.APPROVED
+    assert w.ex.incoming(U1) == [] and w.ex.incoming(U2) == []
+    assert len(w.cards.list_mine(U1)) == 1 and len(w.cards.list_mine(U2)) == 1
+    closed = w.ex.approve(U1, leftover.id)  # 이미 같은 교환으로 닫혀 명함이 더 생기지 않는다
+    assert closed.card_id == w.cards.list_mine(U1)[0].id and len(w.cards.list_mine(U1)) == 1
+
+
+def test_expired_reverse_request_is_not_approved(w: World):
+    a_token, _ = _both_cards(w)
+    b_token = w.ex.my_card(U2).link_token
+    w.ex.request_exchange(U2, a_token, Channel.QR)
+    w.clock.now = T0 + timedelta(days=8)
+    req = w.ex.request_exchange(U1, b_token, Channel.QR)
+    assert req.status == Status.PENDING and req.owner_id == U2
+    assert w.cards.list_mine(U1) == [] and w.cards.list_mine(U2) == []
+
+
 def test_reject_and_closed_requests(w: World):
     token, _ = _both_cards(w)
     req = w.ex.request_exchange(U2, token, Channel.LINK)
@@ -417,6 +490,21 @@ def test_api_full_exchange_never_leaks_private_fields(client: TestClient):
     _no_secret(b_cards.text)
     assert "김교환" in b_cards.text
     assert client.post(f"/exchanges/{rid}/reject", headers=HA).status_code == 409
+
+
+def test_api_mutual_request_says_exchange_done(client: TestClient):
+    a_token = _put(client, HA, A_CARD)["link_token"]
+    b_token = _put(client, HB, B_CARD)["link_token"]
+    first = client.post("/exchanges", json={"token": a_token, "channel": "qr"}, headers=HB)
+    assert first.status_code == 201 and first.json()["card_id"] is None
+    done = client.post("/exchanges", json={"token": b_token, "channel": "link"}, headers=HA)
+    assert done.status_code == 201, done.text
+    body = done.json()
+    assert body["status"] == "approved" and body["id"] == first.json()["id"] and body["card_id"]
+    _no_secret(done.text)
+    a_cards = client.get("/cards", headers=HA).json()
+    assert [c["id"] for c in a_cards] == [body["card_id"]]
+    assert client.get("/exchanges/incoming", headers=HA).json()["count"] == 0
 
 
 def test_api_errors(client: TestClient):

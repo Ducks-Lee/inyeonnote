@@ -106,6 +106,9 @@ internal data class ApproveInDto(@SerialName("expires_at") val expiresAt: String
 internal data class ApproveDto(@SerialName("card_id") val cardId: String)
 
 @Serializable
+internal data class RequestDto(val status: String = "", @SerialName("card_id") val cardId: String? = null)
+
+@Serializable
 private data class ErrorDto(val error: ErrorBodyDto)
 
 @Serializable
@@ -142,14 +145,12 @@ class ApiExchangeRepository(private val client: HttpClient, private val baseUrl:
         }
     }.read<PreviewDto>().let { CardPreview(it.card.toDomain(), it.isMe) }
 
-    override suspend fun requestExchange(token: String, channel: ExchangeChannel) {
-        send {
-            client.post("exchanges") {
-                contentType(ContentType.Application.Json)
-                setBody(ExchangeInDto(token, channel.wire))
-            }
+    override suspend fun requestExchange(token: String, channel: ExchangeChannel): String? = send {
+        client.post("exchanges") {
+            contentType(ContentType.Application.Json)
+            setBody(ExchangeInDto(token, channel.wire))
         }
-    }
+    }.read<RequestDto>().cardId
 
     override suspend fun incoming(): List<IncomingRequest> =
         send { client.get("exchanges/incoming") }.read<IncomingListDto>().requests.map { it.toDomain() }

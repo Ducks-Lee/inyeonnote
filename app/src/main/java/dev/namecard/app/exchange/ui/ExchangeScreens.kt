@@ -274,7 +274,12 @@ private fun NfcSendHint() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CardPreviewScreen(viewModel: PreviewViewModel, onBack: () -> Unit, onMyCard: () -> Unit) {
+fun CardPreviewScreen(
+    viewModel: PreviewViewModel,
+    onBack: () -> Unit,
+    onMyCard: () -> Unit,
+    onOpenCard: (String) -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
     Scaffold(
@@ -291,6 +296,11 @@ fun CardPreviewScreen(viewModel: PreviewViewModel, onBack: () -> Unit, onMyCard:
                 CardBox(preview.card)
                 when {
                     preview.isMe -> Text("내 명함입니다.")
+                    state.exchangedCardId != null -> {
+                        Text("교환을 마쳤습니다. 상대가 먼저 교환을 요청해 두어 서로의 명함 목록에 바로 저장했습니다.")
+                        val cardId = state.exchangedCardId.orEmpty()
+                        Button(onClick = { onOpenCard(cardId) }) { Text("받은 명함 보기") }
+                    }
                     state.sent -> Text("교환 요청을 보냈습니다. 상대가 승인하면 서로의 명함 목록에 들어갑니다.")
                     else -> {
                         Text(
