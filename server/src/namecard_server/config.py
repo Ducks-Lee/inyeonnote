@@ -6,5 +6,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NAMECARD_", env_file=".env", extra="ignore")
 
-    # 실행 환경 이름: local, test, production
+    # 실행 환경 이름: local, dev, test, production
+    # "dev"일 때만 로그인 없이 시험 사용자로 동작한다(api/auth.py). 기본값은 dev가 아니다.
     environment: str = "local"

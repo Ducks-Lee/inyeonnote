@@ -46,5 +46,6 @@ uv run --with markdown python docs/build_html.py
 
 - Android Studio, 안드로이드 SDK(플랫폼 37), 내장 Java
 - Python 3.13, uv
+- PostgreSQL 18 (윈도우 서비스 `postgresql-x64-18`, 포트 5432, 데이터베이스 `namecard`). 접속 주소는 `server/.env`의 `NAMECARD_DATABASE_URL`에 있고, 이 파일은 커밋하지 않는다.
 - 시험용 폰: POCO X6 Pro 5G (안드로이드 15, NFC 카드 역할 지원)
 - 프로젝트 경로는 영문으로만 둔다. 한글 경로에서 안드로이드 빌드가 실패하는 경우가 있다.
