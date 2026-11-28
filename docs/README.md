@@ -116,6 +116,7 @@
 | [흐름도](flows.md) | 사용자 행동과 시스템 흐름 |
 | [DB 설계](database.md) | ERD, 표별 구조, 주인 모듈 |
 | [설계 초안](design.md) | 처음 설계의 자세한 판 |
+| [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계를 정하기 위한 선택지와 추천안 (결정 전) |
 | [기술 결정](decisions/README.md) | 기술을 고른 이유 |
 | [학습 시작](learning/00-start.md) | 공부 순서와 개념 |
 | [기존 명함 앱 조사](research/remember.md) | 리멤버와 경쟁 앱을 우리 불편 네 가지 기준으로 비교, 참고할 점 |
