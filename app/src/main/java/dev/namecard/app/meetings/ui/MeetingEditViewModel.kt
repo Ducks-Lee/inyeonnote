@@ -243,6 +243,9 @@ class MeetingEditViewModel(
 
     // --- 입력 ---
 
+    /** 공유 창을 열지 못했다. */
+    fun shareFailed() = _state.update { it.copy(error = "회의 기록을 보낼 앱을 열지 못했습니다.") }
+
     fun changeTitle(v: String) = _state.update { it.copy(title = v, problems = it.problems.without("title")) }
     fun changeBody(v: String) = _state.update { it.copy(body = v, problems = it.problems.without("body")) }
     fun changeSummary(v: String) = _state.update { it.copy(summary = v, problems = it.problems.without("summary")) }

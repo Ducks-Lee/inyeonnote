@@ -90,7 +90,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>앱 코드</td>
-<td>앱 <code>cards/</code> (<code>ui/</code>, <code>domain/</code>, <code>data/</code>). 촬영 인식: 도메인 <code>domain/CardScan.kt</code>(사진 크기, 결과 채우기 규칙), 데이터 <code>data/AndroidScanImageReader.kt</code>(사진 줄이기)와 <code>data/ApiCardRepository.kt</code>(<code>scan</code>), 화면 <code>ui/CardScanUi.kt</code>(문서 스캐너, 읽는 중 표시). 파일 내보내기: <code>domain/CardExport.kt</code>, <code>data/ExportFileStore.kt</code>, <code>ui/CardExportUi.kt</code>. 같은 사람 명함 합치기: 도메인 <code>domain/CardMerge.kt</code>(칸 선택 규칙), 화면 <code>ui/CardMergeScreens.kt</code>, <code>ui/CardMergeViewModel.kt</code></td>
+<td>앱 <code>cards/</code> (<code>ui/</code>, <code>domain/</code>, <code>data/</code>). 촬영 인식: 도메인 <code>domain/CardScan.kt</code>(사진 크기, 결과 채우기 규칙), 데이터 <code>data/AndroidScanImageReader.kt</code>(사진 줄이기)와 <code>data/ApiCardRepository.kt</code>(<code>scan</code>), 화면 <code>ui/CardScanUi.kt</code>(문서 스캐너, 읽는 중 표시). 파일 내보내기: <code>domain/CardExport.kt</code>, <code>data/ExportFileStore.kt</code>, <code>ui/CardExportUi.kt</code>. 같은 사람 명함 합치기: 도메인 <code>domain/CardMerge.kt</code>(칸 선택 규칙), 화면 <code>ui/CardMergeScreens.kt</code>, <code>ui/CardMergeViewModel.kt</code>. 폰 연락처에 저장, 다른 앱에서 받은 글을 메모로, 메모 공유: 도메인 <code>domain/CardShare.kt</code>, 화면 <code>ui/ContactInsert.kt</code>, <code>ui/ShareToCardScreen.kt</code></td>
 </tr>
 <tr>
 <td>DB 표</td>
@@ -150,6 +150,33 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>테스트</td>
 <td>① 서버 <code>test_meeting_rules.py</code>, <code>test_meetings.py</code><br>② 앱 <code>app/src/test/.../meetings/</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-README--공지-앱만-구현됨">공지 (앱만 구현됨)</h3>
+<table>
+<thead>
+<tr>
+<th>볼 것</th>
+<th>위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>앱 코드</td>
+<td>앱 <code>notices/</code>: 도메인 <code>domain/Notice.kt</code>(받을 사람, 확인 규칙, 보내는 중 진행 상태), 표현 <code>ui/NoticeScreens.kt</code>, <code>ui/NoticeViewModel.kt</code></td>
+</tr>
+<tr>
+<td>서버</td>
+<td>없음. 앱이 문자 앱과 카카오톡 공유 화면을 열어 줄 뿐이고, 보낸 기록은 서버에 저장하지 않는다</td>
+</tr>
+<tr>
+<td>기획</td>
+<td><a href="#doc-plan--조사한-뒤-정한-것" data-doc="doc-plan">기획서 "조사한 뒤 정한 것"</a>, <a href="#doc-research-feasibility" data-doc="doc-research-feasibility">기능 가능성 조사</a></td>
+</tr>
+<tr>
+<td>테스트</td>
+<td>앱 <code>app/src/test/.../notices/</code></td>
 </tr>
 </tbody>
 </table>
@@ -380,6 +407,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>오래된 기록 정리 주기와 대상</td>
 <td>서버 <code>main.py</code>(<code>cleanup_steps</code>)</td>
+</tr>
+<tr>
+<td>회의 기록을 다른 앱으로 보낼 글 모양</td>
+<td>앱 <code>meetings/domain/MeetingShare.kt</code></td>
+</tr>
+<tr>
+<td>글을 다른 앱으로 보내는 공유 창</td>
+<td>앱 <code>shared/ShareText.kt</code></td>
 </tr>
 <tr>
 <td>회의 기록 입력 규칙 변경</td>
@@ -927,7 +962,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>폰끼리 명함 교환: NFC, QR 코드, 웹 명함, 양쪽 승인, 내 전자명함 (3단계)</li>
 <li>인맥 관리 알림 (기획서상 회의 기록 바로 뒤)</li>
 <li>회의 녹음 요약 (4단계)</li>
-<li>조사 뒤 정한 기능: 폰 연락처에 저장, 다른 앱에서 보낸 글을 메모로 받기, 공유 버튼, 공지</li>
+<li>조사 뒤 정한 기능의 폰 확인(폰 연락처에 저장, 다른 앱에서 보낸 글을 메모로 받기, 공유 버튼, 공지)</li>
 <li>계정 삭제와 개인정보처리방침 (비공개 테스트 전에 완료)</li>
 <li>테스터 12명 모집과 14일 비공개 테스트</li>
 <li>클라우드 배포(서울 Cloud Run으로 정함)와 배포 전 준비 다섯 가지</li>
@@ -972,8 +1007,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>명함 모든 항목을 구글 주소록과 동기화</td>
-<td>시작 안 함</td>
-<td>"폰 연락처에 저장" 버튼으로 줄임. 양방향 자동 동기화는 요청이 많으면 다시 검토</td>
+<td>일부</td>
+<td>① "폰 연락처에 저장" 버튼으로 줄였고, 버튼은 만듦(폰 확인 전)<br>② 양방향 자동 동기화는 요청이 많으면 다시 검토</td>
 </tr>
 <tr>
 <td>구글 캘린더와 연동한 관계 기록</td>
@@ -982,8 +1017,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>구글 노트와 연동</td>
-<td>시작 안 함</td>
-<td>개인 계정용 공식 방법이 없어, 다른 앱에서 [보내기]로 넘긴 글을 메모로 받는 방식으로 바꿈</td>
+<td>일부</td>
+<td>① 개인 계정용 공식 방법이 없어, 다른 앱에서 [보내기]로 넘긴 글을 메모로 받는 방식으로 바꿈<br>② 받기와 메모·회의 공유 버튼은 만듦(폰 확인 전)</td>
 </tr>
 <tr>
 <td>관계 메뉴(동창, 거래처, 친인척, 파트너 등과 세부 분류)</td>
@@ -1012,8 +1047,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>공지(관계와 연락 정도로 골라 문자·SNS로 발송)</td>
-<td>시작 안 함</td>
-<td>문자는 한 명씩 문자 앱을 열고, 카카오톡은 공유 화면으로 넘기기로 바꿈</td>
+<td>일부</td>
+<td>① 문자는 한 명씩 문자 앱을 열고, 카카오톡은 공유 화면으로 넘기기로 바꿈. 앱 기능은 만듦(폰 확인 전)<br>② 관계와 연락 정도로 고르기는 관계 분류와 연락 기록이 생긴 뒤</td>
 </tr>
 <tr>
 <td>페이지마다 광고, AI 분석 연관 광고, 인맥 내 광고</td>
@@ -1383,19 +1418,19 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>명함 화면의 "폰 연락처에 저장" 버튼(값이 채워진 연락처 추가 화면에서 사용자가 저장)</td>
-<td>시작 안 함</td>
+<td>완료. 폰 확인 전</td>
 </tr>
 <tr>
 <td>다른 앱에서 [보내기]로 넘긴 글을 명함 메모로 받기</td>
-<td>시작 안 함</td>
+<td>완료. 폰 확인 전</td>
 </tr>
 <tr>
 <td>회의 기록과 메모의 공유 버튼</td>
-<td>시작 안 함</td>
+<td>완료. 폰 확인 전</td>
 </tr>
 <tr>
 <td>공지(문자는 한 명씩, 카카오톡은 대상 목록 복사 뒤 공유 화면, 돌아와 보낸 사람 체크)</td>
-<td>시작 안 함</td>
+<td>일부. 앱에서 고르기·쓰기·보내기·보낸 사람 체크까지 됨. 보낸 사람을 연락 기록에 남기는 일은 연락 기록 기능이 생기면 함. 폰 확인 전</td>
 </tr>
 <tr>
 <td>NFC 출시 조건(시험 항목 여섯 가지, 삼성 폰은 테스터 모집 때)</td>
@@ -1944,6 +1979,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>9. 인맥 관리 알림</td>
 <td>설계만</td>
 <td>없음. 발신자 표시 역할은 0단계 폰 실험 전이다</td>
+</tr>
+<tr>
+<td>10. 다른 앱과 주고받기와 공지</td>
+<td>앱 구현됨 (폰 확인 전)</td>
+<td>① 명함 화면의 [폰 연락처에 저장]<br>② 다른 앱에서 [보내기]로 넘긴 글을 명함 메모로 받기<br>③ 메모와 회의 기록의 [공유]<br>④ 공지: 문자는 한 명씩, 카카오톡은 공유 화면으로 넘기기</td>
 </tr>
 </tbody>
 </table>
@@ -2890,6 +2930,47 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>명함을 합침</td>
 <td>지운 명함의 연락 기록과 설정을 남긴 명함으로 옮긴다. 규칙은 <a href="#doc-database--contact_logs-연락-기록-계획" data-doc="doc-database">연락 기록</a>의 "명함 합치기와 함께 할 일"에 있다</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-flows--10-다른-앱과-주고받기와-공지">10. 다른 앱과 주고받기와 공지</h2>
+<p>상태: <strong>앱 구현됨</strong>(폰 확인 전). 서버는 바뀌지 않는다. 앱은 다른 앱의 화면을 열어 줄 뿐이고, 저장이나 보내기 버튼은 사용자가 그 앱에서 직접 누른다.</p>
+<ul>
+<li>폰 연락처에 저장: 연락처 추가 화면을 명함 값(이름, 회사, 부서와 직함, 전화번호 여러 개, 이메일, 주소, 홈페이지)으로 채워 연다. 메모는 넣지 않는다. 연락처 권한은 필요 없다.</li>
+<li>다른 앱에서 받은 글: 노트 같은 앱에서 [보내기]로 글을 넘기면 앱이 받는 앱 목록에 보인다. 명함을 고르면 메모 추가 창이 그 글로 채워져 열린다. 로그인 전이면 로그인한 뒤 이어서 고른다. [취소]를 누르면 글을 보낸 앱으로 돌아간다.</li>
+<li>공유: 메모는 메모 글만 보낸다. 회의 기록은 제목, 일시, 참석자 이름을 늘 넣고, 요약(기본으로 넣음)과 회의 내용(기본으로 넣지 않음)은 보낼 때 고른다.</li>
+<li>공지 기록은 저장하지 않는다. 보낸 사람 체크는 공지 화면을 닫으면 사라진다.</li>
+</ul>
+<pre class="mermaid">flowchart TD
+    A[&quot;명함 목록의 [공지]&quot;] --&gt; B[&quot;받을 사람 고르기(검색 가능)&quot;]
+    B --&gt; C[&quot;보낼 글 쓰기와 보내는 방법 고르기&quot;]
+    C -- &quot;문자&quot; --&gt; D[&quot;다음 사람의 문자 앱 열기&lt;br&gt;번호와 글이 채워져 있음&quot;]
+    D --&gt; E[&quot;돌아오면 '문자를 보냈나요?'&quot;]
+    E -- &quot;남은 사람 있음&quot; --&gt; D
+    E -- &quot;모두 끝&quot; --&gt; F[&quot;보낸 사람 체크 확인&quot;]
+    C -- &quot;카카오톡&quot; --&gt; G[&quot;받을 사람 이름을 화면에 보여 주고 복사&quot;]
+    G --&gt; H[&quot;카카오톡 공유 화면 열기&lt;br&gt;받을 사람은 카카오톡에서 직접 고름&quot;]
+    H --&gt; I[&quot;돌아와서 보낸 사람 체크&quot;]
+</pre>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>휴대폰 번호가 없는 사람</td>
+<td>문자로 보낼 때 건너뛰고 이름을 따로 보여 준다. 고른 사람 모두 번호가 없으면 시작하지 않는다</td>
+</tr>
+<tr>
+<td>카카오톡이 깔려 있지 않음</td>
+<td>다른 앱을 고르는 화면을 열고 그렇다고 알린다</td>
+</tr>
+<tr>
+<td>문자 앱을 여는 동안 폰이 앱을 정리함</td>
+<td>보낸 사람 체크가 사라질 수 있다. 문자 앱 쪽 보낸 기록으로 확인한다</td>
 </tr>
 </tbody>
 </table></article>

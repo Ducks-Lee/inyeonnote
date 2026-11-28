@@ -41,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,9 +51,12 @@ import dev.namecard.app.cards.domain.NOTE_MAX_LENGTH
 import dev.namecard.app.cards.domain.Note
 import dev.namecard.app.cards.domain.NoteSource
 import dev.namecard.app.cards.domain.PHONES_KEY
+import dev.namecard.app.cards.domain.contactDraftOf
+import dev.namecard.app.cards.domain.noteShareText
 import dev.namecard.app.cards.domain.deleteUndoLossWarning
 import dev.namecard.app.cards.domain.noteLength
 import dev.namecard.app.shared.LeaveWithoutSavingDialog
+import dev.namecard.app.shared.shareText
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -88,6 +92,7 @@ fun CardListScreen(
     onAdd: () -> Unit,
     onMeetings: () -> Unit,
     onAccount: () -> Unit,
+    onNotice: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // 이 화면에 들어올 때마다 다시 불러온다
@@ -119,6 +124,7 @@ fun CardListScreen(
                 actions = {
                     TextButton(onClick = { showExport = true }) { Text("내보내기") }
                     TextButton(onClick = onMeetings) { Text("회의") }
+                    TextButton(onClick = onNotice) { Text("공지") }
                     TextButton(onClick = onAccount) { Text("계정") }
                 },
             )
@@ -202,6 +208,9 @@ fun CardDetailScreen(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var noteToDelete by rememberSaveable { mutableStateOf<String?>(null) }
     var undoTarget by rememberSaveable { mutableStateOf<String?>(null) } // 되돌리기를 확인할 합친 기록 번호
+    // 연락처 앱이나 공유 창을 열지 못했을 때 안내
+    var openFailure by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     LaunchedEffect(Unit) { viewModel.refresh() }
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
 
@@ -234,7 +243,17 @@ fun CardDetailScreen(
                         LabeledValue("전화번호", fields.phones.joinToString("\n"))
                     }
                 }
-                NotesSection(card.notes, state.noteMessage, enabled = !state.busy, viewModel, onDelete = { noteToDelete = it })
+                OutlinedButton(onClick = {
+                    if (!openContactInsert(context, contactDraftOf(fields))) openFailure = "연락처 앱을 열지 못했습니다."
+                }) { Text("폰 연락처에 저장") }
+                openFailure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                NotesSection(
+                    card.notes, state.noteMessage, enabled = !state.busy, viewModel,
+                    onDelete = { noteToDelete = it },
+                    onShare = { note ->
+                        if (!shareText(context, noteShareText(note), "메모 보내기")) openFailure = "메모를 보낼 앱을 열지 못했습니다."
+                    },
+                )
                 MergeSection(state, viewModel, onUndo = { undoTarget = it })
                 extraContent()
             }
@@ -332,6 +351,7 @@ private fun NotesSection(
     enabled: Boolean,
     viewModel: CardDetailViewModel,
     onDelete: (String) -> Unit,
+    onShare: (Note) -> Unit,
 ) {
     Text("메모", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
     message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -348,6 +368,7 @@ private fun NotesSection(
                 Text(note.text, style = MaterialTheme.typography.bodyLarge)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(note.caption(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { onShare(note) }) { Text("공유") }
                     TextButton(onClick = { viewModel.startEditNote(note) }, enabled = enabled) { Text("수정") }
                     TextButton(onClick = { onDelete(note.id) }, enabled = enabled) { Text("삭제") }
                 }

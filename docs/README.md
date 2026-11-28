@@ -14,7 +14,7 @@
 | 볼 것 | 위치 |
 |---|---|
 | 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 촬영 인식: 응용 `ScanService`, Claude API 호출과 프롬프트 `infra/claude.py`, 인식 기록 저장소 `infra/scan_store.py`, 설정 `infra/settings.py`<br>④ 표 구조 `cards/migrations/` |
-| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`). 촬영 인식: 도메인 `domain/CardScan.kt`(사진 크기, 결과 채우기 규칙), 데이터 `data/AndroidScanImageReader.kt`(사진 줄이기)와 `data/ApiCardRepository.kt`(`scan`), 화면 `ui/CardScanUi.kt`(문서 스캐너, 읽는 중 표시). 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt`. 같은 사람 명함 합치기: 도메인 `domain/CardMerge.kt`(칸 선택 규칙), 화면 `ui/CardMergeScreens.kt`, `ui/CardMergeViewModel.kt` |
+| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`). 촬영 인식: 도메인 `domain/CardScan.kt`(사진 크기, 결과 채우기 규칙), 데이터 `data/AndroidScanImageReader.kt`(사진 줄이기)와 `data/ApiCardRepository.kt`(`scan`), 화면 `ui/CardScanUi.kt`(문서 스캐너, 읽는 중 표시). 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt`. 같은 사람 명함 합치기: 도메인 `domain/CardMerge.kt`(칸 선택 규칙), 화면 `ui/CardMergeScreens.kt`, `ui/CardMergeViewModel.kt`. 폰 연락처에 저장, 다른 앱에서 받은 글을 메모로, 메모 공유: 도메인 `domain/CardShare.kt`, 화면 `ui/ContactInsert.kt`, `ui/ShareToCardScreen.kt` |
 | DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨), [card_merges](database.md#card_merges-명함-합친-기록-구현됨), [card_scans](database.md#card_scans-촬영-인식-기록-구현됨) |
 | 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버와 앱 구현됨)<br>③ [8. 파일 내보내기](flows.md#8-파일-내보내기)(앱 구현됨) |
 | 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md)(측정 수치와 요금 줄인 방법) |
@@ -32,6 +32,15 @@
 | 결정 기록 | [004 캘린더 연동](decisions/004-calendar.md) |
 | 학습 문서 | [09 캘린더](learning/09-calendar.md) |
 | 테스트 | ① 서버 `test_meeting_rules.py`, `test_meetings.py`<br>② 앱 `app/src/test/.../meetings/` |
+
+### 공지 (앱만 구현됨)
+
+| 볼 것 | 위치 |
+|---|---|
+| 앱 코드 | 앱 `notices/`: 도메인 `domain/Notice.kt`(받을 사람, 확인 규칙, 보내는 중 진행 상태), 표현 `ui/NoticeScreens.kt`, `ui/NoticeViewModel.kt` |
+| 서버 | 없음. 앱이 문자 앱과 카카오톡 공유 화면을 열어 줄 뿐이고, 보낸 기록은 서버에 저장하지 않는다 |
+| 기획 | [기획서 "조사한 뒤 정한 것"](plan.md#조사한-뒤-정한-것), [기능 가능성 조사](research/feasibility.md) |
+| 테스트 | 앱 `app/src/test/.../notices/` |
 
 ### 교환 (계획)
 
@@ -103,6 +112,8 @@
 | NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` (기기 캘린더는 `calendar/data/`) |
 | 명함 목록 검색 규칙 변경 | 앱 `cards/domain/Card.kt`(`matches`). 지금은 폰 안에서 거르고 서버 검색 주소는 없다 |
 | 오래된 기록 정리 주기와 대상 | 서버 `main.py`(`cleanup_steps`) |
+| 회의 기록을 다른 앱으로 보낼 글 모양 | 앱 `meetings/domain/MeetingShare.kt` |
+| 글을 다른 앱으로 보내는 공유 창 | 앱 `shared/ShareText.kt` |
 | 회의 기록 입력 규칙 변경 | 서버 `meetings/domain.py`와 앱 `meetings/domain/Meeting.kt`(둘 다 고친다) |
 | 사용자 기록을 담는 새 표 추가 | 그 모듈 저장소의 `erase_owner`(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 `test_account_deletion.py`가 실패한다 |
 

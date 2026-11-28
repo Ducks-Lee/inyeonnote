@@ -1,5 +1,6 @@
 package dev.namecard.app.cards.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.namecard.app.cards.domain.Card
@@ -57,6 +58,10 @@ class CardDetailViewModel(
     private val id: String,
     private val repository: CardRepository,
     askMerge: Boolean = false,
+    /** 다른 앱에서 [보내기]로 받은 글. 있으면 메모 추가 창을 이 글로 채워 연다(저장은 사용자가 누른다). */
+    incomingNote: String? = null,
+    /** 받은 글을 아직 저장하거나 취소하지 않았으면 여기에 남겨, 앱이 되살아나도 이어서 쓰게 한다. */
+    private val savedState: SavedStateHandle = SavedStateHandle(),
     newKey: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
     private val _state = MutableStateFlow(CardDetailState())
@@ -69,6 +74,8 @@ class CardDetailViewModel(
 
     init {
         if (askMerge) findCandidates(auto = true)
+        if (incomingNote != null) savedState[INCOMING_NOTE] = incomingNote
+        savedState.get<String>(INCOMING_NOTE)?.let { text -> _state.update { it.copy(editor = NoteEditor(text = text)) } }
     }
 
     /** 화면에 들어올 때마다 부른다(수정하고 돌아온 경우 포함). */
@@ -170,15 +177,26 @@ class CardDetailViewModel(
 
     // --- 메모 ---
 
-    fun startAddNote() = _state.update { it.copy(editor = NoteEditor(), noteMessage = null) }
+    fun startAddNote() {
+        forgetIncoming()
+        _state.update { it.copy(editor = NoteEditor(), noteMessage = null) }
+    }
 
-    fun startEditNote(note: Note) =
+    fun startEditNote(note: Note) {
+        forgetIncoming()
         _state.update { it.copy(editor = NoteEditor(note.id, note.version, note.text), noteMessage = null) }
+    }
+
+    // 받은 글은 저장하거나 취소하거나 다른 메모 창을 열면 더는 되살리지 않는다
+    private fun forgetIncoming() {
+        savedState.remove<String>(INCOMING_NOTE)
+    }
 
     fun changeNoteText(text: String) = _state.update { s -> s.copy(editor = s.editor?.copy(text = text, error = null)) }
 
     fun cancelNote() {
         if (_state.value.editor?.saving == true) return // 저장 중에는 닫지 않는다
+        forgetIncoming()
         _state.update { it.copy(editor = null) }
     }
 
@@ -195,7 +213,11 @@ class CardDetailViewModel(
                 } else {
                     repository.updateNote(id, editor.noteId, text, checkNotNull(editor.version))
                 }
+                forgetIncoming()
+                val cardShown = _state.value.card != null
                 _state.update { s -> s.copy(editor = null, card = s.card?.withNote(saved)) }
+                // 명함을 불러오기 전에 저장했으면(다른 앱에서 받은 글) 저장한 메모가 보이도록 다시 불러온다
+                if (!cardShown) refresh()
             } catch (e: CardError.Invalid) {
                 val message = e.problems.firstOrNull()?.message ?: e.message
                 _state.update { s -> s.copy(editor = s.editor?.copy(saving = false, error = message)) }
@@ -207,6 +229,7 @@ class CardDetailViewModel(
                 editor.noteId?.let(::reloadForEditor)
             } catch (e: CardError.NotFound) {
                 // 명함이나 메모가 그사이 지워졌다
+                forgetIncoming()
                 _state.update { it.copy(editor = null, noteMessage = e.message) }
                 refresh()
             } catch (e: CardError) {
@@ -251,6 +274,8 @@ class CardDetailViewModel(
         }
     }
 }
+
+private const val INCOMING_NOTE = "incomingNote"
 
 // 저장한 메모를 목록에 반영한다. 새 메모는 끝에 붙이고, 고친 메모는 자리를 지킨다.
 private fun Card.withNote(note: Note): Card =

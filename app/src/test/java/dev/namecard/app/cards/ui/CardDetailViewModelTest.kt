@@ -1,5 +1,6 @@
 package dev.namecard.app.cards.ui
 
+import androidx.lifecycle.SavedStateHandle
 import dev.namecard.app.cards.domain.CardError
 import dev.namecard.app.cards.domain.CardFields
 import dev.namecard.app.cards.domain.FieldProblem
@@ -32,6 +33,45 @@ class CardDetailViewModelTest {
     }
 
     private fun texts(vm: CardDetailViewModel) = vm.state.value.card!!.notes.map { it.text }
+
+    @Test
+    fun text_received_from_another_app_opens_add_note_dialog_and_saves_only_on_tap() = runTest {
+        repo.create(CardFields(name = "김민수"), emptyList(), "setup")
+        val vm = CardDetailViewModel("c1", repo, newKey = { "note-key-${++keyCount}" }, incomingNote = "노트 앱에서 받은 글")
+        vm.refresh()
+        val editor = vm.state.value.editor
+        assertNotNull(editor)
+        assertNull(editor!!.noteId)
+        assertEquals("노트 앱에서 받은 글", editor.text)
+        assertEquals(emptyList<String>(), texts(vm)) // 사용자가 저장을 누르기 전에는 붙이지 않는다
+
+        vm.saveNote()
+        assertEquals(listOf("노트 앱에서 받은 글"), texts(vm))
+        assertNull(vm.state.value.editor)
+    }
+
+    @Test
+    fun received_text_survives_app_restart_until_saved_or_cancelled() = runTest {
+        repo.create(CardFields(name = "김민수"), emptyList(), "setup")
+        val saved = SavedStateHandle()
+        CardDetailViewModel("c1", repo, incomingNote = "받은 글", savedState = saved)
+        // 앱이 꺼졌다 되살아남: 받은 글은 다시 넘어오지 않고 저장 상태에서 꺼낸다
+        val restored = CardDetailViewModel("c1", repo, savedState = saved)
+        assertEquals("받은 글", restored.state.value.editor?.text)
+
+        restored.cancelNote()
+        assertNull(CardDetailViewModel("c1", repo, savedState = saved).state.value.editor)
+    }
+
+    @Test
+    fun saving_received_text_before_card_loaded_still_shows_the_note() = runTest {
+        repo.create(CardFields(name = "김민수"), emptyList(), "setup")
+        val saved = SavedStateHandle()
+        val vm = CardDetailViewModel("c1", repo, incomingNote = "받은 글", savedState = saved)
+        vm.saveNote() // 명함을 불러오기 전
+        assertEquals(listOf("받은 글"), texts(vm))
+        assertNull(CardDetailViewModel("c1", repo, savedState = saved).state.value.editor) // 다시 열리지 않는다
+    }
 
     @Test
     fun add_note_retries_with_same_key_and_next_note_gets_new_key() = runTest {

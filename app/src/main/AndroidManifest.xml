@@ -21,6 +21,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- 노트 등 다른 앱에서 [보내기]로 넘긴 글을 받아 명함 메모로 붙인다 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <!-- 내보낸 명함 파일을 다른 앱으로 보낼 때, 그 파일 하나만 잠깐 읽게 해 준다 -->

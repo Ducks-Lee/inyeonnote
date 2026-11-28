@@ -1,5 +1,6 @@
 package dev.namecard.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,11 +11,16 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.namecard.app.accounts.ui.AccountScreen
@@ -22,6 +28,7 @@ import dev.namecard.app.accounts.ui.AccountViewModel
 import dev.namecard.app.accounts.ui.LoginScreen
 import dev.namecard.app.accounts.ui.LoginViewModel
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.cards.domain.incomingNoteText
 import dev.namecard.app.cards.ui.CardDetailScreen
 import dev.namecard.app.cards.ui.CardDetailViewModel
 import dev.namecard.app.cards.ui.CardEditScreen
@@ -30,11 +37,15 @@ import dev.namecard.app.cards.ui.CardListScreen
 import dev.namecard.app.cards.ui.CardListViewModel
 import dev.namecard.app.cards.ui.CardMergeScreen
 import dev.namecard.app.cards.ui.CardMergeViewModel
+import dev.namecard.app.cards.ui.ShareToCardScreen
 import dev.namecard.app.meetings.ui.CardMeetingsSection
 import dev.namecard.app.meetings.ui.MeetingEditScreen
 import dev.namecard.app.meetings.ui.MeetingEditViewModel
 import dev.namecard.app.meetings.ui.MeetingListScreen
 import dev.namecard.app.meetings.ui.MeetingListViewModel
+import dev.namecard.app.notices.ui.NoticeScreen
+import dev.namecard.app.notices.ui.NoticeViewModel
+import androidx.compose.runtime.LaunchedEffect
 import kotlinx.serialization.Serializable
 
 // 앱 공통: 진입 화면과 기능 사이 화면 이동. 각 기능의 화면은 기능 패키지(accounts/, cards/, meetings/)에 있다.
@@ -43,6 +54,10 @@ import kotlinx.serialization.Serializable
 @Serializable private data object CardListRoute
 // askMerge: 새 명함을 저장한 직후면 true. 같은 사람으로 보이는 명함이 있으면 합칠지 묻는다
 @Serializable private data class CardDetailRoute(val id: String, val askMerge: Boolean = false)
+// 다른 앱에서 [보내기]로 받은 글을 붙일 명함 고르기
+@Serializable private data object ShareToCardRoute
+// 공지(여러 사람에게 같은 글을 문자나 카카오톡으로 보내기)
+@Serializable private data object NoticeRoute
 @Serializable private data class CardEditRoute(val id: String? = null) // id가 없으면 새 명함
 // 두 명함 비교·합치기. firstId: 보던 명함, secondId: 고른 후보
 @Serializable private data class CardMergeRoute(val firstId: String, val secondId: String)
@@ -52,12 +67,35 @@ import kotlinx.serialization.Serializable
 @Serializable private data object AccountRoute
 
 class MainActivity : ComponentActivity() {
+    // 앱이 이미 떠 있을 때 [보내기]로 들어온 글. 화면 쪽에서 받아 가면 비운다
+    private val newShared = mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        sharedTextOf(intent)?.let { newShared.value = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as NamecardApplication
         val googleSource = app.googleSignIn.sourceFor(this)
+        // 다른 앱에서 [보내기]로 글을 받아 열렸는지. 화면이 다시 만들어질 때는 아래 rememberSaveable이 이어서 들고 있다
+        val sharedText = if (savedInstanceState == null) intent?.let(::sharedTextOf) else null
         setContent {
+            // 로그인 전에 받았으면 로그인한 뒤 이어서 명함을 고르게 한다
+            var incoming by rememberSaveable { mutableStateOf(sharedText) }
+            // 글을 받으려고 새로 열린 화면이면 취소할 때 닫아서 보낸 앱으로 돌아간다. 이미 쓰던 화면이면 닫지 않는다
+            var finishOnCancel by rememberSaveable { mutableStateOf(sharedText != null) }
+            val arrived = newShared.value
+            LaunchedEffect(arrived) {
+                if (arrived != null) {
+                    incoming = arrived
+                    finishOnCancel = false
+                    newShared.value = null
+                }
+            }
             // 기기의 어두운 모드에 맞춰 색을 바꾼다. 상태 표시줄 아이콘 색과 화면 색이 어긋나지 않게 하기 위해서다.
             val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
             MaterialTheme(colorScheme = colors) {
@@ -65,7 +103,15 @@ class MainActivity : ComponentActivity() {
                 if (session == null) {
                     LoginScreen(viewModel { LoginViewModel(app.authApi, app.sessionHolder) }, googleSource)
                 } else {
-                    AppNavigation(app) {
+                    AppNavigation(
+                        app,
+                        incoming = incoming,
+                        onIncomingPicked = { incoming = null; finishOnCancel = false },
+                        onIncomingCancelled = {
+                            incoming = null
+                            if (finishOnCancel) finish()
+                        },
+                    ) {
                         AccountViewModel(
                             app.authApi, app.sessionHolder, app.googleSignIn::clearState, app.appScope,
                             deletionMarks = app.deletionMarks,
@@ -77,10 +123,31 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** 다른 앱에서 [보내기](글)로 열렸으면 받은 글, 아니면 null. */
+private fun sharedTextOf(intent: Intent): String? {
+    if (intent.action != Intent.ACTION_SEND || intent.type?.startsWith("text/") != true) return null
+    return incomingNoteText(intent.getStringExtra(Intent.EXTRA_SUBJECT), intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
+}
+
 @Composable
-private fun AppNavigation(app: NamecardApplication, accountViewModel: () -> AccountViewModel) {
+private fun AppNavigation(
+    app: NamecardApplication,
+    incoming: String?,
+    onIncomingPicked: () -> Unit,
+    onIncomingCancelled: () -> Unit,
+    accountViewModel: () -> AccountViewModel,
+) {
     val repository: CardRepository = app.cardRepository
     val nav = rememberNavController()
+    // 고른 명함 화면에 받은 글을 한 번만 넘긴다. 이동 경로에 싣지 않는 것은 앱이 되살아날 때 같은 글로 메모 창이 다시 열리지 않게 하려는 것이다.
+    // 넘긴 뒤에는 명함 화면 상태가 저장해 두고, 저장하거나 취소하면 지운다
+    val handoff = remember { NoteHandoff() }
+    // 받은 글이 있으면 명함 고르기 화면을 한 번 연다. 화면이 다시 만들어져 이미 열려 있으면 다시 열지 않는다
+    LaunchedEffect(incoming) {
+        if (incoming != null && nav.currentBackStackEntry?.destination?.hasRoute<ShareToCardRoute>() != true) {
+            nav.navigate(ShareToCardRoute)
+        }
+    }
     NavHost(nav, startDestination = CardListRoute) {
         composable<CardListRoute> {
             CardListScreen(
@@ -89,13 +156,43 @@ private fun AppNavigation(app: NamecardApplication, accountViewModel: () -> Acco
                 onAdd = { nav.navigate(CardEditRoute()) },
                 onMeetings = { nav.navigate(MeetingListRoute) },
                 onAccount = { nav.navigate(AccountRoute) },
+                onNotice = { nav.navigate(NoticeRoute) },
             )
+        }
+        composable<ShareToCardRoute> { entry ->
+            val text = incoming
+            if (text == null) {
+                // 이미 처리한 글이면 목록으로 돌아간다. 이 화면이 맨 위일 때만 닫는다(방금 연 명함 화면을 닫지 않게)
+                LaunchedEffect(Unit) { if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack() }
+            } else {
+                ShareToCardScreen(
+                    text = text,
+                    viewModel = viewModel { CardListViewModel(repository) },
+                    onPick = { cardId ->
+                        handoff.put(cardId, text)
+                        nav.navigate(CardDetailRoute(cardId)) { popUpTo<CardListRoute>() }
+                        onIncomingPicked()
+                    },
+                    onCancel = {
+                        if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack()
+                        onIncomingCancelled()
+                    },
+                )
+            }
+        }
+        composable<NoticeRoute> {
+            NoticeScreen(viewModel = viewModel { NoticeViewModel(repository) }, onBack = { nav.popBackStack() })
         }
         composable<CardDetailRoute> { entry ->
             val route = entry.toRoute<CardDetailRoute>()
             val id = route.id
             CardDetailScreen(
-                viewModel = viewModel { CardDetailViewModel(id, repository, askMerge = route.askMerge) },
+                viewModel = viewModel {
+                    CardDetailViewModel(
+                        id, repository, askMerge = route.askMerge,
+                        incomingNote = handoff.take(id), savedState = createSavedStateHandle(),
+                    )
+                },
                 onBack = { nav.popBackStack() },
                 onEdit = { nav.navigate(CardEditRoute(id)) },
                 onMerge = { otherId -> nav.navigate(CardMergeRoute(id, otherId)) },
@@ -163,5 +260,21 @@ private fun AppNavigation(app: NamecardApplication, accountViewModel: () -> Acco
         composable<AccountRoute> {
             AccountScreen(viewModel = viewModel { accountViewModel() }, onBack = { nav.popBackStack() })
         }
+    }
+}
+
+/** 명함 고르기 화면에서 명함 화면으로 받은 글을 한 번만 넘기는 상자. 명함 화면 상태가 만들어질 때 꺼내 간다. */
+private class NoteHandoff {
+    private var cardId: String? = null
+    private var text: String? = null
+
+    fun put(cardId: String, text: String) {
+        this.cardId = cardId
+        this.text = text
+    }
+
+    fun take(cardId: String): String? {
+        if (this.cardId != cardId) return null
+        return text.also { this.cardId = null; this.text = null }
     }
 }

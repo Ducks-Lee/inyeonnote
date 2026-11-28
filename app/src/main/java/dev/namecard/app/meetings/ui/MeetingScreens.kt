@@ -45,7 +45,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.namecard.app.meetings.domain.Meeting
+import dev.namecard.app.meetings.domain.meetingShareText
 import dev.namecard.app.shared.LeaveWithoutSavingDialog
+import dev.namecard.app.shared.shareText
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -121,6 +123,7 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var pickAttendees by rememberSaveable { mutableStateOf(false) }
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    var showShare by rememberSaveable { mutableStateOf(false) }
 
     // 고친 내용이 있으면 [뒤로](위쪽 버튼, 시스템 뒤로 모두)에서 먼저 묻는다.
     // 저장 중에는 뒤로를 막는다(저장은 계속 진행되므로 "저장되지 않는다"고 물을 수 없다). 끝난 뒤 다시 판단한다
@@ -144,6 +147,7 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
                 navigationIcon = { TextButton(onClick = ::leave, enabled = !state.saving) { Text("뒤로") } },
                 actions = {
                     if (!state.isNew) {
+                        TextButton(onClick = { showShare = true }, enabled = state.existing != null) { Text("공유") }
                         TextButton(onClick = { confirmDelete = true }, enabled = !state.saving) { Text("삭제") }
                     }
                     TextButton(onClick = viewModel::save, enabled = state.canSave) { Text("저장") }
@@ -265,6 +269,23 @@ fun MeetingEditScreen(viewModel: MeetingEditViewModel, onBack: () -> Unit, onDon
         )
     }
 
+    val shared = state.existing
+    if (showShare && shared != null) {
+        // 저장한 내용을 보낸다. 고치는 중인 내용은 저장한 뒤 보낼 수 있다
+        val names = shared.attendeeIds.mapNotNull { id -> state.cards.firstOrNull { it.id == id }?.fields?.displayName }
+        MeetingShareDialog(
+            hasSummary = shared.summary.isNotBlank(),
+            hasBody = shared.body.isNotBlank(),
+            unsaved = state.hasUnsavedChanges,
+            onDismiss = { showShare = false },
+            onShare = { includeSummary, includeBody ->
+                showShare = false
+                val text = meetingShareText(shared, names, includeSummary, includeBody)
+                if (!shareText(context, text, "회의 기록 보내기")) viewModel.shareFailed()
+            },
+        )
+    }
+
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
@@ -368,4 +389,43 @@ private fun CalendarSection(state: MeetingEditState, viewModel: MeetingEditViewM
             Text("요약도 넣기")
         }
     }
+}
+
+/** 회의 기록을 보낼 때 요약과 회의 내용을 넣을지 고르는 창. 회의 내용은 직접 쓴 기록이라 기본으로 넣지 않는다. */
+@Composable
+private fun MeetingShareDialog(
+    hasSummary: Boolean,
+    hasBody: Boolean,
+    unsaved: Boolean,
+    onDismiss: () -> Unit,
+    onShare: (includeSummary: Boolean, includeBody: Boolean) -> Unit,
+) {
+    var includeSummary by rememberSaveable { mutableStateOf(true) }
+    var includeBody by rememberSaveable { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("회의 기록 보내기") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("제목, 일시, 참석자 이름은 늘 넣습니다.")
+                if (hasSummary) {
+                    Row(Modifier.clickable { includeSummary = !includeSummary }, verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeSummary, onCheckedChange = { includeSummary = it })
+                        Text("요약 넣기")
+                    }
+                }
+                if (hasBody) {
+                    Row(Modifier.clickable { includeBody = !includeBody }, verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeBody, onCheckedChange = { includeBody = it })
+                        Text("회의 내용 넣기")
+                    }
+                }
+                if (unsaved) {
+                    Text("저장하지 않은 고친 내용은 빠집니다. 먼저 저장하면 함께 보낼 수 있습니다.", color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onShare(hasSummary && includeSummary, hasBody && includeBody) }) { Text("보내기") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
+    )
 }
