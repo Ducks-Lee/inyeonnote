@@ -1,7 +1,12 @@
 package dev.namecard.app.exchange.ui
 
+import android.graphics.BitmapFactory
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,10 +15,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -39,10 +46,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -54,6 +65,7 @@ import dev.namecard.app.exchange.data.canSendByNfc
 import dev.namecard.app.exchange.data.nfcState
 import dev.namecard.app.exchange.data.qrModules
 import dev.namecard.app.exchange.data.scanQr
+import dev.namecard.app.exchange.data.squarePhotoJpeg
 import dev.namecard.app.exchange.data.startNfcReading
 import dev.namecard.app.exchange.data.stopNfcReading
 import dev.namecard.app.exchange.domain.CardContent
@@ -61,8 +73,10 @@ import dev.namecard.app.exchange.domain.CardField
 import dev.namecard.app.exchange.domain.WebCardLink
 import dev.namecard.app.shared.findActivity
 import dev.namecard.app.shared.shareText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-// 화면 계층: 명함 목록 위 교환 줄, 내 전자명함(편집, 공개 칸, QR, 링크 새로 만들기, NFC로 주기),
+// 화면 계층: 명함 목록 위 교환 줄, 내 전자명함(사진, 편집, 공개 칸, QR, 링크 새로 만들기, NFC로 주기),
 // 웹 명함 미리보기와 [교환 요청], 받은 교환 요청(승인, 거절), NFC로 받기.
 
 /** 명함 목록 위에 붙는 교환 줄. 받은 요청이 있으면 "받은 교환 요청 N건"을 먼저 보인다. */
@@ -116,6 +130,11 @@ fun MyCardScreen(viewModel: MyCardViewModel, onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     var confirmRenew by remember { mutableStateOf(false) }
+    var confirmDeletePhoto by remember { mutableStateOf(false) }
+    // 사진 고르기 창(Photo Picker): 고른 그림 하나만 앱에 넘어와 저장소 권한을 묻지 않는다
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.uploadPhoto { withContext(Dispatchers.IO) { squarePhotoJpeg(context, uri) } }
+    }
     LaunchedEffect(Unit) { viewModel.load() }
     LaunchedEffect(state.message) {
         state.message?.let {
@@ -156,8 +175,21 @@ fun MyCardScreen(viewModel: MyCardViewModel, onBack: () -> Unit) {
                     }
                 }
             }
+            item {
+                PhotoRow(
+                    photo = state.photo,
+                    hasPhoto = state.photoId != null,
+                    public = state.photoPublic,
+                    canChange = state.canChangePhoto,
+                    choiceUnsaved = state.photoChoiceUnsaved,
+                    canTogglePublic = state.loaded && !state.saving,
+                    onPick = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    onDelete = { confirmDeletePhoto = true },
+                    onPublic = viewModel::togglePhotoPublic,
+                )
+            }
             if (link != null && !state.dirty) {
-                item { QrBlock(link) }
+                item { QrBlock(link, state.photo.takeIf { state.savedPhotoPublic }) }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { shareText(context, link, "내 명함 링크 보내기") }) { Text("링크 보내기") }
@@ -168,7 +200,7 @@ fun MyCardScreen(viewModel: MyCardViewModel, onBack: () -> Unit) {
             } else if (link != null) {
                 item { Text("고친 내용을 저장하면 QR이 다시 보입니다.", style = MaterialTheme.typography.bodySmall) }
             } else if (!state.loading) {
-                item { Text("내 명함을 저장하면 QR과 링크가 생깁니다. 처음에는 이름, 회사, 직함만 공개합니다.") }
+                item { Text("내 명함을 저장하면 QR과 링크가 생깁니다. 처음에는 이름, 회사, 직함과 사진만 공개합니다.") }
             }
             item {
                 Text(
@@ -199,6 +231,66 @@ fun MyCardScreen(viewModel: MyCardViewModel, onBack: () -> Unit) {
             },
             dismissButton = { TextButton(onClick = { confirmRenew = false }) { Text("취소") } },
         )
+    }
+    if (confirmDeletePhoto) {
+        AlertDialog(
+            onDismissRequest = { confirmDeletePhoto = false },
+            title = { Text("사진을 지울까요?") },
+            text = { Text("웹 명함과 교환 화면에서 사진이 바로 사라집니다.") },
+            confirmButton = {
+                TextButton(onClick = { confirmDeletePhoto = false; viewModel.deletePhoto() }) { Text("지우기") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDeletePhoto = false }) { Text("취소") } },
+        )
+    }
+}
+
+/** 동그랗게 자른 사진. 그림을 읽지 못하면 아무것도 그리지 않는다. */
+@Composable
+private fun PhotoAvatar(photo: ByteArray, size: Dp) {
+    val bitmap = remember(photo) { BitmapFactory.decodeByteArray(photo, 0, photo.size)?.asImageBitmap() } ?: return
+    Image(
+        bitmap = bitmap,
+        contentDescription = "명함 사진",
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.size(size).clip(CircleShape),
+    )
+}
+
+@Composable
+private fun PhotoRow(
+    photo: ByteArray?,
+    hasPhoto: Boolean,
+    public: Boolean,
+    canChange: Boolean,
+    choiceUnsaved: Boolean,
+    canTogglePublic: Boolean,
+    onPick: () -> Unit,
+    onDelete: () -> Unit,
+    onPublic: (Boolean) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (photo != null) PhotoAvatar(photo, 72.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("사진(얼굴 사진이나 로고)", style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onPick, enabled = canChange, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    Text(if (hasPhoto) "사진 바꾸기" else "사진 고르기")
+                }
+                if (hasPhoto) {
+                    TextButton(onClick = onDelete, enabled = canChange) { Text("사진 지우기") }
+                }
+            }
+            if (choiceUnsaved) {
+                Text("사진 공개 설정을 바꿨습니다. [저장]한 뒤 사진을 바꿀 수 있습니다.", style = MaterialTheme.typography.bodySmall)
+            } else if (!canChange && !hasPhoto) {
+                Text("내 명함을 한 번 저장하면 사진을 넣을 수 있습니다.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Switch(checked = public, onCheckedChange = onPublic, enabled = canTogglePublic)
+            Text(if (public) "공개" else "비공개", style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 
@@ -243,9 +335,14 @@ private fun FieldRow(
 }
 
 @Composable
-private fun QrBlock(link: String) {
+private fun QrBlock(link: String, publicPhoto: ByteArray?) {
     val modules = remember(link) { qrModules(link) }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // 상대가 웹 명함에서 보게 될 사진(공개한 경우만)
+        if (publicPhoto != null) {
+            PhotoAvatar(publicPhoto, 56.dp)
+            Text("상대에게 이 사진이 함께 보입니다.", style = MaterialTheme.typography.bodySmall)
+        }
         Canvas(Modifier.widthIn(max = 260.dp).fillMaxWidth().aspectRatio(1f).background(Color.White)) {
             val cell = size.width / modules.size
             modules.forEachIndexed { y, row ->
@@ -293,7 +390,7 @@ fun CardPreviewScreen(
         ) {
             if (state.loading) CircularProgressIndicator()
             state.preview?.let { preview ->
-                CardBox(preview.card)
+                CardBox(preview.card, state.photo)
                 when {
                     preview.isMe -> Text("내 명함입니다.")
                     state.exchangedCardId != null -> {
@@ -319,9 +416,10 @@ fun CardPreviewScreen(
 }
 
 @Composable
-private fun CardBox(card: CardContent) {
+private fun CardBox(card: CardContent, photo: ByteArray? = null) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (photo != null) PhotoAvatar(photo, 64.dp)
             Text(card.displayName, style = MaterialTheme.typography.titleLarge)
             card.shownRows().filter { it.first != CardField.NAME.label }.forEach { (label, value) ->
                 Text("$label: $value", style = MaterialTheme.typography.bodyMedium)
@@ -360,7 +458,7 @@ fun IncomingScreen(viewModel: IncomingViewModel, onBack: () -> Unit, onOpenCard:
             if (!state.loading && state.requests.isEmpty()) item { Text("받은 교환 요청이 없습니다.") }
             items(state.requests, key = { it.id }) { r ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    CardBox(r.requesterCard)
+                    CardBox(r.requesterCard, state.photos[r.id])
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { viewModel.approve(r.id) }, enabled = state.busyId == null) { Text("승인") }
                         OutlinedButton(onClick = { viewModel.reject(r.id) }, enabled = state.busyId == null) { Text("거절") }

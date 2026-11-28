@@ -4,6 +4,7 @@
 저장소는 메모리와 PostgreSQL(시험 DB) 두 가지로 같은 테스트를 돌린다. 모듈 조립은 main.py와 같은 순서로 한다.
 """
 
+import io
 import threading
 import time
 from collections.abc import Callable
@@ -16,6 +17,7 @@ from uuid import UUID, uuid4
 
 import psycopg
 import pytest
+from PIL import Image
 
 from namecard_server.accounts.application import AccountService
 from namecard_server.accounts.domain import GOOGLE, AccountDeletionPending, Unauthenticated, VerifiedIdentity
@@ -41,6 +43,7 @@ from namecard_server.exchanges.application import ExchangeService
 from namecard_server.exchanges.domain import CardContent
 from namecard_server.exchanges.domain import Channel as ExchangeChannel
 from namecard_server.exchanges.infra.memory import InMemoryExchangeRepository
+from namecard_server.exchanges.infra.photo import PillowPhotoProcessor
 from namecard_server.exchanges.infra.postgres import PostgresExchangeRepository
 from namecard_server.recordings.application import RecordingService
 from namecard_server.recordings.infra.files import LocalAudioStore
@@ -124,7 +127,7 @@ def _build(pg: PostgresDatabase | None, tmp_path: Path) -> Stack:
         with db.connection() as conn:
             conn.execute(
                 "TRUNCATE usage_counters, daily_budget, login_sessions, login_identities, login_nonces, deleted_accounts, "
-                "my_cards, exchange_requests"
+                "my_cards, my_card_photos, exchange_requests"
             )
             # 앞 시험이 남긴 삭제 요청 계정이 정리 작업 개수를 흐리지 않게 지운다(시험 DB의 사용자 줄은 시험 사이에 남는다)
             conn.execute("DELETE FROM users WHERE deletion_requested_at IS NOT NULL")
@@ -139,7 +142,7 @@ def _build(pg: PostgresDatabase | None, tmp_path: Path) -> Stack:
     relations = RelationService(relation_repo, cards, meetings, clock=clock, transaction=tx)
     cards.attach_links(relations, "relations")
     exchange_repo = InMemoryExchangeRepository() if db is None else PostgresExchangeRepository(db)
-    exchanges = ExchangeService(exchange_repo, cards, relations, clock=clock, transaction=tx)
+    exchanges = ExchangeService(exchange_repo, cards, relations, clock=clock, transaction=tx, photos=PillowPhotoProcessor())
     usage = UsageService(usage_repo, limits, 10_000_000, clock=clock, transaction=tx)
     recognizer = FakeRecognizer()
     scans = ScanService(recognizer, scan_repo, usage, clock=clock)
@@ -185,6 +188,13 @@ def _fill(s: Stack, owner: str, tag: str) -> None:
     s.relations.update_setting(owner, c.id, interval_days=30)
     # 명함 교환: 내 전자명함
     s.exchanges.save_my_card(owner, CardContent(name=f"교환-{tag}", company="가"))
+    s.exchanges.set_photo(owner, _photo_png())  # 내 전자명함 사진(따로 저장하는 표)
+
+
+def _photo_png() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (10, 120, 200)).save(buf, format="PNG")
+    return buf.getvalue()
 
 
 def _exchange(s: Stack, requester: str, owner: str) -> None:
@@ -247,6 +257,8 @@ def test_delete_account_erases_every_module_and_keeps_other_users(stack: Stack):
     assert len(stack.meetings.list_mine(u2)) == 1
     # 교환: u1의 전자명함과 u1이 보내거나 받은 요청은 사라지고, u2가 u3에게 받은 요청은 남는다
     assert stack.exchanges.my_card(u1) is None
+    assert stack.exchanges._exchanges.get_photo(u1) is None  # noqa: SLF001  사진도 함께 지워졌다
+    assert stack.exchanges._exchanges.get_photo(u2) is not None  # noqa: SLF001
     assert stack.exchanges.outgoing(u1) == [] and stack.exchanges.incoming(u1) == []
     assert [r.requester_id for r in stack.exchanges.incoming(u2)] == [u3]
     if stack.db is not None:

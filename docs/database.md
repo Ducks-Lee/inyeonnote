@@ -15,7 +15,7 @@
     | 회의 기록 (`meetings`) | `meetings`, `meeting_attendees` | `0008_meetings.sql` |
     | 사용량 (`usage`) | `usage_counters`, `daily_budget` | `0010_usage.sql` |
     | 인맥 관리 (`relations`) | `relation_preferences`, `relation_groups`, `card_relations`, `contact_logs`, `relation_settings` | `0013_relations.sql`, `0016_contact_log_exchange.sql`(연락 기록 수단 "교환" 추가) |
-    | 교환 (`exchanges`) | `my_cards`, `exchange_requests` | `0014_exchanges.sql` |
+    | 교환 (`exchanges`) | `my_cards`, `my_card_photos`, `exchange_requests` | `0014_exchanges.sql`, `0017_my_card_photos.sql`(내 전자명함 사진) |
     | 회의 녹음 (`recordings`) | `meeting_recordings` | `0015_meeting_recordings.sql` |
 
     - 관리용 표 하나(`schema_migrations`)는 구조 변경 실행기(`shared/migrate.py`)가 직접 만든다.
@@ -48,6 +48,7 @@ erDiagram
     cards ||..o{ contact_logs : "연락 기록"
     cards ||..o| relation_settings : "사람별 알림 설정"
     users ||..o| my_cards : "내 전자명함"
+    my_cards ||--o| my_card_photos : "사진"
     users ||..o{ exchange_requests : "받은 교환 요청"
     users ||..o{ exchange_requests : "보낸 교환 요청"
     users {
@@ -264,7 +265,7 @@ erDiagram
 | 계정 | ① `users`<br>② `login_identities`<br>③ `login_sessions`<br>④ `login_nonces` | 없음 | 다른 모든 모듈이 `users`를 가리킨다. 떼어 내면 모든 모듈의 사용자 외래 키를 사용자 번호 값으로만 두는 방식으로 바꿔야 한다 |
 | 명함 | ① `cards`<br>② `card_notes`<br>③ `card_scans`<br>④ `card_merges` | `owner_id` → 계정 | 회의 참석자와 교환이 `cards`를 가리킨다. 떼어 내면 두 모듈이 명함 번호만 들고 명함 모듈 창구로 내용을 받아야 한다. 명함을 합칠 때 회의 참석자 줄을 옮기는 일은 회의 기록 모듈 창구를 같은 트랜잭션 안에서 부른다 |
 | 회의 기록 | ① `meetings`<br>② `meeting_attendees` | ① `owner_id` → 계정<br>② `card_id` → 명함 | 명함을 지우거나 합칠 때 명함 모듈이 회의 기록 창구(명함 연결 약속)를 부른다. 데이터베이스의 연쇄 삭제도 남아 있어, 떼어 낼 때는 그 외래 키만 번호 값으로 바꾸면 된다 |
-| 교환 | ① `my_cards`<br>② `exchange_requests` | `user_id`, `owner_id`, `requester_id` → 계정 | ① 명함 표를 가리키지 않는다. 승인할 때 명함 모듈 창구(`register`)로 양쪽 명함 목록에 저장하고, 생긴 명함 번호는 값으로만 남긴다<br>② 연락 기록은 인맥 관리 창구(`record_exchange`)로 남긴다 |
+| 교환 | ① `my_cards`<br>② `my_card_photos`<br>③ `exchange_requests` | `user_id`, `owner_id`, `requester_id` → 계정 | ① 명함 표를 가리키지 않는다. 승인할 때 명함 모듈 창구(`register`)로 양쪽 명함 목록에 저장하고, 생긴 명함 번호는 값으로만 남긴다<br>② 연락 기록은 인맥 관리 창구(`record_exchange`)로 남긴다 |
 | 회의 녹음 | `meeting_recordings` | ① `(owner_id, meeting_id)` → 회의 기록 | ① 회의를 지우면 데이터베이스가 함께 지우고, 메모리 저장소에서는 회의 기록 모듈이 삭제 알림 함수로 부른다<br>② 회의 확인은 회의 기록 창구(`title_of`)로 한다<br>③ 떼어 내면 회의 외래 키를 번호 값으로 바꾼다 |
 | 인맥 관리 | ① `relation_preferences`<br>② `relation_groups`<br>③ `card_relations`<br>④ `contact_logs`<br>⑤ `relation_settings` | ① `owner_id`, `user_id` → 계정<br>② `card_id` → 명함 | ① 명함을 합치거나 지울 때, 계정을 지울 때 명함 모듈이 인맥 관리 창구(명함 연결 약속)를 부른다<br>② 인맥 관리는 회의 기록 창구로 회의 날짜를 읽는다<br>③ 떼어 내면 명함 외래 키를 번호 값으로 바꾸고, 회의 날짜는 창구로 받는다 |
 | 사용량 | ① `usage_counters`<br>② `daily_budget` | `user_id` → 계정 | 사용자 외래 키 하나만 바꾸면 된다. 가장 떼어 내기 쉽다 |
@@ -721,16 +722,40 @@ erDiagram
 | `phones` | text[] | 예 | `'{}'` | 전화번호 여러 개 |
 | `career` | text | 예 | `''` | 주요 경력. 1000자까지 |
 | `interests` | text | 예 | `''` | 관심사. 500자까지 |
-| `public_fields` | text[] | 예 | `{name,company,title}` | 공개할 칸 이름. 위 열 이름만 들어갈 수 있다(CHECK). 처음에는 이름, 회사, 직함만 |
+| `public_fields` | text[] | 예 | `{name,company,title,photo}` | 공개할 칸 이름. 위 열 이름과 사진(`photo`)만 들어갈 수 있다(CHECK). 처음에는 이름, 회사, 직함, 사진만 |
 | `link_token` | text | 예 | | 고유. 웹 명함 주소 값. 32자 이상(CHECK) |
 | `version` | integer | 예 | `1` | 고칠 때마다 1씩 오른다. 다른 폰에서 먼저 고쳤는지 알아챈다 |
 | `created_at`, `updated_at` | timestamptz | 예 | `now()` | |
+| `photo_id` | text | 아니오 | | 사진을 올릴 때마다 바뀌는 번호. 사진이 없으면 NULL(`0017_my_card_photos.sql`에서 추가) |
 
 - **웹 명함 주소 값**: `secrets.token_urlsafe(24)`로 만든 192비트 난수(32자). 주소는 `{서버 주소}/c/{주소 값}`이다.
     - 계획에서는 해시만 두려 했으나, 폰 여러 대에서 같은 QR을 보여 주려면 원문이 있어야 해서 원문을 둔다. 대신 [링크 새로 만들기]로 바로 바꿀 수 있다.
     - [링크 새로 만들기]를 누르면 주소 값을 바꾸고, 이전 주소는 바로 404가 된다.
 - **공개 규칙**: 공개하지 않은 칸은 웹 명함, 미리보기, 교환 요청, 상대 명함 목록 어디에도 나가지 않는다. 이름이나 회사 중 하나는 값이 있고 공개돼 있어야 저장된다(상대 명함 목록에 저장될 수 있게).
-- **메모와 사진**: 메모는 이 표에 없다(공개하지 않는다). 사진은 아직 없다.
+- **메모와 사진**: 메모는 이 표에 없다(공개하지 않는다). 사진은 [my_card_photos](#my_card_photos-내-전자명함-사진-구현됨)에 따로 둔다.
+
+### my_card_photos: 내 전자명함 사진 (구현됨)
+
+**주인 모듈**: 교환 (`exchanges`). 마이그레이션 `exchanges/migrations/0017_my_card_photos.sql`
+
+내 전자명함마다 사진 한 장(얼굴 사진이나 로고). 사진 파일 저장소(클라우드 스토리지)가 아직 없어 작은 그림을 DB에 둔다.
+
+| 열 | 타입 | 필수 | 기본값 | 제약과 설명 |
+|---|---|---|---|---|
+| `user_id` | uuid | 예 | | PK. FK `my_cards.user_id`. 전자명함을 지우면 함께 지움 |
+| `photo_id` | text | 예 | | `my_cards.photo_id`와 같은 번호. 공개 여부를 확인한 명함 줄과 번호가 같을 때만 사진을 내보낸다(확인한 뒤 그사이 새로 올린 사진이 나가지 않게) |
+| `jpeg` | bytea | 예 | | 서버가 다시 만든 정사각형 JPEG(한 변 512px 이하). 1바이트부터 512KB까지(CHECK) |
+| `updated_at` | timestamptz | 예 | `now()` | |
+
+- **올리기**: 앱이 정사각형 512px JPEG(200KB 안팎)로 줄여 `PUT /me/card/photo`로 올린다. 서버는 1MB까지 받는다.
+    - 종류는 올린 사람이 알려 준 값이 아니라 실제 내용(파일 앞부분과 그림 읽기)으로 확인한다. JPEG, PNG, WebP만 받는다.
+    - 서버가 방향 정보를 반영해 세우고, 가운데를 정사각형으로 잘라 새 JPEG로 다시 만든다. 이때 위치(GPS), 기기 정보 같은 메타데이터가 모두 빠진다.
+    - 픽셀 수가 2500만을 넘는 그림은 풀기 전에 거절한다. 큰 JPEG는 줄여 읽고, 자르고 줄인 뒤에 색을 바꿔 메모리를 아낀다.
+    - 사진은 판 번호(`version`)를 올리지 않는다. 다른 폰에서 칸을 고치던 내용을 막지 않게 하려는 것이다.
+- **공개 규칙**: `public_fields`에 `photo`가 있을 때만 다른 사람에게 보인다(웹 명함, 연락처 파일, 앱 미리보기, 받은 교환 요청). 비공개면 사진 주소는 "없음"과 같은 404로 답한다. 나에게는 공개 여부와 상관없이 보인다.
+- **기본 공개인 이유**: 사진은 사용자가 직접 골라 올려야 생긴다. 올리는 것 자체가 보이려는 선택이라 이름, 회사, 직함처럼 기본 공개로 했다. 0017을 적용할 때 이미 있던 전자명함의 공개 칸에도 `photo`를 더했다(그때는 사진이 하나도 없어 보이는 내용은 바뀌지 않았다).
+- **교환 승인 때 복사하지 않음**: 명함 표(`cards`)에는 사진 칸이 없어, 교환으로 받은 명함에는 사진이 들어가지 않는다.
+- **계정 삭제**: 전자명함을 지울 때 사진도 함께 지운다.
 
 ### exchange_requests: 교환 요청 (구현됨)
 

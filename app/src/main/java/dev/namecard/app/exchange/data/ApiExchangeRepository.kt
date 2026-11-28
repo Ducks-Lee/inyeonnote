@@ -8,21 +8,24 @@ import dev.namecard.app.exchange.domain.ExchangeError
 import dev.namecard.app.exchange.domain.ExchangeRepository
 import dev.namecard.app.exchange.domain.IncomingRequest
 import dev.namecard.app.exchange.domain.MyCard
+import dev.namecard.app.exchange.domain.PHOTO_WIRE
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
+import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// 데이터 계층: 서버의 /me/card, /exchanges 주소로 명함 교환 저장소를 구현한다.
+// 데이터 계층: 서버의 /me/card(사진은 /me/card/photo), /exchanges 주소로 명함 교환 저장소를 구현한다.
 // 웹 명함 주소 값은 경로가 아니라 본문에 싣는다(서버 접속 기록에 남지 않게).
 
 @Serializable
@@ -54,9 +57,11 @@ internal data class MyCardDto(
     @SerialName("public_card") val publicCard: CardContentDto,
     @SerialName("link_token") val linkToken: String,
     val version: Int,
+    @SerialName("photo_id") val photoId: String? = null,
 ) {
     fun toDomain() = MyCard(
         card.toDomain(), publicFields.mapNotNull { CardField.of(it) }.toSet(), publicCard.toDomain(), linkToken, version,
+        photoId, PHOTO_WIRE in publicFields,
     )
 }
 
@@ -83,7 +88,11 @@ internal data class TokenDto(val token: String)
 internal data class ExchangeInDto(val token: String, val channel: String)
 
 @Serializable
-internal data class PreviewDto(val card: CardContentDto, @SerialName("is_me") val isMe: Boolean = false)
+internal data class PreviewDto(
+    val card: CardContentDto,
+    @SerialName("is_me") val isMe: Boolean = false,
+    @SerialName("has_photo") val hasPhoto: Boolean = false,
+)
 
 @Serializable
 internal data class IncomingDto(
@@ -92,8 +101,9 @@ internal data class IncomingDto(
     val channel: String = "qr",
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("expires_at") val expiresAt: String = "",
+    @SerialName("has_photo") val hasPhoto: Boolean = false,
 ) {
-    fun toDomain() = IncomingRequest(id, requesterCard.toDomain(), channel, createdAt, expiresAt)
+    fun toDomain() = IncomingRequest(id, requesterCard.toDomain(), channel, createdAt, expiresAt, hasPhoto)
 }
 
 @Serializable
@@ -122,11 +132,17 @@ class ApiExchangeRepository(private val client: HttpClient, private val baseUrl:
         return check(response).read<MyCardDto>().toDomain()
     }
 
-    override suspend fun saveMyCard(content: CardContent, publicFields: Set<CardField>, expectedVersion: Int?): MyCard {
+    override suspend fun saveMyCard(
+        content: CardContent,
+        publicFields: Set<CardField>,
+        expectedVersion: Int?,
+        photoPublic: Boolean,
+    ): MyCard {
         val c = content
+        val public = CardField.entries.filter { it in publicFields }.map { it.wire } + listOfNotNull(PHOTO_WIRE.takeIf { photoPublic })
         val body = MyCardInDto(
             c.name, c.company, c.department, c.title, c.phones, c.email, c.address, c.website, c.career, c.interests,
-            CardField.entries.filter { it in publicFields }.map { it.wire }, expectedVersion,
+            public, expectedVersion,
         )
         return send {
             client.put("me/card") {
@@ -136,6 +152,30 @@ class ApiExchangeRepository(private val client: HttpClient, private val baseUrl:
         }.read<MyCardDto>().toDomain()
     }
 
+    override suspend fun myPhoto(): ByteArray? = photoOrNull { client.get("me/card/photo") }
+
+    override suspend fun uploadPhoto(jpeg: ByteArray): MyCard = send {
+        client.put("me/card/photo") { setBody(ByteArrayContent(jpeg, ContentType.Image.JPEG)) }
+    }.read<MyCardDto>().toDomain()
+
+    override suspend fun deletePhoto(): MyCard = send { client.delete("me/card/photo") }.read<MyCardDto>().toDomain()
+
+    override suspend fun previewPhoto(token: String): ByteArray? = photoOrNull {
+        client.post("exchanges/preview/photo") {
+            contentType(ContentType.Application.Json)
+            setBody(TokenDto(token))
+        }
+    }
+
+    override suspend fun requesterPhoto(requestId: String): ByteArray? = photoOrNull { client.get("exchanges/$requestId/photo") }
+
+    /** 사진 받기. 없거나 공개하지 않았으면(404) null. */
+    private suspend fun photoOrNull(request: suspend () -> HttpResponse): ByteArray? {
+        val response = request(request)
+        if (response.status.value == 404) return null
+        return check(response).read<ByteArray>()
+    }
+
     override suspend fun renewLink(): MyCard = send { client.post("me/card/link") }.read<MyCardDto>().toDomain()
 
     override suspend fun preview(token: String): CardPreview = send {
@@ -143,7 +183,7 @@ class ApiExchangeRepository(private val client: HttpClient, private val baseUrl:
             contentType(ContentType.Application.Json)
             setBody(TokenDto(token))
         }
-    }.read<PreviewDto>().let { CardPreview(it.card.toDomain(), it.isMe) }
+    }.read<PreviewDto>().let { CardPreview(it.card.toDomain(), it.isMe, it.hasPhoto) }
 
     override suspend fun requestExchange(token: String, channel: ExchangeChannel): String? = send {
         client.post("exchanges") {
@@ -205,7 +245,7 @@ class ApiExchangeRepository(private val client: HttpClient, private val baseUrl:
         val message = body?.message ?: "서버 오류($status)"
         return when {
             body?.code == "my_card_required" -> ExchangeError.MyCardRequired(message)
-            status == 422 -> ExchangeError.Invalid(message)
+            status == 422 || status == 413 || status == 415 -> ExchangeError.Invalid(message)
             status == 404 -> ExchangeError.NotFound(message)
             status == 409 -> ExchangeError.Conflict(body?.code ?: "conflict", message)
             else -> ExchangeError.Server(status, message)
