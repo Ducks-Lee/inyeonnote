@@ -50,17 +50,46 @@ class DeviceCalendar(private val resolver: ContentResolver) {
     }
 
     /** 일정을 쓰고 일정 번호를 돌려준다. 쓰기 권한이 필요하다. */
-    fun insertEvent(calendarId: Long, title: String, startMillis: Long, endMillis: Long, timeZone: String): Result<Long> = runCatching {
-        val values = ContentValues().apply {
+    fun insertEvent(
+        calendarId: Long,
+        title: String,
+        startMillis: Long,
+        endMillis: Long,
+        timeZone: String,
+        description: String = "",
+    ): Result<Long> = runCatching {
+        val values = eventValues(title, startMillis, endMillis, timeZone, description).apply {
             put(CalendarContract.Events.CALENDAR_ID, calendarId)
-            put(CalendarContract.Events.TITLE, title)
-            put(CalendarContract.Events.DTSTART, startMillis)
-            put(CalendarContract.Events.DTEND, endMillis)
-            put(CalendarContract.Events.EVENT_TIMEZONE, timeZone)
         }
         resolver.insert(CalendarContract.Events.CONTENT_URI, values)?.lastPathSegment?.toLongOrNull()
             ?: error("캘린더가 일정 번호를 돌려주지 않았습니다")
     }
+
+    /** 일정 내용을 고친다. 고친 줄 수(일정이 없으면 0)를 돌려준다. */
+    fun updateEvent(
+        eventId: Long,
+        title: String,
+        startMillis: Long,
+        endMillis: Long,
+        timeZone: String,
+        description: String = "",
+    ): Result<Int> = runCatching {
+        resolver.update(
+            ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId),
+            eventValues(title, startMillis, endMillis, timeZone, description),
+            null,
+            null,
+        )
+    }
+
+    private fun eventValues(title: String, startMillis: Long, endMillis: Long, timeZone: String, description: String) =
+        ContentValues().apply {
+            put(CalendarContract.Events.TITLE, title)
+            put(CalendarContract.Events.DESCRIPTION, description)
+            put(CalendarContract.Events.DTSTART, startMillis)
+            put(CalendarContract.Events.DTEND, endMillis)
+            put(CalendarContract.Events.EVENT_TIMEZONE, timeZone)
+        }
 
     /** 일정을 지운다. 지운 줄 수를 돌려준다. */
     fun deleteEvent(eventId: Long): Result<Int> = runCatching {

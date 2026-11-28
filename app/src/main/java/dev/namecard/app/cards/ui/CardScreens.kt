@@ -85,7 +85,7 @@ fun CardListScreen(
     viewModel: CardListViewModel,
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
-    onCalendarExperiment: () -> Unit,
+    onMeetings: () -> Unit,
     onAccount: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -117,7 +117,7 @@ fun CardListScreen(
                 title = { Text("명함") },
                 actions = {
                     TextButton(onClick = { showExport = true }) { Text("내보내기") }
-                    TextButton(onClick = onCalendarExperiment) { Text("캘린더 실험") }
+                    TextButton(onClick = onMeetings) { Text("회의") }
                     TextButton(onClick = onAccount) { Text("계정") }
                 },
             )
@@ -177,6 +177,8 @@ fun CardDetailScreen(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onMerge: (String) -> Unit, // 고른 후보 명함 번호로 비교 화면을 연다
+    // 다른 기능이 명함 화면 아래에 붙이는 내용(예: 이 사람과 한 회의). 명함 기능은 그 기능을 모른다
+    extraContent: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -216,6 +218,7 @@ fun CardDetailScreen(
                 }
                 NotesSection(card.notes, state.noteMessage, enabled = !state.busy, viewModel, onDelete = { noteToDelete = it })
                 MergeSection(state, viewModel, onUndo = { undoTarget = it })
+                extraContent()
             }
         }
     }

@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Protocol
+from typing import Any, Protocol
 
 # 항목별 길이 상한(글자 수)
 MAX_LENGTH = {
@@ -204,6 +204,25 @@ class NoteAddResult(StrEnum):
     CARD_MISSING = "card_missing"  # 그사이 명함이 지워짐
 
 
+class CardLinks(Protocol):
+    """다른 모듈이 명함에 붙여 둔 연결(예: 회의 참석자)을 다루는 창구. 명함 모듈은 이 약속만 알고 상대 모듈은 모른다.
+    조립(main.py)에서 상대 모듈이 이 약속을 구현한 객체를 넘긴다. 모두 명함 모듈의 트랜잭션 안에서 불린다."""
+
+    def move_card_links(self, owner_id: str, source_card_id: str, target_card_id: str) -> list[dict[str, Any]]:
+        """합칠 때: 지울 명함의 연결을 남길 명함으로 옮긴다. 되돌릴 때 쓸 기록(JSON으로 저장할 수 있는 값)을 돌려준다."""
+        ...
+
+    def move_card_links_back(
+        self, owner_id: str, source_card_id: str, target_card_id: str, moved: list[dict[str, Any]]
+    ) -> None:
+        """되돌릴 때(또는 합치기가 끝내 거절됐을 때): move_card_links가 옮긴 연결을 되살린 명함으로 돌려보낸다."""
+        ...
+
+    def forget_card_links(self, owner_id: str, card_id: str) -> None:
+        """명함을 지울 때: 그 명함의 연결을 지운다."""
+        ...
+
+
 class CardRepository(Protocol):
     """명함과 그 메모들의 저장소. 메모는 명함에 딸린 것이라 같은 저장소가 다룬다."""
 
@@ -240,6 +259,17 @@ class CardRepository(Protocol):
 
     def delete_note(self, note_id: str, *, owner_id: str, card_id: str) -> bool:
         """주인이 owner_id이고 card_id 명함에 붙은 메모를 지운다. 지웠으면 True."""
+        ...
+
+    def lock_cards(self, owner_id: str, card_ids: tuple[str, ...]) -> set[str]:
+        """명함들을 번호 순서로 잠근다(트랜잭션이 끝날 때까지). 실제로 있는(잠근) 명함 번호를 돌려준다.
+        메모리 저장소는 잠글 것이 없어 있는 명함 번호만 돌려준다.
+        합치기에서 다른 모듈의 연결을 옮기기 전에 불러, 잠금 순서를 "명함 먼저"로 맞춘다."""
+        ...
+
+    def hold_cards(self, owner_id: str, card_ids: tuple[str, ...]) -> set[str]:
+        """다른 모듈이 명함을 가리키는 줄을 바꾸기 전에 그 명함들을 번호 순서로 가볍게 잠근다(지우기·합치기만 막는다).
+        실제로 있는 명함 번호를 돌려준다. 메모리 저장소는 있는 명함 번호만 돌려준다."""
         ...
 
     # --- 합치기 ---
@@ -287,8 +317,16 @@ class ProcessedRequest:
     response: 처음 돌려준 결과. 명함 등록이면 Card, 메모 추가면 Note.
     """
 
-    request: "CardRegistration | NoteAddition | MergeRequest | UndoRequest"
-    response: "Card | Note | MergeResult | UndoResult"
+    request: "CardRegistration | NoteAddition | MergeRequest | UndoRequest | OtherModuleRequest"
+    response: "Card | Note | MergeResult | UndoResult | None"
+
+
+@dataclass(frozen=True)
+class OtherModuleRequest:
+    """같은 요청 고유 번호로 다른 모듈(예: 회의 기록)이 먼저 남긴 처리 기록. 명함 요청과 같을 수 없어 409가 된다.
+    처리한 요청 표는 여러 모듈이 같이 쓰고, 기본 키에 요청 종류가 없다."""
+
+    kind: str
 
 
 @dataclass(frozen=True)
@@ -428,6 +466,8 @@ class MergePlan:
     past_info_note: Note | None  # 고르지 않은 예전 값. 남길 명함에 붙인다
     now: datetime
     undo_until: datetime
+    # 다른 모듈의 연결(지금은 회의 참석자)을 옮긴 기록. 합친 기록에 남겨 되돌릴 때 쓴다
+    moved_links: tuple[dict[str, Any], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -446,6 +486,7 @@ class MergeRecord:
     created_at: datetime
     undo_until: datetime
     undone_at: datetime | None = None
+    moved_links: tuple[dict[str, Any], ...] = ()  # 다른 모듈의 연결을 옮긴 기록(CardLinks가 만든 값)
 
 
 class MergeStatus(StrEnum):
@@ -484,6 +525,7 @@ class UndoOutcome:
     target_card_id: str | None = None
     source_card_id: str | None = None
     target_fields_restored: bool = False
+    moved_links: tuple[dict[str, Any], ...] = ()  # 되살린 명함으로 돌려보낼 다른 모듈의 연결
 
 
 @dataclass(frozen=True)

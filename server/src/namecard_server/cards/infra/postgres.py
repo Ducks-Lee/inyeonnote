@@ -23,6 +23,7 @@ from namecard_server.cards.domain import (
     NoteAddResult,
     NoteDraft,
     NoteSource,
+    OtherModuleRequest,
     ProcessedRequest,
     UndoOutcome,
     UndoRequest,
@@ -50,7 +51,7 @@ _CARD_COLUMNS = "id, owner_id, " + ", ".join(_FIELD_NAMES) + ", created_at, upda
 _NOTE_COLUMNS = "id, card_id, owner_id, text, source, created_at, updated_at, version"
 _MERGE_COLUMNS = (
     "id, owner_id, target_card_id, source_card_id, source_snapshot, target_before, target_version_after, "
-    "moved_note_ids, past_info_note_id, created_at, undo_until, undone_at"
+    "moved_note_ids, past_info_note_id, created_at, undo_until, undone_at, moved_links"
 )
 
 # 명함과 메모를 한 문장으로 함께 읽는다. 한 문장이라 같은 시점의 내용을 읽는다
@@ -230,6 +231,7 @@ def _merge_from_row(row: dict[str, Any]) -> MergeRecord:
         created_at=row["created_at"],
         undo_until=row["undo_until"],
         undone_at=row["undone_at"],
+        moved_links=tuple(row["moved_links"] or ()),
     )
 
 
@@ -318,7 +320,8 @@ def _processed_from_row(row: dict[str, Any]) -> ProcessedRequest | ForgottenRequ
             res["target_fields_restored"],
         )
         return ProcessedRequest(UndoRequest(req["merge_id"]), result)
-    raise ValueError(f"알 수 없는 요청 종류: {row['kind']}")
+    # 다른 모듈(예: 회의 기록)이 같은 번호로 남긴 기록. 명함 요청과 같을 수 없으므로 "다른 요청"(409)이 된다
+    return ProcessedRequest(OtherModuleRequest(row["kind"]), None)
 
 
 class PostgresCardRepository:
@@ -419,6 +422,28 @@ class PostgresCardRepository:
 
     # --- 합치기 ---
 
+    def lock_cards(self, owner_id: str, card_ids: tuple[str, ...]) -> set[str]:
+        locked: set[str] = set()
+        with self._db.connection() as conn:
+            for card_id in sorted(set(card_ids)):  # 번호 순서로 하나씩: merge_if_current와 같은 순서
+                row = conn.execute(
+                    "SELECT 1 FROM cards WHERE id = %s AND owner_id = %s FOR UPDATE", (card_id, owner_id)
+                ).fetchone()
+                if row is not None:
+                    locked.add(card_id)
+        return locked
+
+    def hold_cards(self, owner_id: str, card_ids: tuple[str, ...]) -> set[str]:
+        held: set[str] = set()
+        with self._db.connection() as conn:
+            for card_id in sorted(set(card_ids)):  # lock_cards와 같은 번호 순서
+                row = conn.execute(
+                    "SELECT 1 FROM cards WHERE id = %s AND owner_id = %s FOR KEY SHARE", (card_id, owner_id)
+                ).fetchone()
+                if row is not None:
+                    held.add(card_id)
+        return held
+
     def merge_if_current(self, plan: MergePlan, max_notes: int) -> MergeOutcome:
         with self._db.connection() as conn:
             # 두 명함을 번호 순서로 하나씩 잠근다. 두 요청이 같은 두 장을 반대 방향으로 합쳐도 서로 기다리다 멈추지 않는다
@@ -467,9 +492,10 @@ class PostgresCardRepository:
                 past_info_note_id=plan.past_info_note.id if plan.past_info_note else None,
                 created_at=plan.now,
                 undo_until=plan.undo_until,
+                moved_links=plan.moved_links,
             )
             conn.execute(
-                f"INSERT INTO card_merges ({_MERGE_COLUMNS}) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NULL)",
+                f"INSERT INTO card_merges ({_MERGE_COLUMNS}) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NULL, %s)",
                 (
                     record.id,
                     record.owner_id,
@@ -482,6 +508,7 @@ class PostgresCardRepository:
                     record.past_info_note_id,
                     record.created_at,
                     record.undo_until,
+                    Jsonb(list(record.moved_links)),
                 ),
             )
             # 지운 명함을 남긴 쪽으로 삼았던 예전 합친 기록은 연쇄로 지워진다(그 합치기는 되돌릴 수 없게 된다)
@@ -555,7 +582,7 @@ class PostgresCardRepository:
                 "UPDATE card_merges SET undone_at = %s, source_snapshot = NULL, target_before = NULL WHERE id = %s",
                 (db_now, merge_id),
             )
-            return UndoOutcome(UndoStatus.UNDONE, target["id"], snapshot.id, restored)
+            return UndoOutcome(UndoStatus.UNDONE, target["id"], snapshot.id, restored, record.moved_links)
 
     def undoable_merges(self, owner_id: str, target_card_id: str, now: datetime) -> list[MergeRecord]:
         with self._db.connection() as conn:

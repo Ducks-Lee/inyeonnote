@@ -11,6 +11,7 @@ from namecard_server.cards.domain import (
     MAX_NOTES,
     Card,
     CardChangedConcurrently,
+    CardLinks,
     CardFields,
     CardNotFound,
     CardRegistration,
@@ -80,6 +81,7 @@ class CardService:
         clock: Callable[[], datetime] = _now,
         new_id: Callable[[], str] = _new_id,
         transaction: Callable[[], AbstractContextManager[object]] = nullcontext,
+        links: CardLinks | None = None,
     ):
         # transaction: 이 안에서 한 저장소 작업을 한 트랜잭션으로 묶는다. 메모리 저장소는 묶을 것이 없어 기본값을 쓴다.
         self._cards = cards
@@ -87,6 +89,12 @@ class CardService:
         self._clock = clock
         self._new_id = new_id
         self._transaction = transaction
+        # 다른 모듈이 명함에 붙인 연결(회의 참석자). 조립에서 넘긴다. 없으면 다룰 연결이 없다
+        self._links = links
+
+    def attach_links(self, links: CardLinks) -> None:
+        """다른 모듈의 연결 창구를 붙인다. 회의 기록 모듈이 명함 서비스를 쓰므로 조립 순서상 나중에 붙인다."""
+        self._links = links
 
     def register(
         self,
@@ -124,6 +132,11 @@ class CardService:
                     self._cards.delete(card.id, owner_id=owner_id)
                     return self._replayed(earlier, request)
         return card
+
+    def hold_cards(self, owner_id: str, card_ids: tuple[str, ...]) -> set[str]:
+        """다른 모듈이 명함을 가리키는 줄을 바꾸기 전에 부른다(그 모듈의 트랜잭션 안에서).
+        잠금 순서를 합치기와 같은 "명함 먼저"로 맞춰 교착을 막고, 실제로 있는 내 명함 번호를 돌려준다."""
+        return self._cards.hold_cards(owner_id, card_ids)
 
     def list_mine(self, owner_id: str) -> list[Card]:
         return self._cards.list_by_owner(owner_id)
@@ -163,6 +176,9 @@ class CardService:
         # 명함을 지우면 그 명함 내용이 담긴 처리 기록의 사본도 같은 트랜잭션에서 비운다
         with self._transaction():
             self.get(owner_id, card_id)
+            self._cards.lock_cards(owner_id, (card_id,))  # 잠금 순서: 명함 먼저, 다른 모듈의 연결 나중
+            if self._links is not None:
+                self._links.forget_card_links(owner_id, card_id)
             self._cards.delete(card_id, owner_id=owner_id)
             self._processed.forget_card(owner_id, card_id)
 
@@ -268,8 +284,20 @@ class CardService:
         )
         try:
             with self._transaction():
+                moved: list[dict[str, Any]] = []
+                if self._links is not None:
+                    # 지울 명함에 붙은 다른 모듈의 연결(회의 참석자)을 먼저 옮긴다. 명함을 지우면 연결도 함께 지워지기 때문이다.
+                    # 잠금 순서를 "명함 먼저"로 맞추려고 두 명함을 먼저 잠근다
+                    locked = self._cards.lock_cards(owner_id, (plan.target_id, plan.source_id))
+                    # 그사이 한쪽이 지워졌으면 옮기지 않는다. 아래 merge_if_current가 "명함 없음"으로 판정한다
+                    if locked == {plan.target_id, plan.source_id}:
+                        moved = self._links.move_card_links(owner_id, plan.source_id, plan.target_id)
+                        plan = replace(plan, moved_links=tuple(moved))
                 # 2. 두 명함을 번호 순서로 잠그고 3. 존재와 주인, 판 번호, 합친 뒤 메모 개수를 확인한 뒤 합친다
                 outcome = self._cards.merge_if_current(plan, MAX_NOTES)
+                if outcome.status != MergeStatus.MERGED and self._links is not None:
+                    # 합치지 않았으니 옮긴 연결을 돌려놓는다(트랜잭션이 없는 메모리 저장소도 원래대로 돌아가게)
+                    self._links.move_card_links_back(owner_id, plan.source_id, plan.target_id, moved)
                 if outcome.status != MergeStatus.MERGED:
                     # 같은 번호의 요청이 동시에 와서 앞 요청이 먼저 합쳤을 수 있다. 그러면 앞 결과를 돌려준다
                     earlier = self._processed.find(owner_id, idempotency_key)
@@ -314,6 +342,11 @@ class CardService:
                     raise MergeNotUndoable(outcome.status.value)
                 if outcome.target_card_id is None or outcome.source_card_id is None:
                     raise RuntimeError("되돌린 결과에 명함 번호가 없습니다")
+                if self._links is not None:
+                    # 합칠 때 옮긴 다른 모듈의 연결(회의 참석자)을 되살린 명함으로 돌려보낸다
+                    self._links.move_card_links_back(
+                        owner_id, outcome.source_card_id, outcome.target_card_id, list(outcome.moved_links)
+                    )
                 result = UndoResult(
                     target=self.get(owner_id, outcome.target_card_id),
                     restored=self.get(owner_id, outcome.source_card_id),

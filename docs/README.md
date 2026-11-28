@@ -21,24 +21,17 @@
 | 학습 문서 | [04 FastAPI](learning/04-fastapi.md), [05 PostgreSQL](learning/05-postgresql.md), [02 Compose](learning/02-compose.md) |
 | 테스트 | ① 서버 `test_card_rules.py`, `test_card_merge_rules.py`, `test_card_service.py`, `test_cards_api.py`, `test_repository_contract.py`<br>② 앱 `app/src/test/.../cards/` |
 
-### 캘린더 (실험 단계)
+### 회의 기록과 캘린더 (구현됨)
 
 | 볼 것 | 위치 |
 |---|---|
-| 앱 코드 | 앱 `calendar/` (`ui/` 실험 화면, `data/` 기기 캘린더 읽기·쓰기) |
-| 서버 코드 | 없음. 기기 캘린더에 앱이 직접 쓴다 |
+| 서버 코드 | ① 서버 `meetings/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `meetings/migrations/`<br>④ 명함을 지우거나 합칠 때 참석자 줄 처리: 명함 모듈이 `cards/domain.py`의 `CardLinks` 약속으로 부르고, `main.py`가 회의 기록 서비스를 붙인다 |
+| 앱 코드 | ① 앱 `meetings/`: 표현 `ui/`(회의 목록, 쓰기·고치기, 명함 화면의 "이 사람과 한 회의"), 도메인 `domain/`(입력 규칙, 캘린더에 쓸 내용), 데이터 `data/`(서버 회의 주소, 기기 캘린더, 일정 번호 폰 안 보관)<br>② 기기 캘린더 읽기·쓰기: 앱 `calendar/data/DeviceCalendar.kt` |
+| DB 표 | ① [meetings](database.md#meetings-회의-기록-구현됨), [meeting_attendees](database.md#meeting_attendees-회의-참석자-구현됨) |
 | 흐름도 | [4. 회의 기록과 캘린더](flows.md#4-회의-기록과-캘린더) |
 | 결정 기록 | [004 캘린더 연동](decisions/004-calendar.md) |
 | 학습 문서 | [09 캘린더](learning/09-calendar.md) |
-
-### 회의 기록 (계획)
-
-| 볼 것 | 위치 |
-|---|---|
-| 코드 | 아직 없음. 서버 `meetings/`, 앱 `meetings/`로 만든다 |
-| DB 표 | [meetings](database.md#meetings-회의-기록-계획), [meeting_attendees](database.md#meeting_attendees-회의-참석자-계획) |
-| 흐름도 | [4. 회의 기록과 캘린더](flows.md#4-회의-기록과-캘린더) |
-| 결정 기록 | [004 캘린더 연동](decisions/004-calendar.md) |
+| 테스트 | ① 서버 `test_meeting_rules.py`, `test_meetings.py`<br>② 앱 `app/src/test/.../meetings/` |
 
 ### 교환 (계획)
 
@@ -102,7 +95,8 @@
 | AI 모델이나 프롬프트 변경 | 해당 모듈의 `infra/` (명함 인식은 명함 모듈) |
 | 화면 모양 변경 | 앱 `<기능>/ui/` |
 | 모든 서버 요청에 붙는 헤더, 로그인 만료 처리 | 앱 `shared/ApiClient.kt` |
-| NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` |
+| NFC, 카메라, 캘린더 동작 변경 | 앱 `<기능>/data/` (기기 캘린더는 `calendar/data/`) |
+| 회의 기록 입력 규칙 변경 | 서버 `meetings/domain.py`와 앱 `meetings/domain/Meeting.kt`(둘 다 고친다) |
 
 ## 문서 전체 목록
 

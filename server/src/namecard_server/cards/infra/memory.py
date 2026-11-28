@@ -117,6 +117,14 @@ class InMemoryCardRepository:
 
     # --- 합치기 ---
 
+    def lock_cards(self, owner_id: str, card_ids: tuple[str, ...]) -> set[str]:
+        # 메모리 저장소는 함수마다 자기 잠금으로 묶는다. 있는 명함 번호만 돌려준다
+        with self._lock:
+            return {i for i in card_ids if i in self._cards and self._cards[i].owner_id == owner_id}
+
+    def hold_cards(self, owner_id: str, card_ids: tuple[str, ...]) -> set[str]:
+        return self.lock_cards(owner_id, card_ids)
+
     def merge_if_current(self, plan: MergePlan, max_notes: int) -> MergeOutcome:
         with self._lock:
             target = self._cards.get(plan.target_id)
@@ -153,6 +161,7 @@ class InMemoryCardRepository:
                 past_info_note_id=plan.past_info_note.id if plan.past_info_note else None,
                 created_at=plan.now,
                 undo_until=plan.undo_until,
+                moved_links=plan.moved_links,
             )
             # 지운 명함을 남긴 쪽으로 삼았던 예전 합친 기록도 함께 지운다(그 합치기는 되돌릴 수 없게 된다)
             self._delete_card_locked(source.id)
@@ -190,7 +199,7 @@ class InMemoryCardRepository:
             if past is not None and past.card_id == target.id and past.version == 1:
                 del self._notes[past.id]  # 고친 적 없는 예전 정보 메모만 지운다
             self._merges[merge_id] = replace(record, undone_at=now, source_snapshot=None, target_before=None)
-            return UndoOutcome(UndoStatus.UNDONE, target.id, snapshot.id, restored)
+            return UndoOutcome(UndoStatus.UNDONE, target.id, snapshot.id, restored, record.moved_links)
 
     def undoable_merges(self, owner_id: str, target_card_id: str, now: datetime) -> list[MergeRecord]:
         with self._lock:

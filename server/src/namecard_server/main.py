@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from namecard_server import __version__, accounts, cards
+from namecard_server import __version__, accounts, cards, meetings
 from namecard_server.shared.config import Settings, check_startup
 from namecard_server.shared.db import PostgresDatabase, describe_database
 from namecard_server.shared.errors import install_error_handlers
@@ -31,6 +31,9 @@ def create_app(settings: Settings | None = None, account_settings: accounts.Acco
     else:
         storage = "메모리(서버를 끄면 내용이 사라짐)"
     card_service = cards.create_card_service(db)
+    meeting_service = meetings.create_meeting_service(db, card_service)
+    # 명함을 합치거나 지울 때 회의 참석자 줄을 함께 다루도록, 회의 기록 창구를 명함 서비스에 붙인다
+    card_service.attach_links(meeting_service)
     # 개발 환경에서만 X-Dev-User 시험 사용자를 받는다. 그 밖의 환경은 로그인 토큰만 받는다
     account_service = accounts.create_account_service(db, account_settings, dev_login=settings.environment == "dev")
 
@@ -57,12 +60,15 @@ def create_app(settings: Settings | None = None, account_settings: accounts.Acco
     app.state.settings = settings
     app.state.card_service = card_service
     app.state.account_service = account_service
+    app.state.meeting_service = meeting_service
     install_error_handlers(app)
     cards.install_error_handlers(app)
     accounts.install_error_handlers(app)
+    meetings.install_error_handlers(app)
     app.include_router(health_router)
     app.include_router(cards.router)
     app.include_router(accounts.router)
+    app.include_router(meetings.router)
     return app
 
 

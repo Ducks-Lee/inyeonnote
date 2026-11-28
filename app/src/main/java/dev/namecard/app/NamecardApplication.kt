@@ -7,7 +7,14 @@ import dev.namecard.app.accounts.data.KeystoreSessionStore
 import dev.namecard.app.accounts.domain.AuthApi
 import dev.namecard.app.accounts.domain.SessionHolder
 import dev.namecard.app.cards.data.ApiCardRepository
+import dev.namecard.app.calendar.data.DeviceCalendar
 import dev.namecard.app.cards.domain.CardRepository
+import dev.namecard.app.meetings.data.ApiMeetingRepository
+import dev.namecard.app.meetings.data.DeviceMeetingCalendar
+import dev.namecard.app.meetings.data.PrefsCalendarLinkStore
+import dev.namecard.app.meetings.domain.CalendarLinkStore
+import dev.namecard.app.meetings.domain.MeetingCalendar
+import dev.namecard.app.meetings.domain.MeetingRepository
 import dev.namecard.app.shared.createApiClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,4 +44,11 @@ class NamecardApplication : Application() {
     }
 
     val cardRepository: CardRepository by lazy { ApiCardRepository(apiClient, BuildConfig.API_BASE_URL) }
+
+    val meetingRepository: MeetingRepository by lazy { ApiMeetingRepository(apiClient, BuildConfig.API_BASE_URL) }
+
+    val meetingCalendar: MeetingCalendar by lazy { DeviceMeetingCalendar(DeviceCalendar(contentResolver)) }
+
+    /** 회의와 기기 캘린더 일정의 연결(폰 안에만 둔다). */
+    val calendarLinks: CalendarLinkStore by lazy { PrefsCalendarLinkStore(this) }
 }
