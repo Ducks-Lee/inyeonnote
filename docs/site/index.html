@@ -1627,6 +1627,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>① 사실 정리(<a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">내부 초안</a>)와 사용자에게 보일 문안(<a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">공개용 초안</a>)을 2026-11-29 코드 기준으로 씀<br>② 법적 검토, 운영자·연락처, 음성 인식 업체, 외부 AI 서비스의 보관 조건이 비어 있음</td>
 </tr>
 <tr>
+<td>웹 명함 링크 주소 맞추기</td>
+<td>시작 안 함</td>
+<td>① 앱은 서버 주소와 포트까지 똑같은 링크만 앱에서 열고, 다른 링크는 브라우저로 넘긴다(2026-11-29 폰에서 확인)<br>② 출시 때 세 곳이 같아야 한다: 앱이 링크를 받는 주소(<code>app/build.gradle.kts</code> release의 <code>appLinkHost</code>, 지금은 임시 값 <code>namecard.invalid</code>), 앱이 쓰는 서버 주소(<code>API_BASE_URL</code>), 서버가 내주는 웹 명함 주소<br>③ 웹 명함을 서버와 다른 주소로 내보내면 앱이 깔려 있어도 늘 브라우저로 열린다</td>
+</tr>
+<tr>
 <td>계정 삭제 기능</td>
 <td>일부</td>
 <td>① 앱에서 삭제를 요청하면 30일 뒤에 서버 정리 작업이 모두 지움. 그 전에 같은 구글 계정으로 로그인하면 되살릴 수 있음. 서버·앱 시험 있음<br>② 지울 때 최소 기록(구글 계정 지문, 그달 인식 횟수)을 1년 남겨 같은 달 재가입 때 무료 한도를 다시 받지 못하게 함<br>③ 폰에서 끝까지 눌러 보는 확인은 아직 안 함<br>④ 웹에서 요청하는 페이지(<code>/account/delete</code>, 구글 로그인으로 본인 확인)를 만듦. 실제 구글 로그인 버튼은 배포 때 웹 client ID를 넣어야 동작하며 아직 해 보지 않음</td>
