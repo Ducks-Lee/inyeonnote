@@ -34,7 +34,9 @@ from build_html import MERMAID_JS, ensure_mermaid
 DOCS = Path(__file__).resolve().parent
 SOURCES = DOCS / "diagrams" / "flows"
 OUT = DOCS / "images" / "flows"
-PAGE = MERMAID_JS.parent / "_render_diagrams.html"  # mermaid.min.js 옆에 잠깐 두고 지운다
+# 임시 페이지는 mermaid.min.js 옆에 실행마다 다른 이름(_render_diagrams_<프로세스 번호>.html)으로 잠깐 두고 지운다.
+# 두 번 동시에 돌려도 서로의 페이지를 지우지 않는다
+PAGE = MERMAID_JS.parent / f"_render_diagrams_{os.getpid()}.html"
 
 FONT = "'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"
 CONFIG = {
@@ -76,7 +78,10 @@ class DevTools:
         )
         head = b""
         while b"\r\n\r\n" not in head:
-            head += self._sock.recv(1)
+            byte = self._sock.recv(1)
+            if not byte:  # 연결 단계에서 Chrome이 끊었다(빈 값이 계속 와서 끝없이 돌지 않게 멈춘다)
+                raise SystemExit("Chrome 원격 조종 연결이 끊겼습니다")
+            head += byte
         if b" 101 " not in head.split(b"\r\n")[0]:
             raise SystemExit(f"Chrome 원격 조종에 붙지 못했습니다: {head[:80]!r}")
         self._next_id = 0
@@ -154,7 +159,9 @@ def render_all(sources: dict[str, str]) -> dict[str, dict]:
             raise SystemExit("Chrome 원격 조종 모드가 뜨지 않았습니다")
         port = port_file.read_text().split()[0]
         targets = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10).read())
-        page = next(t for t in targets if t.get("type") == "page")
+        page = next((t for t in targets if t.get("type") == "page"), None)
+        if page is None:
+            raise SystemExit("Chrome에 열린 페이지가 없습니다")
         tools = DevTools(page["webSocketDebuggerUrl"])
         try:
             tools.call("Page.navigate", url=PAGE.as_uri())

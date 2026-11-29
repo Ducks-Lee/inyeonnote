@@ -266,11 +266,12 @@ class ExchangeService:
             raise SelfExchange()
         if self._exchanges.get_my_card(requester_id) is None:
             raise MyCardRequired()
-        now = self._clock()
         with self._transaction():
             # 같은 두 사람의 요청이 동시에 와도(같은 방향이든 서로 반대 방향이든) 하나만 남게,
             # 두 사람의 전자명함 줄을 늘 같은 순서로 잠근다
             locked = {uid: self._exchanges.lock_my_card(uid) for uid in sorted((owner.user_id, requester_id))}
+            # 시각은 잠근 뒤에 읽는다. 기다리는 동안 다른 작업이 요청의 기한을 지금으로 바꿔 끝냈으면 끝난 것으로 본다
+            now = self._clock()
             mine, them = locked[requester_id], locked[owner.user_id]
             if mine is None:
                 raise MyCardRequired()
@@ -332,7 +333,6 @@ class ExchangeService:
         저장될 내용이 다를 수 있어 ExchangeChanged."""
         if not _is_uuid(request_id):
             raise ExchangeNotFound()
-        now = self._clock()
         with self._transaction():  # 요청한 사람이 누구인지 먼저 읽는다(잠금은 이 짧은 트랜잭션이 끝나면 풀린다)
             peek = self._exchanges.lock_request(owner_id, request_id)
         if peek is None:
@@ -344,6 +344,8 @@ class ExchangeService:
             request = self._exchanges.lock_request(owner_id, request_id)
             if request is None or request.requester_id != peek.requester_id:
                 raise ExchangeNotFound()
+            # 시각은 잠근 뒤에 읽는다. 공개 칸 변경이 요청의 기한을 지금으로 바꿔 끝냈으면 422가 아니라 409(기한 지남)다
+            now = self._clock()
             status = request.status_at(now)
             if status == Status.APPROVED and request.owner_card_id is not None:
                 return ApproveResult(request, request.owner_card_id)

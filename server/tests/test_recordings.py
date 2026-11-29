@@ -13,14 +13,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from test_repository_contract import U1, U2, _empty_pg_store, pg_database  # noqa: F401
 
 from namecard_server.cards.application import CardService
 from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
-from namecard_server.recordings import router as recordings_router
-from namecard_server.main import create_app, include_direct_recording_upload
+from namecard_server.main import create_app
 from namecard_server.meetings.application import MeetingService
 from namecard_server.meetings.domain import MeetingDraft
 from namecard_server.meetings.infra.memory import InMemoryMeetingRepository, InMemoryMeetingRequests
@@ -34,7 +32,6 @@ from namecard_server.recordings.application import (
     TRANSCRIBE_FAILED,
     RecordingService,
 )
-from namecard_server.shared.errors import install_error_handlers as install_common_error_handlers
 from namecard_server.recordings.domain import (
     NothingToSummarize,
     RecordingInProgress,
@@ -58,6 +55,7 @@ from namecard_server.recordings.infra.postgres import PostgresRecordingRepositor
 from namecard_server.recordings.infra.settings import RecordingSettings
 from namecard_server.recordings.infra.uploads_gcs import GcsUploadStore
 from namecard_server.recordings.infra.uploads_local import TOKEN_HEADER, LocalUploadStore
+from namecard_server.accounts import AccountSettings
 from namecard_server.shared.config import Settings
 from namecard_server.shared.db import PostgresDatabase
 from namecard_server.usage.application import UsageService
@@ -559,10 +557,12 @@ def test_api_errors(tmp_path: Path):
 
 def test_direct_upload_is_closed_in_production(tmp_path: Path):
     """예전 방식(서버로 바로 올리기)은 운영에서 닫는다. 저장소로 직접 올리는 방식은 그대로 열려 있다."""
-    prod = FastAPI()
-    install_common_error_handlers(prod)
-    include_direct_recording_upload(prod, production=True)
-    prod.include_router(recordings_router)
+    # 실제 운영 조립(create_app)을 거친다. DB 연결은 lifespan에서 열리므로 with 없이 만든 클라이언트는 DB에 접속하지 않는다
+    prod = create_app(
+        Settings(environment="production", database_url="postgresql://app:pw@localhost:5432/namecard",
+                 account_fingerprint_key="k" * 32),
+        AccountSettings(google_client_ids="test-client.apps.googleusercontent.com"),
+    )
     # 운영 조립에는 POST가 없어, 로그인이나 값 검사보다 먼저 405다(같은 주소의 GET·DELETE는 있다)
     r = TestClient(prod).post("/meetings/m1/recording", content=b"x", headers={"Content-Type": M4A})
     assert (r.status_code, r.json()["error"]["code"]) == (405, "method_not_allowed")

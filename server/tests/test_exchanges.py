@@ -272,6 +272,7 @@ def test_hiding_reaches_request_kept_alive_past_thirty_days(w: World):
     for day in range(0, 36, 6):  # 6일마다 다시 요청해 승인 기다림 상태로 둔다
         w.clock.now = T0 + timedelta(days=day)
         w.ex.request_exchange(U2, token, Channel.QR)
+    w.clock.now = T0 + timedelta(days=31)  # 처음 만든 지 30일이 넘었다. 30일째 다시 요청해 기한은 남아 있다
     w.ex.save_my_card(U2, B_CARD, list(DEFAULT_PUBLIC) + ["career"])
     assert w.ex.incoming(U1)[0].requester_card.phones == ()
 
