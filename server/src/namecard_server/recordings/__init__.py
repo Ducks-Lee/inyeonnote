@@ -7,7 +7,7 @@
 """
 
 from namecard_server.meetings import MeetingService
-from namecard_server.recordings.api import install_error_handlers, router, upload_router
+from namecard_server.recordings.api import direct_upload_router, install_error_handlers, router, upload_router
 from namecard_server.recordings.application import RecordingService
 from namecard_server.recordings.domain import AudioStore, JobRunner, SpeechToText, Summarizer, UploadStore
 from namecard_server.recordings.infra.claude import ClaudeSummarizer
@@ -27,6 +27,7 @@ __all__ = [
     "RecordingService",
     "RecordingSettings",
     "create_recording_service",
+    "direct_upload_router",
     "install_error_handlers",
     "local_upload_receiver",
     "router",

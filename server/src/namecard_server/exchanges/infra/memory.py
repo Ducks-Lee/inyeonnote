@@ -4,7 +4,7 @@ import threading
 from dataclasses import replace
 from datetime import datetime
 
-from namecard_server.exchanges.domain import ExchangeRequest, MyCard, Status
+from namecard_server.exchanges.domain import CardContent, ExchangeRequest, MyCard, Status
 
 
 class InMemoryExchangeRepository:
@@ -105,6 +105,20 @@ class InMemoryExchangeRepository:
         with self._lock:
             found = [r for r in self._requests.values() if r.requester_id == requester_id and r.created_at >= since]
         return sorted(found, key=lambda r: r.created_at, reverse=True)
+
+    def lock_pending_from(self, requester_id: str, now: datetime) -> list[ExchangeRequest]:
+        with self._lock:
+            return [
+                r
+                for r in self._requests.values()
+                if r.requester_id == requester_id and r.status == Status.PENDING and r.expires_at > now
+            ]
+
+    def update_pending_request(self, request_id: str, requester_card: CardContent, expires_at: datetime) -> None:
+        with self._lock:
+            r = self._requests.get(request_id)
+            if r is not None and r.status == Status.PENDING:
+                self._requests[request_id] = replace(r, requester_card=requester_card, expires_at=expires_at)
 
     def erase_user(self, user_id: str) -> None:
         with self._lock:

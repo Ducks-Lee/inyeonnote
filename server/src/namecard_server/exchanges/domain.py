@@ -373,6 +373,15 @@ class ExchangeRepository(Protocol):
         """since 뒤에 보낸 요청, 최근 것 먼저."""
         ...
 
+    def lock_pending_from(self, requester_id: str, now: datetime) -> list[ExchangeRequest]:
+        """내가 보낸, 기한이 지나지 않은 승인 기다리는 요청을 잠그고 읽는다. 만든 날짜와 상관없다
+        (다시 요청하면 기한만 늘어나 만든 날짜가 오래된 요청도 있다)."""
+        ...
+
+    def update_pending_request(self, request_id: str, requester_card: CardContent, expires_at: datetime) -> None:
+        """승인 기다리는 요청의 담긴 내용과 기한만 바꾼다. 그사이 승인되거나 거절됐으면 바꾸지 않는다."""
+        ...
+
     def erase_user(self, user_id: str) -> None:
         """내 전자명함(사진 포함)과 내가 보내거나 받은 요청을 모두 지운다."""
         ...

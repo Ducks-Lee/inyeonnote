@@ -154,14 +154,18 @@ class ExchangeService:
         """트랜잭션 안, 내 전자명함 줄을 잠근 채로 부른다. 공개를 끈 칸을 내가 보낸 승인 전 요청에서도 비운다.
 
         요청에 담긴 나머지 내용은 그대로 둔다. 상대가 화면에서 본 것보다 새 내용이 저장되는 일 없이, 숨긴 칸만 빠진다.
-        승인도 내 전자명함 줄을 먼저 잠그므로, 이 작업과 승인이 엇갈려 숨긴 칸이 저장되는 일은 없다.
+        비우고 나니 이름도 회사도 없으면(받는 사람 명함 목록에 저장할 수 없다) 그 요청은 기한을 바로 끝낸다.
+        보낸 사람이 지금 공개 칸으로 다시 요청하면 된다.
+
+        잠금 순서는 승인과 같다(내 전자명함 줄 → 요청 줄). 요청 줄을 잠그고 읽고, 내용과 기한만 바꾼다.
+        그래서 승인이나 거절과 엇갈려도 숨긴 칸이 저장되거나 거절이 되돌려지지 않는다.
         """
-        for request in self._exchanges.outgoing(user_id, now - KEEP_DECIDED_FOR):
-            if request.status_at(now) != Status.PENDING:
-                continue
+        for request in self._exchanges.lock_pending_from(user_id, now):
             narrowed = only_public(request.requester_card, public)
-            if narrowed != request.requester_card:
-                self._exchanges.replace_request(replace(request, requester_card=narrowed))
+            if narrowed == request.requester_card:
+                continue
+            expires_at = now if not (narrowed.name or narrowed.company) else request.expires_at
+            self._exchanges.update_pending_request(request.id, narrowed, expires_at)
 
     def renew_link(self, user_id: str) -> MyCard:
         """[링크 새로 만들기]: 웹 명함 주소 값을 바꾼다. 이전 주소와 QR은 바로 열리지 않는다."""

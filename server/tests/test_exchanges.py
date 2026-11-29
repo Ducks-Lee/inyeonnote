@@ -266,6 +266,27 @@ def test_hiding_a_field_also_hides_it_in_pending_requests(w: World):
     assert w.cards.list_mine(U1)[0].fields.phones == ()
 
 
+def test_hiding_reaches_request_kept_alive_past_thirty_days(w: World):
+    """다시 요청해 기한만 늘어난 요청은 만든 날짜가 30일보다 오래돼도 숨긴 칸이 빠진다."""
+    token, _ = _both_cards(w)
+    for day in range(0, 36, 6):  # 6일마다 다시 요청해 승인 기다림 상태로 둔다
+        w.clock.now = T0 + timedelta(days=day)
+        w.ex.request_exchange(U2, token, Channel.QR)
+    w.ex.save_my_card(U2, B_CARD, list(DEFAULT_PUBLIC) + ["career"])
+    assert w.ex.incoming(U1)[0].requester_card.phones == ()
+
+
+def test_request_left_without_name_or_company_is_closed(w: World):
+    """요청에 이름만 담겼는데 이름 공개를 끄면(회사는 새로 공개) 저장할 수 없는 요청이 되므로 기한을 끝낸다."""
+    token, _ = _both_cards(w)
+    w.ex.save_my_card(U2, B_CARD, ["name"])
+    req = w.ex.request_exchange(U2, token, Channel.QR)
+    w.ex.save_my_card(U2, B_CARD, ["company"])
+    assert w.ex.incoming(U1) == []
+    with pytest.raises(ExchangeClosed):
+        w.ex.approve(U1, req.id)
+
+
 def test_publishing_more_fields_does_not_change_pending_requests(w: World):
     token, _ = _both_cards(w)
     w.ex.request_exchange(U2, token, Channel.QR)

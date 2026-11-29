@@ -13,12 +13,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from test_repository_contract import U1, U2, _empty_pg_store, pg_database  # noqa: F401
 
 from namecard_server.cards.application import CardService
 from namecard_server.cards.infra.memory import InMemoryCardRepository, InMemoryProcessedRequests
-from namecard_server.main import create_app
+from namecard_server.recordings import router as recordings_router
+from namecard_server.main import create_app, include_direct_recording_upload
 from namecard_server.meetings.application import MeetingService
 from namecard_server.meetings.domain import MeetingDraft
 from namecard_server.meetings.infra.memory import InMemoryMeetingRepository, InMemoryMeetingRequests
@@ -32,6 +34,7 @@ from namecard_server.recordings.application import (
     TRANSCRIBE_FAILED,
     RecordingService,
 )
+from namecard_server.shared.errors import install_error_handlers as install_common_error_handlers
 from namecard_server.recordings.domain import (
     NothingToSummarize,
     RecordingInProgress,
@@ -556,15 +559,22 @@ def test_api_errors(tmp_path: Path):
 
 def test_direct_upload_is_closed_in_production(tmp_path: Path):
     """예전 방식(서버로 바로 올리기)은 운영에서 닫는다. 저장소로 직접 올리는 방식은 그대로 열려 있다."""
+    prod = FastAPI()
+    install_common_error_handlers(prod)
+    include_direct_recording_upload(prod, production=True)
+    prod.include_router(recordings_router)
+    # 운영 조립에는 POST가 없어, 로그인이나 값 검사보다 먼저 405다(같은 주소의 GET·DELETE는 있다)
+    r = TestClient(prod).post("/meetings/m1/recording", content=b"x", headers={"Content-Type": M4A})
+    assert (r.status_code, r.json()["error"]["code"]) == (405, "method_not_allowed")
+    spec = prod.openapi()["paths"]
+    assert "post" not in spec["/meetings/{meeting_id}/recording"]
+    assert "post" in spec["/meetings/{meeting_id}/recording/upload"]  # 저장소 직접 올리기는 그대로
+    # 개발 조립에는 있다
     client = _client(tmp_path)
     meeting_id = _make_meeting(client)
-    client.app.state.recording_direct_upload = False  # 운영 조립과 같은 값
-    url = f"/meetings/{meeting_id}/recording"
-    r = client.post(url, params={"duration_seconds": 10}, content=b"x", headers={**H, "Content-Type": M4A})
-    assert (r.status_code, r.json()["error"]["code"]) == (404, "not_found")
-    body = {"duration_seconds": 10, "size_bytes": 5, "media_type": M4A,
-            "upload_key": "0b9f6a52-7c1e-4b8e-9a43-2f3d1c5e8a10"}
-    assert client.post(f"{url}/upload", json=body, headers=H).json()["upload"]["url"]
+    r = client.post(f"/meetings/{meeting_id}/recording", params={"duration_seconds": 10}, content=b"x",
+                    headers={**H, "Content-Type": M4A})
+    assert r.status_code == 202
 
 
 def test_api_unavailable_and_limit(tmp_path: Path):

@@ -33,6 +33,8 @@ from namecard_server.shared.errors import ERROR_RESPONSES, error_response
 router = APIRouter(prefix="/meetings", tags=["회의 녹음"], responses=ERROR_RESPONSES)
 # 개발용 저장소의 올리기 주소. 로그인 대신 서명한 올리기 표(X-Upload-Token 머리글)로 확인한다
 upload_router = APIRouter(tags=["회의 녹음"], responses=ERROR_RESPONSES)
+# 예전 방식(녹음을 서버로 바로 올리기). 개발·시험에서만 등록한다(main.py). 운영에서는 이 POST가 없어 405다
+direct_upload_router = APIRouter(prefix="/meetings", tags=["회의 녹음"], responses=ERROR_RESPONSES)
 
 
 def recording_service(request: Request) -> RecordingService:
@@ -95,7 +97,7 @@ async def _read_limited(request: Request, limit: int) -> bytes:
     return b"".join(chunks)
 
 
-@router.post(
+@direct_upload_router.post(
     "/{meeting_id}/recording",
     status_code=202,
     openapi_extra={"requestBody": {"content": {t: {"schema": {"type": "string", "format": "binary"}} for t in AUDIO_TYPES}}},
@@ -115,11 +117,9 @@ async def upload_recording(
     이전 녹음 기록이 있으면 새 녹음으로 바뀐다(처리 중이면 409).
     upload_key는 앱이 녹음 한 건마다 만든 번호(uuid). 같은 번호로 다시 보내면 처음 기록을 그대로 돌려준다.
 
-    예전 방식(서버로 바로 올리기)이라 개발·시험용으로만 연다. 운영(production)에서는 404다.
+    예전 방식(서버로 바로 올리기)이라 개발·시험에서만 등록한다. 운영(production)에서는 이 POST가 없어 405다.
     Cloud Run의 요청 크기 한도(32MiB) 때문에 긴 녹음이 실패하므로, 앱은 저장소로 직접 올리는 방식만 쓴다.
     """
-    if not getattr(request.app.state, "recording_direct_upload", True):
-        return error_response(404, "not_found", "찾을 수 없는 주소입니다")
     if not service.available:
         raise RecordingUnavailable()
     media_type = request.headers.get("content-type", "").split(";")[0].strip().lower()

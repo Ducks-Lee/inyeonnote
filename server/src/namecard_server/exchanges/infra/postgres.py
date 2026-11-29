@@ -237,6 +237,22 @@ class PostgresExchangeRepository:
             ).fetchall()
         return [_request(r) for r in rows]
 
+    def lock_pending_from(self, requester_id: str, now: datetime) -> list[ExchangeRequest]:
+        with self._db.connection() as conn:
+            rows = conn.execute(
+                f"SELECT {_REQUEST_COLUMNS} FROM exchange_requests "
+                "WHERE requester_id = %s AND status = 'pending' AND expires_at > %s ORDER BY id FOR UPDATE",
+                (requester_id, now),
+            ).fetchall()
+        return [_request(r) for r in rows]
+
+    def update_pending_request(self, request_id: str, requester_card: CardContent, expires_at: datetime) -> None:
+        with self._db.connection() as conn:
+            conn.execute(
+                "UPDATE exchange_requests SET requester_card = %s, expires_at = %s WHERE id = %s AND status = 'pending'",
+                (_card_json(requester_card), expires_at, request_id),
+            )
+
     def erase_user(self, user_id: str) -> None:
         with self._db.connection() as conn:
             conn.execute("DELETE FROM exchange_requests WHERE owner_id = %s OR requester_id = %s", (user_id, user_id))
