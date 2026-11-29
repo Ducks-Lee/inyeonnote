@@ -93,9 +93,8 @@ fun ExchangeHomeScreen(
     onNfc: () -> Unit,
     onToken: (String) -> Unit,
 ) {
+    // 다시 세는 일은 탭 막대 쪽(MainActivity)이 맡는다. 이 화면은 같은 값을 보여 주기만 한다
     val count by badge.count.collectAsStateWithLifecycle()
-    // 이 화면에 오거나 앱으로 돌아올 때마다 다시 센다(푸시 알림 대신)
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { badge.refresh() }
     val context = LocalContext.current
     Scaffold(topBar = { TopAppBar(title = { Text("명함 교환") }) }) { padding ->
         Column(

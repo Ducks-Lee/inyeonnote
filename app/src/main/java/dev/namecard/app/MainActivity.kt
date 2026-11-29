@@ -85,6 +85,9 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 // 앱 공통: 진입 화면과 기능 사이 화면 이동. 각 기능의 화면은 기능 패키지(accounts/, cards/, meetings/)에 있다.
@@ -223,6 +226,8 @@ class MainActivity : ComponentActivity() {
                 } else {
                     AppNavigation(
                         app,
+                        // 계정이 바뀌면 받은 교환 요청 수를 새로 센다(앞 계정의 숫자가 남지 않게)
+                        sessionKey = session!!.token.hashCode(),
                         incoming = incoming,
                         onIncomingPicked = { incoming = null; finishOnCancel = false },
                         onIncomingCancelled = {
@@ -254,6 +259,7 @@ private fun sharedTextOf(intent: Intent): String? {
 @Composable
 private fun AppNavigation(
     app: NamecardApplication,
+    sessionKey: Int,
     incoming: String?,
     onIncomingPicked: () -> Unit,
     onIncomingCancelled: () -> Unit,
@@ -269,7 +275,10 @@ private fun AppNavigation(
     // 넘긴 뒤에는 명함 화면 상태가 저장해 두고, 저장하거나 취소하면 지운다
     val handoff = remember { NoteHandoff() }
     // 받은 글이 있으면 명함 고르기 화면을 한 번 연다. 화면이 다시 만들어져 이미 열려 있으면 다시 열지 않는다
+    // 아래 세 이동은 화면 이동 그래프가 준비된 뒤에 한다. 앱이 꺼져 있다가 링크·공유·알림으로 열리면
+    // 탭 틀(Scaffold) 안의 NavHost가 아직 그려지기 전일 수 있다. 첫 화면이 생길 때까지 기다린다
     LaunchedEffect(incoming) {
+        if (incoming != null) nav.currentBackStackEntryFlow.first()
         if (incoming != null && nav.currentBackStackEntry?.destination?.hasRoute<ShareToCardRoute>() != true) {
             nav.navigate(ShareToCardRoute)
         }
@@ -277,6 +286,7 @@ private fun AppNavigation(
     // 연락 알림을 눌러 들어왔으면 [인맥] 탭으로 옮긴 뒤 그 안의 "오래 연락 안 한 사람" 화면을 연다
     LaunchedEffect(openOverdue) {
         if (openOverdue) {
+            nav.currentBackStackEntryFlow.first()
             if (nav.currentBackStackEntry?.destination?.hasRoute<OverdueRoute>() != true) {
                 nav.openTab(AppTab.RELATIONS)
                 // 인맥 탭에 저장해 둔 화면이 이미 그 화면이면 다시 쌓지 않는다
@@ -286,15 +296,17 @@ private fun AppNavigation(
         }
     }
     // 받은 교환 요청 수. [교환] 탭의 배지와 교환 첫 화면이 같은 값을 쓴다
-    val badge = viewModel { ExchangeBadgeViewModel(app.exchangeRepository) }
+    val badge = viewModel(key = "exchange-badge-$sessionKey") { ExchangeBadgeViewModel(app.exchangeRepository) }
     val current by nav.currentBackStackEntryAsState()
     val tab = current?.destination?.let { d -> AppTab.entries.firstOrNull { it.isAt(d) } }
-    // 탭 첫 화면으로 올 때마다 다시 센다(승인하거나 거절하고 돌아온 경우 포함)
+    // 탭 첫 화면으로 올 때(승인하거나 거절하고 돌아온 경우 포함)와, 탭 첫 화면을 보던 중 앱으로 돌아올 때 다시 센다
     LaunchedEffect(tab) { if (tab != null) badge.refresh() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { if (tab != null) badge.refresh() }
     val count by badge.count.collectAsStateWithLifecycle()
     // 웹 명함 주소로 들어왔으면 그 명함의 미리보기를 연다(읽은 방법: 링크)
     LaunchedEffect(openLink) {
         if (openLink != null) {
+            nav.currentBackStackEntryFlow.first()
             nav.navigate(CardPreviewRoute(openLink, ExchangeChannel.LINK.wire))
             onLinkOpened()
         }

@@ -68,7 +68,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </head>
 <body>
 <button id="menu" type="button">목차 열기</button>
-<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-status" data-doc="doc-status">구현 현황</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li><li><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></li><li><a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 초안 (내부 정리)</a></li><li><a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">개인정보 처리방침 (공개용 초안)</a></li><li><a href="#doc-load-test" data-doc="doc-load-test">부하 시험 결과</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-feasibility" data-doc="doc-research-feasibility">넣을지 정하기 전에 가능한지 조사한 결과</a></li><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
+<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-status" data-doc="doc-status">구현 현황</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-screens" data-doc="doc-screens">화면 지도</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li><li><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></li><li><a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 초안 (내부 정리)</a></li><li><a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">개인정보 처리방침 (공개용 초안)</a></li><li><a href="#doc-load-test" data-doc="doc-load-test">부하 시험 결과</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-feasibility" data-doc="doc-research-feasibility">넣을지 정하기 전에 가능한지 조사한 결과</a></li><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
 <main><article id="doc-README" class="doc" hidden><p class="path">docs/README.md</p><h1 id="doc-README--어디를-보나-코드와-문서-안내">어디를 보나 (코드와 문서 안내)</h1>
 <p>기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a>을 본다.</p>
 <p>경로 줄임말:
@@ -494,7 +494,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>화면 구성이나 탭 바꾸기</td>
-<td>앱 <code>MainActivity.kt</code>(탭과 화면 이동 조립)와 <a href="screens.md">화면 지도</a></td>
+<td>앱 <code>MainActivity.kt</code>(탭과 화면 이동 조립)와 <a href="#doc-screens" data-doc="doc-screens">화면 지도</a></td>
 </tr>
 <tr>
 <td>흐름도 시나리오 그림 고치기</td>
@@ -536,7 +536,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>사용자 행동과 시스템 흐름</td>
 </tr>
 <tr>
-<td><a href="screens.md">화면 지도</a></td>
+<td><a href="#doc-screens" data-doc="doc-screens">화면 지도</a></td>
 <td>아래쪽 탭 4개와 각 탭 안의 화면, 화면 이동 규칙</td>
 </tr>
 <tr>
@@ -2205,7 +2205,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <h2 id="doc-flows--1-처음-설치와-로그인">1. 처음 설치와 로그인</h2>
 <p>앱은 디버그 빌드도 실제 구글 로그인을 쓴다. 시험 사용자 표시(<code>X-Dev-User</code>)는 개발 환경 서버를 명령줄(curl)이나 테스트로 부를 때만 쓴다.</p>
-<p>계정 화면(로그아웃)은 명함 목록 화면 위쪽의 [더보기] 메뉴에서 들어간다. 앱 화면 구성은 <a href="screens.md">화면 지도</a>에 있다.</p>
+<p>계정 화면(로그아웃)은 명함 목록 화면 위쪽의 [더보기] 메뉴에서 들어간다. 앱 화면 구성은 <a href="#doc-screens" data-doc="doc-screens">화면 지도</a>에 있다.</p>
 <h3 id="doc-flows--사용자-행동">사용자 행동</h3>
 <p><img alt="1. 처음 설치와 로그인 · 사용자 행동" src="../images/flows/01-01.svg" /></p>
 <ul>
@@ -2922,6 +2922,95 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table></article>
+<article id="doc-screens" class="doc" hidden><p class="path">docs/screens.md</p><h1 id="doc-screens--화면-지도">화면 지도</h1>
+<p>앱의 화면이 어떻게 나뉘고 어떻게 이어지는지 정리한다. 화면 이동은 앱 <code>MainActivity.kt</code> 한 곳에서 조립하고, 각 화면은 기능 폴더(<code>&lt;기능&gt;/ui/</code>)에 있다.</p>
+<h2 id="doc-screens--아래쪽-탭-4개">아래쪽 탭 4개</h2>
+<ul>
+<li>탭은 사용자 여정의 네 단계와 같다(<a href="#doc-flows" data-doc="doc-flows">흐름도</a>의 전체 사용자 여정 그림).</li>
+<li>앱을 열면 [명함] 탭부터 보인다. 로그인 전에는 로그인 화면만 보인다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>탭</th>
+<th>첫 화면</th>
+<th>그 안에서 여는 화면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명함</td>
+<td>명함 목록 (검색, 관계 분류로 거르기, [명함 추가])</td>
+<td>① 명함 상세 ② 명함 입력·수정 ③ 같은 사람 합치기 ④ 위쪽 [더보기] 메뉴의 파일로 내보내기와 계정</td>
+</tr>
+<tr>
+<td>교환</td>
+<td>명함 교환 (받은 교환 요청, 내 명함 열기, QR 읽기, NFC로 받기)</td>
+<td>① 내 전자명함(QR, 링크, NFC로 주기) ② 받은 교환 요청 ③ NFC로 받기 ④ 웹 명함 미리보기</td>
+</tr>
+<tr>
+<td>회의</td>
+<td>회의 기록 목록 ([새 회의])</td>
+<td>회의 기록(녹음 칸 포함)</td>
+</tr>
+<tr>
+<td>인맥</td>
+<td>인맥 관리 (연락 알림 설정, 관계 분류)</td>
+<td>① 오래 연락 안 한 사람 ② 공지</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>받은 교환 요청이 있으면 [교환] 탭에 숫자가 붙는다. 탭 첫 화면으로 올 때와, 탭 첫 화면을 보던 중 앱으로 돌아올 때 다시 센다.</li>
+</ul>
+<h2 id="doc-screens--탭-막대가-보이는-곳">탭 막대가 보이는 곳</h2>
+<ul>
+<li>네 탭의 첫 화면에서만 보인다.</li>
+<li>상세, 입력, 미리보기처럼 안쪽 화면에서는 숨긴다. 이때는 위쪽 [뒤로]나 폰의 뒤로 가기로 돌아간다.</li>
+<li>탭 첫 화면에는 [뒤로] 버튼이 없다.</li>
+</ul>
+<h2 id="doc-screens--탭을-옮길-때">탭을 옮길 때</h2>
+<ul>
+<li>탭을 누르면 그 탭에서 보던 화면을 되살린다. 다른 탭으로 갔다 와도 보던 곳이 남는다.</li>
+<li>같은 탭을 다시 눌러도 화면이 겹쳐 쌓이지 않는다.</li>
+<li>[명함]이 아닌 탭의 첫 화면에서 뒤로 가기를 누르면 [명함] 탭으로 간다. [명함] 탭에서 뒤로 가기를 누르면 앱을 닫는다.</li>
+</ul>
+<h2 id="doc-screens--일을-마친-뒤">일을 마친 뒤</h2>
+<ul>
+<li>새 명함 저장, 명함 합치기, 미리보기에서 바로 끝난 교환처럼 일을 마치면 결과 명함 화면을 연다.</li>
+<li>이때 지나온 입력 화면과 미리보기는 지운다. 뒤로 가기를 눌러도 그 화면으로 돌아가지 않는다.</li>
+<li>명함 수정과 회의 기록 저장은 앞 화면으로 돌아간다.</li>
+<li>결과 명함은 [명함] 탭 위에 열린다. 다른 탭에서 시작한 일이면 그 탭에서 쌓아 둔 화면은 지워지고, 그 탭은 다음에 첫 화면부터 보인다.</li>
+</ul>
+<h2 id="doc-screens--밖에서-들어오는-길">밖에서 들어오는 길</h2>
+<table>
+<thead>
+<tr>
+<th>들어오는 길</th>
+<th>여는 화면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>웹 명함 주소(링크, QR을 폰 카메라로 찍음)</td>
+<td>웹 명함 미리보기. 로그인 전이면 로그인한 뒤 연다</td>
+</tr>
+<tr>
+<td>다른 앱에서 [보내기]로 넘긴 글</td>
+<td>글을 붙일 명함 고르기 → 고른 명함 화면의 메모 창</td>
+</tr>
+<tr>
+<td>연락 알림 누르기</td>
+<td>[인맥] 탭으로 옮긴 뒤 오래 연락 안 한 사람 화면</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-screens--고칠-곳">고칠 곳</h2>
+<ul>
+<li>탭 순서와 이름, 탭 막대가 보이는 화면: 앱 <code>MainActivity.kt</code>(<code>AppTab</code>)</li>
+<li>탭 첫 화면의 모양: [명함] <code>cards/ui/CardScreens.kt</code>, [교환] <code>exchange/ui/ExchangeScreens.kt</code>, [회의] <code>meetings/ui/MeetingScreens.kt</code>, [인맥] <code>relations/ui/RelationScreens.kt</code></li>
+<li>화면을 더하거나 탭을 바꾸면 이 문서도 함께 고친다.</li>
+</ul></article>
 <article id="doc-database" class="doc" hidden><p class="path">docs/database.md</p><h1 id="doc-database--데이터베이스-설계">데이터베이스 설계</h1>
 <p>서버는 PostgreSQL 하나에 모든 데이터의 원본을 둔다. 고른 이유는 <a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006</a>에 있다.</p>
 <ul>
