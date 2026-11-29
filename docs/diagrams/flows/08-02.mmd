@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant 사용자
+    participant 앱
+    participant 서버
+    participant 폰 as 폰의 저장 위치
+    사용자->>앱: 형식과 메모 포함 여부 고르기
+    앱->>서버: 내 명함 목록 (지금 있는 주소)
+    서버-->>앱: 명함과 메모
+    앱->>앱: 파일 만들기 (내 명함 빼기, 메모는 고른 대로)
+    앱->>폰: 저장은 위치 고르기 화면(ACTION_CREATE_DOCUMENT)으로 쓰기<br>공유는 읽기 권한을 잠깐 주는 content 주소로 넘기기
+    Note over 앱: 공유용 임시 파일은 받는 앱이 다 읽을 시간을 두고<br>다음 공유 때 읽기 권한을 거두고 지운다

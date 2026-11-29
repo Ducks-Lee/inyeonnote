@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant 앱
+    participant 서버
+    participant DB as 데이터베이스
+    participant AI as AI 모델
+    앱->>서버: 명함 사진 인식 요청
+    서버->>DB: 한 트랜잭션으로 처리
+    Note over DB: ① 개인 하루 사용량, 한 달 사용량을 각각 한도보다 작을 때만 1 올리기<br>② 운영 예산을 상한 이하일 때만 이번 최대 비용만큼 예약<br>하나라도 걸리면 올린 것을 되돌림
+    alt 걸림
+        서버-->>앱: 429 usage_limit_exceeded 또는 503 service_budget_exhausted (AI는 부르지 않음)
+    else 통과
+        서버->>AI: 인식 요청 → 시나리오 2
+        서버->>DB: 끝나면 예약을 실제 비용으로 정산 (사용자 탓이 아닌 실패면 한도 1 돌려주기)
+    end

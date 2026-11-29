@@ -4,3 +4,6 @@
 ~$*
 # 작업자용 임시 작업 폴더
 .claude/worktrees/
+
+# 파이썬 캐시(docs/ 스크립트 실행 때 생김)
+__pycache__/

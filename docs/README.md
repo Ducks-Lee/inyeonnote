@@ -135,6 +135,8 @@
 | 글을 다른 앱으로 보내는 공유 창 | 앱 `shared/ShareText.kt` |
 | 회의 기록 입력 규칙 변경 | 서버 `meetings/domain.py`와 앱 `meetings/domain/Meeting.kt`(둘 다 고친다) |
 | 사용자 기록을 담는 새 표 추가 | 그 모듈 저장소의 `erase_owner`(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 `test_account_deletion.py`가 실패한다 |
+| 흐름도 시나리오 그림 고치기 | 원본 `docs/diagrams/flows/*.mmd`(mermaid 글)를 고치고 `uv run --with markdown python docs/render_diagrams.py`로 `docs/images/flows/*.svg`를 다시 만든다 |
+| 전체 구성도, 사용자 여정 그림 고치기 | `docs/images/architecture.svg`, `docs/images/user-journey.svg`를 직접 고친다(손으로 그린 SVG) |
 
 ## 문서 전체 목록
 
