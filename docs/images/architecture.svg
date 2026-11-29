@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 865" width="1200" height="865" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#1f2937">
+  <title>명함 앱 전체 구성도</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="865" fill="#ffffff"/>
+  <text x="30" y="40" font-size="22" font-weight="bold">명함 앱 전체 구성도</text>
+  <text x="270" y="40" font-size="13" fill="#6b7280">2026-11-29 코드 기준. 클라우드 부분은 배포 전 계획(결정 기록 010)</text>
+
+  <!-- 사용자 폰 -->
+  <rect x="30" y="70" width="300" height="380" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="46" y="96" font-size="15" font-weight="bold" fill="#475569">사용자 폰</text>
+  <rect x="50" y="110" width="260" height="200" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="66" y="138" font-size="17" font-weight="bold" fill="#1d4ed8">안드로이드 앱</text>
+  <text x="66" y="158" font-size="12" fill="#475569">Kotlin · Jetpack Compose</text>
+  <g font-size="13">
+    <text x="66" y="186">· 명함 촬영(구글 문서 스캐너)</text>
+    <text x="66" y="208">· 명함 목록, 회의 기록</text>
+    <text x="66" y="230">· 회의 녹음(화면을 꺼도 도는 서비스)</text>
+    <text x="66" y="252">· 교환(QR, NFC), 내 전자명함</text>
+    <text x="66" y="274">· 인맥 관리 알림, 공지 보내기</text>
+    <text x="66" y="296" fill="#6b7280">AI 키 없음. 모든 요청은 서버로</text>
+  </g>
+  <rect x="130" y="340" width="85" height="60" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="172" y="366" font-size="13" text-anchor="middle">기기</text>
+  <text x="172" y="384" font-size="13" text-anchor="middle">캘린더</text>
+  <rect x="225" y="340" width="85" height="60" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="267" y="366" font-size="13" text-anchor="middle">폰</text>
+  <text x="267" y="384" font-size="13" text-anchor="middle">연락처</text>
+  <line x1="172" y1="310" x2="172" y2="338" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="267" y1="310" x2="267" y2="338" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="220" y="425" font-size="12" fill="#6b7280" text-anchor="middle">앱이 폰 안에 직접 씀</text>
+
+  <!-- 상대 폰 -->
+  <rect x="30" y="480" width="300" height="170" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="46" y="506" font-size="15" font-weight="bold" fill="#475569">상대 폰</text>
+  <rect x="50" y="520" width="120" height="64" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="110" y="547" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d4ed8">상대 앱</text>
+  <text x="110" y="567" font-size="12" text-anchor="middle" fill="#475569">같은 앱</text>
+  <rect x="190" y="520" width="120" height="64" rx="8" fill="#ffffff" stroke="#64748b"/>
+  <text x="250" y="547" font-size="14" text-anchor="middle" font-weight="bold">브라우저</text>
+  <text x="250" y="567" font-size="12" text-anchor="middle" fill="#475569">앱이 없을 때</text>
+  <text x="50" y="612" font-size="12" fill="#475569">· 웹 명함 보기(/c/…)</text>
+  <text x="50" y="632" font-size="12" fill="#475569">· 웹 계정 삭제(/account/delete)</text>
+
+  <!-- 10 앱 ↔ 상대 앱 -->
+  <line x1="85" y1="312" x2="85" y2="518" stroke="#374151" stroke-width="1.5" stroke-dasharray="6 4" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- 구글 클라우드 -->
+  <rect x="400" y="70" width="500" height="580" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="416" y="96" font-size="15" font-weight="bold" fill="#15803d">Google Cloud 서울 리전 (배포 전 계획)</text>
+
+  <rect x="420" y="110" width="460" height="260" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="436" y="138" font-size="17" font-weight="bold" fill="#0f766e">서버 · Cloud Run</text>
+  <text x="590" y="138" font-size="12" fill="#475569">Python FastAPI · 기능 모듈로 나눈 서버 하나</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="432" y="156" width="100" height="48" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="482" y="176">계정</text><text x="482" y="194" font-size="11" fill="#6b7280">accounts</text>
+    <rect x="544" y="156" width="100" height="48" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="594" y="176">명함</text><text x="594" y="194" font-size="11" fill="#6b7280">cards</text>
+    <rect x="656" y="156" width="100" height="48" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="706" y="176">회의 기록</text><text x="706" y="194" font-size="11" fill="#6b7280">meetings</text>
+    <rect x="768" y="156" width="100" height="48" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="818" y="176">회의 녹음</text><text x="818" y="194" font-size="11" fill="#6b7280">recordings</text>
+    <rect x="432" y="214" width="100" height="48" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="482" y="234">교환</text><text x="482" y="252" font-size="11" fill="#6b7280">exchanges</text>
+    <rect x="544" y="214" width="100" height="48" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="594" y="234">사용량 한도</text><text x="594" y="252" font-size="11" fill="#6b7280">usage</text>
+    <rect x="656" y="214" width="100" height="48" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="706" y="234">인맥 관리</text><text x="706" y="252" font-size="11" fill="#6b7280">relations</text>
+    <rect x="768" y="214" width="100" height="48" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="818" y="234">공통</text><text x="818" y="252" font-size="11" fill="#6b7280">shared</text>
+  </g>
+  <g font-size="12" fill="#475569">
+    <text x="436" y="288">· 모듈끼리는 공개 창구로만 부른다</text>
+    <text x="436" y="308">· 요청 횟수 제한, 접속 기록에서 웹 명함 주소 가리기</text>
+    <text x="436" y="328">· 녹음을 글로 바꾸기: 지금은 서버 안 whisper 모델</text>
+    <text x="436" y="348">· 오래 걸리는 녹음 처리는 서버 안 뒤쪽 작업으로 돈다</text>
+  </g>
+
+  <rect x="420" y="420" width="145" height="110" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="492" y="446" font-size="14" font-weight="bold" text-anchor="middle">Cloud SQL</text>
+  <text x="492" y="466" font-size="12" text-anchor="middle" fill="#475569">PostgreSQL 18</text>
+  <text x="492" y="490" font-size="12" text-anchor="middle">사용자·명함·회의</text>
+  <text x="492" y="508" font-size="12" text-anchor="middle">교환·사용량 원본</text>
+
+  <rect x="578" y="420" width="145" height="110" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="650" y="446" font-size="14" font-weight="bold" text-anchor="middle" fill="#c2410c">Cloud Storage</text>
+  <text x="650" y="466" font-size="12" text-anchor="middle" fill="#475569">객체 저장소(녹음 파일)</text>
+  <text x="650" y="490" font-size="12" text-anchor="middle">글로 바꾼 뒤</text>
+  <text x="650" y="508" font-size="12" text-anchor="middle">바로 지움</text>
+
+  <rect x="736" y="420" width="144" height="110" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="808" y="446" font-size="14" font-weight="bold" text-anchor="middle">Secret Manager</text>
+  <text x="808" y="466" font-size="12" text-anchor="middle" fill="#475569">비밀값 보관</text>
+  <text x="808" y="490" font-size="12" text-anchor="middle">DB 비밀번호</text>
+  <text x="808" y="508" font-size="12" text-anchor="middle">Claude API 키</text>
+
+  <text x="416" y="604" font-size="12" fill="#475569">개발 때(이 PC): 녹음 저장소는 서버 디스크,</text>
+  <text x="416" y="624" font-size="12" fill="#475569">회의 요약은 Ollama(EXAONE)가 같은 역할을 한다</text>
+
+  <!-- 바깥 서비스 -->
+  <rect x="940" y="70" width="230" height="580" rx="14" fill="#faf5ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="956" y="96" font-size="15" font-weight="bold" fill="#7e22ce">바깥 서비스</text>
+  <rect x="960" y="110" width="190" height="90" rx="10" fill="#ffffff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="1055" y="136" font-size="14" font-weight="bold" text-anchor="middle">Claude API</text>
+  <text x="1055" y="160" font-size="12" text-anchor="middle">① 명함 사진 인식</text>
+  <text x="1055" y="180" font-size="12" text-anchor="middle">② 회의 요약(운영)</text>
+  <rect x="960" y="230" width="190" height="80" rx="10" fill="#ffffff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="1055" y="258" font-size="14" font-weight="bold" text-anchor="middle">구글 로그인</text>
+  <text x="1055" y="282" font-size="12" text-anchor="middle">로그인 증명 확인용</text>
+  <text x="1055" y="299" font-size="12" text-anchor="middle">공개 키</text>
+  <rect x="960" y="335" width="190" height="90" rx="10" fill="#ffffff" stroke="#9333ea" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="1055" y="362" font-size="14" font-weight="bold" text-anchor="middle">출시용 음성 인식</text>
+  <text x="1055" y="386" font-size="12" text-anchor="middle">아직 정하지 않음</text>
+  <text x="1055" y="404" font-size="12" text-anchor="middle" fill="#6b7280">결정 기록 009</text>
+
+  <!-- 화살표 -->
+  <g stroke="#374151" stroke-width="1.8" fill="none">
+    <line x1="310" y1="170" x2="418" y2="170" marker-end="url(#arrow)"/>
+    <polyline points="310,552 345,552 345,345 418,345" marker-end="url(#arrow)"/>
+    <line x1="650" y1="372" x2="650" y2="418" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <line x1="492" y1="372" x2="492" y2="418" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <line x1="808" y1="418" x2="808" y2="373" marker-end="url(#arrow)"/>
+    <line x1="880" y1="155" x2="958" y2="155" marker-end="url(#arrow)"/>
+    <line x1="880" y1="270" x2="958" y2="270" marker-end="url(#arrow)"/>
+    <line x1="880" y1="355" x2="958" y2="370" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  </g>
+  <!-- 2 앱 → 저장소 (서버를 거치지 않음) -->
+  <polyline points="310,290 375,290 375,568 650,568 650,532" fill="none" stroke="#ffffff" stroke-width="7"/>
+  <polyline points="310,290 375,290 375,568 650,568 650,532" fill="none" stroke="#c2410c" stroke-width="2.2" marker-end="url(#arrow-orange)"/>
+
+  <!-- 번호 표시 -->
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <circle cx="364" cy="170" r="11" fill="#374151"/><text x="364" y="174" fill="#fff">1</text>
+    <circle cx="512" cy="568" r="11" fill="#c2410c"/><text x="512" y="572" fill="#fff">2</text>
+    <circle cx="650" cy="395" r="11" fill="#374151"/><text x="650" y="399" fill="#fff">3</text>
+    <circle cx="492" cy="395" r="11" fill="#374151"/><text x="492" y="399" fill="#fff">4</text>
+    <circle cx="808" cy="395" r="11" fill="#374151"/><text x="808" y="399" fill="#fff">5</text>
+    <circle cx="919" cy="155" r="11" fill="#374151"/><text x="919" y="159" fill="#fff">6</text>
+    <circle cx="919" cy="270" r="11" fill="#374151"/><text x="919" y="274" fill="#fff">7</text>
+    <circle cx="919" cy="362" r="11" fill="#374151"/><text x="919" y="366" fill="#fff">8</text>
+    <circle cx="345" cy="450" r="11" fill="#374151"/><text x="345" y="454" fill="#fff">9</text>
+    <circle cx="85" cy="465" r="11" fill="#374151"/><text x="85" y="469" fill="#fff">10</text>
+  </g>
+
+  <!-- 범례 -->
+  <line x1="30" y1="680" x2="1170" y2="680" stroke="#e5e7eb"/>
+  <g font-size="13">
+    <text x="30" y="710"><tspan font-weight="bold">1</tspan>  앱 → 서버: 모든 기능 요청. HTTPS와 서버가 발급한 로그인 토큰</text>
+    <text x="30" y="738" fill="#c2410c"><tspan font-weight="bold">2</tspan>  앱 → 녹음 저장소: 녹음 파일을 서버를 거치지 않고 바로 올림</text>
+    <text x="48" y="756" font-size="12" fill="#6b7280">서버가 준 30분짜리 서명 주소를 쓴다. 3시간 녹음도 서버 요청 크기 한도에 걸리지 않는다</text>
+    <text x="30" y="784"><tspan font-weight="bold">3</tspan>  서버 ↔ 녹음 저장소: 올릴 주소 발급, 파일을 내려받아 글로 바꾼 뒤 지움</text>
+    <text x="30" y="812"><tspan font-weight="bold">4</tspan>  서버 ↔ DB: 모든 데이터의 원본을 읽고 씀</text>
+    <text x="30" y="840"><tspan font-weight="bold">5</tspan>  Secret Manager → 서버: DB 비밀번호와 API 키를 실행할 때 받음</text>
+    <text x="610" y="710"><tspan font-weight="bold">6</tspan>  서버 → Claude API: 명함 사진 인식, 회의 요약</text>
+    <text x="610" y="738"><tspan font-weight="bold">7</tspan>  서버 → 구글: 앱이 받은 구글 로그인 증명을 공개 키로 확인</text>
+    <text x="610" y="766"><tspan font-weight="bold">8</tspan>  서버 ⇢ 출시용 음성 인식: 아직 정하지 않음(점선)</text>
+    <text x="610" y="794"><tspan font-weight="bold">9</tspan>  상대 브라우저 → 서버: 웹 명함 보기, 웹 계정 삭제</text>
+    <text x="610" y="822"><tspan font-weight="bold">10</tspan>  앱 ↔ 상대 앱: QR·NFC로는 교환 주소만 주고받고,</text>
+    <text x="638" y="840" font-size="13">명함 내용은 서버(1)에서 받는다. 양쪽이 승인해야 끝난다</text>
+  </g>
+</svg>

@@ -45,6 +45,7 @@ GROUPS: list[tuple[str, list[str]]] = [
 ]
 
 HREF_RE = re.compile(r'(?<![\w-])href="([^"]*)"')
+IMG_SRC_RE = re.compile(r'(<img [^>]*?\bsrc=")([^"]*)(")')
 MD_LINK_RE = re.compile(r"^([^#:]+\.md)(?:#(.*))?$")
 ID_RE = re.compile(r'\sid="([^"]+)"')
 MERMAID_RE = re.compile(r'<pre(?:\s[^>]*)?><code class="language-mermaid">(.*?)</code></pre>', re.S)
@@ -125,7 +126,14 @@ def rewrite_links(body: str, rel_path: str, ids: dict[str, set[str]]) -> str:
         dest = anchor if anchor in ids[target] else tid
         return f'href="#{dest}" data-doc="{tid}"'
 
-    return HREF_RE.sub(repl, body)
+    def img(m: re.Match[str]) -> str:
+        # 그림은 문서 기준 경로로 적는다. 사이트는 docs/site/에 있으므로 한 단계 위를 가리키게 바꾼다.
+        src = m.group(2)
+        if ":" in src or src.startswith(("/", "#")):
+            return m.group(0)
+        return f"{m.group(1)}../{posixpath.normpath(posixpath.join(base, src))}{m.group(3)}"
+
+    return IMG_SRC_RE.sub(img, HREF_RE.sub(repl, body))
 
 
 def build() -> None:
@@ -222,6 +230,7 @@ pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-
 pre code { background: none; padding: 0; font-size: 13.5px; }
 blockquote { margin: 14px 0; padding: 4px 16px; border-left: 4px solid var(--line); color: var(--muted); }
 li { margin: 3px 0; }
+img { max-width: 100%; height: auto; }
 pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0; }
 #menu { display: none; }
 @media (max-width: 800px) {
