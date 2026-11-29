@@ -47,6 +47,7 @@ def test_page_explains_deletion_and_shows_google_button():
     assert "30일 뒤에 완전히 지웁니다" in page
     assert 'data-client-id="web-client.apps.googleusercontent.com"' in page
     assert "/account/delete.js" in page
+    assert "상대의 기록이라 지워지지 않습니다" in page  # 교환으로 상대에게 간 명함 글자는 남는다는 안내
     assert response.headers["cache-control"].startswith("no-store")
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
 

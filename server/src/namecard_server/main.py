@@ -204,6 +204,8 @@ def create_app(
     app.state.exchange_service = exchange_service
     app.state.recording_service = recording_service
     app.state.recording_max_bytes = recording_settings.max_bytes()
+    # 예전 방식(녹음을 서버로 바로 올리기)은 개발·시험에서만 연다. 운영에서는 저장소로 직접 올리는 방식만 쓴다
+    app.state.recording_direct_upload = not production
     # 개발용 녹음 저장소면 이 서버가 앱의 녹음 파일을 직접 받는다(PUT /recording-uploads). 운영 저장소(gcs)면 None
     app.state.recording_local_uploads = recordings.local_upload_receiver(recording_service)
     install_error_handlers(app)

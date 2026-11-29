@@ -251,6 +251,28 @@ def test_duplicate_requests_collapse_into_one(w: World):
     assert len(incoming) == 1 and incoming[0].requester_card.title == "과장" and incoming[0].channel == Channel.NFC
 
 
+def test_hiding_a_field_also_hides_it_in_pending_requests(w: World):
+    """요청을 보낸 뒤 칸을 비공개로 돌리면, 상대가 승인해도 그 칸은 저장되지 않는다. 다른 칸은 요청 때 내용 그대로다."""
+    token, _ = _both_cards(w)
+    req = w.ex.request_exchange(U2, token, Channel.QR)
+    # 전화번호 공개를 끄면서 직함도 고쳤다
+    w.ex.save_my_card(U2, replace(B_CARD, title="과장"), list(DEFAULT_PUBLIC) + ["career"])
+    pending = w.ex.incoming(U1)[0]
+    assert pending.requester_card.phones == ()
+    assert pending.requester_card.title == "대리"  # 상대가 본 적 없는 새 내용은 넣지 않는다
+    assert pending.requester_card.career == "반도체 영업 5년"
+    assert pending.expires_at == req.expires_at  # 상대 화면의 승인이 막히지 않게 기한은 그대로
+    w.ex.approve(U1, req.id, seen_expires_at=req.expires_at)
+    assert w.cards.list_mine(U1)[0].fields.phones == ()
+
+
+def test_publishing_more_fields_does_not_change_pending_requests(w: World):
+    token, _ = _both_cards(w)
+    w.ex.request_exchange(U2, token, Channel.QR)
+    w.ex.save_my_card(U2, B_CARD, list(DEFAULT_PUBLIC) + ["phones", "career", "email"])
+    assert w.ex.incoming(U1)[0].requester_card.email == ""
+
+
 def test_mutual_requests_complete_exchange_at_once(w: World):
     """B가 A에게 요청해 둔 상태에서 A가 B의 웹 명함으로 요청하면, 새 요청 없이 B의 요청이 승인된다."""
     a_token, _ = _both_cards(w)

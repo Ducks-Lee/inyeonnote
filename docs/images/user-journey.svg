@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#1f2937">
+  <title>명함 앱 전체 사용자 여정</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#15803d"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="720" fill="#ffffff"/>
+  <text x="30" y="40" font-size="22" font-weight="bold">전체 사용자 여정</text>
+  <text x="225" y="40" font-size="13" fill="#6b7280">괄호 속 번호는 이 문서의 시나리오 번호. 명함 목록은 출발점이고, 목표는 만난 사람과의 관계를 이어 가는 것</text>
+
+  <!-- 처음 시작 -->
+  <rect x="30" y="64" width="330" height="62" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="50" y="91" font-size="15" font-weight="bold">처음 시작</text>
+  <text x="50" y="112" font-size="12" fill="#475569">앱 설치, 구글 계정으로 로그인 (1번)</text>
+  <line x1="195" y1="126" x2="195" y2="160" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 명함 목록 (첫 화면) -->
+  <rect x="30" y="162" width="1140" height="72" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="50" y="192" font-size="17" font-weight="bold" fill="#1d4ed8">명함 목록 (첫 화면)</text>
+  <text x="230" y="192" font-size="13" fill="#1e3a8a">모든 일의 출발점. 위쪽 메뉴(회의, 공지, 인맥, 계정)와 명함 교환 줄에서 아래 네 단계로 들어간다</text>
+  <text x="50" y="217" font-size="12" fill="#475569">명함이 하나도 없으면 "아래 「명함 추가」 버튼으로 첫 명함을 등록하세요" 안내가 나온다. 로그인 흐름은 여기서 끝나지만 사용자 여정은 여기서 시작한다</text>
+
+  <!-- 목록에서 각 단계로 -->
+  <g stroke="#374151" stroke-width="1.5" fill="none">
+    <line x1="161" y1="234" x2="161" y2="282" marker-end="url(#arrow)"/>
+    <line x1="453" y1="234" x2="453" y2="282" marker-end="url(#arrow)"/>
+    <line x1="745" y1="234" x2="745" y2="282" marker-end="url(#arrow)"/>
+    <line x1="1037" y1="234" x2="1037" y2="282" marker-end="url(#arrow)"/>
+  </g>
+  <g font-size="11" fill="#6b7280">
+    <text x="170" y="263">「명함 추가」, 교환 줄</text>
+    <text x="462" y="263">명함 누르기</text>
+    <text x="754" y="263">「회의」</text>
+    <text x="1046" y="263">「인맥」, 「공지」, 알림</text>
+  </g>
+
+  <!-- 네 단계 -->
+  <g>
+    <rect x="30" y="284" width="262" height="220" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="48" y="314" font-size="16" font-weight="bold" fill="#1d4ed8">① 명함 모으기</text>
+    <g font-size="13">
+      <text x="48" y="344">· 받은 종이 명함 촬영 (2번)</text>
+      <text x="48" y="370">· 직접 입력 (3번)</text>
+      <text x="48" y="396">· 내 전자명함 만들고</text>
+      <text x="60" y="416">QR·NFC로 교환 (5번)</text>
+      <text x="48" y="442">· 같은 사람 명함 합치기 (7번)</text>
+    </g>
+    <text x="48" y="484" font-size="12" fill="#6b7280">한도를 넘으면 직접 입력으로 (6번)</text>
+  </g>
+  <g>
+    <rect x="322" y="284" width="262" height="220" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="340" y="314" font-size="16" font-weight="bold" fill="#1d4ed8">② 명함 쓰기</text>
+    <g font-size="13">
+      <text x="340" y="344">· 명함 상세 보기, 메모 (3번)</text>
+      <text x="340" y="370">· 전화, 문자, 메일 걸기</text>
+      <text x="340" y="396">· 폰 연락처에 저장 (10번)</text>
+      <text x="340" y="422">· 다른 앱 글을 메모로 받기 (10번)</text>
+      <text x="340" y="448">· 파일 내보내기 (8번)</text>
+    </g>
+  </g>
+  <g>
+    <rect x="614" y="284" width="262" height="220" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="632" y="314" font-size="16" font-weight="bold" fill="#1d4ed8">③ 만남 기록</text>
+    <g font-size="13">
+      <text x="632" y="344">· 회의 기록과 참석자 명함 (4번)</text>
+      <text x="632" y="370">· 폰 캘린더에 일정 쓰기 (4번)</text>
+      <text x="632" y="396">· 회의 녹음과 요약 (11번)</text>
+      <text x="632" y="422">· 명함 화면의</text>
+      <text x="644" y="442">"이 사람과 한 회의"</text>
+    </g>
+  </g>
+  <g>
+    <rect x="906" y="284" width="264" height="220" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
+    <text x="924" y="314" font-size="16" font-weight="bold" fill="#15803d">④ 관계 이어 가기</text>
+    <g font-size="13">
+      <text x="924" y="344">· 오래 연락하지 않은 사람</text>
+      <text x="936" y="364">알림 (9번)</text>
+      <text x="924" y="390">· 연락 기록과 관계 분류 (9번)</text>
+      <text x="924" y="416">· 여러 사람에게 공지 (10번)</text>
+    </g>
+    <text x="924" y="484" font-size="12" font-weight="bold" fill="#15803d">이 서비스가 노리는 최종 행동</text>
+  </g>
+
+  <!-- 단계 사이 화살표 -->
+  <g stroke="#374151" stroke-width="1.8" fill="none">
+    <line x1="292" y1="394" x2="320" y2="394" marker-end="url(#arrow)"/>
+    <line x1="584" y1="394" x2="612" y2="394" marker-end="url(#arrow)"/>
+    <line x1="876" y1="394" x2="904" y2="394" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- 되돌아가는 고리 -->
+  <polyline points="1037,504 1037,560 745,560 745,506" fill="none" stroke="#15803d" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="891" y="584" font-size="13" text-anchor="middle" fill="#15803d" font-weight="bold">다시 연락하고 만나면 회의를 기록한다</text>
+  <polyline points="906,530 161,530 161,506" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
+  <text x="533" y="550" font-size="12" text-anchor="middle" fill="#15803d">새로 소개받은 사람의 명함을 모은다</text>
+
+  <!-- 아래 설명 -->
+  <line x1="30" y1="612" x2="1170" y2="612" stroke="#e5e7eb"/>
+  <g font-size="13">
+    <text x="30" y="642">· 단계는 순서대로만 가지 않는다. 명함 목록에서 어느 단계로든 바로 들어갈 수 있다</text>
+    <text x="30" y="668">· 명함 모으기는 시작일 뿐이다. 모은 명함이 회의 기록과 연락 기록으로 이어져야 이 앱을 쓰는 이유가 생긴다</text>
+    <text x="30" y="694">· 계정 삭제는 [계정] 화면이나 웹 페이지에서 한다 (1번의 "시스템 흐름: 계정 삭제")</text>
+  </g>
+</svg>

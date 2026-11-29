@@ -163,6 +163,7 @@ private fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                     listOf(
                         "① 폰 캘린더에 쓴 회의 일정. 캘린더 앱에서 직접 지워 주세요.",
                         "② 내보내기로 저장하거나 다른 앱으로 보낸 파일",
+                        "③ 명함 교환으로 상대 명함 목록에 저장된 내 명함 글자(이름, 연락처 등). 종이 명함처럼 상대의 기록이라 지워지지 않습니다. 상대가 받은 내 사진은 지워집니다.",
                     ).joinToString("\n"),
                 )
             }

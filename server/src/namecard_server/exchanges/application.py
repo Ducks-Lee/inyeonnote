@@ -41,6 +41,7 @@ from namecard_server.exchanges.domain import (
     check_photo_upload,
     checked_public_fields,
     extra_errors,
+    only_public,
     public_errors,
     received_note,
     request_limit_reached,
@@ -142,10 +143,25 @@ class ExchangeService:
             else:
                 saved = replace(current, content=cleaned, public_fields=public, updated_at=now, version=current.version + 1)
             self._exchanges.put_my_card(saved)
+            if current is not None and set(current.public_fields) - set(public):
+                self._hide_in_pending_requests(user_id, public, now)
             if current is not None and current.photo_is_public and not saved.photo_is_public:
                 # 사진을 비공개로 돌렸다. 이 사람에게서 교환으로 받은 사진 복사본을 모두 지운다
                 self._cards.forget_photos_from(user_id)
             return saved
+
+    def _hide_in_pending_requests(self, user_id: str, public: tuple[str, ...], now: datetime) -> None:
+        """트랜잭션 안, 내 전자명함 줄을 잠근 채로 부른다. 공개를 끈 칸을 내가 보낸 승인 전 요청에서도 비운다.
+
+        요청에 담긴 나머지 내용은 그대로 둔다. 상대가 화면에서 본 것보다 새 내용이 저장되는 일 없이, 숨긴 칸만 빠진다.
+        승인도 내 전자명함 줄을 먼저 잠그므로, 이 작업과 승인이 엇갈려 숨긴 칸이 저장되는 일은 없다.
+        """
+        for request in self._exchanges.outgoing(user_id, now - KEEP_DECIDED_FOR):
+            if request.status_at(now) != Status.PENDING:
+                continue
+            narrowed = only_public(request.requester_card, public)
+            if narrowed != request.requester_card:
+                self._exchanges.replace_request(replace(request, requester_card=narrowed))
 
     def renew_link(self, user_id: str) -> MyCard:
         """[링크 새로 만들기]: 웹 명함 주소 값을 바꾼다. 이전 주소와 QR은 바로 열리지 않는다."""

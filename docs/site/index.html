@@ -1491,6 +1491,74 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
+<h2 id="doc-status--시나리오별-구현-내용">시나리오별 구현 내용</h2>
+<p>2026-11-29 코드 기준이다. 시나리오별 흐름도는 <a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a>에 있다.</p>
+<table>
+<thead>
+<tr>
+<th>시나리오</th>
+<th>상태</th>
+<th>지금 있는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 처음 설치와 로그인</td>
+<td>구현됨 (실제 구글 계정으로 끝까지 해 보는 확인은 남음)</td>
+<td>① 서버: 일회용 번호 발급, 구글 토큰 검증, 로그인 토큰 발급, 로그아웃, 내 정보(<code>POST /auth/nonce</code>, <code>POST /auth/google</code>, <code>POST /auth/logout</code>, <code>GET /me</code>)<br>② 앱: 로그인 화면, 로그인 토큰을 폰에 암호화해 보관, 모든 요청에 로그인 토큰을 붙임, 계정 화면의 로그아웃<br>③ 계정 삭제: 서버 <code>DELETE /me</code>, 앱 계정 화면의 [계정 삭제], 웹 삭제 페이지 <code>/account/delete</code></td>
+</tr>
+<tr>
+<td>2. 명함 촬영 등록</td>
+<td>구현됨 (실제 폰 촬영 확인과 실제 사용자 손글씨 정확도 측정은 남음)</td>
+<td>① 서버: 촬영 인식 주소(<code>POST /cards/scans</code>), Claude API 호출, 인식 기록, 같은 사진 결과 재사용<br>② 앱: 입력 화면의 명함 촬영(구글 문서 스캐너)과 사진 고르기, 사진 줄이기, 읽는 중 표시, 결과를 칸과 손글씨 메모에 채우기</td>
+</tr>
+<tr>
+<td>3. 직접 입력 등록, 수정, 삭제</td>
+<td>구현됨</td>
+<td>① 앱의 목록·상세·입력 화면<br>② 서버 명함 주소 다섯 개와 메모 주소 세 개<br>③ PostgreSQL 저장 (데이터베이스 주소가 없으면 메모리 저장)<br>④ 같은 등록과 같은 메모 추가를 한 번만 처리<br>⑤ 판 번호로 명함 수정 충돌과 메모 수정 충돌 알림<br>⑥ 명함 하나에 메모 여러 개</td>
+</tr>
+<tr>
+<td>4. 회의 기록과 캘린더</td>
+<td>구현됨 (구글캘린더 웹에서 보이는지 확인은 남음)</td>
+<td>① 서버 회의 모듈: 회의 쓰기·고치기·지우기, 참석자 명함 연결<br>② 앱: 회의 목록·편집 화면, 명함 화면의 "이 사람과 한 회의", 폰 캘린더에 일정 쓰기·고치기·지우기</td>
+</tr>
+<tr>
+<td>5. QR·링크 교환과 NFC 교환</td>
+<td>구현됨 (폰 두 대 시험 전)</td>
+<td>① 서버 교환 모듈: 내 전자명함과 공개 칸, 웹 명함 페이지(<code>/c/{주소 값}</code>)와 연락처 파일, 교환 요청·승인·거절<br>② 앱: 내 명함 화면(QR, 링크 보내기, 링크 새로 만들기), [QR 읽기], 미리보기와 [교환 요청], 받은 교환 요청, NFC로 주기·받기</td>
+</tr>
+<tr>
+<td>6. 무료 한도 초과</td>
+<td>구현됨</td>
+<td>① 서버 사용량 모듈: 사용자 하루·한 달 한도, 운영 전체 하루 예산, 한도 초과와 예산 소진 오류<br>② 앱: 서버가 준 안내 문구를 보여 주고 직접 입력을 이어 가게 함</td>
+</tr>
+<tr>
+<td>7. 같은 사람 명함 합치기</td>
+<td>구현됨</td>
+<td>① 서버: 같은 사람 후보 찾기, 칸별로 골라 합치기, 되돌리기<br>② 앱: 저장할 때 같은 사람 묻기, 칸별 비교 화면, 고르지 않은 정보는 "예전 정보" 메모로 남김</td>
+</tr>
+<tr>
+<td>8. 파일 내보내기</td>
+<td>앱 구현됨</td>
+<td>없음. 앱에서 만들고, 이미 있는 명함 목록 주소를 쓴다</td>
+</tr>
+<tr>
+<td>9. 인맥 관리 알림</td>
+<td>설계만</td>
+<td>없음. 발신자 표시 역할은 0단계 폰 실험 전이다</td>
+</tr>
+<tr>
+<td>10. 다른 앱과 주고받기와 공지</td>
+<td>앱 구현됨 (폰 확인 전)</td>
+<td>① 명함 화면의 [폰 연락처에 저장]<br>② 다른 앱에서 [보내기]로 넘긴 글을 명함 메모로 받기<br>③ 메모와 회의 기록의 [공유]<br>④ 공지: 문자는 한 명씩, 카카오톡은 공유 화면으로 넘기기</td>
+</tr>
+<tr>
+<td>11. 회의 녹음 요약</td>
+<td>구현됨 (폰에서 저장소로 올리기 세 단계 확인함. 말소리가 있는 녹음의 요약을 폰에서 보는 확인은 남음)</td>
+<td>① 서버 회의 녹음 모듈: 녹음 올리기, 뒤에서 글로 바꾸기와 요약, 결과 조회, 요약 다시 하기, 지우기<br>② 앱: 회의 화면의 녹음 칸, 화면을 꺼도 도는 녹음 서비스, 앱을 닫아도 이어지는 올리기<br>③ 자세한 내용은 아래 "회의 녹음 요약" 절</td>
+</tr>
+</tbody>
+</table>
 <h2 id="doc-status--조사-뒤-정한-기능">조사 뒤 정한 기능</h2>
 <table>
 <thead>
@@ -2059,81 +2127,21 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>실제 Cloud Storage 버킷으로 녹음 파일 올리기(지금은 개발용 저장소로만 시험함)</li>
 </ul></article>
 <article id="doc-flows" class="doc" hidden><p class="path">docs/flows.md</p><h1 id="doc-flows--사용자-행동과-시스템-흐름">사용자 행동과 시스템 흐름</h1>
-<p>시나리오마다 두세 개의 그림을 둔다.</p>
+<p>맨 앞에 시나리오 전체를 잇는 사용자 여정 그림을 두고, 시나리오마다 두세 개의 그림을 둔다.</p>
 <ul>
 <li><strong>사용자 행동 흐름</strong>: 사용자가 무엇을 누르고 무엇을 보는지</li>
 <li><strong>시스템 흐름</strong>: 그동안 앱, 서버, 바깥 서비스 사이에 무엇이 오가는지</li>
 </ul>
 <p>구조와 규칙의 근거는 <a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a>, <a href="#doc-design" data-doc="doc-design">설계 초안</a>, <a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a>에 있다.</p>
-<h2 id="doc-flows--구현-상태-한눈에-보기">구현 상태 한눈에 보기</h2>
-<p>2026-11-28 코드 기준이다.</p>
-<table>
-<thead>
-<tr>
-<th>시나리오</th>
-<th>상태</th>
-<th>지금 있는 것</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1. 처음 설치와 로그인</td>
-<td>구현됨 (실제 구글 계정으로 끝까지 해 보는 확인은 남음)</td>
-<td>① 서버: 일회용 번호 발급, 구글 토큰 검증, 로그인 토큰 발급, 로그아웃, 내 정보(<code>POST /auth/nonce</code>, <code>POST /auth/google</code>, <code>POST /auth/logout</code>, <code>GET /me</code>)<br>② 앱: 로그인 화면, 로그인 토큰을 폰에 암호화해 보관, 모든 요청에 로그인 토큰을 붙임, 계정 화면의 로그아웃<br>③ 계정 삭제: 서버 <code>DELETE /me</code>, 앱 계정 화면의 [계정 삭제], 웹 삭제 페이지 <code>/account/delete</code></td>
-</tr>
-<tr>
-<td>2. 명함 촬영 등록</td>
-<td>구현됨 (실제 폰 촬영 확인과 실제 사용자 손글씨 정확도 측정은 남음)</td>
-<td>① 서버: 촬영 인식 주소(<code>POST /cards/scans</code>), Claude API 호출, 인식 기록, 같은 사진 결과 재사용<br>② 앱: 입력 화면의 명함 촬영(구글 문서 스캐너)과 사진 고르기, 사진 줄이기, 읽는 중 표시, 결과를 칸과 손글씨 메모에 채우기</td>
-</tr>
-<tr>
-<td>3. 직접 입력 등록, 수정, 삭제</td>
-<td>구현됨</td>
-<td>① 앱의 목록·상세·입력 화면<br>② 서버 명함 주소 다섯 개와 메모 주소 세 개<br>③ PostgreSQL 저장 (데이터베이스 주소가 없으면 메모리 저장)<br>④ 같은 등록과 같은 메모 추가를 한 번만 처리<br>⑤ 판 번호로 명함 수정 충돌과 메모 수정 충돌 알림<br>⑥ 명함 하나에 메모 여러 개</td>
-</tr>
-<tr>
-<td>4. 회의 기록과 캘린더</td>
-<td>구현됨 (구글캘린더 웹에서 보이는지 확인은 남음)</td>
-<td>① 서버 회의 모듈: 회의 쓰기·고치기·지우기, 참석자 명함 연결<br>② 앱: 회의 목록·편집 화면, 명함 화면의 "이 사람과 한 회의", 폰 캘린더에 일정 쓰기·고치기·지우기</td>
-</tr>
-<tr>
-<td>5. QR·링크 교환과 NFC 교환</td>
-<td>구현됨 (폰 두 대 시험 전)</td>
-<td>① 서버 교환 모듈: 내 전자명함과 공개 칸, 웹 명함 페이지(<code>/c/{주소 값}</code>)와 연락처 파일, 교환 요청·승인·거절<br>② 앱: 내 명함 화면(QR, 링크 보내기, 링크 새로 만들기), [QR 읽기], 미리보기와 [교환 요청], 받은 교환 요청, NFC로 주기·받기</td>
-</tr>
-<tr>
-<td>6. 무료 한도 초과</td>
-<td>구현됨</td>
-<td>① 서버 사용량 모듈: 사용자 하루·한 달 한도, 운영 전체 하루 예산, 한도 초과와 예산 소진 오류<br>② 앱: 서버가 준 안내 문구를 보여 주고 직접 입력을 이어 가게 함</td>
-</tr>
-<tr>
-<td>7. 같은 사람 명함 합치기</td>
-<td>구현됨</td>
-<td>① 서버: 같은 사람 후보 찾기, 칸별로 골라 합치기, 되돌리기<br>② 앱: 저장할 때 같은 사람 묻기, 칸별 비교 화면, 고르지 않은 정보는 "예전 정보" 메모로 남김</td>
-</tr>
-<tr>
-<td>8. 파일 내보내기</td>
-<td>앱 구현됨</td>
-<td>없음. 앱에서 만들고, 이미 있는 명함 목록 주소를 쓴다</td>
-</tr>
-<tr>
-<td>9. 인맥 관리 알림</td>
-<td>설계만</td>
-<td>없음. 발신자 표시 역할은 0단계 폰 실험 전이다</td>
-</tr>
-<tr>
-<td>10. 다른 앱과 주고받기와 공지</td>
-<td>앱 구현됨 (폰 확인 전)</td>
-<td>① 명함 화면의 [폰 연락처에 저장]<br>② 다른 앱에서 [보내기]로 넘긴 글을 명함 메모로 받기<br>③ 메모와 회의 기록의 [공유]<br>④ 공지: 문자는 한 명씩, 카카오톡은 공유 화면으로 넘기기</td>
-</tr>
-<tr>
-<td>11. 회의 녹음 요약</td>
-<td>구현됨 (폰 확인 전)</td>
-<td>① 서버 회의 녹음 모듈: 녹음 올리기, 뒤에서 글로 바꾸기와 요약, 결과 조회, 요약 다시 하기, 지우기<br>② 앱: 회의 화면의 녹음 칸, 화면을 꺼도 도는 녹음 서비스, 앱을 닫아도 이어지는 올리기<br>③ 자세한 내용은 아래 "회의 녹음 요약" 절</td>
-</tr>
-</tbody>
-</table>
-<p>그림에서 쓰는 이름은 다음과 같다.</p>
+<h2 id="doc-flows--전체-사용자-여정">전체 사용자 여정</h2>
+<p><img alt="전체 사용자 여정" src="../images/user-journey.svg" /></p>
+<ul>
+<li>그림 파일: <code>docs/images/user-journey.svg</code></li>
+<li>명함 목록은 첫 화면이자 출발점이다. 종착지가 아니다.</li>
+<li>이 앱이 노리는 사용자 행동은 ① 명함 모으기 → ② 명함 쓰기 → ③ 만남 기록 → ④ 관계 이어 가기다. ④에서 다시 연락하고 만나면 ③으로 돌아간다.</li>
+<li>아래 시나리오는 이 여정의 한 부분씩을 자세히 그린 것이다. 시나리오별 구현 상태는 <a href="#doc-status--시나리오별-구현-내용" data-doc="doc-status">구현 현황</a>에 있다.</li>
+</ul>
+<h2 id="doc-flows--그림에서-쓰는-이름">그림에서 쓰는 이름</h2>
 <table>
 <thead>
 <tr>
@@ -2173,12 +2181,12 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <h2 id="doc-flows--1-처음-설치와-로그인">1. 처음 설치와 로그인</h2>
-<p>상태: <strong>구현됨</strong>. 서버의 계정 모듈(<code>accounts/</code>)과 앱의 로그인 화면(앱 <code>accounts/</code>)을 만들었다. 앱은 디버그 빌드도 실제 구글 로그인을 쓴다. 시험 사용자 표시(<code>X-Dev-User</code>)는 이제 개발 환경 서버를 명령줄(curl)이나 테스트로 부를 때만 쓴다.</p>
+<p>앱은 디버그 빌드도 실제 구글 로그인을 쓴다. 시험 사용자 표시(<code>X-Dev-User</code>)는 개발 환경 서버를 명령줄(curl)이나 테스트로 부를 때만 쓴다.</p>
 <p>계정 화면(로그아웃)은 명함 목록 화면 위쪽의 "계정" 버튼에서 들어간다.</p>
 <h3 id="doc-flows--사용자-행동">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
     A[&quot;앱 켜기&quot;] --&gt; B{&quot;폰에 저장된 로그인이 아직 유효한가&quot;}
-    B -- &quot;예&quot; --&gt; G[&quot;명함 목록&quot;]
+    B -- &quot;예&quot; --&gt; G[&quot;명함 목록 (첫 화면)&quot;]
     B -- &quot;아니오 (처음이거나 만료)&quot; --&gt; C[&quot;구글 계정으로 로그인 누르기&quot;]
     C --&gt; D{&quot;계정 고르기&quot;}
     D -- &quot;고름&quot; --&gt; E{&quot;서버 확인 결과&quot;}
@@ -2186,7 +2194,16 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
     D -- &quot;폰에 계정 없음&quot; --&gt; F[&quot;구글 계정 추가 화면&quot;] --&gt; C
     E -- &quot;성공&quot; --&gt; G
     E -- &quot;연결 실패&quot; --&gt; H[&quot;다시 시도 안내&quot;] --&gt; C
+    G --&gt; N{&quot;등록한 명함이 있나&quot;}
+    N -- &quot;없음 (처음 씀)&quot; --&gt; P[&quot;안내 문구를 보고&lt;br&gt;「명함 추가」 누르기&quot;]
+    P --&gt; Q[&quot;첫 명함 등록&lt;br&gt;촬영(2번) 또는 직접 입력(3번)&quot;]
+    G --&gt; M[&quot;「내 명함」 만들기&lt;br&gt;QR·NFC 교환(5번)&quot;]
+    N -- &quot;있음&quot; --&gt; R[&quot;명함 쓰기, 회의 기록, 인맥 관리로&lt;br&gt;(위 전체 사용자 여정)&quot;]
+    Q --&gt; R
 </pre>
+<ul>
+<li>로그인은 명함 목록에서 끝나지만, 사용자 여정은 거기서 시작한다. 처음 쓰는 사람은 빈 목록의 안내를 보고 첫 명함을 등록하거나 내 전자명함을 만든다.</li>
+</ul>
 <h3 id="doc-flows--시스템-흐름">시스템 흐름</h3>
 <pre class="mermaid">sequenceDiagram
     participant 앱
@@ -2291,7 +2308,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 정리 작업이 한 계정에서 실패하면 기록을 남기고 다음 계정으로 넘어간다. 실패한 계정은 다음 주기(1시간 뒤)에 다시 지운다. 실패한 계정이 많아도 뒤 계정은 같은 주기에 지운다.
 - 완전히 지운 뒤 같은 구글 계정으로 다시 로그인하면 빈 새 계정이 만들어진다. 지운 달과 같은 달이면 그달의 명함 인식 횟수를 이어받는다(무료 한도를 다시 받지 못하게). 하루 횟수는 이어받지 않는다.</p>
 <h2 id="doc-flows--2-명함-촬영-등록">2. 명함 촬영 등록</h2>
-<p>상태: <strong>구현됨</strong>. 펜으로 적은 메모를 읽어 "손글씨" 메모로 붙이는 것이 이 앱의 핵심이다. 요금을 줄인 방법과 측정 수치는 <a href="#doc-decisions-003-card-recognition--구현과-측정-2026-11-28" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>에 있다.</p>
+<p>펜으로 적은 메모를 읽어 "손글씨" 메모로 붙이는 것이 이 앱의 핵심이다. 요금을 줄인 방법과 측정 수치는 <a href="#doc-decisions-003-card-recognition--구현과-측정-2026-11-28" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>에 있다.</p>
 <h3 id="doc-flows--사용자-행동_1">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
     A[&quot;명함 추가 화면에서 「명함 촬영」 누르기&quot;] --&gt; S{&quot;구글 문서 스캐너를 쓸 수 있나&quot;}
@@ -2401,7 +2418,6 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>인식 기록과 저장한 명함 잇기(<code>card_scans.card_id</code>)</li>
 </ul>
 <h2 id="doc-flows--3-직접-입력-등록-수정-삭제">3. 직접 입력 등록, 수정, 삭제</h2>
-<p>상태: <strong>구현됨</strong>. 앱 화면, 서버, PostgreSQL까지 연결돼 있다. 등록·수정·충돌·삭제는 폰에서 직접 눌러 확인했다. 메모 여러 개 화면은 아직 폰에서 확인하지 않았다.</p>
 <h3 id="doc-flows--사용자-행동_2">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
     A[&quot;명함 목록&quot;] --&gt; B[&quot;명함 추가 누르기&quot;] --&gt; C[&quot;이름, 회사, 전화번호 여러 개 등 입력&lt;br&gt;(메모 칸에 쓴 내용은 첫 메모가 됨)&quot;]
@@ -2511,7 +2527,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>촬영 인식(2번, 계획)은 펜 글씨를 "펜 글씨" 메모로 새로 붙이고, 있던 메모를 덮어쓰지 않는다.</li>
 </ul>
 <h2 id="doc-flows--4-회의-기록과-캘린더">4. 회의 기록과 캘린더</h2>
-<p>상태: <strong>구현됨(서버와 앱), 녹음 제외</strong>. 녹음과 음성 요약은 4단계에서 붙인다. 기기 캘린더 쓰기는 앞서 실험 화면으로 실기기에서 확인했고(<a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">캘린더 결정 기록</a>), 실험 화면은 실제 회의 화면으로 대신하고 지웠다.</p>
+<p>회의 녹음과 요약은 아래 <a href="#doc-flows--회의-녹음-요약" data-doc="doc-flows">회의 녹음 요약</a> 절에 따로 있다. 기기 캘린더에 쓰는 방식은 <a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">캘린더 결정 기록</a>에 있다.</p>
 <p>앱 화면에서 들어가는 곳:
 - 명함 목록 위쪽 [회의] → 내 회의 목록 → [새 회의]
 - 명함 상세 화면 아래 "이 사람과 한 회의" → <a href="그 사람을 참석자로 미리 고름">회의 기록 쓰기</a> 또는 회의를 눌러 고치기</p>
@@ -2560,7 +2576,6 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>캘린더 쪽에서 일정을 고치거나 지워도 앱의 원본은 그대로다. 처음에는 앱에서 캘린더로 한 방향만 쓴다.</li>
 </ul>
 <h2 id="doc-flows--5-qr링크-교환과-nfc-교환">5. QR·링크 교환과 NFC 교환</h2>
-<p>상태: <strong>구현됨</strong>. 폰 두 대로 하는 시험(특히 NFC)은 아직 하지 않았다.</p>
 <p>QR, 링크, NFC는 모두 같은 것, 곧 A의 <strong>웹 명함 주소</strong>(<code>{서버 주소}/c/{주소 값}</code>)를 넘기는 방법만 다르다. 주소를 받은 뒤의 처리는 같다.</p>
 <h3 id="doc-flows--사용자-행동-내-전자명함-만들기">사용자 행동: 내 전자명함 만들기</h3>
 <pre class="mermaid">flowchart TD
@@ -2665,7 +2680,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li><strong>오류</strong>: 404 <code>my_card_not_found</code>·<code>card_link_not_found</code>·<code>exchange_not_found</code>·<code>photo_not_found</code>, 413 <code>photo_too_large</code>, 415 <code>unsupported_photo</code>, 409 <code>my_card_required</code>·<code>my_card_changed</code>·<code>exchange_changed</code>·<code>exchange_approved</code>·<code>exchange_rejected</code>·<code>exchange_expired</code>, 422 <code>invalid_my_card</code>·<code>self_exchange</code>, 429 <code>too_many_exchanges</code>.</li>
 </ul>
 <h2 id="doc-flows--6-무료-한도-초과">6. 무료 한도 초과</h2>
-<p>상태: <strong>구현됨</strong>. 기본값은 사용자 하루 30번, 한 달 300번, 운영 전체 하루 2달러다(이유는 <a href="#doc-decisions-003-card-recognition--정한-기본값" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>).</p>
+<p>기본값은 사용자 하루 30번, 한 달 300번, 운영 전체 하루 2달러다(이유는 <a href="#doc-decisions-003-card-recognition--정한-기본값" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>).</p>
 <h3 id="doc-flows--사용자-행동_4">사용자 행동</h3>
 <pre class="mermaid">flowchart TD
     A[&quot;명함 촬영&quot;] --&gt; B{&quot;서버 판단&quot;}
@@ -2697,7 +2712,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>한도 초과 응답에는 어느 한도인지(<code>scope</code>: day, month)와 다시 쓸 수 있는 날(<code>retry_on</code>)이 들어 있다.</li>
 </ul>
 <h2 id="doc-flows--7-같은-사람-명함-합치기">7. 같은 사람 명함 합치기</h2>
-<p>상태: <strong>구현됨(서버와 앱)</strong>. 표 구조와 서버 처리 순서는 <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a>에 있다.</p>
+<p>표 구조와 서버 처리 순서는 <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a>에 있다.</p>
 <p><strong>앱 화면</strong>
 - 새 명함을 저장하면 상세 화면으로 가면서 후보를 찾는다. 후보가 있을 때만 "같은 사람의 명함인가요?" 창이 뜬다. 후보가 없거나 찾지 못하면 아무 창도 띄우지 않는다.
 - 상세 화면 아래 "다른 명함과 합치기" 버튼으로 언제든 후보를 찾을 수 있다. 이때는 후보가 없거나 찾지 못하면 그 이유를 보여 준다.
@@ -2812,7 +2827,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 지운 명함의 사본은 되돌리기 기한까지만 둔다. 하루 한 번 정리 작업이 지우므로 길어야 기한보다 하루 더 남는다. 되돌리면 바로 비운다.
 - 처리 순서, 잠금, 되돌리기 규칙의 자세한 내용은 <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a>에 있다.</p>
 <h2 id="doc-flows--8-파일-내보내기">8. 파일 내보내기</h2>
-<p>상태: <strong>앱 구현됨</strong>(실기기 가져오기 확인 전). 저장한 명함을 엑셀에서 여는 표 파일(CSV)이나 연락처 파일(VCF)로 내보낸다.</p>
+<p>저장한 명함을 엑셀에서 여는 표 파일(CSV)이나 연락처 파일(VCF)로 내보낸다.</p>
 <p>구현 위치: 파일 내용은 앱 <code>cards/domain/CardExport.kt</code>, 저장과 공유는 <code>cards/data/ExportFileStore.kt</code>, 내보내기 창은 <code>cards/ui/CardExportUi.kt</code>. 명함 목록 화면 위쪽의 [내보내기]로 연다.</p>
 <p>구현에서 정한 것:
 - VCF는 3.0으로 만든다. 구글 연락처가 내보내는 파일이 3.0이라는 사용자 보고가 있고(구글 공식 문서에서는 판 번호를 찾지 못함), 안드로이드 연락처 앱은 2.1과 3.0 읽기를 오래 지원해 왔다. 4.0을 읽는 기능은 기기마다 달라 확실하지 않다. 확인 필요: 실기기에서 안드로이드 연락처 앱과 구글 연락처로 가져와 한글이 깨지지 않는지 본다.
@@ -2940,7 +2955,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>일부 명함만 고르는 내보내기: 첫 판은 전체만. 고르기는 사용해 보고 필요하면 붙인다</li>
 </ol>
 <h2 id="doc-flows--9-인맥-관리-알림">9. 인맥 관리 알림</h2>
-<p>상태: <strong>1차 구현됨</strong>(관계 분류, 명함 화면 버튼과 직접 기록, 회의 연동, 공지 기록, 알림, 명함 화면 숫자, "오래 연락 안 한 사람" 목록). 통화 자동 기록과 전화가 올 때 명함 표시는 2차, 명함 교환 기록은 3차다(<a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a> 8절).</p>
+<p>통화 자동 기록과 전화가 올 때 명함 표시는 2차 범위다(<a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a> 8절).</p>
 <ul>
 <li>명함에 등록한 사람과 정한 기간 동안 연락하지 않으면 알림을 띄운다(<a href="#doc-plan" data-doc="doc-plan">기획</a> 핵심 기능 6번).</li>
 <li>표 구조와 알림 계산 규칙: <a href="#doc-database--relation_groups-관계-분류-구현됨" data-doc="doc-database">관계 분류</a>, <a href="#doc-database--contact_logs-연락-기록-구현됨" data-doc="doc-database">연락 기록</a>, <a href="#doc-database--relation_settings-사람별-알림-설정-구현됨" data-doc="doc-database">사람별 알림 설정</a>, <a href="#doc-database--relation_preferences-인맥-관리-기본-설정-구현됨" data-doc="doc-database">기본 설정</a>.</li>
@@ -3182,7 +3197,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <h2 id="doc-flows--10-다른-앱과-주고받기와-공지">10. 다른 앱과 주고받기와 공지</h2>
-<p>상태: <strong>앱 구현됨</strong>(폰 확인 전). 서버는 바뀌지 않는다. 앱은 다른 앱의 화면을 열어 줄 뿐이고, 저장이나 보내기 버튼은 사용자가 그 앱에서 직접 누른다.</p>
+<p>서버는 바뀌지 않는다. 앱은 다른 앱의 화면을 열어 줄 뿐이고, 저장이나 보내기 버튼은 사용자가 그 앱에서 직접 누른다.</p>
 <ul>
 <li>폰 연락처에 저장: 연락처 추가 화면을 명함 값(이름, 회사, 부서와 직함, 전화번호 여러 개, 이메일, 주소, 홈페이지)으로 채워 연다. 메모는 넣지 않는다. 연락처 권한은 필요 없다.</li>
 <li>다른 앱에서 받은 글: 노트 같은 앱에서 [보내기]로 글을 넘기면 앱이 받는 앱 목록에 보인다. 명함을 고르면 메모 추가 창이 그 글로 채워져 열린다. 로그인 전이면 로그인한 뒤 이어서 고른다. [취소]를 누르면 글을 보낸 앱으로 돌아간다.</li>
@@ -3223,7 +3238,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <h2 id="doc-flows--회의-녹음-요약">회의 녹음 요약</h2>
-<p>상태: <strong>구현됨</strong>(폰 확인 전, 이 PC의 로컬 모델로 시험함). 글로 바꾸기는 faster-whisper로, 요약은 개발 때 Ollama(EXAONE), 운영 때 Claude Haiku 5.5로 한다. 결정은 <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>에 있다.</p>
+<p>글로 바꾸기는 faster-whisper로, 요약은 개발 때 Ollama(EXAONE), 운영 때 Claude Haiku 5.5로 한다. 결정은 <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>에 있다.</p>
 <ul>
 <li>녹음은 저장한 회의에서만 시작한다. 한 번에 한 회의만 녹음한다. 최대 3시간이면 스스로 멈춘다.</li>
 <li>녹음하는 동안 알림이 떠 있고, 화면을 꺼도 녹음이 이어진다. 알림의 [녹음 멈추기]로도 멈출 수 있다.</li>
@@ -3240,7 +3255,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>운영 저장소는 Google Cloud Storage, 개발 때는 서버 디스크가 같은 역할을 한다(설정 <code>NAMECARD_RECORDING_STORAGE</code>).</li>
 <li>파일 이름은 사용자, 회의, 녹음 번호로 정해진다. 그래서 남의 회의 자리에 올릴 수 없고, 같은 녹음 번호로 다시 준비하거나 완료를 알리면 처음 기록을 돌려준다.</li>
 <li>올리기 주소는 서버와 앱 어디에도 기록으로 남기지 않는다.</li>
-<li>예전 방식(서버로 바로 보내기, <code>POST /meetings/{회의 번호}/recording</code>)은 개발 확인용으로 남겨 두었다. 운영에서는 32MiB를 넘는 녹음을 받지 못한다.</li>
+<li>예전 방식(서버로 바로 보내기, <code>POST /meetings/{회의 번호}/recording</code>)은 개발·시험용으로만 연다. 운영(production)에서는 404를 돌려준다. Cloud Run 요청 크기 한도(32MiB) 때문에 긴 녹음을 받지 못하기 때문이다.</li>
 <li>로컬 요약 모델 EXAONE은 비상업 라이선스라 개발 시험용이다. 출시 전 Claude API 또는 상업 이용이 허락된 모델로 바꿔야 한다.</li>
 </ul>
 <pre class="mermaid">flowchart TD
@@ -7102,7 +7117,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>② 그 주소나 QR을 앱으로 읽은 사람의 미리보기</li>
 <li>③ 내가 교환을 요청한 상대의 받은 요청 화면</li>
 <li>④ 교환을 마친 상대의 명함 목록(교환 순간의 공개 칸 복사본)</li>
-<li>교환 요청에는 요청을 보낸 순간의 공개 칸이 복사되어 들어간다. 요청 뒤에 칸을 비공개로 바꿔도, 상대가 승인하면 요청 때의 내용이 상대에게 저장된다(같은 상대에게 다시 요청하면 그때 내용으로 바뀐다).</li>
+<li>교환 요청에는 요청을 보낸 순간의 공개 칸이 복사되어 들어간다.</li>
+<li>요청 뒤에 칸을 비공개로 바꾸면, 승인 전 요청에서도 그 칸을 지운다. 상대가 승인해도 그 칸은 저장되지 않는다.</li>
+<li>요청 뒤에 고치거나 새로 공개한 칸은 승인 전 요청에 넣지 않는다. 상대가 화면에서 본 내용과 저장되는 내용이 달라지지 않게 하기 위해서다. 같은 상대에게 다시 요청하면 그때 내용으로 바뀐다.</li>
 <li>웹 명함 주소는 추측할 수 없는 긴 값이다. [링크 새로 만들기]를 누르면 이전 주소는 바로 열리지 않는다. 검색 엔진에 나오지 않게 표시한다.</li>
 <li>교환을 마친 상대가 저장한 명함 내용은 상대의 기록이다. 내가 계정을 지워도 상대 쪽 명함 글자는 지워지지 않는다. 사진 복사본만 지워진다.</li>
 </ul>
@@ -7362,7 +7379,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>내 전자명함에서 공개로 켠 칸만 다른 사람에게 보입니다. 메모는 공개되지 않습니다.</li>
 <li>공개한 칸은 웹 명함 주소나 QR을 받은 사람, 교환을 요청하거나 마친 상대에게 보입니다.</li>
 <li>[링크 새로 만들기]를 누르면 이전 웹 명함 주소는 바로 열리지 않습니다.</li>
-<li>교환을 요청하면 그 순간의 공개 칸이 요청에 담깁니다. 요청 뒤에 칸을 비공개로 바꿔도, 상대가 승인하면 요청 때의 내용이 저장됩니다.</li>
+<li>교환을 요청하면 그 순간의 공개 칸이 요청에 담깁니다.</li>
+<li>요청 뒤에 칸을 비공개로 바꾸면, 상대가 승인하기 전 요청에서도 그 칸이 빠집니다.</li>
 <li>교환을 마치면 내 공개 칸이 상대의 명함 목록에 저장됩니다. 공개한 사진도 복사됩니다.</li>
 <li>내가 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면, 상대가 받은 내 사진도 함께 지워집니다. 상대가 저장한 명함 글자는 상대의 기록이라 지워지지 않습니다.</li>
 </ul>

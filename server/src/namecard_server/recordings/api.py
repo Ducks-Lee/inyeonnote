@@ -114,7 +114,12 @@ async def upload_recording(
     duration_seconds는 앱이 잰 녹음 길이(초). 이 길이로 이번 달 녹음 분량을 잡는다.
     이전 녹음 기록이 있으면 새 녹음으로 바뀐다(처리 중이면 409).
     upload_key는 앱이 녹음 한 건마다 만든 번호(uuid). 같은 번호로 다시 보내면 처음 기록을 그대로 돌려준다.
+
+    예전 방식(서버로 바로 올리기)이라 개발·시험용으로만 연다. 운영(production)에서는 404다.
+    Cloud Run의 요청 크기 한도(32MiB) 때문에 긴 녹음이 실패하므로, 앱은 저장소로 직접 올리는 방식만 쓴다.
     """
+    if not getattr(request.app.state, "recording_direct_upload", True):
+        return error_response(404, "not_found", "찾을 수 없는 주소입니다")
     if not service.available:
         raise RecordingUnavailable()
     media_type = request.headers.get("content-type", "").split(";")[0].strip().lower()

@@ -554,6 +554,19 @@ def test_api_errors(tmp_path: Path):
     assert client.post(f"{url}/summary", headers=H).status_code == 202
 
 
+def test_direct_upload_is_closed_in_production(tmp_path: Path):
+    """예전 방식(서버로 바로 올리기)은 운영에서 닫는다. 저장소로 직접 올리는 방식은 그대로 열려 있다."""
+    client = _client(tmp_path)
+    meeting_id = _make_meeting(client)
+    client.app.state.recording_direct_upload = False  # 운영 조립과 같은 값
+    url = f"/meetings/{meeting_id}/recording"
+    r = client.post(url, params={"duration_seconds": 10}, content=b"x", headers={**H, "Content-Type": M4A})
+    assert (r.status_code, r.json()["error"]["code"]) == (404, "not_found")
+    body = {"duration_seconds": 10, "size_bytes": 5, "media_type": M4A,
+            "upload_key": "0b9f6a52-7c1e-4b8e-9a43-2f3d1c5e8a10"}
+    assert client.post(f"{url}/upload", json=body, headers=H).json()["upload"]["url"]
+
+
 def test_api_unavailable_and_limit(tmp_path: Path):
     off = TestClient(create_app(Settings(environment="dev", database_url=None)))
     meeting_id = _make_meeting(off)
