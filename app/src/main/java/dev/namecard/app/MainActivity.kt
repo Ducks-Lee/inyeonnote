@@ -44,7 +44,7 @@ import dev.namecard.app.exchange.domain.ExchangeChannel
 import dev.namecard.app.exchange.domain.WebCardLink
 import dev.namecard.app.exchange.ui.CardPreviewScreen
 import dev.namecard.app.exchange.ui.ExchangeBadgeViewModel
-import dev.namecard.app.exchange.ui.ExchangeBar
+import dev.namecard.app.exchange.ui.ExchangeHomeScreen
 import dev.namecard.app.exchange.ui.IncomingScreen
 import dev.namecard.app.exchange.ui.IncomingViewModel
 import dev.namecard.app.exchange.ui.MyCardScreen
@@ -70,13 +70,27 @@ import dev.namecard.app.relations.ui.OverdueScreen
 import dev.namecard.app.relations.ui.OverdueViewModel
 import dev.namecard.app.relations.ui.RelationHomeScreen
 import dev.namecard.app.relations.ui.RelationHomeViewModel
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import kotlinx.serialization.Serializable
 
 // 앱 공통: 진입 화면과 기능 사이 화면 이동. 각 기능의 화면은 기능 패키지(accounts/, cards/, meetings/)에 있다.
 // 로그인하지 않았으면 로그인 화면만 보이고, 로그인하면 명함 목록부터 보인다.
+// 아래쪽 탭 4개(명함, 교환, 회의, 인맥)는 사용자 여정의 네 단계와 같다. 탭 막대는 각 탭의 첫 화면에서만 보인다.
+// 화면 지도와 규칙: docs/screens.md
 
 @Serializable private data object CardListRoute
 // askMerge: 새 명함을 저장한 직후면 true. 같은 사람으로 보이는 명함이 있으면 합칠지 묻는다
@@ -100,6 +114,29 @@ import kotlinx.serialization.Serializable
 @Serializable private data class CardPreviewRoute(val token: String, val channel: String)
 @Serializable private data object IncomingRoute
 @Serializable private data object NfcReceiveRoute
+// [교환] 탭 첫 화면: 주는 길(내 명함)과 받는 길(QR 읽기, NFC로 받기), 받은 교환 요청
+@Serializable private data object ExchangeHomeRoute
+
+/** 아래쪽 탭. 각 탭의 첫 화면 경로와 이름. 순서가 막대에 보이는 순서다. */
+private enum class AppTab(val label: String, val route: Any, val isAt: (NavDestination) -> Boolean) {
+    CARDS("명함", CardListRoute, { it.hasRoute<CardListRoute>() }),
+    EXCHANGE("교환", ExchangeHomeRoute, { it.hasRoute<ExchangeHomeRoute>() }),
+    MEETINGS("회의", MeetingListRoute, { it.hasRoute<MeetingListRoute>() }),
+    RELATIONS("인맥", RelationHomeRoute, { it.hasRoute<RelationHomeRoute>() }),
+}
+
+/**
+ * 탭으로 옮겨 간다. 안드로이드 표준 방식: 시작 화면(명함 목록)만 남기고 지금 탭의 화면들은 저장해 두며,
+ * 그 탭에 저장해 둔 화면이 있으면 되살린다. 같은 탭을 다시 눌러도 화면이 겹쳐 쌓이지 않는다.
+ * 그래서 명함이 아닌 탭에서 뒤로 가기를 누르면 명함 탭으로 간다.
+ */
+private fun NavHostController.openTab(tab: AppTab) {
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
 
 class MainActivity : ComponentActivity() {
     // 앱이 이미 떠 있을 때 [보내기]로 들어온 글. 화면 쪽에서 받아 가면 비운다
@@ -237,13 +274,24 @@ private fun AppNavigation(
             nav.navigate(ShareToCardRoute)
         }
     }
-    // 연락 알림을 눌러 들어왔으면 "오래 연락 안 한 사람" 화면을 연다
+    // 연락 알림을 눌러 들어왔으면 [인맥] 탭으로 옮긴 뒤 그 안의 "오래 연락 안 한 사람" 화면을 연다
     LaunchedEffect(openOverdue) {
         if (openOverdue) {
-            if (nav.currentBackStackEntry?.destination?.hasRoute<OverdueRoute>() != true) nav.navigate(OverdueRoute)
+            if (nav.currentBackStackEntry?.destination?.hasRoute<OverdueRoute>() != true) {
+                nav.openTab(AppTab.RELATIONS)
+                // 인맥 탭에 저장해 둔 화면이 이미 그 화면이면 다시 쌓지 않는다
+                if (nav.currentBackStackEntry?.destination?.hasRoute<OverdueRoute>() != true) nav.navigate(OverdueRoute)
+            }
             onOverdueOpened()
         }
     }
+    // 받은 교환 요청 수. [교환] 탭의 배지와 교환 첫 화면이 같은 값을 쓴다
+    val badge = viewModel { ExchangeBadgeViewModel(app.exchangeRepository) }
+    val current by nav.currentBackStackEntryAsState()
+    val tab = current?.destination?.let { d -> AppTab.entries.firstOrNull { it.isAt(d) } }
+    // 탭 첫 화면으로 올 때마다 다시 센다(승인하거나 거절하고 돌아온 경우 포함)
+    LaunchedEffect(tab) { if (tab != null) badge.refresh() }
+    val count by badge.count.collectAsStateWithLifecycle()
     // 웹 명함 주소로 들어왔으면 그 명함의 미리보기를 연다(읽은 방법: 링크)
     LaunchedEffect(openLink) {
         if (openLink != null) {
@@ -251,32 +299,52 @@ private fun AppNavigation(
             onLinkOpened()
         }
     }
-    NavHost(nav, startDestination = CardListRoute) {
+    Scaffold(
+        // 화면 가장자리 여백은 각 화면이 맡는다. 바깥 틀은 탭 막대 높이만큼만 비운다
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (tab != null) {
+                NavigationBar {
+                    AppTab.entries.forEach { item ->
+                        NavigationBarItem(
+                            selected = item == tab,
+                            onClick = { if (item != tab) nav.openTab(item) },
+                            icon = {
+                                if (item == AppTab.EXCHANGE && count > 0) {
+                                    BadgedBox(badge = { Badge { Text("$count") } }) { Text(item.label) }
+                                } else {
+                                    Text(item.label)
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        },
+    ) { inner ->
+    // 탭 막대가 차지한 아래쪽(시스템 이동 막대 포함)은 안쪽 화면이 다시 비우지 않게 쓴 것으로 표시한다
+    NavHost(nav, startDestination = CardListRoute, modifier = Modifier.padding(inner).consumeWindowInsets(inner)) {
         composable<CardListRoute> {
             val filter = viewModel { GroupFilterViewModel(app.relationRepository) }
             val filterState by filter.state.collectAsStateWithLifecycle()
-            val badge = viewModel { ExchangeBadgeViewModel(app.exchangeRepository) }
             CardListScreen(
                 viewModel = viewModel { CardListViewModel(repository) },
                 photos = app.cardPhotos,
                 onOpen = { nav.navigate(CardDetailRoute(it)) },
                 onAdd = { nav.navigate(CardEditRoute()) },
-                onMeetings = { nav.navigate(MeetingListRoute) },
                 onAccount = { nav.navigate(AccountRoute) },
-                onNotice = { nav.navigate(NoticeRoute) },
-                extraActions = { TextButton(onClick = { nav.navigate(RelationHomeRoute) }) { Text("인맥") } },
-                headerContent = {
-                    ExchangeBar(
-                        badge = badge,
-                        apiBase = BuildConfig.API_BASE_URL,
-                        onMyCard = { nav.navigate(MyCardRoute) },
-                        onIncoming = { nav.navigate(IncomingRoute) },
-                        onNfc = { nav.navigate(NfcReceiveRoute) },
-                        onToken = { nav.navigate(CardPreviewRoute(it, ExchangeChannel.QR.wire)) },
-                    )
-                },
                 filterContent = { GroupFilterBar(filter) },
                 allowedIds = filterState.allowedIds,
+            )
+        }
+        composable<ExchangeHomeRoute> {
+            ExchangeHomeScreen(
+                badge = badge,
+                apiBase = BuildConfig.API_BASE_URL,
+                onMyCard = { nav.navigate(MyCardRoute) },
+                onIncoming = { nav.navigate(IncomingRoute) },
+                onNfc = { nav.navigate(NfcReceiveRoute) },
+                onToken = { nav.navigate(CardPreviewRoute(it, ExchangeChannel.QR.wire)) },
             )
         }
         composable<MyCardRoute> {
@@ -306,7 +374,7 @@ private fun AppNavigation(
             NfcReceiveScreen(
                 apiBase = BuildConfig.API_BASE_URL,
                 onBack = { nav.popBackStack() },
-                // 읽은 뒤에는 받기 화면을 닫고 미리보기로 간다(뒤로 가면 목록)
+                // 읽은 뒤에는 받기 화면을 닫고 미리보기로 간다(뒤로 가면 교환 첫 화면)
                 onToken = { token ->
                     nav.navigate(CardPreviewRoute(token, ExchangeChannel.NFC.wire)) { popUpTo<NfcReceiveRoute> { inclusive = true } }
                 },
@@ -315,16 +383,18 @@ private fun AppNavigation(
         composable<RelationHomeRoute> {
             RelationHomeScreen(
                 viewModel = viewModel { RelationHomeViewModel(app.relationRepository, app.reminderScheduler) },
-                onBack = { nav.popBackStack() },
+                onBack = null,
                 onOverdue = { nav.navigate(OverdueRoute) },
+                onNotice = { nav.navigate(NoticeRoute) },
             )
         }
         composable<OverdueRoute> {
             OverdueScreen(
                 viewModel = viewModel { OverdueViewModel(app.relationRepository) },
-                onBack = { if (!nav.popBackStack()) nav.navigate(CardListRoute) },
+                onBack = { if (!nav.popBackStack()) nav.openTab(AppTab.RELATIONS) },
                 onOpenCard = { nav.navigate(CardDetailRoute(it)) },
-                onSettings = { nav.navigate(RelationHomeRoute) },
+                // 설정은 인맥 탭 첫 화면이다. 바로 뒤에 있으면 돌아가고, 없으면 인맥 탭으로 옮긴다
+                onSettings = { if (!nav.popBackStack<RelationHomeRoute>(inclusive = false)) nav.openTab(AppTab.RELATIONS) },
             )
         }
         composable<ShareToCardRoute> { entry ->
@@ -413,7 +483,7 @@ private fun AppNavigation(
         composable<MeetingListRoute> {
             MeetingListScreen(
                 viewModel = viewModel { MeetingListViewModel(null, app.meetingRepository, repository) },
-                onBack = { nav.popBackStack() },
+                onBack = null,
                 onOpen = { nav.navigate(MeetingEditRoute(id = it)) },
                 onAdd = { nav.navigate(MeetingEditRoute()) },
             )
@@ -441,10 +511,11 @@ private fun AppNavigation(
                 },
             )
         }
-        // 계정(로그아웃) 화면. 명함 목록 화면 위쪽 "계정" 버튼에서 들어간다
+        // 계정(로그아웃) 화면. 명함 목록 화면 위쪽 "더보기" 메뉴에서 들어간다
         composable<AccountRoute> {
             AccountScreen(viewModel = viewModel { accountViewModel() }, onBack = { nav.popBackStack() })
         }
+    }
     }
 }
 

@@ -1,5 +1,7 @@
 package dev.namecard.app.cards.ui
 
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,16 +95,10 @@ fun CardListScreen(
     viewModel: CardListViewModel,
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
-    onMeetings: () -> Unit,
     onAccount: () -> Unit,
-    onNotice: () -> Unit,
-    // 다른 기능이 위쪽에 붙이는 버튼(예: 인맥 관리). 명함 기능은 그 기능을 모른다
-    extraActions: @Composable () -> Unit = {},
     // 다른 기능이 검색 칸 아래에 붙이는 거르기 줄(예: 관계 분류)과, 그 거르기로 보일 명함 번호(null이면 모두)
     filterContent: @Composable () -> Unit = {},
     allowedIds: Set<String>? = null,
-    // 다른 기능이 목록 위에 늘 붙이는 줄(예: 명함 교환). 명함이 하나도 없을 때도 보인다
-    headerContent: @Composable () -> Unit = {},
     // 명함 사진을 받아 두는 곳. 없으면 사진 없이 보인다
     photos: CardPhotoCache? = null,
 ) {
@@ -113,6 +109,7 @@ fun CardListScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
     var showExport by rememberSaveable { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     ExportEffects(state.export, viewModel)
     // 파일이 준비되거나 결과가 나오면 내보내기 창을 닫고 결과를 아래에 알린다
@@ -135,12 +132,15 @@ fun CardListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("명함") },
+                // 회의, 교환, 인맥은 아래쪽 탭으로 간다. 자주 쓰지 않는 내보내기와 계정은 "더보기" 메뉴에 둔다
                 actions = {
-                    TextButton(onClick = { showExport = true }) { Text("내보내기") }
-                    TextButton(onClick = onMeetings) { Text("회의") }
-                    TextButton(onClick = onNotice) { Text("공지") }
-                    extraActions()
-                    TextButton(onClick = onAccount) { Text("계정") }
+                    Box {
+                        TextButton(onClick = { showMore = true }) { Text("더보기") }
+                        DropdownMenu(expanded = showMore, onDismissRequest = { showMore = false }) {
+                            DropdownMenuItem(text = { Text("파일로 내보내기") }, onClick = { showMore = false; showExport = true })
+                            DropdownMenuItem(text = { Text("계정") }, onClick = { showMore = false; onAccount() })
+                        }
+                    }
                 },
             )
         },
@@ -148,7 +148,6 @@ fun CardListScreen(
         floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("명함 추가") } },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-        Box(Modifier.padding(horizontal = 16.dp)) { headerContent() }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 state.error != null && state.cards.isEmpty() -> Column(

@@ -135,6 +135,7 @@
 | 글을 다른 앱으로 보내는 공유 창 | 앱 `shared/ShareText.kt` |
 | 회의 기록 입력 규칙 변경 | 서버 `meetings/domain.py`와 앱 `meetings/domain/Meeting.kt`(둘 다 고친다) |
 | 사용자 기록을 담는 새 표 추가 | 그 모듈 저장소의 `erase_owner`(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 `test_account_deletion.py`가 실패한다 |
+| 화면 구성이나 탭 바꾸기 | 앱 `MainActivity.kt`(탭과 화면 이동 조립)와 [화면 지도](screens.md) |
 | 흐름도 시나리오 그림 고치기 | 원본 `docs/diagrams/flows/*.mmd`(mermaid 글)를 고치고 `uv run --with markdown python docs/render_diagrams.py`로 `docs/images/flows/*.svg`를 다시 만든다 |
 | 전체 구성도, 사용자 여정 그림 고치기 | `docs/images/architecture.svg`, `docs/images/user-journey.svg`를 직접 고친다(손으로 그린 SVG) |
 
@@ -147,6 +148,7 @@
 | [부하 시험 결과](load-test.md) | 로컬 부하 시험 방법(`server/scripts/load_test.py`)과 결과 |
 | [전체 구조](architecture.md) | 구성 요소, 코드 구조, 보안 |
 | [흐름도](flows.md) | 사용자 행동과 시스템 흐름 |
+| [화면 지도](screens.md) | 아래쪽 탭 4개와 각 탭 안의 화면, 화면 이동 규칙 |
 | [DB 설계](database.md) | ERD, 표별 구조, 주인 모듈 |
 | [설계 초안](design.md) | 처음 설계의 자세한 판 |
 | [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계의 선택지와 결정(추천안대로 정함), 나눠 만드는 순서 |

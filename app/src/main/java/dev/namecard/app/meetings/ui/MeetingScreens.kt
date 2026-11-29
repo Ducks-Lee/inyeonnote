@@ -64,14 +64,15 @@ private fun Meeting.whenText(zone: ZoneId = ZoneId.systemDefault()): String = WH
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MeetingListScreen(viewModel: MeetingListViewModel, onBack: () -> Unit, onOpen: (String) -> Unit, onAdd: () -> Unit) {
+// onBack이 없으면(아래쪽 [회의] 탭의 첫 화면) 뒤로 버튼을 두지 않는다
+fun MeetingListScreen(viewModel: MeetingListViewModel, onBack: (() -> Unit)?, onOpen: (String) -> Unit, onAdd: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("회의 기록") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("뒤로") } },
+                navigationIcon = { if (onBack != null) TextButton(onClick = onBack) { Text("뒤로") } },
                 actions = { TextButton(onClick = onAdd) { Text("새 회의") } },
             )
         },

@@ -75,7 +75,13 @@ private sealed interface GroupEdit {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RelationHomeScreen(viewModel: RelationHomeViewModel, onBack: () -> Unit, onOverdue: () -> Unit) {
+// onBack이 없으면(아래쪽 [인맥] 탭의 첫 화면) 뒤로 버튼을 두지 않는다. onNotice가 있으면 [공지] 입구를 둔다
+fun RelationHomeScreen(
+    viewModel: RelationHomeViewModel,
+    onBack: (() -> Unit)?,
+    onOverdue: () -> Unit,
+    onNotice: (() -> Unit)? = null,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -107,8 +113,11 @@ fun RelationHomeScreen(viewModel: RelationHomeViewModel, onBack: () -> Unit, onO
         topBar = {
             TopAppBar(
                 title = { Text("인맥 관리") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("뒤로") } },
-                actions = { TextButton(onClick = onOverdue) { Text("연락할 사람") } },
+                navigationIcon = { if (onBack != null) TextButton(onClick = onBack) { Text("뒤로") } },
+                actions = {
+                    TextButton(onClick = onOverdue) { Text("연락할 사람") }
+                    if (onNotice != null) TextButton(onClick = onNotice) { Text("공지") }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

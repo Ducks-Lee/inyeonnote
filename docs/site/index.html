@@ -493,6 +493,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>그 모듈 저장소의 <code>erase_owner</code>(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 <code>test_account_deletion.py</code>가 실패한다</td>
 </tr>
 <tr>
+<td>화면 구성이나 탭 바꾸기</td>
+<td>앱 <code>MainActivity.kt</code>(탭과 화면 이동 조립)와 <a href="screens.md">화면 지도</a></td>
+</tr>
+<tr>
 <td>흐름도 시나리오 그림 고치기</td>
 <td>원본 <code>docs/diagrams/flows/*.mmd</code>(mermaid 글)를 고치고 <code>uv run --with markdown python docs/render_diagrams.py</code>로 <code>docs/images/flows/*.svg</code>를 다시 만든다</td>
 </tr>
@@ -530,6 +534,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td><a href="#doc-flows" data-doc="doc-flows">흐름도</a></td>
 <td>사용자 행동과 시스템 흐름</td>
+</tr>
+<tr>
+<td><a href="screens.md">화면 지도</a></td>
+<td>아래쪽 탭 4개와 각 탭 안의 화면, 화면 이동 규칙</td>
 </tr>
 <tr>
 <td><a href="#doc-database" data-doc="doc-database">DB 설계</a></td>
@@ -2197,7 +2205,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <h2 id="doc-flows--1-처음-설치와-로그인">1. 처음 설치와 로그인</h2>
 <p>앱은 디버그 빌드도 실제 구글 로그인을 쓴다. 시험 사용자 표시(<code>X-Dev-User</code>)는 개발 환경 서버를 명령줄(curl)이나 테스트로 부를 때만 쓴다.</p>
-<p>계정 화면(로그아웃)은 명함 목록 화면 위쪽의 "계정" 버튼에서 들어간다.</p>
+<p>계정 화면(로그아웃)은 명함 목록 화면 위쪽의 [더보기] 메뉴에서 들어간다. 앱 화면 구성은 <a href="screens.md">화면 지도</a>에 있다.</p>
 <h3 id="doc-flows--사용자-행동">사용자 행동</h3>
 <p><img alt="1. 처음 설치와 로그인 · 사용자 행동" src="../images/flows/01-01.svg" /></p>
 <ul>
@@ -2358,7 +2366,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <h2 id="doc-flows--4-회의-기록과-캘린더">4. 회의 기록과 캘린더</h2>
 <p>회의 녹음과 요약은 아래 <a href="#doc-flows--회의-녹음-요약" data-doc="doc-flows">회의 녹음 요약</a> 절에 따로 있다. 기기 캘린더에 쓰는 방식은 <a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">캘린더 결정 기록</a>에 있다.</p>
 <p>앱 화면에서 들어가는 곳:
-- 명함 목록 위쪽 [회의] → 내 회의 목록 → [새 회의]
+- 아래쪽 [회의] 탭 → 내 회의 목록 → [새 회의]
 - 명함 상세 화면 아래 "이 사람과 한 회의" → <a href="그 사람을 참석자로 미리 고름">회의 기록 쓰기</a> 또는 회의를 눌러 고치기</p>
 <p>구현에서 정한 것:
 - 시간은 같은 날 안에서 시작과 끝을 고른다. 처음 값은 다음 정각부터 1시간이다. 시간대는 폰의 시간대를 쓰고, 고칠 때는 처음 저장한 시간대를 유지한다.
@@ -2403,7 +2411,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li><strong>서로 요청</strong>: A가 이미 B에게 보낸 요청이 승인을 기다리는데 B가 A에게 [교환 요청]을 누르면, 새 요청을 만들지 않고 A의 요청을 B가 승인한 것으로 처리한다. B 화면에 "교환을 마쳤습니다"와 [받은 명함 보기]가 나온다.</li>
 <li><strong>방금 교환한 사이</strong>: 두 사람이 10분 안에 교환을 마쳤으면 다시 [교환 요청]을 눌러도 새 요청을 만들지 않고 그 교환 결과를 돌려준다. 응답을 못 받은 앱이 다시 보내 명함이 두 벌 생기는 일을 막는다.</li>
 <li>같은 사람 명함이 이미 있어도 자동으로 합치지 않는다. 합치기는 사용자가 한다.</li>
-<li>푸시 알림은 없다. A가 앱을 열거나 명함 목록으로 돌아올 때 받은 요청 수를 다시 센다.</li>
+<li>푸시 알림은 없다. A가 앱을 열거나 탭 첫 화면으로 돌아올 때 받은 요청 수를 다시 세어 아래쪽 [교환] 탭에 숫자로 보인다.</li>
 </ul>
 <h3 id="doc-flows--사용자-행동-nfc로-교환">사용자 행동: NFC로 교환</h3>
 <p>양쪽 모두 명함 앱이 설치된 안드로이드 폰이어야 한다.</p>
@@ -2523,7 +2531,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 처리 순서, 잠금, 되돌리기 규칙의 자세한 내용은 <a href="#doc-database--card_merges-명함-합친-기록-구현됨" data-doc="doc-database">card_merges</a>에 있다.</p>
 <h2 id="doc-flows--8-파일-내보내기">8. 파일 내보내기</h2>
 <p>저장한 명함을 엑셀에서 여는 표 파일(CSV)이나 연락처 파일(VCF)로 내보낸다.</p>
-<p>구현 위치: 파일 내용은 앱 <code>cards/domain/CardExport.kt</code>, 저장과 공유는 <code>cards/data/ExportFileStore.kt</code>, 내보내기 창은 <code>cards/ui/CardExportUi.kt</code>. 명함 목록 화면 위쪽의 [내보내기]로 연다.</p>
+<p>구현 위치: 파일 내용은 앱 <code>cards/domain/CardExport.kt</code>, 저장과 공유는 <code>cards/data/ExportFileStore.kt</code>, 내보내기 창은 <code>cards/ui/CardExportUi.kt</code>. 명함 목록 화면 위쪽의 [더보기] → [파일로 내보내기]로 연다.</p>
 <p>구현에서 정한 것:
 - VCF는 3.0으로 만든다. 구글 연락처가 내보내는 파일이 3.0이라는 사용자 보고가 있고(구글 공식 문서에서는 판 번호를 찾지 못함), 안드로이드 연락처 앱은 2.1과 3.0 읽기를 오래 지원해 왔다. 4.0을 읽는 기능은 기기마다 달라 확실하지 않다. 확인 필요: 실기기에서 안드로이드 연락처 앱과 구글 연락처로 가져와 한글이 깨지지 않는지 본다.
 - VCF 나눈 이름 칸(<code>N</code>)에는 성과 이름을 나누지 않고 이름 전체를 이름 자리에 넣는다. 전체 이름 칸(<code>FN</code>)이 없으면 회사, 이메일, 첫 전화번호 순으로 채운다.
@@ -2689,7 +2697,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <h3 id="doc-flows--사용자-행동-처음-켜기">사용자 행동: 처음 켜기</h3>
 <p><img alt="9. 인맥 관리 알림 · 사용자 행동: 처음 켜기" src="../images/flows/09-01.svg" /></p>
 <ul>
-<li>1차 구현: 명함 목록 위 [인맥] → 인맥 관리 화면에서 "연락 알림"을 켠다. 켤 때 알림 권한을 묻는다(안드로이드 13 이상). 통화 자동 기록 단계(D 이후)는 없다. 기본 기간, 알림 시각(기본 오전 9시), 관계 분류도 이 화면에서 바꾼다.</li>
+<li>1차 구현: 아래쪽 [인맥] 탭의 첫 화면(인맥 관리)에서 "연락 알림"을 켠다. 켤 때 알림 권한을 묻는다(안드로이드 13 이상). 통화 자동 기록 단계(D 이후)는 없다. 기본 기간, 알림 시각(기본 오전 9시), 관계 분류도 이 화면에서 바꾼다.</li>
 <li>알림 권한을 거부하거나 인맥 관리 알림 채널을 끄면 알림이 뜨지 않는다. 이때도 앱의 인맥 관리 화면에서 "오래 연락 안 한 사람" 목록과 자동으로 기록된 통화(지우기 가능)를 볼 수 있다.</li>
 <li>발신자 표시 역할은 폰에서 앱 하나만 맡을 수 있다. 이미 다른 앱(예: 스팸 차단 앱)이 맡고 있으면 바꿀지 사용자가 고른다. 바꾸면 그 앱의 스팸 표시가 멈출 수 있다고 알린다.</li>
 <li>앱을 시작할 때마다 실제 권한과 역할 상태를 확인해 화면의 설정 표시를 맞춘다. 사용자가 시스템 설정에서 역할을 거둬 갈 수 있기 때문이다.</li>

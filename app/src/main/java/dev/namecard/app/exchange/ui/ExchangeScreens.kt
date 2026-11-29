@@ -76,12 +76,16 @@ import dev.namecard.app.shared.shareText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// 화면 계층: 명함 목록 위 교환 줄, 내 전자명함(사진, 편집, 공개 칸, QR, 링크 새로 만들기, NFC로 주기),
+// 화면 계층: [교환] 탭 첫 화면, 내 전자명함(사진, 편집, 공개 칸, QR, 링크 새로 만들기, NFC로 주기),
 // 웹 명함 미리보기와 [교환 요청], 받은 교환 요청(승인, 거절), NFC로 받기.
 
-/** 명함 목록 위에 붙는 교환 줄. 받은 요청이 있으면 "받은 교환 요청 N건"을 먼저 보인다. */
+/**
+ * 아래쪽 [교환] 탭의 첫 화면. 명함을 주는 길(내 명함: QR, 링크, NFC)과 받는 길(QR 읽기, NFC 받기),
+ * 받은 교환 요청을 한곳에 모은다. 받은 요청 수는 탭의 배지와 같은 값을 쓴다.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExchangeBar(
+fun ExchangeHomeScreen(
     badge: ExchangeBadgeViewModel,
     apiBase: String,
     onMyCard: () -> Unit,
@@ -90,16 +94,24 @@ fun ExchangeBar(
     onToken: (String) -> Unit,
 ) {
     val count by badge.count.collectAsStateWithLifecycle()
-    // 앱을 열거나 목록으로 돌아올 때마다 다시 센다(푸시 알림 대신)
+    // 이 화면에 오거나 앱으로 돌아올 때마다 다시 센다(푸시 알림 대신)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { badge.refresh() }
     val context = LocalContext.current
-    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (count > 0) {
-            Button(onClick = onIncoming, modifier = Modifier.fillMaxWidth()) { Text("받은 교환 요청 ${count}건") }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("명함 교환", style = MaterialTheme.typography.labelLarge)
-            OutlinedButton(onClick = onMyCard, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("내 명함") }
+    Scaffold(topBar = { TopAppBar(title = { Text("명함 교환") }) }) { padding ->
+        Column(
+            Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (count > 0) {
+                Button(onClick = onIncoming, modifier = Modifier.fillMaxWidth()) { Text("받은 교환 요청 ${count}건") }
+            } else {
+                OutlinedButton(onClick = onIncoming, modifier = Modifier.fillMaxWidth()) { Text("받은 교환 요청 보기") }
+            }
+            Text("내 명함 주기", style = MaterialTheme.typography.titleMedium)
+            Text("상대에게 QR을 보여 주거나, 링크를 보내거나, 폰 뒤를 맞대 줍니다.", style = MaterialTheme.typography.bodySmall)
+            Button(onClick = onMyCard, modifier = Modifier.fillMaxWidth()) { Text("내 명함 열기") }
+            Text("상대 명함 받기", style = MaterialTheme.typography.titleMedium)
+            Text("상대의 명함 QR을 찍거나, 상대가 내 명함 화면을 연 폰에 뒤를 맞댑니다.", style = MaterialTheme.typography.bodySmall)
             OutlinedButton(
                 onClick = {
                     scanQr(
@@ -116,9 +128,9 @@ fun ExchangeBar(
                         onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
                     )
                 },
-                contentPadding = PaddingValues(horizontal = 10.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) { Text("QR 읽기") }
-            OutlinedButton(onClick = onNfc, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("NFC 받기") }
+            OutlinedButton(onClick = onNfc, modifier = Modifier.fillMaxWidth()) { Text("NFC로 받기") }
         }
     }
 }
@@ -363,8 +375,8 @@ private fun NfcSendHint() {
     val text = when {
         state == NfcState.MISSING -> "이 폰에는 NFC가 없습니다. QR이나 링크로 주세요."
         !canSend -> "이 폰은 NFC로 명함을 줄 수 없습니다(카드 흉내 미지원). QR이나 링크로 주세요."
-        state == NfcState.OFF -> "NFC가 꺼져 있습니다. 켜면 상대가 [NFC 받기]를 누르고 폰 뒤를 맞대 받을 수 있습니다."
-        else -> "NFC: 이 화면을 연 채로, 상대가 [NFC 받기]를 누른 폰과 뒤를 맞대면 명함 주소가 넘어갑니다."
+        state == NfcState.OFF -> "NFC가 꺼져 있습니다. 켜면 상대가 [교환] 탭의 [NFC로 받기]를 누르고 폰 뒤를 맞대 받을 수 있습니다."
+        else -> "NFC: 이 화면을 연 채로, 상대가 [교환] 탭의 [NFC로 받기]를 누른 폰과 뒤를 맞대면 명함 주소가 넘어갑니다."
     }
     Text(text, style = MaterialTheme.typography.bodySmall)
 }
@@ -505,7 +517,7 @@ fun NfcReceiveScreen(apiBase: String, onBack: () -> Unit, onToken: (String) -> U
                 NfcState.MISSING -> Text("이 폰에는 NFC가 없습니다. [QR 읽기]를 써 주세요.")
                 NfcState.OFF -> Text("NFC가 꺼져 있습니다. 폰 설정에서 NFC를 켜고 돌아와 주세요.")
                 NfcState.ON -> {
-                    Text("상대 폰에서 [내 명함] 화면을 열어 달라고 한 뒤, 두 폰의 뒤를 맞대 주세요.")
+                    Text("상대 폰에서 [교환] 탭의 [내 명함 열기]를 눌러 달라고 한 뒤, 두 폰의 뒤를 맞대 주세요.")
                     CircularProgressIndicator()
                 }
             }
