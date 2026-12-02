@@ -92,7 +92,7 @@ class CardListViewModel(
         // 앞 내보내기가 아직 끝나지 않았으면 덮어쓰지 않는다
         if (_state.value.export.preparing || _state.value.export.ready != null) return
         _state.update { it.copy(export = ExportState(preparing = true, action = action)) }
-        viewModelScope.launch {
+        exportJob = viewModelScope.launch {
             try {
                 var offline = false
                 val cards = try {
@@ -113,6 +113,19 @@ class CardListViewModel(
                 _state.update { it.copy(export = ExportState(message = "명함 목록을 받지 못했습니다. 다시 시도해 주세요. (${e.message})")) }
             }
         }
+    }
+
+    private var exportJob: Job? = null
+
+    /**
+     * 내보내기 화면을 떠날 때 부른다. 만드는 중인 파일과, 만들었지만 아직 저장 화면이나 공유 창을 띄우지 않은 파일을 버린다.
+     * 그러지 않으면 다음에 그 화면을 열 때 사용자가 요청하지 않은 저장 화면이 뜬다. 이미 띄운 것은 결과를 기다린다.
+     */
+    fun abandonExport() {
+        val export = _state.value.export
+        if (export.launched || (!export.preparing && export.ready == null)) return
+        exportJob?.cancel()
+        _state.update { it.copy(export = ExportState(message = it.export.message)) }
     }
 
     /** 저장 위치 고르기 화면을 띄웠다고 표시한다. */

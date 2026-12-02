@@ -57,6 +57,32 @@ class CardListViewModelExportTest {
     }
 
     @Test
+    fun leaving_before_launch_drops_the_ready_file() = runTest {
+        repo.create(CardFields(name = "김민수"), emptyList(), "k1")
+        val vm = vm()
+        vm.prepareExport(ExportFormat.CSV, includeNotes = false, action = ExportAction.SAVE)
+        assertNotNull(vm.state.value.export.ready)
+        vm.abandonExport()
+        assertNull(vm.state.value.export.ready)
+        assertFalse(vm.state.value.export.preparing)
+        // 버린 뒤에는 새로 내보낼 수 있다
+        vm.prepareExport(ExportFormat.CSV, includeNotes = false, action = ExportAction.SAVE)
+        assertNotNull(vm.state.value.export.ready)
+    }
+
+    @Test
+    fun leaving_after_launch_keeps_waiting_for_the_result() = runTest {
+        repo.create(CardFields(name = "김민수"), emptyList(), "k1")
+        val vm = vm()
+        vm.prepareExport(ExportFormat.CSV, includeNotes = false, action = ExportAction.SAVE)
+        vm.exportLaunched()
+        vm.abandonExport()
+        assertNotNull(vm.state.value.export.ready)
+        vm.exportHandled("명함 1장을 내보냈습니다.")
+        assertEquals("명함 1장을 내보냈습니다.", vm.state.value.export.message)
+    }
+
+    @Test
     fun network_failure_with_nothing_loaded_explains() = runTest {
         val vm = vm()
         repo.nextError = CardError.Network(RuntimeException("끊김"))

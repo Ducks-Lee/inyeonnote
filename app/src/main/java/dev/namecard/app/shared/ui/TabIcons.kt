@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-// 표현 계층(공통): 아래 탭 아이콘. 아이콘 라이브러리를 더하지 않으려고 선으로 직접 그린다(24x24 격자).
+// 표현 계층(공통): 아래 탭과 위쪽 막대의 아이콘. 아이콘 라이브러리를 더하지 않으려고 선으로 직접 그린다(24x24 격자).
 // 색은 Icon이 덮어 칠하므로 여기서는 검정으로 그린다.
 
 private fun lineIcon(name: String, draw: PathBuilder.() -> Unit): ImageVector =
@@ -79,4 +79,27 @@ object TabIcons {
         moveTo(15.5f, 5.8f); arcTo(2.8f, 2.8f, 0f, false, true, 15.5f, 11.2f)
         moveTo(17f, 14.3f); arcTo(5f, 5f, 0f, false, true, 20.5f, 19f)
     }
+
+    /** 설정: 톱니바퀴(이 8개)와 가운데 구멍. 명함 목록 위쪽 막대에 쓴다 */
+    val Settings: ImageVector = lineIcon("settings") {
+        gear(12f, 12f, outer = 9.5f, inner = 7f, teeth = 8)
+        circle(12f, 12f, 3f)
+    }
+}
+
+// 톱니 바깥 테두리. 이 하나는 바깥 반지름에서 (톱니 간격의 35%), 사이 골은 안쪽 반지름에서 그린다
+private fun PathBuilder.gear(cx: Float, cy: Float, outer: Float, inner: Float, teeth: Int) {
+    val step = 2 * Math.PI / teeth
+    fun point(angle: Double, r: Float) = (cx + r * Math.cos(angle)).toFloat() to (cy + r * Math.sin(angle)).toFloat()
+    for (i in 0 until teeth) {
+        val base = i * step - Math.PI / 2
+        val corners = listOf(
+            point(base - step * 0.30, inner),
+            point(base - step * 0.17, outer),
+            point(base + step * 0.17, outer),
+            point(base + step * 0.30, inner),
+        )
+        corners.forEachIndexed { index, (x, y) -> if (i == 0 && index == 0) moveTo(x, y) else lineTo(x, y) }
+    }
+    close()
 }

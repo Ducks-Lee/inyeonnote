@@ -1,6 +1,6 @@
 package dev.namecard.app.shared.ui
 
-// 도메인(공통 화면 규칙): 앱 화면을 밝게 볼지 어둡게 볼지. 사용자가 [더보기] > [화면 모드]에서 고른다.
+// 도메인(공통 화면 규칙): 앱 화면을 밝게 볼지 어둡게 볼지. 사용자가 [설정] > [화면 모드]에서 고른다.
 
 // help는 고르는 창에서 이름 아래 작게 보이는 설명(없으면 null)
 enum class ThemeMode(val label: String, val help: String? = null) {
