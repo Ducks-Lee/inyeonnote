@@ -187,6 +187,26 @@ class ExchangeRulesTest {
     }
 
     @Test
+    fun reader_reports_whether_peer_took_my_link() {
+        val link = "$base/c/$token"
+        val mine = "$base/c/mine"
+        val results = mutableListOf<Boolean>()
+        // 받음
+        Type4TagReader.readNdef(ownUri = { mine }, onSent = { results += it }, transceive = Type4TagEmulator(NdefUri.message(link)) { }::process)
+        // 옛 판 앱: 전용 명령을 모름
+        Type4TagReader.readNdef(ownUri = { mine }, onSent = { results += it }, transceive = Type4TagEmulator(NdefUri.message(link))::process)
+        // 보내는 도중 끊김
+        val emulator = Type4TagEmulator(NdefUri.message(link)) { }
+        Type4TagReader.readNdef(ownUri = { mine }, onSent = { results += it }) { apdu ->
+            if ((apdu[0].toInt() and 0xFF) == PeerUri.CLA) throw java.io.IOException("끊김") else emulator.process(apdu)
+        }
+        assertEquals(listOf(true, false, false), results)
+        // 보내지 않았으면 알리지 않는다
+        Type4TagReader.readNdef(ownUri = { null }, onSent = { results += it }, transceive = emulator::process)
+        assertEquals(3, results.size)
+    }
+
+    @Test
     fun my_link_is_not_sent_when_caller_refuses_their_link() {
         // 읽은 주소가 이 앱 서버의 명함이 아니거나 받기 화면을 떠났으면 부르는 쪽이 null을 돌려주고, 보내지 않는다
         val received = mutableListOf<String>()
