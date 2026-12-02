@@ -138,15 +138,16 @@
 | 사용자 기록을 담는 새 표 추가 | 그 모듈 저장소의 `erase_owner`(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 `test_account_deletion.py`가 실패한다 |
 | 앱 색, 글자 모양, 모서리 둥글기 바꾸기 | 앱 `shared/ui/NamecardTheme.kt` 한 곳. 각 화면은 색을 직접 쓰지 않고 테마 색을 쓴다(QR 그림만 읽히도록 흰 바탕 검은 점으로 고정) |
 | 화면 구성이나 탭 바꾸기 | 앱 `MainActivity.kt`(탭과 화면 이동 조립)와 [화면 지도](screens.md) |
-| 흐름도와 구조·상태 그림 고치기 | ① 원본 `docs/diagrams/<폴더>/*.mmd`(mermaid 글)를 고친다. 흐름도는 `flows/`, 계층 구조와 상태 변화 그림은 `overview/`<br>② `uv run --with markdown python docs/render_diagrams.py`로 `docs/images/<같은 폴더>/*.svg`를 다시 만든다 |
-| 전체 구성도, 사용자 여정 그림 고치기 | `docs/images/architecture.svg`, `docs/images/user-journey.svg`를 직접 고친다(손으로 그린 SVG) |
+| 흐름도, 구조·상태 그림, 요구사항 그림 고치기 | ① 초안 `docs/diagrams/<폴더>/*.mmd`(mermaid 글)에서 흐름과 글을 맞춘다. 흐름도는 `flows/`, 계층 구조와 상태 변화는 `overview/`, 요구사항 그림은 `requirements/`. `uv run --with markdown python docs/render_diagrams.py`로 임시 폴더에 미리보기를 그려 본다<br>② 문서 그림은 `docs/diagrams/draw/`의 그리기 코드로 만든다. 공용 부품은 `kit.py`(상자, 화살표, 주고받는 순서 그림)와 `flowkit.py`(흐름도 칸 배치), 그림별 내용은 `sequences.py`, `flowcharts.py`, `others.py`<br>③ `uv run --with pillow python docs/diagrams/draw/build.py`로 `docs/images/<같은 폴더>/*.svg`를 다시 만든다. 그림 하나만 만들 때는 `flows/03-03`처럼 이름을 붙이고, `--png <폴더>`를 붙이면 PNG로도 찍는다 |
+| 그림 모양 규칙 | 그림 폭은 1,400픽셀 안팎, 상자 폭은 글자에 맞춘다. 그림 안에 제목과 한 줄 설명을 넣지 않는다(문서 제목과 겹친다). 범례와 번호별 조건은 둔다 |
+| 손으로 그린 그림 고치기 | 다음 SVG는 그리기 코드 없이 직접 고친다: `docs/images/architecture.svg`(전체 구성도), `docs/images/user-journey.svg`(사용자 여정), `docs/images/flows/05-03.svg`(NFC 교환), `docs/images/overview/exchange-states.svg`(교환 요청 상태), `docs/images/requirements/01-system-scope.svg`(시스템 범위도) |
 
 ## 문서 전체 목록
 
 | 문서 | 내용 |
 |---|---|
 | [기획](plan.md) | 무엇을 왜 만드나, 단계별 계획 |
-| [요구사항 정의서](requirements.md) | 기능·비기능 요구사항, 우선순위, 확인 방법, 상태, 추적표. 그림 원본은 `docs/diagrams/requirements/` |
+| [요구사항 정의서](requirements.md) | 기능·비기능 요구사항, 우선순위, 확인 방법, 상태, 추적표. 그림 초안은 `docs/diagrams/requirements/` |
 | [구현 현황](status.md) | 기획서 항목별로 무엇을 만들었고 무엇이 남았나 |
 | [부하 시험 결과](load-test.md) | 로컬 부하 시험 방법(`server/scripts/load_test.py`)과 결과 |
 | [운영 비용 산정](operating-cost.md) | 사용자 규모별 월 운영 비용, 단가와 가정, 비용을 줄일 순서 |

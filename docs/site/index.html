@@ -505,12 +505,16 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>앱 <code>MainActivity.kt</code>(탭과 화면 이동 조립)와 <a href="#doc-screens" data-doc="doc-screens">화면 지도</a></td>
 </tr>
 <tr>
-<td>흐름도와 구조·상태 그림 고치기</td>
-<td>① 원본 <code>docs/diagrams/&lt;폴더&gt;/*.mmd</code>(mermaid 글)를 고친다. 흐름도는 <code>flows/</code>, 계층 구조와 상태 변화 그림은 <code>overview/</code><br>② <code>uv run --with markdown python docs/render_diagrams.py</code>로 <code>docs/images/&lt;같은 폴더&gt;/*.svg</code>를 다시 만든다</td>
+<td>흐름도, 구조·상태 그림, 요구사항 그림 고치기</td>
+<td>① 초안 <code>docs/diagrams/&lt;폴더&gt;/*.mmd</code>(mermaid 글)에서 흐름과 글을 맞춘다. 흐름도는 <code>flows/</code>, 계층 구조와 상태 변화는 <code>overview/</code>, 요구사항 그림은 <code>requirements/</code>. <code>uv run --with markdown python docs/render_diagrams.py</code>로 임시 폴더에 미리보기를 그려 본다<br>② 문서 그림은 <code>docs/diagrams/draw/</code>의 그리기 코드로 만든다. 공용 부품은 <code>kit.py</code>(상자, 화살표, 주고받는 순서 그림)와 <code>flowkit.py</code>(흐름도 칸 배치), 그림별 내용은 <code>sequences.py</code>, <code>flowcharts.py</code>, <code>others.py</code><br>③ <code>uv run --with pillow python docs/diagrams/draw/build.py</code>로 <code>docs/images/&lt;같은 폴더&gt;/*.svg</code>를 다시 만든다. 그림 하나만 만들 때는 <code>flows/03-03</code>처럼 이름을 붙이고, <code>--png &lt;폴더&gt;</code>를 붙이면 PNG로도 찍는다</td>
 </tr>
 <tr>
-<td>전체 구성도, 사용자 여정 그림 고치기</td>
-<td><code>docs/images/architecture.svg</code>, <code>docs/images/user-journey.svg</code>를 직접 고친다(손으로 그린 SVG)</td>
+<td>그림 모양 규칙</td>
+<td>그림 폭은 1,400픽셀 안팎, 상자 폭은 글자에 맞춘다. 그림 안에 제목과 한 줄 설명을 넣지 않는다(문서 제목과 겹친다). 범례와 번호별 조건은 둔다</td>
+</tr>
+<tr>
+<td>손으로 그린 그림 고치기</td>
+<td>다음 SVG는 그리기 코드 없이 직접 고친다: <code>docs/images/architecture.svg</code>(전체 구성도), <code>docs/images/user-journey.svg</code>(사용자 여정), <code>docs/images/flows/05-03.svg</code>(NFC 교환), <code>docs/images/overview/exchange-states.svg</code>(교환 요청 상태), <code>docs/images/requirements/01-system-scope.svg</code>(시스템 범위도)</td>
 </tr>
 </tbody>
 </table>
@@ -529,7 +533,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td><a href="#doc-requirements" data-doc="doc-requirements">요구사항 정의서</a></td>
-<td>기능·비기능 요구사항, 우선순위, 확인 방법, 상태, 추적표. 그림 원본은 <code>docs/diagrams/requirements/</code></td>
+<td>기능·비기능 요구사항, 우선순위, 확인 방법, 상태, 추적표. 그림 초안은 <code>docs/diagrams/requirements/</code></td>
 </tr>
 <tr>
 <td><a href="#doc-status" data-doc="doc-status">구현 현황</a></td>
@@ -3713,7 +3717,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li>명함 목록은 첫 화면이자 출발점이다. 종착지가 아니다.</li>
 <li>이 앱이 노리는 사용자 행동은 ① 명함 모으기 → ② 명함 쓰기 → ③ 만남 기록 → ④ 관계 이어 가기다. ④에서 다시 연락하고 만나면 ③으로 돌아간다.</li>
-<li>아래 시나리오는 이 여정의 한 부분씩을 자세히 그린 것이다. 시나리오별 구현 상태는 <a href="#doc-status--시나리오별-구현-내용" data-doc="doc-status">구현 현황</a>에 있다.</li>
+<li>아래 시나리오는 이 여정의 한 부분씩을 자세히 그린 것이다. 그림의 괄호 속 번호(예: 2번)가 시나리오 번호다. 시나리오별 구현 상태는 <a href="#doc-status--시나리오별-구현-내용" data-doc="doc-status">구현 현황</a>에 있다.</li>
 </ul>
 <h2 id="doc-flows--그림에서-쓰는-이름">그림에서 쓰는 이름</h2>
 <table>
@@ -3725,7 +3729,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </thead>
 <tbody>
 <tr>
-<td>앱</td>
+<td>인연노트</td>
 <td>사용자 폰의 안드로이드 앱</td>
 </tr>
 <tr>
@@ -3745,7 +3749,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>구글 신원 확인 (로그인 증명 검증용 공개 키)</td>
 </tr>
 <tr>
-<td>기기 캘린더</td>
+<td>폰 캘린더</td>
 <td>폰 안의 캘린더. 구글 계정 캘린더이고 동기화가 켜져 있으면 구글캘린더에도 보인다</td>
 </tr>
 <tr>
@@ -3895,7 +3899,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>요청 번호는 입력 화면이 기억한다. 앱이 메모리에서 정리됐다 다시 떠도 남는다. 다만 입력 화면을 닫고 새로 등록을 시작하면 새 번호가 생기므로, 응답이 끊긴 뒤 같은 내용을 새로 등록하면 두 장이 될 수 있다.</li>
 </ul>
 <h3 id="doc-flows--시스템-흐름-수정-충돌">시스템 흐름: 수정 충돌</h3>
-<p>명함마다 판 번호가 있고, 고칠 때마다 1씩 오른다.</p>
+<p>명함마다 버전 번호가 있고, 고칠 때마다 1씩 오른다.</p>
 <p><img alt="3. 직접 입력 등록, 수정, 삭제 · 시스템 흐름: 수정 충돌" src="../images/flows/03-03.svg" /></p>
 <p>409 뒤 "다시 불러오기"를 누르면 앱은 고치던 내용을 버리지 않고 최신 내용과 칸마다 합친다(앱 구현됨).
 - 내가 고치지 않은 칸은 최신 값으로 바뀐다.
@@ -3910,7 +3914,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <h3 id="doc-flows--시스템-흐름-메모">시스템 흐름: 메모</h3>
 <p><img alt="3. 직접 입력 등록, 수정, 삭제 · 시스템 흐름: 메모" src="../images/flows/03-05.svg" /></p>
 <ul>
-<li>메모를 추가하거나 고쳐도 명함의 판 번호는 오르지 않는다. 그래서 명함 항목을 고치는 중에 메모를 써도 서로 충돌하지 않는다.</li>
+<li>메모를 추가하거나 고쳐도 명함의 버전 번호는 오르지 않는다. 그래서 명함 항목을 고치는 중에 메모를 써도 서로 충돌하지 않는다.</li>
 <li>같은 요청 번호로 다시 보낸 메모 추가는, 그사이 메모가 50개 찼더라도 처음 결과를 돌려준다.</li>
 <li>촬영 인식(2번, 계획)은 펜 글씨를 "펜 글씨" 메모로 새로 붙이고, 있던 메모를 덮어쓰지 않는다.</li>
 </ul>
@@ -3970,7 +3974,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>푸시 알림은 없다. A가 앱을 열거나 탭 첫 화면으로 돌아올 때 받은 요청 수를 다시 세어 아래쪽 [교환] 탭에 숫자로 보인다.</li>
 </ul>
 <h3 id="doc-flows--사용자-행동-nfc로-교환">사용자 행동: NFC로 교환</h3>
-<p>양쪽 모두 명함 앱이 설치된 안드로이드 폰이어야 한다.</p>
+<p>양쪽 모두 인연노트가 설치된 안드로이드 폰이어야 한다.</p>
 <p><img alt="5. QR·링크 교환과 NFC 교환 · 사용자 행동: NFC로 교환" src="../images/flows/05-03.svg" /></p>
 <h3 id="doc-flows--시스템-흐름_3">시스템 흐름</h3>
 <p><img alt="5. QR·링크 교환과 NFC 교환 · 시스템 흐름" src="../images/flows/05-04.svg" /></p>
@@ -3981,9 +3985,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </ul>
 </li>
 <li><strong>주소 값 보호</strong>: 앱 안의 미리보기와 교환 요청은 주소 값을 경로가 아니라 본문에 싣는다. 웹 명함 페이지는 주소 자체가 경로라 서버 접속 기록에 남을 수 있다(운영 전에 접속 기록 설정을 정해야 한다).</li>
-<li><strong>다른 사이트 QR</strong>: 앱은 이 앱의 서버 주소와 방식, 호스트, 포트가 모두 같은 <code>/c/{주소 값}</code> 주소만 받는다. 다른 주소면 "명함 앱의 명함 QR이 아닙니다"라고 알리고 아무 요청도 보내지 않는다.</li>
+<li><strong>다른 사이트 QR</strong>: 앱은 이 앱의 서버 주소와 방식, 호스트, 포트가 모두 같은 <code>/c/{주소 값}</code> 주소만 받는다. 다른 주소면 "인연노트의 명함 QR이 아닙니다"라고 알리고 아무 요청도 보내지 않는다.</li>
 <li><strong>NFC</strong>: 보내는 폰은 NFC Forum Type 4 태그를 흉내 내어(HCE) 웹 명함 주소 하나를 담은 NDEF 메시지를 돌려준다. 받는 폰은 읽기 모드로 그 태그를 읽는다. 읽기 모드에서는 받는 폰의 태그 흉내가 꺼지므로 두 폰이 서로를 읽지 않는다.<ul>
-<li><strong>한 번에 서로 주고받기</strong>: 받는 폰은 다 읽은 뒤, 명함 앱 전용 번호로 고른 상대에게만 전용 명령(<code>80 10</code>)으로 자기 웹 명함 주소를 보낸다. 보내는 폰의 [내 명함] 화면이 그 주소를 받아 상대 명함 미리보기를 연다. 그래서 한 번 맞대면 두 폰 모두 상대 명함을 본다.</li>
+<li><strong>한 번에 서로 주고받기</strong>: 받는 폰은 다 읽은 뒤, 인연노트 전용 번호로 고른 상대에게만 전용 명령(<code>80 10</code>)으로 자기 웹 명함 주소를 보낸다. 보내는 폰의 [내 명함] 화면이 그 주소를 받아 상대 명함 미리보기를 연다. 그래서 한 번 맞대면 두 폰 모두 상대 명함을 본다.</li>
 <li>받는 폰은 읽은 주소가 이 앱 서버의 웹 명함 주소이고, 그때까지 받기 화면에 있을 때만 보낸다. 받기 화면은 내 주소를 다 불러온 뒤에 읽기를 시작한다.</li>
 <li>받는 폰에 아직 내 전자명함이 없거나, 상대가 표준 번호로만 읽히는 폰(실제 NFC 태그, 옛 판 앱)이면 보내지 않고 읽기만 한다.</li>
 <li>보내는 폰은 [내 명함] 화면에서 저장하지 않은 수정이 있으면 NFC로 주지 않는다(QR도 숨긴다). 상대 주소가 와서 미리보기로 넘어가며 고치던 내용이 사라지지 않게 하기 위해서다.</li>
@@ -4008,7 +4012,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </li>
 <li><strong>본 것을 승인</strong>: 승인할 때 화면에서 본 요청의 기한을 함께 보낸다. 그사이 상대가 다시 요청해 내용이 바뀌었으면 409 <code>exchange_changed</code>를 받고 목록을 다시 불러온다.</li>
 <li><strong>계정 삭제 유예 중</strong>: 그 사람의 웹 명함은 열리지 않고, 그 사람이 보낸 요청은 받은 요청 목록에 보이지 않는다.</li>
-<li><strong>주소</strong>: <code>GET /.well-known/assetlinks.json</code>(로그인 없음), <code>GET /me/card</code>, <code>PUT /me/card</code>(판 번호를 보내면 다른 폰이 먼저 고쳤는지 확인), <code>POST /me/card/link</code>, <code>GET</code>·<code>PUT</code>·<code>DELETE /me/card/photo</code>(내 사진 보기, 올리기·바꾸기, 지우기), <code>POST /exchanges/preview</code>, <code>POST /exchanges/preview/photo</code>(상대가 공개한 사진), <code>POST /exchanges</code>(서로 요청으로 바로 교환되면 응답의 <code>status</code>가 <code>approved</code>이고 <code>card_id</code>에 내 목록에 생긴 명함 번호), <code>GET /exchanges/incoming</code>, <code>GET /exchanges/outgoing</code>, <code>GET /exchanges/{id}/photo</code>(받은 요청에서 요청한 사람이 지금 공개한 사진), <code>POST /exchanges/{id}/approve</code>, <code>POST /exchanges/{id}/reject</code>.</li>
+<li><strong>주소</strong>: <code>GET /.well-known/assetlinks.json</code>(로그인 없음), <code>GET /me/card</code>, <code>PUT /me/card</code>(버전 번호를 보내면 다른 폰이 먼저 고쳤는지 확인), <code>POST /me/card/link</code>, <code>GET</code>·<code>PUT</code>·<code>DELETE /me/card/photo</code>(내 사진 보기, 올리기·바꾸기, 지우기), <code>POST /exchanges/preview</code>, <code>POST /exchanges/preview/photo</code>(상대가 공개한 사진), <code>POST /exchanges</code>(서로 요청으로 바로 교환되면 응답의 <code>status</code>가 <code>approved</code>이고 <code>card_id</code>에 내 목록에 생긴 명함 번호), <code>GET /exchanges/incoming</code>, <code>GET /exchanges/outgoing</code>, <code>GET /exchanges/{id}/photo</code>(받은 요청에서 요청한 사람이 지금 공개한 사진), <code>POST /exchanges/{id}/approve</code>, <code>POST /exchanges/{id}/reject</code>.</li>
 <li><strong>오류</strong>: 404 <code>my_card_not_found</code>·<code>card_link_not_found</code>·<code>exchange_not_found</code>·<code>photo_not_found</code>, 413 <code>photo_too_large</code>, 415 <code>unsupported_photo</code>, 409 <code>my_card_required</code>·<code>my_card_changed</code>·<code>exchange_changed</code>·<code>exchange_approved</code>·<code>exchange_rejected</code>·<code>exchange_expired</code>, 422 <code>invalid_my_card</code>·<code>self_exchange</code>, 429 <code>too_many_exchanges</code>.</li>
 </ul>
 <h2 id="doc-flows--6-무료-한도-초과">6. 무료 한도 초과</h2>
@@ -4082,11 +4086,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <h3 id="doc-flows--시스템-흐름_5">시스템 흐름</h3>
 <p><img alt="7. 같은 사람 명함 합치기 · 시스템 흐름" src="../images/flows/07-02.svg" /></p>
 <p><strong>동시에 일어나는 경우</strong>
-- 두 폰에서 같은 두 장을 동시에 합치면, 먼저 잠근 쪽만 성공한다. 늦은 쪽은 두 장 중 한 장이 이미 없으므로 404를 받는다. 서버는 명함이 있는지를 판 번호보다 먼저 확인한다.
+- 두 폰에서 같은 두 장을 동시에 합치면, 먼저 잠근 쪽만 성공한다. 늦은 쪽은 두 장 중 한 장이 이미 없으므로 404를 받는다. 서버는 명함이 있는지를 버전 번호보다 먼저 확인한다.
 - 폰 A는 "X를 Y로", 폰 B는 "Y를 X로" 동시에 합쳐도 잠그는 순서가 명함 번호 순서로 같아서 서로 기다리다 멈추지 않는다. 늦은 쪽은 404를 받는다.
 - 409는 두 장이 모두 남아 있는데 그사이 다른 곳에서 한 장을 고친 경우다.
 - 합치는 동안 다른 폰에서 지울 명함에 메모를 추가하면, 메모 추가가 먼저 끝났으면 메모도 함께 옮겨지고, 합치기가 먼저 끝났으면 메모 추가가 404를 받는다. 메모 추가는 이미 명함 줄을 잠근다.
-- 옮긴 메모는 판 번호가 1 오르므로, 예전 화면에서 보낸 메모 수정은 409를 받는다.
+- 옮긴 메모는 버전 번호가 1 오르므로, 예전 화면에서 보낸 메모 수정은 409를 받는다.
 - 응답을 못 받아 합치기를 다시 보내면, 같은 요청 고유 번호라 명함을 확인하기 전에 처음 결과를 그대로 돌려준다.
 - 되돌리기와 명함 삭제가 동시에 오면, 둘 다 명함을 먼저 잠그므로 차례로 처리된다. 삭제가 먼저면 합친 기록도 함께 지워져 되돌리기는 404를 받는다.</p>
 <p><strong>개인정보</strong>
@@ -4098,7 +4102,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <p>구현 위치: 파일 내용은 앱 <code>cards/domain/CardExport.kt</code>, 저장과 공유는 <code>cards/data/ExportFileStore.kt</code>, 내보내기 창은 <code>cards/ui/CardExportUi.kt</code>. 명함 목록 화면 위쪽 톱니바퀴 버튼 → [설정] → [파일로 내보내기]로 연다.</p>
 <p>구현에서 정한 것:
 - VCF는 3.0으로 만든다.
-  - 구글 연락처가 내보내는 파일이 3.0이라는 사용자 보고가 있고(구글 공식 문서에서는 판 번호를 찾지 못함), 안드로이드 연락처 앱은 2.1과 3.0 읽기를 오래 지원해 왔다.
+  - 구글 연락처가 내보내는 파일이 3.0이라는 사용자 보고가 있고(구글 공식 문서에서는 버전을 찾지 못함), 안드로이드 연락처 앱은 2.1과 3.0 읽기를 오래 지원해 왔다.
   - 4.0을 읽는 기능은 기기마다 달라 확실하지 않다.
   - 확인 필요: 실기기에서 안드로이드 연락처 앱과 구글 연락처로 가져와 한글이 깨지지 않는지 본다.
 - VCF 나눈 이름 칸(<code>N</code>)에는 성과 이름을 나누지 않고 이름 전체를 이름 자리에 넣는다. 전체 이름 칸(<code>FN</code>)이 없으면 회사, 이메일, 첫 전화번호 순으로 채운다.
@@ -4125,7 +4129,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>개인정보</td>
-<td>명함 앱이 파일을 만든다. 우리 서버에는 파일도 내려받기 주소도 생기지 않는다</td>
+<td>인연노트가 파일을 만든다. 우리 서버에는 파일도 내려받기 주소도 생기지 않는다</td>
 <td>파일 응답이 서버를 지난다. 기록(로그), 캐시, 내려받기 주소가 새는 곳이 늘어난다</td>
 </tr>
 <tr>
@@ -4183,7 +4187,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>엑셀이 <code>010</code>의 맨 앞 0을 지움</td>
-<td>CSV만으로는 글자 칸으로 고정하는 방법이 마땅치 않다. 엑셀의 "텍스트 가져오기"로 전화번호 열을 텍스트로 지정하면 지켜진다. 아래 정할 것 1번</td>
+<td>전화번호의 앞자리 0은 바꾸지 않고 넣는다(<code>+</code>로 시작하면 위 수식 막기 규칙대로 작은따옴표가 붙는다). 그래서 CSV를 엑셀에서 바로 열면 앞자리 0이 사라질 수 있다. 엑셀의 "텍스트 가져오기"로 전화번호 열을 텍스트로 지정해 열면 0이 남는다. 수식 모양(<code>="010…"</code>)으로 적지 않는 것은 수식 실행 막기 규칙과 부딪히고 구글 시트에서 다르게 보일 수 있기 때문이다</td>
 </tr>
 <tr>
 <td>쉼표, 큰따옴표, 줄바꿈이 든 값 (주소, 메모)</td>
@@ -4194,8 +4198,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>열 이름과 순서를 고정한다: 이름, 회사, 부서, 직함, 전화1부터 전화10까지, 이메일, 주소, 홈페이지, (메모 포함일 때만) 메모. 메모 여러 개는 한 칸에 줄바꿈으로 잇는다. 열을 고정해 두면 다시 가져오기 기능을 만들 때 그대로 쓸 수 있다</td>
 </tr>
 <tr>
-<td>VCF 판 번호와 한글</td>
-<td>판 번호에 따라 규칙이 다르다. 3.0은 전체 이름(<code>FN</code>)과 나눈 이름(<code>N</code>)이 모두 필수다. 4.0은 <code>FN</code>만 필수이고 글자 인코딩이 UTF-8로 정해져 있다. 안드로이드 연락처 앱과 구글 연락처 가져오기가 어느 판을 한글 깨짐 없이 읽는지 실기기에서 확인한 뒤 고른다 (아래 정할 것 2번)</td>
+<td>VCF 버전과 한글</td>
+<td>버전에 따라 규칙이 다르다. 3.0은 전체 이름(<code>FN</code>)과 나눈 이름(<code>N</code>)이 모두 필수다. 4.0은 <code>FN</code>만 필수이고 글자 인코딩이 UTF-8로 정해져 있다. 안드로이드 연락처 앱과 구글 연락처 가져오기가 어느 버전을 한글 깨짐 없이 읽는지 실기기에서 확인한 뒤 고른다 (아래 정할 것 1번)</td>
 </tr>
 <tr>
 <td>VCF 이름 칸</td>
@@ -4209,10 +4213,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <p><strong>정할 것</strong> (기능을 만들 때 사용자와 함께 정한다)</p>
 <ol>
-<li>CSV를 엑셀에서 바로 열 때 전화번호 앞자리 0: 정함 ①
-   - ① 바로 열면 0이 사라질 수 있음을 감수하고, 엑셀 "텍스트 가져오기" 방법을 내보내기 화면에 안내한다 (추천: 수식 실행 막기와 충돌하지 않는다)
-   - ② 전화번호를 수식 모양(<code>="010…"</code>)으로 적어 바로 열어도 0을 지킨다. 수식 실행 막기 규칙과 부딪히고 구글 시트에서 다르게 보일 수 있다</li>
-<li>VCF 판 번호: 실기기에서 3.0과 4.0 가져오기를 시험한 뒤 한글이 깨지지 않는 쪽으로 고른다. 둘 다 되면 4.0(UTF-8로 정해져 있어 문자 집합 문제가 적다)</li>
+<li>VCF 버전: 실기기에서 3.0과 4.0 가져오기를 시험한 뒤 한글이 깨지지 않는 쪽으로 고른다. 둘 다 되면 4.0(UTF-8로 정해져 있어 문자 집합 문제가 적다)</li>
 <li>일부 명함만 고르는 내보내기: 첫 판은 전체만. 고르기는 사용해 보고 필요하면 붙인다</li>
 </ol>
 <h2 id="doc-flows--9-인맥-관리-알림">9. 인맥 관리 알림</h2>

@@ -10,6 +10,7 @@
   - 서버: `cd server; uv run pytest` (PostgreSQL 시험 DB `namecard_test`를 쓴다. 건너뜀 0이어야 한다)
   - 앱: `cd app; .\gradlew.bat testDebugUnitTest assembleDebug`
   - 문서 HTML: `uv run --with markdown python docs/build_html.py`
-  - 그림: `docs/diagrams/<폴더>/*.mmd`(흐름도 `flows/`, 구조·상태 `overview/`)를 고쳤으면 `uv run --with markdown python docs/render_diagrams.py`로 SVG를 다시 만든다
+  - 그림: 문서 그림(`docs/images/<폴더>/*.svg`)은 `docs/diagrams/draw/`의 그리기 코드를 고친 뒤 `uv run --with pillow python docs/diagrams/draw/build.py`로 다시 만든다. `--png <폴더>`를 붙여 PNG로 찍어 겹침과 빈칸을 눈으로 확인한다. 손그림 5개(전체 구성도, 사용자 여정 등, 목록은 `docs/README.md`)는 SVG를 직접 고친다
+  - 그림 초안: 흐름과 글은 `docs/diagrams/<폴더>/*.mmd`(mermaid)에서 먼저 맞춘다. `uv run --with markdown python docs/render_diagrams.py`는 임시 폴더에 미리보기만 그린다. 초안을 바꿨으면 그리기 코드에도 옮긴다
 - `server/.env`에는 DB 비밀번호가 있다. 읽어서 출력하거나 복사하지 않는다.
 - 문서는 쉬운 한국어로 쓴다. 한 줄에 물결표를 두 번 이상 쓰지 않는다.

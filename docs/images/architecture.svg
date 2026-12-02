@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 865" width="1200" height="865" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#1f2937">
-  <title>명함 앱 전체 구성도</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 825" width="1200" height="825" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#1f2937">
+  <title>인연노트 전체 구성도</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
@@ -9,15 +9,14 @@
     </marker>
   </defs>
 
-  <rect width="1200" height="865" fill="#ffffff"/>
-  <text x="30" y="40" font-size="22" font-weight="bold">명함 앱 전체 구성도</text>
-  <text x="270" y="40" font-size="13" fill="#6b7280">2026-11-29 코드 기준. 클라우드 부분은 배포 전 계획(결정 기록 010)</text>
+  <rect width="1200" height="825" fill="#ffffff"/>
+  <g transform="translate(0,-40)" style="will-change:transform">
 
   <!-- 사용자 폰 -->
   <rect x="30" y="70" width="300" height="380" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
   <text x="46" y="96" font-size="15" font-weight="bold" fill="#475569">사용자 폰</text>
   <rect x="50" y="110" width="260" height="200" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-  <text x="66" y="138" font-size="17" font-weight="bold" fill="#1d4ed8">안드로이드 앱</text>
+  <text x="66" y="138" font-size="17" font-weight="bold" fill="#1d4ed8">인연노트 (안드로이드 앱)</text>
   <text x="66" y="158" font-size="12" fill="#475569">Kotlin · Jetpack Compose</text>
   <g font-size="13">
     <text x="66" y="186">· 명함 촬영(구글 문서 스캐너)</text>
@@ -165,5 +164,6 @@
     <text x="610" y="794"><tspan font-weight="bold">9</tspan>  상대 브라우저 → 서버: 웹 명함 보기, 웹 계정 삭제</text>
     <text x="610" y="822"><tspan font-weight="bold">10</tspan>  앱 ↔ 상대 앱: QR·NFC로는 웹 명함 주소만 주고받고,</text>
     <text x="638" y="840" font-size="13">명함 내용은 서버(1)에서 받는다. 양쪽이 승인해야 끝난다</text>
+  </g>
   </g>
 </svg>

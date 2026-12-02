@@ -15,4 +15,4 @@ sequenceDiagram
     B->>서버: GET /exchanges/outgoing (NFC로 먼저 눌렀으면 잠시 동안 확인. 상대도 눌러 교환이 끝났으면 내 목록에 생긴 명함 번호)
     A->>서버: GET /exchanges/incoming (앱을 열 때)
     A->>서버: POST /exchanges/{id}/approve
-    서버->>DB: 한 묶음으로: 양쪽 명함 저장(명함 창구) + 연락 기록 "교환"(인맥 관리 창구) + 요청 승인
+    서버->>DB: 한 묶음으로: 양쪽 명함 저장(명함 모듈) + 연락 기록 "교환"(인맥 관리 모듈) + 요청 승인
