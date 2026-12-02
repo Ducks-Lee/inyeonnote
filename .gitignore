@@ -13,3 +13,6 @@ docs/private/
 
 # 각자의 폰 adb 주소
 scripts/phone/devices.local.sh
+
+# Claude Code 작업 안내(이 PC에서만 씀)
+CLAUDE.md
