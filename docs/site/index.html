@@ -403,7 +403,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>앱 코드</td>
-<td>앱 <code>shared/</code>: 서버 통신 클라이언트(<code>ApiClient.kt</code>, 로그인 토큰 붙이기와 401 처리)</td>
+<td>① 앱 <code>shared/</code>: 서버 통신 클라이언트(<code>ApiClient.kt</code>, 로그인 토큰 붙이기와 401 처리)<br>② 앱 <code>shared/ui/</code>: 공통 화면 모양. 앱 전체 테마(<code>NamecardTheme.kt</code>: 색, 모서리, 글자), 노란 주 버튼(<code>Button.kt</code>, 화면은 material3 대신 이 <code>Button</code>을 import), 이름 첫 글자 동그라미(<code>Avatar.kt</code>), 아래 탭 아이콘(<code>TabIcons.kt</code>)</td>
 </tr>
 <tr>
 <td>조립</td>
@@ -495,6 +495,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>사용자 기록을 담는 새 표 추가</td>
 <td>그 모듈 저장소의 <code>erase_owner</code>(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 <code>test_account_deletion.py</code>가 실패한다</td>
+</tr>
+<tr>
+<td>앱 색, 글자 모양, 모서리 둥글기 바꾸기</td>
+<td>앱 <code>shared/ui/NamecardTheme.kt</code> 한 곳. 각 화면은 색을 직접 쓰지 않고 테마 색을 쓴다(QR 그림만 읽히도록 흰 바탕 검은 점으로 고정)</td>
 </tr>
 <tr>
 <td>화면 구성이나 탭 바꾸기</td>

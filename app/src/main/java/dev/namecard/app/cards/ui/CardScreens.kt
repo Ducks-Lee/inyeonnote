@@ -19,8 +19,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import dev.namecard.app.shared.ui.Button
 import androidx.compose.material3.Card
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import dev.namecard.app.shared.ui.InitialAvatar
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -165,7 +168,7 @@ fun CardListScreen(
                 )
                 else -> LazyColumn(
                     contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     // 예전 목록은 그대로 두고, 최신으로 불러오지 못했음을 위에 알린다
                     state.error?.let { error ->
@@ -195,19 +198,30 @@ fun CardListScreen(
                         item { Text("찾는 명함이 없습니다.", Modifier.padding(vertical = 16.dp)) }
                     }
                     items(shownCards, key = { it.id }) { card ->
-                        Card(Modifier.fillMaxWidth().clickable { onOpen(card.id) }) {
-                            Row(
-                                Modifier.padding(16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                CardPhotoImage(card, photos, 40.dp)
-                                Column {
-                                    Text(card.fields.displayName, style = MaterialTheme.typography.titleMedium)
-                                    val sub = listOf(card.fields.company, card.fields.title)
-                                        .filter { it.isNotBlank() && it != card.fields.displayName }
-                                        .joinToString(" · ")
-                                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium)
+                        // 메신저 친구 목록처럼: 둥근 사진(없으면 이름 첫 글자), 이름, 그 아래 회사·직함 한 줄
+                        Row(
+                            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable { onOpen(card.id) }.padding(horizontal = 4.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (card.photoId != null && photos != null) {
+                                CardPhotoImage(card, photos, 48.dp)
+                            } else {
+                                InitialAvatar(card.fields.displayName, card.fields.company, 48.dp)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(card.fields.displayName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                val sub = listOf(card.fields.company, card.fields.title)
+                                    .filter { it.isNotBlank() && it != card.fields.displayName }
+                                    .joinToString(" · ")
+                                if (sub.isNotEmpty()) {
+                                    Text(
+                                        sub,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
                             }
                         }

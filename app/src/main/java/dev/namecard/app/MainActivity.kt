@@ -7,10 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +75,13 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import dev.namecard.app.shared.ui.NamecardInk
+import dev.namecard.app.shared.ui.NamecardTheme
+import dev.namecard.app.shared.ui.NamecardYellow
+import dev.namecard.app.shared.ui.TabIcons
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -122,11 +126,11 @@ import kotlinx.serialization.Serializable
 @Serializable private data object ExchangeHomeRoute
 
 /** 아래쪽 탭. 각 탭의 첫 화면 경로와 이름. 순서가 막대에 보이는 순서다. */
-private enum class AppTab(val label: String, val route: Any, val isAt: (NavDestination) -> Boolean) {
-    CARDS("명함", CardListRoute, { it.hasRoute<CardListRoute>() }),
-    EXCHANGE("교환", ExchangeHomeRoute, { it.hasRoute<ExchangeHomeRoute>() }),
-    MEETINGS("회의", MeetingListRoute, { it.hasRoute<MeetingListRoute>() }),
-    RELATIONS("인맥", RelationHomeRoute, { it.hasRoute<RelationHomeRoute>() }),
+private enum class AppTab(val label: String, val icon: ImageVector, val route: Any, val isAt: (NavDestination) -> Boolean) {
+    CARDS("명함", TabIcons.Card, CardListRoute, { it.hasRoute<CardListRoute>() }),
+    EXCHANGE("교환", TabIcons.Exchange, ExchangeHomeRoute, { it.hasRoute<ExchangeHomeRoute>() }),
+    MEETINGS("회의", TabIcons.Meeting, MeetingListRoute, { it.hasRoute<MeetingListRoute>() }),
+    RELATIONS("인맥", TabIcons.People, RelationHomeRoute, { it.hasRoute<RelationHomeRoute>() }),
 }
 
 /**
@@ -242,9 +246,8 @@ class MainActivity : ComponentActivity() {
                     newShared.value = null
                 }
             }
-            // 기기의 어두운 모드에 맞춰 색을 바꾼다. 상태 표시줄 아이콘 색과 화면 색이 어긋나지 않게 하기 위해서다.
-            val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-            MaterialTheme(colorScheme = colors) {
+            // 앱 전체 테마(색, 모서리, 글자). 기기의 어두운 모드를 따른다
+            NamecardTheme {
                 val session by app.sessionHolder.session.collectAsStateWithLifecycle()
                 if (session == null) {
                     LoginScreen(viewModel { LoginViewModel(app.authApi, app.sessionHolder) }, googleSource)
@@ -341,18 +344,28 @@ private fun AppNavigation(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (tab != null) {
-                NavigationBar {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     AppTab.entries.forEach { item ->
                         NavigationBarItem(
                             selected = item == tab,
                             onClick = { if (item != tab) nav.openTab(item) },
                             icon = {
+                                // 글자 이름이 바로 아래에 붙으므로 아이콘의 읽어 주기 설명은 비운다
                                 if (item == AppTab.EXCHANGE && count > 0) {
-                                    BadgedBox(badge = { Badge { Text("$count") } }) { Text(item.label) }
+                                    BadgedBox(badge = { Badge { Text("$count") } }) { Icon(item.icon, contentDescription = null) }
                                 } else {
-                                    Text(item.label)
+                                    Icon(item.icon, contentDescription = null)
                                 }
                             },
+                            label = { Text(item.label) },
+                            // 선택된 탭: 노란 알약 바탕 위 검은 아이콘, 이름은 굵게
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = NamecardInk,
+                                indicatorColor = NamecardYellow,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                         )
                     }
                 }

@@ -110,7 +110,7 @@
 | 볼 것 | 위치 |
 |---|---|
 | 서버 코드 | 서버 `shared/`: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인, 처리한 요청 기록 비우기·정리(`processed_requests.py`), 앱 링크 확인 파일(`app_links.py`), 사진 다시 만들기(`photo.py`), 모든 요청 앞의 요청 횟수 제한(`rate_limit.py`), 접속 기록 속 웹 명함 주소 가리기(`log_privacy.py`) |
-| 앱 코드 | 앱 `shared/`: 서버 통신 클라이언트(`ApiClient.kt`, 로그인 토큰 붙이기와 401 처리) |
+| 앱 코드 | ① 앱 `shared/`: 서버 통신 클라이언트(`ApiClient.kt`, 로그인 토큰 붙이기와 401 처리)<br>② 앱 `shared/ui/`: 공통 화면 모양. 앱 전체 테마(`NamecardTheme.kt`: 색, 모서리, 글자), 노란 주 버튼(`Button.kt`, 화면은 material3 대신 이 `Button`을 import), 이름 첫 글자 동그라미(`Avatar.kt`), 아래 탭 아이콘(`TabIcons.kt`) |
 | 조립 | ① 서버 `main.py`(1시간마다 오래된 기록을 지우는 정리 작업, 10분마다 인식 결과를 비우는 작업 포함)<br>② 앱 `MainActivity.kt`(로그인 여부에 따른 첫 화면, 화면 이동), `NamecardApplication.kt`(조립) |
 | DB 표 | [schema_migrations](database.md#schema_migrations-적용한-구조-변경-기록-구현됨-관리용) |
 | 테스트 | 서버 `test_layers.py`(계층·모듈 경계 검사), `test_cleanup.py`(주기 정리), `test_migration_files.py`, `test_health.py`, `test_routing_doc.py`(이 문서에 모든 모듈이 있는지) |
@@ -136,6 +136,7 @@
 | 글을 다른 앱으로 보내는 공유 창 | 앱 `shared/ShareText.kt` |
 | 회의 기록 입력 규칙 변경 | 서버 `meetings/domain.py`와 앱 `meetings/domain/Meeting.kt`(둘 다 고친다) |
 | 사용자 기록을 담는 새 표 추가 | 그 모듈 저장소의 `erase_owner`(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 `test_account_deletion.py`가 실패한다 |
+| 앱 색, 글자 모양, 모서리 둥글기 바꾸기 | 앱 `shared/ui/NamecardTheme.kt` 한 곳. 각 화면은 색을 직접 쓰지 않고 테마 색을 쓴다(QR 그림만 읽히도록 흰 바탕 검은 점으로 고정) |
 | 화면 구성이나 탭 바꾸기 | 앱 `MainActivity.kt`(탭과 화면 이동 조립)와 [화면 지도](screens.md) |
 | 흐름도 시나리오 그림 고치기 | 원본 `docs/diagrams/flows/*.mmd`(mermaid 글)를 고치고 `uv run --with markdown python docs/render_diagrams.py`로 `docs/images/flows/*.svg`를 다시 만든다 |
 | 전체 구성도, 사용자 여정 그림 고치기 | `docs/images/architecture.svg`, `docs/images/user-journey.svg`를 직접 고친다(손으로 그린 SVG) |

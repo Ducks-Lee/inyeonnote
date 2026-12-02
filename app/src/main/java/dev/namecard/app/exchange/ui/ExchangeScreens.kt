@@ -23,7 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import dev.namecard.app.shared.ui.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +71,7 @@ import dev.namecard.app.exchange.domain.CardContent
 import dev.namecard.app.exchange.domain.CardField
 import dev.namecard.app.exchange.domain.WebCardLink
 import dev.namecard.app.shared.findActivity
+import dev.namecard.app.shared.ui.InitialAvatar
 import dev.namecard.app.shared.shareText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -446,7 +447,8 @@ fun CardPreviewScreen(
 private fun CardBox(card: CardContent, photo: ByteArray? = null) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (photo != null) PhotoAvatar(photo, 64.dp)
+            // 사진이 없으면 이름 첫 글자 동그라미(메신저 프로필처럼)
+            if (photo != null) PhotoAvatar(photo, 64.dp) else InitialAvatar(card.displayName, size = 64.dp)
             Text(card.displayName, style = MaterialTheme.typography.titleLarge)
             card.shownRows().filter { it.first != CardField.NAME.label }.forEach { (label, value) ->
                 Text("$label: $value", style = MaterialTheme.typography.bodyMedium)

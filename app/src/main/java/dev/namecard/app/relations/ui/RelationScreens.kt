@@ -2,6 +2,7 @@ package dev.namecard.app.relations.ui
 
 import dev.namecard.app.shared.openAppSettings
 import dev.namecard.app.shared.isPermissionBlocked
+import dev.namecard.app.shared.ui.InitialAvatar
 import android.content.pm.PackageManager
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
@@ -21,7 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import dev.namecard.app.shared.ui.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -422,7 +423,10 @@ fun OverdueScreen(viewModel: OverdueViewModel, onBack: () -> Unit, onOpenCard: (
             if (!state.loading && state.error == null && state.people.isEmpty()) item { Text("기간을 넘긴 사람이 없습니다.") }
             items(state.people, key = { it.card.cardId }) { p ->
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // 메신저 친구 목록처럼 왼쪽에 이름 첫 글자 동그라미
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    InitialAvatar(p.card.name, p.card.company, 44.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(onClick = { onOpenCard(p.card.cardId) }, contentPadding = PaddingValues(0.dp)) {
                             Text(
                                 listOf(p.card.name.ifBlank { "이름 없는 명함" }, p.card.company).filter { it.isNotBlank() }.joinToString(" · "),
@@ -444,6 +448,7 @@ fun OverdueScreen(viewModel: OverdueViewModel, onBack: () -> Unit, onOpenCard: (
                             TextButton(onClick = { contactFor = p }, enabled = !state.busy) { Text("연락함") }
                             TextButton(onClick = { viewModel.snooze(p.card.cardId) }, enabled = !state.busy) { Text("1주 뒤 다시") }
                         }
+                    }
                     }
                 }
             }
