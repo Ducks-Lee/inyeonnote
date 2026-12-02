@@ -11,10 +11,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,10 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.ActivityNotFoundException
 import android.net.Uri
 import dev.namecard.app.cards.data.ExportFailed
 import dev.namecard.app.cards.data.ExportFileStore
+import dev.namecard.app.shared.findActivity
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +40,32 @@ import kotlinx.coroutines.withContext
 import dev.namecard.app.cards.domain.ExportFormat
 
 // 화면 계층: 명함 파일 내보내기 창과, 만든 파일을 저장하거나 다른 앱으로 보내는 처리
+
+/**
+ * 내보내기 전체(형식 고르는 창, 저장·보내기, 결과 안내)를 한 번에 붙인다. [설정] 화면이 쓴다.
+ * show: 형식 고르는 창을 띄울지. 파일이 준비되거나 결과가 나오면 onDismiss로 닫고, 결과는 snackbar로 알린다.
+ * viewModel은 명함 목록 화면과 같은 것을 넘긴다. 인터넷이 없을 때 그 화면이 들고 있던 목록으로 만들기 위해서다.
+ */
+@Composable
+fun CardExportHost(viewModel: CardListViewModel, show: Boolean, onDismiss: () -> Unit, snackbar: SnackbarHostState) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    ExportEffects(state.export, viewModel)
+    // 화면을 떠나면 아직 시작하지 않은 내보내기를 버린다. 화면을 돌려 다시 그릴 때는 이어서 한다
+    val activity = LocalContext.current.findActivity()
+    DisposableEffect(viewModel) {
+        onDispose { if (activity?.isChangingConfigurations != true) viewModel.abandonExport() }
+    }
+    LaunchedEffect(state.export.ready, state.export.message) {
+        if (state.export.ready != null || state.export.message != null) onDismiss()
+        state.export.message?.let {
+            snackbar.showSnackbar(it)
+            viewModel.exportMessageShown()
+        }
+    }
+    if (show) {
+        ExportDialog(preparing = state.export.preparing, onDismiss = onDismiss, onExport = viewModel::prepareExport)
+    }
+}
 
 /**
  * 내보내기 상태에 따라 저장 위치 고르기 화면이나 공유 창을 띄운다.

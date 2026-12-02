@@ -30,6 +30,7 @@ import dev.namecard.app.accounts.ui.LoginViewModel
 import dev.namecard.app.cards.domain.CardRepository
 import dev.namecard.app.cards.domain.incomingNoteText
 import dev.namecard.app.cards.ui.CardDetailScreen
+import dev.namecard.app.cards.ui.CardExportHost
 import dev.namecard.app.cards.ui.CardDetailViewModel
 import dev.namecard.app.cards.ui.CardEditScreen
 import dev.namecard.app.cards.ui.CardEditViewModel
@@ -85,6 +86,8 @@ import dev.namecard.app.shared.ui.NamecardTheme
 import dev.namecard.app.shared.ui.ThemeMode
 import dev.namecard.app.shared.ui.NamecardYellow
 import dev.namecard.app.shared.ui.TabIcons
+import dev.namecard.app.shared.ui.SettingsScreen
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -118,6 +121,8 @@ import kotlinx.serialization.Serializable
 // id가 없으면 새 회의. cardId: 명함 화면에서 들어오면 그 사람을 참석자로 미리 고른다
 @Serializable private data class MeetingEditRoute(val id: String? = null, val cardId: String? = null)
 @Serializable private data object AccountRoute
+// [설정] 화면(화면 모드, 파일로 내보내기, 계정). 명함 목록 위쪽 톱니바퀴 버튼으로 들어간다
+@Serializable private data object SettingsRoute
 // 인맥 관리: 알림 설정과 관계 분류 편집, "오래 연락 안 한 사람" 목록(연락 알림을 누르면 여기로 온다)
 @Serializable private data object RelationHomeRoute
 @Serializable private data object OverdueRoute
@@ -410,9 +415,7 @@ private fun AppNavigation(
                 photos = app.cardPhotos,
                 onOpen = { nav.navigate(CardDetailRoute(it)) },
                 onAdd = { nav.navigate(CardEditRoute()) },
-                onAccount = { nav.navigate(AccountRoute) },
-                themeMode = app.themeModes.mode.collectAsStateWithLifecycle().value,
-                onThemeMode = app.themeModes::set,
+                onSettings = { nav.navigate(SettingsRoute) },
                 filterContent = { GroupFilterBar(filter) },
                 allowedIds = filterState.allowedIds,
             )
@@ -436,7 +439,11 @@ private fun AppNavigation(
         }
         composable<MyCardRoute> {
             MyCardScreen(
-                viewModel = viewModel { MyCardViewModel(app.exchangeRepository, BuildConfig.API_BASE_URL) },
+                viewModel = viewModel {
+                    MyCardViewModel(
+                        app.exchangeRepository, BuildConfig.API_BASE_URL, scanner = app.cardScanner, imageReader = app.scanImageReader,
+                    )
+                },
                 onBack = { nav.popBackStack() },
                 apiBase = BuildConfig.API_BASE_URL,
                 // 맞댄 상대가 자기 주소도 보내 왔다(한 번 접촉 쌍방향). 내 명함 화면을 닫고 상대 명함 미리보기로 간다
@@ -612,7 +619,28 @@ private fun AppNavigation(
                 },
             )
         }
-        // 계정(로그아웃) 화면. 명함 목록 화면 위쪽 "더보기" 메뉴에서 들어간다
+        composable<SettingsRoute> { entry ->
+            // 내보내기는 명함 목록 화면과 같은 상태를 쓴다. 인터넷이 없을 때 그 화면이 들고 있던 목록으로 만들기 위해서다.
+            // 설정은 명함 목록에서만 들어오므로 목록 화면이 아래에 있다. 없으면(예상 밖) 따로 만든다
+            val listEntry = remember(entry) { runCatching { nav.getBackStackEntry<CardListRoute>() }.getOrNull() }
+            val cards = if (listEntry != null) {
+                viewModel(listEntry) { CardListViewModel(repository) }
+            } else {
+                viewModel { CardListViewModel(repository) }
+            }
+            var showExport by rememberSaveable { mutableStateOf(false) }
+            val snackbar = remember { SnackbarHostState() }
+            CardExportHost(cards, showExport, onDismiss = { showExport = false }, snackbar = snackbar)
+            SettingsScreen(
+                themeMode = app.themeModes.mode.collectAsStateWithLifecycle().value,
+                onThemeMode = app.themeModes::set,
+                onExport = { showExport = true },
+                onAccount = { nav.navigate(AccountRoute) },
+                onBack = { nav.popBackStack() },
+                snackbar = snackbar,
+            )
+        }
+        // 계정(로그아웃) 화면. [설정] 화면에서 들어간다
         composable<AccountRoute> {
             AccountScreen(viewModel = viewModel { accountViewModel() }, onBack = { nav.popBackStack() })
         }

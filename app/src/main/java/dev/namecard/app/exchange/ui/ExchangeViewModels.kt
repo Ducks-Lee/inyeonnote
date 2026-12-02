@@ -2,6 +2,13 @@ package dev.namecard.app.exchange.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.namecard.app.cards.domain.CardError
+import dev.namecard.app.cards.domain.CardFields
+import dev.namecard.app.cards.domain.CardScanner
+import dev.namecard.app.cards.domain.ScanImageReader
+import dev.namecard.app.cards.domain.scanRetryable
+import dev.namecard.app.exchange.domain.fillMyCardFromScan
+import kotlinx.coroutines.CancellationException
 import dev.namecard.app.exchange.domain.CardContent
 import dev.namecard.app.exchange.domain.CardField
 import dev.namecard.app.exchange.domain.CardPreview
@@ -41,10 +48,16 @@ data class MyCardState(
     val dirty: Boolean = false,
     val error: String? = null,
     val message: String? = null,
+    val scanning: Boolean = false, // 찍은 명함을 서버가 읽는 중. 그동안 칸을 고치거나 저장하지 않는다
+    val scanError: String? = null,
+    val canRetryScan: Boolean = false, // 같은 사진을 다시 보내 볼 만한 실패인지
 ) {
     val content: CardContent get() = form.copy(phones = phonesOf(phonesText))
 
-    val canSave: Boolean get() = loaded && !saving && !loading
+    val canSave: Boolean get() = loaded && !saving && !loading && !scanning
+
+    /** 칸을 고치거나 명함을 찍을 수 있는지. 불러오는 중, 저장 중, 읽는 중에는 막는다. */
+    val editable: Boolean get() = loaded && !loading && !saving && !scanning
 
     /** 사진 공개 스위치를 바꾸고 아직 저장하지 않음. 이때 사진을 올리면 저장된 이전 설정(예: 공개)으로 보이므로 막는다. */
     val photoChoiceUnsaved: Boolean get() = photoPublic != savedPhotoPublic
@@ -53,11 +66,26 @@ data class MyCardState(
     val canChangePhoto: Boolean get() = canSave && version != null && !photoBusy && !photoChoiceUnsaved
 }
 
-class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase: String) : ViewModel() {
+/**
+ * scanner, imageReader: 명함 촬영 인식(명함 모듈의 것을 그대로 쓴다). 둘 다 있어야 [명함 촬영]이 보인다.
+ */
+class MyCardViewModel(
+    private val repo: ExchangeRepository,
+    private val apiBase: String,
+    private val scanner: CardScanner? = null,
+    private val imageReader: ScanImageReader? = null,
+) : ViewModel() {
     private val _state = MutableStateFlow(MyCardState())
     val state: StateFlow<MyCardState> = _state
 
+    val canScan: Boolean get() = scanner != null && imageReader != null
+
+    // 읽기에 실패한 사진. [다시 시도]를 누르면 같은 바이트를 다시 보낸다(서버가 이전 결과를 돌려줄 수 있다)
+    private var lastScanImage: ByteArray? = null
+
     fun load() {
+        // 명함을 읽는 중에 불러오면, 늦게 온 서버 내용이 읽어서 채운 칸을 덮어쓴다
+        if (_state.value.scanning) return
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             try {
@@ -87,11 +115,74 @@ class MyCardViewModel(private val repo: ExchangeRepository, private val apiBase:
         dirty = false,
     )
 
-    // 저장하는 동안에는 고치지 않는다(저장 결과가 그사이 고친 내용을 덮어쓰지 않게)
+    // 저장하거나 읽는 동안에는 고치지 않는다(결과가 그사이 고친 내용을 덮어쓰지 않게)
     fun edit(change: (CardContent) -> CardContent) =
-        _state.update { if (it.saving) it else it.copy(form = change(it.form), dirty = true) }
+        _state.update { if (it.saving || it.scanning) it else it.copy(form = change(it.form), dirty = true) }
 
-    fun editPhones(text: String) = _state.update { if (it.saving) it else it.copy(phonesText = text, dirty = true) }
+    fun editPhones(text: String) =
+        _state.update { if (it.saving || it.scanning) it else it.copy(phonesText = text, dirty = true) }
+
+    /** 찍거나 고른 명함 사진(주소)을 줄여 서버로 보내 읽고, 결과를 칸에 채운다. 저장은 사용자가 확인한 뒤 한다. */
+    fun scan(imageUri: String) {
+        val reader = imageReader ?: return
+        if (!canScan || !_state.value.editable) return
+        _state.update { it.copy(scanning = true, scanError = null, canRetryScan = false, error = null) }
+        viewModelScope.launch {
+            val image = try {
+                reader.read(imageUri)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(scanning = false, scanError = "사진을 읽지 못했습니다. 다른 사진으로 해 주세요") }
+                return@launch
+            }
+            lastScanImage = image
+            sendScan(image)
+        }
+    }
+
+    /** 실패한 사진을 그대로 다시 보낸다. */
+    fun retryScan() {
+        val image = lastScanImage ?: return
+        if (!canScan || !_state.value.editable) return
+        _state.update { it.copy(scanning = true, scanError = null, canRetryScan = false) }
+        viewModelScope.launch { sendScan(image) }
+    }
+
+    private suspend fun sendScan(image: ByteArray) {
+        try {
+            val result = checkNotNull(scanner).scan(image)
+            lastScanImage = null
+            val found = result.fields.toContent()
+            _state.update {
+                val filled = fillMyCardFromScan(it.content, found)
+                // 바뀐 칸이 없으면(손글씨나 칸 밖 글자만 읽음) 고친 것으로 치지 않는다. QR이 숨지 않게 한다
+                if (filled == it.content) {
+                    return@update it.copy(scanning = false, scanError = "명함에서 칸에 넣을 정보를 찾지 못했습니다. 직접 입력해 주세요")
+                }
+                // 전화번호 칸은 글로 들고 있으므로, 결과에 번호가 있을 때만 글을 새로 만든다(사용자가 적은 형식을 지킨다)
+                val phonesText = if (filled.phones != it.content.phones) filled.phones.joinToString(", ") else it.phonesText
+                it.copy(
+                    form = filled,
+                    phonesText = phonesText,
+                    dirty = true,
+                    scanning = false,
+                    message = "명함을 읽었습니다. 틀린 곳이 없는지 확인한 뒤 저장하세요.",
+                )
+            }
+        } catch (e: CardError) {
+            val retry = scanRetryable(e)
+            if (!retry) lastScanImage = null
+            _state.update { it.copy(scanning = false, scanError = e.message, canRetryScan = retry) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // 예상하지 못한 오류에도 "읽는 중"에 갇혀 입력이 잠기지 않게 한다
+            _state.update {
+                it.copy(scanning = false, scanError = "명함을 읽지 못했습니다. 다시 시도하거나 직접 입력해 주세요", canRetryScan = true)
+            }
+        }
+    }
 
     fun togglePhotoPublic(on: Boolean) = _state.update { if (it.saving) it else it.copy(photoPublic = on, dirty = true) }
 
@@ -355,3 +446,9 @@ class ExchangeBadgeViewModel(private val repo: ExchangeRepository) : ViewModel()
         }
     }
 }
+
+/** 명함 모듈의 인식 결과 칸을 내 명함 칸으로 옮긴다. 내 명함에만 있는 칸(주요 경력, 관심사)은 비워 둔다. */
+private fun CardFields.toContent() = CardContent(
+    name = name, company = company, department = department, title = title,
+    phones = phones, email = email, address = address, website = website,
+)

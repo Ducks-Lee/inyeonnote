@@ -1,7 +1,5 @@
 package dev.namecard.app.cards.ui
 
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +22,6 @@ import androidx.compose.material3.Card
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import dev.namecard.app.shared.ui.InitialAvatar
-import dev.namecard.app.shared.ui.ThemeMode
-import dev.namecard.app.shared.ui.ThemeModeDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,16 +30,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import dev.namecard.app.shared.ui.TabIcons
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -100,10 +96,8 @@ fun CardListScreen(
     viewModel: CardListViewModel,
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
-    onAccount: () -> Unit,
-    // 화면 모드(폰 설정 따름, 라이트, 다크). null이면 [더보기]에 화면 모드 메뉴를 보이지 않는다
-    themeMode: ThemeMode? = null,
-    onThemeMode: (ThemeMode) -> Unit = {},
+    // 위쪽 톱니바퀴 버튼. [설정] 화면(화면 모드, 파일로 내보내기, 계정)을 연다
+    onSettings: () -> Unit,
     // 다른 기능이 검색 칸 아래에 붙이는 거르기 줄(예: 관계 분류)과, 그 거르기로 보일 명함 번호(null이면 모두)
     filterContent: @Composable () -> Unit = {},
     allowedIds: Set<String>? = null,
@@ -116,55 +110,16 @@ fun CardListScreen(
     // 처음 열 때와 앱으로 돌아올 때마다 다시 받는다(받은 사진이 지워졌을 수 있다)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
-    var showExport by rememberSaveable { mutableStateOf(false) }
-    var showMore by remember { mutableStateOf(false) }
-    var showThemeMode by rememberSaveable { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
-    ExportEffects(state.export, viewModel)
-    // 파일이 준비되거나 결과가 나오면 내보내기 창을 닫고 결과를 아래에 알린다
-    LaunchedEffect(state.export.ready, state.export.message) {
-        if (state.export.ready != null || state.export.message != null) showExport = false
-        state.export.message?.let {
-            snackbar.showSnackbar(it)
-            viewModel.exportMessageShown()
-        }
-    }
-    if (showExport) {
-        ExportDialog(
-            preparing = state.export.preparing,
-            onDismiss = { showExport = false },
-            onExport = viewModel::prepareExport,
-        )
-    }
-
-    if (showThemeMode && themeMode != null) {
-        ThemeModeDialog(
-            current = themeMode,
-            onSelect = { onThemeMode(it); showThemeMode = false },
-            onDismiss = { showThemeMode = false },
-        )
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("명함") },
-                // 회의, 교환, 인맥은 아래쪽 탭으로 간다. 자주 쓰지 않는 내보내기와 계정은 "더보기" 메뉴에 둔다
+                // 회의, 교환, 인맥은 아래쪽 탭으로 간다. 자주 쓰지 않는 화면 모드, 내보내기, 계정은 [설정]에 둔다
                 actions = {
-                    Box {
-                        TextButton(onClick = { showMore = true }) { Text("더보기") }
-                        DropdownMenu(expanded = showMore, onDismissRequest = { showMore = false }) {
-                            DropdownMenuItem(text = { Text("파일로 내보내기") }, onClick = { showMore = false; showExport = true })
-                            if (themeMode != null) {
-                                DropdownMenuItem(text = { Text("화면 모드") }, onClick = { showMore = false; showThemeMode = true })
-                            }
-                            DropdownMenuItem(text = { Text("계정") }, onClick = { showMore = false; onAccount() })
-                        }
-                    }
+                    IconButton(onClick = onSettings) { Icon(TabIcons.Settings, contentDescription = "설정") }
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("명함 추가") } },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {

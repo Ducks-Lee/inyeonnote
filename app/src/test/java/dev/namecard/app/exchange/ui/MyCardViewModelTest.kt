@@ -1,6 +1,12 @@
 package dev.namecard.app.exchange.ui
 
+import dev.namecard.app.cards.domain.CardError
+import dev.namecard.app.cards.domain.CardFields
+import dev.namecard.app.cards.domain.CardScanner
+import dev.namecard.app.cards.domain.ScanImageReader
+import dev.namecard.app.cards.domain.ScannedCard
 import dev.namecard.app.exchange.domain.CardContent
+import kotlinx.coroutines.CompletableDeferred
 import dev.namecard.app.exchange.domain.CardField
 import dev.namecard.app.exchange.domain.CardPreview
 import dev.namecard.app.exchange.domain.ExchangeChannel
@@ -134,6 +140,122 @@ class MyCardViewModelTest {
         vm.save()
         assertEquals(1, repo.saves)
         assertEquals("$base/c/$TOKEN_A", vm.state.value.webLink)
+    }
+
+    /** 명함 모듈의 인식 흉내. gate를 두면 결과를 그 순간까지 붙잡아 둔다. */
+    private class FakeScanner(var fields: CardFields) : CardScanner {
+        var sent = 0
+        var error: CardError? = null
+        var gate: CompletableDeferred<Unit>? = null
+        override suspend fun scan(jpeg: ByteArray): ScannedCard {
+            sent++
+            gate?.await()
+            error?.let { error = null; throw it }
+            return ScannedCard("s1", fields, handwriting = "손글씨", other = "기타", reused = false)
+        }
+    }
+
+    private val reader = object : ScanImageReader {
+        override suspend fun read(uri: String): ByteArray = uri.toByteArray()
+    }
+
+    @Test
+    fun scan_fills_fields_without_saving() {
+        val repo = FakeRepo()
+        val scanner = FakeScanner(CardFields(name = "김민수", company = "한빛물산", phones = listOf("010-0345-6789")))
+        val vm = MyCardViewModel(repo, base, scanner, reader)
+        vm.load()
+        vm.editPhones("02-111-2222")
+        vm.edit { it.copy(career = "영업 10년") }
+        vm.scan("content://photo/1")
+        val s = vm.state.value
+        assertEquals("김민수", s.form.name)
+        assertEquals("한빛물산", s.form.company)
+        assertEquals("010-0345-6789", s.phonesText)
+        assertEquals("영업 10년", s.form.career)
+        assertTrue(s.dirty)
+        assertFalse(s.scanning)
+        assertEquals(0, repo.saves)
+        vm.save()
+        assertEquals(1, repo.saves)
+        assertEquals("김민수", repo.serverCard!!.content.name)
+    }
+
+    @Test
+    fun result_without_phones_keeps_typed_phone_text() {
+        val vm = MyCardViewModel(FakeRepo(), base, FakeScanner(CardFields(name = "김민수")), reader)
+        vm.load()
+        vm.editPhones("02-111-2222\n010-3333-4444")
+        vm.scan("content://photo/1")
+        assertEquals("02-111-2222\n010-3333-4444", vm.state.value.phonesText)
+    }
+
+    @Test
+    fun fields_and_save_are_locked_while_reading() = runTest {
+        val repo = FakeRepo()
+        val scanner = FakeScanner(CardFields(name = "김민수")).apply { gate = CompletableDeferred() }
+        val vm = MyCardViewModel(repo, base, scanner, reader)
+        vm.load()
+        vm.scan("content://photo/1")
+        assertTrue(vm.state.value.scanning)
+        assertFalse(vm.state.value.canSave)
+        vm.edit { it.copy(name = "읽는 중에 쓴 이름") }
+        vm.save()
+        assertEquals("", vm.state.value.form.name)
+        assertEquals(0, repo.saves)
+        scanner.gate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("김민수", vm.state.value.form.name)
+        assertTrue(vm.state.value.canSave)
+    }
+
+    @Test
+    fun network_failure_can_be_retried_with_the_same_photo() {
+        val scanner = FakeScanner(CardFields(name = "김민수")).apply { error = CardError.Network(RuntimeException("끊김")) }
+        val vm = MyCardViewModel(FakeRepo(), base, scanner, reader)
+        vm.load()
+        vm.scan("content://photo/1")
+        assertTrue(vm.state.value.canRetryScan)
+        assertEquals("서버에 연결하지 못했습니다", vm.state.value.scanError)
+        vm.retryScan()
+        assertEquals(2, scanner.sent)
+        assertEquals("김민수", vm.state.value.form.name)
+        assertEquals(null, vm.state.value.scanError)
+    }
+
+    @Test
+    fun result_with_nothing_to_fill_keeps_card_unchanged_and_explains() {
+        val content = CardContent(name = "김교환")
+        val repo = FakeRepo().apply { serverCard = MyCard(content, setOf(CardField.NAME), content, TOKEN_A, 1) }
+        val vm = MyCardViewModel(repo, base, FakeScanner(CardFields()), reader)
+        vm.load()
+        vm.scan("content://photo/1")
+        val s = vm.state.value
+        assertFalse(s.dirty) // QR이 숨지 않는다
+        assertEquals("김교환", s.form.name)
+        assertEquals("명함에서 칸에 넣을 정보를 찾지 못했습니다. 직접 입력해 주세요", s.scanError)
+    }
+
+    @Test
+    fun reload_is_ignored_while_reading() = runTest {
+        val repo = FakeRepo()
+        val scanner = FakeScanner(CardFields(name = "김민수")).apply { gate = CompletableDeferred() }
+        val vm = MyCardViewModel(repo, base, scanner, reader)
+        vm.load()
+        vm.scan("content://photo/1")
+        val other = CardContent(name = "다른 폰에서 쓴 이름")
+        repo.serverCard = MyCard(other, setOf(CardField.NAME), other, TOKEN_A, 1)
+        vm.load()
+        scanner.gate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("김민수", vm.state.value.form.name)
+        assertTrue(vm.state.value.dirty)
+    }
+
+    @Test
+    fun scan_is_hidden_without_scanner() {
+        assertFalse(MyCardViewModel(FakeRepo(), base).canScan)
+        assertTrue(MyCardViewModel(FakeRepo(), base, FakeScanner(CardFields()), reader).canScan)
     }
 
     @Test

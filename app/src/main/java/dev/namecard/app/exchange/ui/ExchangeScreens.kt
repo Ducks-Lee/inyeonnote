@@ -75,6 +75,8 @@ import dev.namecard.app.exchange.domain.CardField
 import dev.namecard.app.exchange.domain.WebCardLink
 import dev.namecard.app.shared.findActivity
 import dev.namecard.app.shared.ui.InitialAvatar
+import dev.namecard.app.shared.ui.CardScanPanel
+import dev.namecard.app.shared.ui.rememberCardScanLaunchers
 import dev.namecard.app.shared.shareText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -160,7 +162,10 @@ fun MyCardScreen(
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.uploadPhoto { withContext(Dispatchers.IO) { squarePhotoJpeg(context, uri) } }
     }
-    LaunchedEffect(Unit) { viewModel.load() }
+    // 처음 열 때만 불러온다. 화면을 돌려 다시 그릴 때 불러오면 저장하지 않은 수정과 읽어서 채운 칸을 덮어쓴다
+    LaunchedEffect(Unit) { if (!viewModel.state.value.loaded) viewModel.load() }
+    // 명함 촬영 실행기는 화면 맨 위에서 만든다. 촬영 칸은 목록의 한 줄이라 스크롤하면 사라질 수 있기 때문이다
+    val scanLaunchers = rememberCardScanLaunchers(viewModel::scan)
     LaunchedEffect(state.message) {
         state.message?.let {
             snackbar.showSnackbar(it)
@@ -171,7 +176,8 @@ fun MyCardScreen(
     // 저장하지 않은 수정이 있으면 내보내지 않는다(QR과 링크 보내기를 숨기는 것과 같다). 맞댄 상대 주소가 와서
     // 미리보기로 넘어가면 고치던 내용이 사라지기 때문이다
     val link = state.webLink
-    val sharing = link.takeIf { !state.dirty }
+    // 명함을 읽는 중에도 내보내지 않는다. 그사이 교환이 끝나 미리보기로 넘어가면 읽던 결과가 사라진다
+    val sharing = link.takeIf { !state.dirty && !state.scanning }
     LifecycleResumeEffect(sharing) {
         NfcShare.uri = sharing
         onPauseOrDispose { NfcShare.uri = null }
@@ -181,12 +187,13 @@ fun MyCardScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val peerHandler by rememberUpdatedState(onPeerToken)
     val myToken by rememberUpdatedState(link?.let { WebCardLink.tokenOf(it, apiBase) })
+    val busyScanning by rememberUpdatedState(state.scanning)
     LaunchedEffect(lifecycleOwner, apiBase) {
         var handled = false
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             NfcShare.peerUris.collect { peer ->
                 val token = WebCardLink.tokenOf(peer, apiBase)
-                if (!handled && token != null && token != myToken) {
+                if (!handled && !busyScanning && token != null && token != myToken) {
                     handled = true
                     peerHandler(token)
                 }
@@ -253,6 +260,19 @@ fun MyCardScreen(
             } else if (!state.loading) {
                 item { Text("내 명함을 저장하면 QR과 링크가 생깁니다. 처음에는 이름, 회사, 직함과 사진만 공개합니다.") }
             }
+            if (viewModel.canScan) {
+                item {
+                    CardScanPanel(
+                        hint = "내 종이 명함을 찍으면 칸을 채워 드립니다. 확인한 뒤 [저장]을 눌러야 반영됩니다.",
+                        scanning = state.scanning,
+                        enabled = state.editable,
+                        error = state.scanError,
+                        canRetry = state.canRetryScan,
+                        launchers = scanLaunchers,
+                        onRetry = viewModel::retryScan,
+                    )
+                }
+            }
             item {
                 Text(
                     "켜 둔 칸만 상대에게 보입니다. 메모는 공개되지 않습니다.",
@@ -264,7 +284,7 @@ fun MyCardScreen(
                     field = field,
                     value = if (field == CardField.PHONES) state.phonesText else state.form.valueOf(field),
                     public = field in state.publicFields,
-                    enabled = state.loaded && !state.saving,
+                    enabled = state.editable,
                     onValue = { v -> if (field == CardField.PHONES) viewModel.editPhones(v) else viewModel.edit { it.with(field, v) } },
                     onPublic = { viewModel.togglePublic(field, it) },
                 )
