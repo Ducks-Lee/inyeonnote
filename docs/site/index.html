@@ -8352,8 +8352,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>DB 한 단계 위(전용 1 vCPU, 메모리 3.75GB)</td>
-<td>월 약 49–64달러에 SSD 10GB 2.21달러</td>
-<td>추정: 서울 단가 확인 불가. 공식 가격표의 지역 표시 없는 기본 단가(vCPU 시간당 0.0413달러, 메모리 GiB 시간당 0.007달러)로 계산하면 49.3달러다. 서울이 이보다 최대 30% 비싸다고 가정해 범위를 잡았다</td>
+<td>① 인스턴스 월 약 64.1달러(vCPU 시간당 0.0537달러, 메모리 GiB 시간당 0.0091달러)<br>② SSD 10GB 월 2.21달러</td>
+<td>확인: <a href="https://cloud.google.com/sql/pricing">Cloud SQL 가격</a>의 서울(asia-northeast3), Enterprise 범용 단가</td>
 </tr>
 <tr>
 <td>녹음 임시 저장(Cloud Storage, 서울)</td>
@@ -8463,7 +8463,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>DB(Cloud SQL, 백업 포함)</td>
 <td>13.3달러</td>
 <td>13.3달러</td>
-<td>약 53–67달러(한 단계 위로 올린다고 가정)</td>
+<td>약 67달러(한 단계 위로 올린다고 가정)</td>
 </tr>
 <tr>
 <td>녹음 임시 저장</td>
@@ -8493,7 +8493,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td><strong>소계</strong></td>
 <td><strong>약 20–48달러</strong><br><strong>(약 2.8만–6.7만 원)</strong></td>
 <td><strong>약 78–363달러</strong><br><strong>(약 10.9만–50.8만 원)</strong></td>
-<td><strong>약 717–3,620달러</strong><br><strong>(약 100만–507만 원)</strong></td>
+<td><strong>약 731–3,620달러</strong><br><strong>(약 102만–507만 원)</strong></td>
 </tr>
 <tr>
 <td>이 가운데 Claude</td>
@@ -8510,7 +8510,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 서버(10,000명)
   - 낮은 값: 요청 1,500만 건 × 0.03초. CPU 15.1달러, 메모리 0.8달러, 요청 6.0달러를 더하고 무료 구간 약 6달러를 뺀 약 16달러
   - 높은 값: 일반 요청을 0.1초로 올림해 약 53달러, 명함 인식 20만 장 × 3.2초 대기에 약 23달러를 더한 약 76달러
-- DB: 공유형 12.2달러 + 백업 1.04달러. 1만 명은 전용 1 vCPU 51.5–66.3달러(SSD 포함) + 백업 1.04달러
+- DB: 공유형 12.2달러 + 백업 1.04달러. 1만 명은 전용 1 vCPU 66.3달러(SSD 포함) + 백업 1.04달러
 - 녹음 임시 저장(10,000명): 한 달 4,000시간 × 14.4MB = 약 57.6GB. 평균 하루 보관이면 늘 약 1.9GB가 남아 있다</p>
 <h2 id="doc-operating-cost--비용-상한-장치">비용 상한 장치</h2>
 <ul>
@@ -8528,7 +8528,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ol>
 <li><strong>음성 인식 서비스를 싼 쪽으로 고른다.</strong> 같은 사용량에서 CLOVA와 AssemblyAI는 약 5.7배 차이다. 정확도 시험 결과와 함께 본다(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>).</li>
 <li><strong>사용량이 크면 음성 인식을 직접 운영하는 방안을 비교한다.</strong> 개발 PC(RTX 4060 Ti)에서 faster-whisper의 처리 시간은 녹음 1분당 약 2.2초다(문서: 결정 기록 009, 영어 합성 음성 기준). 사용자 1만 명 가정의 4,000시간은 그래픽카드 약 147시간이다.
-   - 서울 리전 L4 그래픽카드 가상 머신(g2-standard-4)은 시간당 약 0.91달러다(추정: 공식 가격표의 서울 값 확인 불가. 클라우드 가격 비교 사이트 세 곳의 값. 미국 아이오와 공식 단가는 0.71달러). 필요한 시간만 켜면 약 133달러로, 외부 서비스 600–3,429달러보다 싸다.
+   - 서울 리전 L4 그래픽카드 가상 머신(g2-standard-4)은 시간당 약 0.91달러(0.9077달러)다(확인: 공식 가격표의 서울 값). 필요한 시간만 켜면 약 133달러로, 외부 서비스 600–3,429달러보다 싸다.
    - 이 금액에는 작업 대기열, 실패한 작업 다시 하기, 장애 복구를 만들고 운영하는 비용과 디스크 요금이 빠져 있다.
    - 한국어 정확도와 한국어 3시간 녹음의 처리 시간은 미측정이다.</li>
 <li><strong>DB는 실제 부하를 보고 올린다.</strong> 가장 작은 공유형은 Cloud SQL 서비스 수준 보장(SLA) 대상이 아니다. 비공개 테스트 동안 저장량과 부하를 보고 정한다.</li>
@@ -8544,7 +8544,6 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li>Claude 가격: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic 가격</a></li>
 <li>Google Cloud: <a href="https://cloud.google.com/run/pricing">Cloud Run 가격</a>, <a href="https://cloud.google.com/sql/pricing">Cloud SQL 가격</a>, <a href="https://cloud.google.com/storage/pricing">Cloud Storage 가격</a>, <a href="https://cloud.google.com/products/compute/pricing/accelerator-optimized">Compute Engine 그래픽카드 가상 머신 가격</a></li>
-<li>서울 그래픽카드 가상 머신 가격 비교: <a href="https://sparecores.com/server/gcp/g2-standard-4">Spare Cores</a>, <a href="https://pcr.cloud-mercato.com/providers/google/flavors/g2-standard-4">Cloud Mercato</a>, <a href="https://www.devzero.io/instances/gcp/g2-standard-4">DevZero</a></li>
 <li>음성 인식 서비스 단가: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>의 출처</li>
 </ul></article>
 <article id="doc-learning-00-start" class="doc" hidden><p class="path">docs/learning/00-start.md</p><h1 id="doc-learning-00-start--학습-안내">학습 안내</h1>
@@ -10264,7 +10263,7 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <tr>
 <td>운영자 비용</td>
 <td>인식 요금 0원</td>
-<td>늘 켜 두면 월 약 663달러(약 93만 원, 추정). L4 1장 가상 머신(g2-standard-4) 서울 시간당 약 0.91달러로 계산. 서울 공식 단가 확인 불가, 클라우드 가격 비교 사이트 세 곳의 값. 미국 아이오와 공식 단가는 0.71달러</td>
+<td>늘 켜 두면 월 약 663달러(약 93만 원). L4 1장 가상 머신(g2-standard-4)의 서울 공식 단가 시간당 0.9077달러로 계산</td>
 <td>한 장 약 0.24원. 사용자 1만 명이 한 달 20장씩이면 월 약 34달러(추정: <a href="#doc-operating-cost" data-doc="doc-operating-cost">운영 비용 산정</a>)</td>
 </tr>
 <tr>
@@ -10300,7 +10299,7 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 </ul>
 <h3 id="doc-decisions-003-card-recognition--비용이-같아지는-사용량">비용이 같아지는 사용량</h3>
 <ul>
-<li>그래픽카드 서버 한 대를 늘 켜 두는 비용(월 약 663달러, 추정)은 명함 약 390만 장의 Claude 요금과 같다.</li>
+<li>그래픽카드 서버 한 대를 늘 켜 두는 비용(월 약 663달러)은 명함 약 390만 장의 Claude 요금과 같다.</li>
 <li>한 사람이 한 달 20장이면 사용자 약 19.5만 명이다. 그 전까지는 Claude가 싸다.</li>
 <li>이 사용량이면 서버 한 대가 하루 종일 평균 초당 약 1.5장을 처리해야 한다. 한 대로 감당되는지는 미측정이다.</li>
 <li>정확도가 Claude만큼 나온다는 근거도 아직 없다.</li>
@@ -10315,7 +10314,7 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <h3 id="doc-decisions-003-card-recognition--다시-검토할-조건">다시 검토할 조건</h3>
 <ul>
 <li>운영 전체 하루 예산(기본 2달러) 때문에 거절된 명함 인식이나 요약 요청이 생긴다. 지금 예산으로는 Claude 요금이 월 약 60달러를 넘을 수 없으므로, 먼저 예산을 올릴지 정한다.</li>
-<li>하루 예산을 올린 뒤 월 Claude 요금이 약 330달러를 넘는다. 그래픽카드 서버 한 대 월 비용(약 663달러, 추정)의 절반이다.</li>
+<li>하루 예산을 올린 뒤 월 Claude 요금이 약 330달러를 넘는다. 그래픽카드 서버 한 대 월 비용(약 663달러)의 절반이다.</li>
 <li>사진을 외부로 보내지 않아야 하는 요구가 생긴다. 예: 기업 고객의 요구, 법령 변경. 이때는 Claude로 넘기지 않고 폰 안에서만 처리한다.</li>
 <li>Gemini Nano가 도는 폰이 실제 사용자의 절반을 넘고, 그 폰에서 실제 명함 정확도가 충분하다. 이때는 Gemini Nano를 먼저 쓰고 Claude를 보조로 둔다.</li>
 <li>실제 사용자 명함으로 만든 시험 세트에서 공개 비전 모델이 Claude와 같은 정확도를 낸다.</li>
