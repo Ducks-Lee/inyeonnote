@@ -30,6 +30,12 @@
             </intent-filter>
         </activity>
 
+        <!-- 실험 화면: 두 폰이 같은 화면으로 맞대는 NFC 교환. [교환] 탭의 "NFC 교환 (실험)" 버튼으로만 연다(앱 밖에서는 못 연다) -->
+        <activity
+            android:name=".experiment.nfc.NfcExperimentActivity"
+            android:exported="false"
+            android:label="NFC 교환 실험" />
+
         <!-- 발신자 표시 서비스. 사용자가 이 앱을 "발신자 표시 및 스팸 앱"으로 지정하면 시스템이 통화마다 부른다 -->
         <service
             android:name=".experiment.callerid.ExperimentCallScreeningService"

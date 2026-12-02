@@ -52,7 +52,10 @@ class CardHceService : HostApduService() {
     private var commands = 0
 
     override fun processCommandApdu(commandApdu: ByteArray?, extras: Bundle?): ByteArray {
-        if (commands++ == 0) firstCommandAt = SystemClock.elapsedRealtime()
+        if (commands++ == 0) {
+            firstCommandAt = SystemClock.elapsedRealtime()
+            NfcProbe.listener?.cardTouched()
+        }
         val apdu = commandApdu ?: return SW_NOT_FOUND
         val uri = NfcShare.uri ?: return SW_NOT_FOUND
         if (emulator == null || servingUri != uri) {
@@ -196,19 +199,50 @@ object NfcReading {
     }
 }
 
+/**
+ * 개발 빌드의 NFC 교환 실험 화면(app/src/debug)이 접촉과 읽기 결과를 지켜보는 곳. 정식 빌드에서는 아무도 등록하지 않아
+ * 늘 null이고, 기존 흐름의 동작은 바뀌지 않는다. NFC 처리 스레드에서 불린다.
+ */
+object NfcProbe {
+    interface Listener {
+        /** 상대 폰이 이 폰을 카드로 읽기 시작함(카드 흉내의 첫 명령). */
+        fun cardTouched()
+
+        /** 이 폰이 상대를 찾아 읽기 시작함. 같은 스레드에서 곧 readFinished가 불린다. */
+        fun readStarted()
+
+        /** 이 폰이 상대를 읽어 봄. uri: 읽은 상대 주소(못 읽었으면 null), sent: 내 주소를 보내 상대가 정상 응답함 */
+        fun readFinished(uri: String?, sent: Boolean)
+    }
+
+    @Volatile
+    var listener: Listener? = null
+}
+
+/** 실험용: 이미 찾은 태그에서 웹 명함 주소를 한 번 읽는다(읽은 뒤 ownUri로 내 주소를 보냄). 시간이 걸리므로 메인 스레드에서 부르지 않는다. */
+fun readNfcUriOnce(tag: Tag, ownUri: ((String) -> String?)?): String? = readUri(tag, ownUri)
+
 private const val NFC_LOG = "NamecardNfc"
+
+/** 개발 빌드에서만 NFC 기록을 남긴다(실험 화면의 기록 포함). */
+fun nfcDebugLog(line: String) {
+    if (BuildConfig.DEBUG) Log.d(NFC_LOG, line)
+}
 
 private fun readUri(tag: Tag, ownUri: ((String) -> String?)?): String? {
     val iso = IsoDep.get(tag) ?: return null
     val started = SystemClock.elapsedRealtime()
+    NfcProbe.listener?.readStarted()
     var uri: String? = null
+    var sent = false
     return try {
         iso.connect()
         iso.timeout = 2000
         uri = try {
-            Type4TagReader.readNdef(ownUri = ownUri) { iso.transceive(it) }?.let(NdefUri::firstUri)
+            Type4TagReader.readNdef(ownUri = ownUri, onSent = { sent = it }) { iso.transceive(it) }?.let(NdefUri::firstUri)
         } catch (e: Exception) {
             // 전용 번호 명령에 답하지 않는 태그가 있을 수 있어, 연결을 다시 맺고 표준 번호로만 한 번 더 읽는다
+            sent = false
             iso.close()
             iso.connect()
             Type4TagReader.readNdef(listOf(NDEF_AID)) { iso.transceive(it) }?.let(NdefUri::firstUri)
@@ -218,7 +252,8 @@ private fun readUri(tag: Tag, ownUri: ((String) -> String?)?): String? {
         null
     } finally {
         // 시험용 빌드에서만: 태그를 찾은 뒤 주소를 다 읽기까지 걸린 시간
-        if (BuildConfig.DEBUG) Log.d(NFC_LOG, "읽기 ${SystemClock.elapsedRealtime() - started}ms, 주소 ${if (uri != null) "읽음" else "못 읽음"}")
+        if (BuildConfig.DEBUG) Log.d(NFC_LOG, "읽기 ${SystemClock.elapsedRealtime() - started}ms, 주소 ${if (uri != null) "읽음" else "못 읽음"}, 내 주소 ${if (sent) "보냄" else "안 보냄"}")
+        NfcProbe.listener?.readFinished(uri, sent)
         try {
             iso.close()
         } catch (e: Exception) {

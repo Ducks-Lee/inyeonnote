@@ -89,6 +89,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavDestination
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -125,6 +126,9 @@ import kotlinx.serialization.Serializable
 @Serializable private data class CardPreviewRoute(val token: String, val channel: String)
 @Serializable private data object IncomingRoute
 @Serializable private data object NfcReceiveRoute
+
+// 개발 빌드 전용 NFC 교환 실험 화면. 코드는 app/src/debug에만 있어 이름으로만 연다
+private const val NFC_EXPERIMENT_ACTIVITY = "dev.namecard.app.experiment.nfc.NfcExperimentActivity"
 // [교환] 탭 첫 화면: 주는 길(내 명함)과 받는 길(QR 읽기, NFC로 받기), 받은 교환 요청
 @Serializable private data object ExchangeHomeRoute
 
@@ -414,6 +418,7 @@ private fun AppNavigation(
             )
         }
         composable<ExchangeHomeRoute> {
+            val context = LocalContext.current
             ExchangeHomeScreen(
                 badge = badge,
                 apiBase = BuildConfig.API_BASE_URL,
@@ -421,6 +426,12 @@ private fun AppNavigation(
                 onIncoming = { nav.navigate(IncomingRoute) },
                 onNfc = { nav.navigate(NfcReceiveRoute) },
                 onToken = { nav.navigate(CardPreviewRoute(it, ExchangeChannel.QR.wire)) },
+                // 개발 빌드에만 있는 NFC 교환 실험 화면(app/src/debug). 정식 빌드에는 그 화면이 없어 버튼도 넘기지 않는다
+                onNfcExperiment = if (BuildConfig.DEBUG) {
+                    { context.startActivity(Intent().setClassName(context, NFC_EXPERIMENT_ACTIVITY)) }
+                } else {
+                    null
+                },
             )
         }
         composable<MyCardRoute> {
