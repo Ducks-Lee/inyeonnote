@@ -517,7 +517,7 @@ def web_card(request: Request, token: str = Path(pattern=_TOKEN), service: Excha
         + (f'<p class="sub">{sub}</p>' if sub else "")
         + (f"<dl>{''.join(rows)}</dl>" if rows else "")
         + f'<a class="btn" href="{e(token)}.vcf">연락처에 저장</a>'
-        + '<p class="note">명함 앱이 있으면 앱에서 QR을 읽어 명함을 교환할 수 있습니다.</p>'
+        + '<p class="note">인연노트 앱이 있으면 앱에서 QR을 읽어 명함을 교환할 수 있습니다.</p>'
     )
     return _page(card.name or card.company, body)
 

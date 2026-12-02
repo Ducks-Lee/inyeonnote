@@ -189,7 +189,7 @@ def create_app(
 
     # 운영에서는 자동 API 문서(/docs, /redoc, /openapi.json)를 끈다. 모든 주소와 입력 모양을 공개하지 않기 위해서다
     app = FastAPI(
-        title="명함 앱 서버",
+        title="인연노트 서버",
         version=__version__,
         lifespan=lifespan,
         docs_url=None if production else "/docs",

@@ -245,14 +245,14 @@ _HEADERS = {
 _PAGE = """<!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>명함 앱 계정 삭제</title>
+<title>인연노트 계정 삭제</title>
 <style>
 body{{font-family:system-ui,sans-serif;margin:0;background:#f4f4f6;color:#1d1d1f}}
 main{{max-width:32rem;margin:2rem auto;background:#fff;border-radius:1rem;padding:1.5rem;box-shadow:0 1px 4px #0002}}
 h1{{margin:0 0 1rem;font-size:1.5rem}} h2{{font-size:1.05rem;margin:1.4rem 0 .4rem}}
 li{{margin:.25rem 0}} #result{{margin-top:1rem;font-weight:600}} .err{{color:#b00020}}
 </style></head><body><main>
-<h1>명함 앱 계정 삭제</h1>
+<h1>인연노트 계정 삭제</h1>
 <p>계정을 지우면 서버에 있는 내 기록을 모두 지웁니다.</p>
 <h2>지우는 것</h2>
 <ul>
@@ -347,7 +347,7 @@ _SCRIPT = """(function () {
   }
   function send(resp) {
     clearTimeout(refresh);
-    if (!window.confirm('이 구글 계정의 명함 앱 계정을 삭제할까요? ' + box.dataset.grace + ' 뒤에 완전히 지워집니다.')) {
+    if (!window.confirm('이 구글 계정의 인연노트 계정을 삭제할까요? ' + box.dataset.grace + ' 뒤에 완전히 지워집니다.')) {
       show('삭제하지 않았습니다. 다시 하려면 페이지를 새로 여세요.');
       return;
     }
@@ -358,7 +358,7 @@ _SCRIPT = """(function () {
     }).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
       .then(function (x) {
         if (!x.ok) { show('본인 확인에 실패했습니다. 페이지를 새로 열어 다시 해 주세요.', true); return; }
-        if (x.body.result === 'no_account') { show('이 구글 계정으로 가입한 명함 앱 계정이 없습니다.'); return; }
+        if (x.body.result === 'no_account') { show('이 구글 계정으로 가입한 인연노트 계정이 없습니다.'); return; }
         show('삭제를 요청했습니다. ' + new Date(x.body.delete_after).toLocaleDateString('ko-KR') + '에 완전히 지워집니다.');
       }).catch(function () { show('서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.', true); });
   }
