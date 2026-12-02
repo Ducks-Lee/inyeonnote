@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 두 폰 NFC 시험 도우미. `source scripts/phone/nfc_lib.sh` 한 뒤 함수를 부른다.
-# 받는 폰과 보내는 폰의 adb 주소는 NFC_X(USB 폰), NFC_G(무선 폰)로 바꿀 수 있다.
+# 받는 폰과 보내는 폰의 adb 주소는 NFC_X(USB 폰 시리얼), NFC_G(무선 폰 주소:포트)로 정한다.
+# 자기 폰 값은 같은 폴더의 devices.local.sh(저장소에 올리지 않음)에 NFC_X=…, NFC_G=… 로 적어 두면 읽는다.
 #
 # 지켜야 할 것(여러 번 틀린 점)
 # - 시작할 때 nfc_prepare: 무선 연결, 서버 역방향 연결(adb reverse, 다시 연결할 때마다 사라짐), 화면 유지, 잠금 확인
@@ -12,8 +13,10 @@
 # - 시험용 설정은 모든 시험이 끝난 뒤 nfc_restore로 되돌린다
 export MSYS_NO_PATHCONV=1
 ADB="${ADB:-$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe}"
+_nfc_dir="$(dirname "${BASH_SOURCE[0]}")"
+[ -f "$_nfc_dir/devices.local.sh" ] && . "$_nfc_dir/devices.local.sh"
 NFC_X="${NFC_X:-USB-SERIAL}"
-NFC_G="${NFC_G:-192.168.0.38:5555}"
+NFC_G="${NFC_G:-192.168.0.20:5555}"
 
 nfc_wait() { timeout "$1" tail -f /dev/null; return 0; }
 nfc_adb() { timeout 15 "$ADB" "$@"; }

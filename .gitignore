@@ -10,3 +10,6 @@ __pycache__/
 
 # 원격 저장소에 올리지 않는 문서(구체적인 사업 모델 등)
 docs/private/
+
+# 각자의 폰 adb 주소
+scripts/phone/devices.local.sh
