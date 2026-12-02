@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   디버그 빌드에만 들어가는 설정.
-  ① PC 개발 서버(localhost, 평문 HTTP)에 접속 허용
+  ① PC 개발 서버(localhost나 집 안 네트워크 주소, 평문 HTTP)에 접속 허용
   ② 0단계 실험: 발신자 표시 역할(통화 순간 상대 번호를 받는지) 실험 화면과 서비스. 정식 빌드에는 권한도 서비스도 들어가지 않는다.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 집 안 네트워크(같은 공유기)의 PC 개발 서버에 USB 없이 접속하기 위한 권한. 안드로이드 17부터 필요하다.
+         실행 중 허락을 받는 권한이라, 설치 뒤 adb shell pm grant dev.namecard.app android.permission.ACCESS_LOCAL_NETWORK
+         로 주거나 앱 정보 > 권한에서 켠다 -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!-- 실험: 통화가 끝난 시점(통화 상태가 대기로 돌아옴)을 알기 위한 권한 -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
