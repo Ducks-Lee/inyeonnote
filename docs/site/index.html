@@ -1428,8 +1428,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>FR-EX-02</td>
 <td>한쪽은 [내 명함] 화면을 열어 두고, 다른 쪽이 [NFC로 받기]를 누른 채 폰 뒷면을 맞댄다. 한 번에 서로의 웹 명함 주소를 주고받아 두 폰 모두 상대의 미리보기를 띄운다. 받는 쪽에 내 전자명함이 없으면 받는 폰에만 뜬다</td>
 <td>필수</td>
-<td>폰 두 대로 역할을 바꿔 가며 맞댄다</td>
-<td>폰 확인함</td>
+<td>폰 두 대로 역할을 바꿔 가며 맞댄다. 한 번 맞대 서로 주고받기는 폰 두 대 확인 전</td>
+<td>구현됨</td>
 </tr>
 <tr>
 <td>FR-EX-03</td>
@@ -2544,7 +2544,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <article id="doc-status" class="doc" hidden><p class="path">docs/status.md</p><h1 id="doc-status--구현-현황">구현 현황</h1>
 <ul>
 <li><a href="#doc-plan" data-doc="doc-plan">기획서</a>의 항목을 실제 코드와 비교한 문서</li>
-<li>기준: 2026-11-29, 커밋 <code>f3f26e5</code></li>
+<li>기준: 2026-12-03, 커밋 <code>489c926</code></li>
 <li>서버 코드: <code>server/src/namecard_server/</code></li>
 <li>앱 코드: <code>app/src/main/java/dev/namecard/app/</code></li>
 </ul>
@@ -2581,6 +2581,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>그래서 "폰에서 확인함"이 없는 완료 항목은 실제 기기와 외부 서비스까지 이어서 해 본 것이 아님</li>
 </ul>
 <h2 id="doc-status--요약">요약</h2>
+<ul>
+<li>출시 1차에 넣을 기능은 전화 자동 기록(인맥 관리 2차)을 빼고 모두 코드로 만들었다.</li>
+<li>아래 표의 "완료"는 만든 것만으로 세지 않는다. 자동 시험, 폰 확인, 측정 가운데 빠진 것이 있으면 "일부"로 센다. 그래서 "만듦" 수와 "완료" 수를 나란히 적는다.</li>
+<li>"만듦"은 코드가 있는 항목 수다. 측정이나 출시 작업처럼 만들 코드가 없는 항목은 "만듦"에서 세지 않는다.</li>
+</ul>
 <h3 id="doc-status--단계별-완료-비율">단계별 완료 비율</h3>
 <ul>
 <li>계산 기준: 기획서 단계 표의 완료 기준 하나를 한 항목으로 세고, "완료" 항목 수를 전체 항목 수로 나눔. "일부"는 완료로 세지 않음</li>
@@ -2591,6 +2596,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <th>단계</th>
 <th>내용</th>
+<th>만듦</th>
 <th>완료</th>
 <th>일부</th>
 <th>시작 안 함</th>
@@ -2601,6 +2607,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>0</td>
 <td>개발 환경과 작은 실험</td>
+<td>4/4</td>
 <td>3</td>
 <td>1</td>
 <td>0</td>
@@ -2609,6 +2616,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>1</td>
 <td>명함 직접 입력과 촬영 인식</td>
+<td>2/2 (측정 항목 1개 제외)</td>
 <td>1</td>
 <td>2</td>
 <td>0</td>
@@ -2617,6 +2625,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>2</td>
 <td>회의 기록과 캘린더</td>
+<td>3/3</td>
 <td>2</td>
 <td>1</td>
 <td>0</td>
@@ -2625,6 +2634,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>3</td>
 <td>NFC 교환과 QR·웹 명함</td>
+<td>3/3</td>
 <td>3</td>
 <td>0</td>
 <td>0</td>
@@ -2633,6 +2643,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>4</td>
 <td>회의 녹음 요약</td>
+<td>1/1</td>
 <td>0</td>
 <td>1</td>
 <td>0</td>
@@ -2641,6 +2652,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>5</td>
 <td>출시</td>
+<td>해당 없음</td>
 <td>0</td>
 <td>0</td>
 <td>1</td>
@@ -2656,41 +2668,59 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <thead>
 <tr>
 <th>기능</th>
+<th>만듦</th>
 <th>완료 / 전체</th>
+<th>완료로 세지 않은 이유</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1. 명함 촬영 인식</td>
+<td>3/3</td>
 <td>2/3</td>
+<td>[명함 촬영] 버튼(카메라) 경로는 자동 시험과 폰 확인이 없음</td>
 </tr>
 <tr>
 <td>2. 회의 기록</td>
+<td>3/3</td>
 <td>2/3</td>
+<td>녹음 요약: 출시용 음성 인식 방식 미정, 1시간 넘는 녹음 시험 전</td>
 </tr>
 <tr>
 <td>3. 캘린더 연동</td>
+<td>3/3</td>
 <td>2/3</td>
+<td>구글캘린더 웹 화면에서 직접 보지 않음</td>
 </tr>
 <tr>
 <td>4. 폰끼리 명함 교환</td>
 <td>5/5</td>
+<td>5/5</td>
+<td></td>
 </tr>
 <tr>
 <td>5. 같은 사람 명함 합치기</td>
 <td>3/3</td>
+<td>3/3</td>
+<td></td>
 </tr>
 <tr>
 <td>6. 인맥 관리 알림</td>
+<td>4/5</td>
 <td>3/5</td>
+<td>① 연락 기록: 인터넷이 없을 때 모아 두었다 보내기가 없음<br>② 전화 자동 기록: 인맥 관리 2차로 미룸</td>
 </tr>
 <tr>
 <td>7. 파일 내보내기</td>
 <td>2/2</td>
+<td>2/2</td>
+<td></td>
 </tr>
 <tr>
 <td>합계</td>
+<td>23/24</td>
 <td>19/24 (79%)</td>
+<td></td>
 </tr>
 </tbody>
 </table>
@@ -2716,7 +2746,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <h2 id="doc-status--처음-기획안-항목별-현황">처음 기획안 항목별 현황</h2>
 <ul>
 <li>대상: 처음 기획안의 핵심 기능과 관계 관리 항목</li>
-<li>기획서에 옮기면서 방식을 바꾼 항목은 "기획서에서 바꾼 점"에 적음</li>
+<li>기획서가 처음 기획안과 다른 방식을 쓰는 항목은 그 방식을 함께 적음</li>
 <li>기획서에 아예 옮겨지지 않은 항목은 "기획서에 없음"으로 표시함</li>
 </ul>
 <table>
@@ -2724,7 +2754,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <th>기획안 항목</th>
 <th>상태</th>
-<th>기획서에서 바꾼 점과 근거</th>
+<th>기획서의 방식과 근거</th>
 </tr>
 </thead>
 <tbody>
@@ -2741,17 +2771,17 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>내 전자명함: 사진, 기본 정보, 주요 경력, 관심사</td>
 <td>완료</td>
-<td>① 공개할 칸을 고르는 기능을 기획서에서 더함<br>② 사진 한 장(얼굴이나 로고), 기본 공개. 공개할 때만 웹 명함, 연락처 파일, 미리보기, 받은 요청에 보임. 폰에서 확인함<br>③ 교환하면 상대가 공개한 사진의 복사본을 받은 명함에 저장. 상대가 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면 복사본도 지움. 폰에서 확인함(승인 뒤 저장, 상대가 지우면 앱으로 돌아올 때 사라짐)<br>④ 아무 명함에나 직접 사진을 붙이고 지울 수 있음. 폰에서 확인함</td>
+<td>① 기획서에는 공개할 칸을 고르는 기능이 더 있음<br>② 사진 한 장(얼굴이나 로고), 기본 공개. 공개할 때만 웹 명함, 연락처 파일, 미리보기, 받은 요청에 보임. 폰에서 확인함<br>③ 교환하면 상대가 공개한 사진의 복사본을 받은 명함에 저장. 상대가 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면 복사본도 지움. 폰에서 확인함(승인 뒤 저장, 상대가 지우면 앱으로 돌아올 때 사라짐)<br>④ 아무 명함에나 직접 사진을 붙이고 지울 수 있음. 폰에서 확인함</td>
 </tr>
 <tr>
 <td>폰끼리 접촉해 전자명함 교환</td>
 <td>일부</td>
-<td>NFC가 기본, QR 코드가 보조로 바뀜. "NTS 방식"은 NFC로 해석함</td>
+<td>기획서는 NFC를 기본, QR 코드를 보조로 씀. "NTS 방식"은 NFC로 해석함</td>
 </tr>
 <tr>
 <td>명함 모든 항목을 구글 주소록과 동기화</td>
 <td>일부</td>
-<td>① "폰 연락처에 저장" 버튼으로 줄였고, 버튼은 만듦(폰 확인 전)<br>② 양방향 자동 동기화는 요청이 많으면 다시 검토</td>
+<td>① 기획서는 동기화 대신 "폰 연락처에 저장" 버튼을 둠. 버튼은 만듦(폰 확인 전)<br>② 양방향 자동 동기화는 요청이 많으면 다시 검토</td>
 </tr>
 <tr>
 <td>구글 캘린더와 연동한 관계 기록</td>
@@ -2766,7 +2796,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>관계 메뉴(동창, 거래처, 친인척, 파트너 등과 세부 분류)</td>
 <td>완료</td>
-<td>① 기획안의 분류를 기본 목록으로 만듦. 두 단계, 한 명함에 여러 개<br>② 추가, 이름 바꾸기, 지우기 가능. 폰 확인 전</td>
+<td>① 기획안의 분류를 기본 목록으로 만듦. 두 단계, 한 명함에 여러 개<br>② 추가, 이름 바꾸기, 지우기 가능<br>③ 분류 목록 화면과 명함 목록을 분류로 거르기는 폰에서 확인함(2026-12-03). 추가, 이름 바꾸기, 지우기는 폰 확인 전</td>
 </tr>
 <tr>
 <td>전화 연동(월간 통화 횟수 등)</td>
@@ -2786,7 +2816,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>연락 알림(예: 3개월에 1회 이상 연락)</td>
 <td>완료</td>
-<td>기본 90일. 사람별, 관계별 기간과 켬·끔을 정할 수 있음. 폰 확인 전</td>
+<td>① 기본 90일. 사람별, 관계별 기간과 켬·끔을 정할 수 있음<br>② 설정 화면(켬·끔, 기본 기간, 알림 시각)과 "오래 연락 안 한 사람" 목록은 폰에서 확인함(2026-12-03). 실제 알림이 뜨는 것은 폰 확인 전</td>
 </tr>
 <tr>
 <td>공지(관계와 연락 정도로 골라 문자·SNS로 발송)</td>
@@ -2829,7 +2859,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>④ 발신자 표시 실험</td>
 <td>완료, 폰에서 확인함</td>
-<td>① 개발용 빌드에만 실험 화면이 있음<br>② 허락 창이 뜨는 것까지 확인함<br>③ 실제 통화가 필요한 확인은 기획서대로 통화 자동 기록 개발 전으로 미룸</td>
+<td>① 개발용 빌드에만 실험 화면이 있음<br>② 허락 창이 뜨는 것까지 확인함<br>③ 실제 통화가 필요한 확인은 통화 자동 기록을 만들 때 함</td>
 </tr>
 </tbody>
 </table>
@@ -2920,7 +2950,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>4. 회의 녹음 요약</td>
 <td>일부, 폰에서 확인함</td>
-<td>① 폰에서 녹음, 올리기, 글로 바꾸기, 요약, [요약을 회의 내용에 넣기]까지 확인함(국회 질의 음성 2분을 폰 스피커로 틀어 녹음, 처리 20초)<br>② 한국어 받아쓰기는 고유명사와 외국어에서 틀림(예: "총리대행"을 "청리대행")<br>③ 화면을 끈 채 16분 52초 녹음해도 끊기지 않았고 녹음 길이도 맞음. 화면을 끈 동안 튼 음성도 글로 바뀌고 요약됨. 1시간 넘는 녹음과 녹음 중 전화는 시험 전<br>④ 시험은 이 PC의 GPU(faster-whisper, EXAONE)로 함. 출시용 요약은 Claude Haiku 5.5로 정함(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>). EXAONE은 비상업 라이선스라 개발 시험용<br>⑤ 녹음 파일을 저장소로 바로 올리게 바꿈(2026-11-29): 준비 → 저장소로 보내기 → 완료 알림. 운영은 Cloud Storage 서명 주소, 개발은 서버 디스크. 서버·앱 시험과 로컬 서버 curl로 확인함. 폰 확인과 실제 버킷 확인은 남음</td>
+<td>① 폰에서 녹음, 올리기, 글로 바꾸기, 요약, [요약을 회의 내용에 넣기]까지 확인함(국회 질의 음성 2분을 폰 스피커로 틀어 녹음, 처리 20초)<br>② 한국어 받아쓰기는 고유명사와 외국어에서 틀림(예: "총리대행"을 "청리대행")<br>③ 화면을 끈 채 16분 52초 녹음해도 끊기지 않았고 녹음 길이도 맞음. 화면을 끈 동안 튼 음성도 글로 바뀌고 요약됨. 1시간 넘는 녹음과 녹음 중 전화는 시험 전<br>④ 시험은 이 PC의 GPU(faster-whisper, EXAONE)로 함. 출시용 요약 모델은 Claude Haiku 5.5(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>). EXAONE은 비상업 라이선스라 개발 시험용<br>⑤ 녹음 파일은 서버를 거치지 않고 저장소로 바로 올림: 준비 → 저장소로 보내기 → 완료 알림. 운영은 Cloud Storage 서명 주소, 개발은 서버 디스크. 서버·앱 시험과 로컬 서버 curl로 확인함. 폰 확인과 실제 버킷 확인은 남음</td>
 </tr>
 <tr>
 <td>5. 출시</td>
@@ -3051,7 +3081,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <ul>
 <li>NFC: POCO X6 Pro와 갤럭시 S26+로 양쪽 방향 교환을 확인했다.</li>
-<li>한 번 맞대 서로 주고받기(두 폰 모두 상대 미리보기, 둘 다 누르면 바로 교환)를 만들었다. 단위 시험은 통과했고, 폰 두 대 확인은 아직이다.</li>
+<li>한 번 맞대 서로 주고받기(두 폰 모두 상대 미리보기, 둘 다 누르면 바로 교환)는 코드와 단위 시험이 있다. 폰 두 대로는 아직 확인하지 않았다.</li>
 <li>POCO X6 Pro는 표준 NFC 태그 번호를 앱이 아니라 폰의 보안 칩으로 보낸다. 그래서 명함 앱 전용 번호를 따로 두고, 받는 폰은 전용 번호로 먼저 읽는다.</li>
 <li>같은 이유로, 맞댄 상대 폰의 시스템이 POCO X6 Pro를 읽으면 "비어있는 태그" 창이 뜬다. 앱이 화면에 있는 동안에는 앱이 읽기 모드를 잡아 두어 뜨지 않는다. 홈 화면 등 앱 밖에서는 뜬다.</li>
 <li>교환과 상관없는 화면(명함 목록 등)에서 맞대면 아무 일도 생기지 않고 소리도 나지 않는다. 받기 화면에서만 읽고 소리를 낸다.</li>
@@ -3103,22 +3133,22 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>오래 연락하지 않은 사람 알림</td>
 <td>완료</td>
-<td>① 기간: 사람별 &gt; 켜진 분류 중 가장 짧은 것 &gt; 기본 90일. 켬·끔 우선순위는 설계안 결정 3-3대로<br>② 하루 한 번 폰에서 계산, 알림 하나로 묶음, 알림 시각 고르기(기본 오전 9시)<br>③ 알림 속 [연락함], [1주 뒤 다시]. 알림을 누르면 "오래 연락 안 한 사람" 목록<br>④ 계산 규칙은 자동 시험으로 확인함. 실제 알림이 뜨는 것은 폰 확인 전<br>⑤ 인터넷이 없을 때 폰에 저장한 자료로 계산하기는 없음</td>
+<td>① 기간: 사람별 &gt; 켜진 분류 중 가장 짧은 것 &gt; 기본 90일. 켬·끔 우선순위는 설계안 결정 3-3대로<br>② 하루 한 번 폰에서 계산, 알림 하나로 묶음, 알림 시각 고르기(기본 오전 9시)<br>③ 알림 속 [연락함], [1주 뒤 다시]. 알림을 누르면 "오래 연락 안 한 사람" 목록<br>④ 계산 규칙은 자동 시험으로 확인함. "오래 연락 안 한 사람" 목록과 목록의 [연락함]은 폰에서 확인함(2026-12-03). 실제 알림이 뜨는 것은 폰 확인 전<br>⑤ 인터넷이 없을 때 폰에 저장한 자료로 계산하기는 없음</td>
 </tr>
 <tr>
 <td>연락 기록(전화, 문자, 이메일, 카카오톡, 회의, 교환, 직접 기록)</td>
 <td>일부</td>
-<td>① 명함 화면의 전화·문자·이메일 버튼(돌아오면 기록, [취소]), 회의(날짜가 지나면 셈), 직접 기록(전화, 문자, 이메일, 카카오톡, 만남, 기타), 공지 기록은 만듦. 폰 확인 전<br>② 교환이 끝나면 양쪽에 수단 "명함 교환" 기록이 남음<br>③ 인터넷이 없을 때 모아 두었다 보내기는 없음</td>
+<td>① 명함 화면의 전화·문자·이메일 버튼(돌아오면 기록, [취소]), 회의(날짜가 지나면 셈), 직접 기록(전화, 문자, 이메일, 카카오톡, 만남, 기타), 공지 기록은 만듦<br>② 직접 기록은 "오래 연락 안 한 사람" 목록의 [연락함]에서 수단 "만남"으로 저장하는 것을 폰에서 확인함(2026-12-03). 전화·문자·이메일 버튼 기록과 공지 기록은 폰 확인 전<br>③ 교환이 끝나면 양쪽에 수단 "명함 교환" 기록이 남음<br>④ 인터넷이 없을 때 모아 두었다 보내기는 없음</td>
 </tr>
 <tr>
 <td>관계 분류</td>
 <td>완료</td>
-<td>① 두 단계, 한 명함에 여러 개, 기본 목록과 추가·이름 바꾸기·지우기<br>② 큰 분류를 지우면 세부 분류도 지우고, 먼저 "명함 N장에서 이 분류가 빠집니다"로 물음<br>③ 명함 목록을 분류로 거르기. 폰 확인 전</td>
+<td>① 두 단계, 한 명함에 여러 개, 기본 목록과 추가·이름 바꾸기·지우기<br>② 큰 분류를 지우면 세부 분류도 지우고, 먼저 "명함 N장에서 이 분류가 빠집니다"로 물음<br>③ 명함 목록을 분류로 거르기<br>④ 분류 목록 화면과 분류로 거르기는 폰에서 확인함(2026-12-03). 추가, 이름 바꾸기, 지우기는 폰 확인 전</td>
 </tr>
 <tr>
 <td>회의 횟수와 연락 횟수 통계</td>
 <td>완료</td>
-<td>① 명함 화면에 마지막 연락일, 회의 횟수, 최근 3개월·12개월의 수단별 횟수, "앱에 기록된 연락만 셉니다"<br>② "오래 연락 안 한 사람" 목록(끈 사람, 쉬는 사람도 표시만 달리해 보임)<br>③ 전체 통계 화면은 3차. 폰 확인 전</td>
+<td>① 명함 화면에 마지막 연락일, 회의 횟수, 최근 3개월·12개월의 수단별 횟수, "앱에 기록된 연락만 셉니다"<br>② "오래 연락 안 한 사람" 목록(끈 사람, 쉬는 사람도 표시만 달리해 보임). 폰에서 확인함(2026-12-03)<br>③ 전체 통계 화면은 3차<br>④ 명함 화면의 연락 통계는 폰 확인 전</td>
 </tr>
 <tr>
 <td>전화 자동 기록</td>
@@ -3202,7 +3232,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>9. 인맥 관리 알림</td>
-<td>1차 구현됨 (폰 확인 전, 전화 자동 기록은 2차)</td>
+<td>1차 구현됨 (분류로 거르기, 오래 연락 안 한 사람 목록, 직접 연락 기록은 폰에서 확인함. 실제 알림은 폰 확인 전. 전화 자동 기록은 2차)</td>
 <td>① 서버 인맥 관리 모듈: 관계 분류, 연락 기록, 사람별 알림 설정<br>② 앱: 하루 한 번 폰에서 계산하는 오래 연락 안 한 사람 알림, 관계 분류 화면, 명함 화면의 연락 통계<br>③ 전화 자동 기록과 수신 전화 명함 표시는 없음(개발용 빌드의 관찰 실험 코드만 있음)</td>
 </tr>
 <tr>
@@ -3284,7 +3314,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li>배포는 비공개 테스트 직전에 처음 함. 지금은 개발 PC의 서버와 같은 공유기에 연결한 폰으로 시험(USB 없이 무선 접속)</li>
 <li>서버를 올릴 곳: 서울의 Cloud Run(<a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">결정 기록 010</a>). 출시용 앱의 서버 주소는 아직 비어 있음</li>
-<li>아래 작업 결과는 결정 기록으로 남기기로 함</li>
+<li>아래 작업 결과는 결정 기록으로 남긴다</li>
 </ul>
 <table>
 <thead>
@@ -3365,7 +3395,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <h2 id="doc-status--성공-기준-측정">성공 기준 측정</h2>
 <ul>
-<li>기획서는 1단계에서 아래 네 가지를 재고, 합격 수치는 측정 전에 정하기로 함</li>
+<li>기획서는 1단계에서 아래 네 가지를 재고, 합격 수치는 측정 전에 정한다</li>
 </ul>
 <table>
 <thead>
