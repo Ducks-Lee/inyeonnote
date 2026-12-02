@@ -59,7 +59,9 @@
 
 ## 시연
 
-전체 시연 영상(1분 39초): [docs/media/inyeonnote-demo.mp4](docs/media/inyeonnote-demo.mp4)
+전체 시연 영상(1분 39초)
+
+https://github.com/user-attachments/assets/d625b9f0-38fd-49cc-812c-21c6f8c139d2
 
 | 1. 명함 등록 (24초) | 2. 명함 활용 (20초) |
 |---|---|
