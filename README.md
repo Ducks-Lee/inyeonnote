@@ -198,7 +198,6 @@ https://github.com/user-attachments/assets/d625b9f0-38fd-49cc-812c-21c6f8c139d2
 
 **조사**
 - [기능 도입 전 가능성 조사](docs/research/feasibility.md)
-- [기존 명함 앱 조사](docs/research/remember.md)
 
 **개인정보**
 - [개인정보 처리방침 공개용 초안](docs/privacy-policy-public-draft.md)
