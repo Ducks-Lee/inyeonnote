@@ -1,0 +1,31 @@
+flowchart LR
+    ROOT(["명함 앱"])
+    ROOT --> ACC["계정"]
+    ROOT --> CARD["명함"]
+    ROOT --> MEET["회의 기록"]
+    ROOT --> EX["명함 교환"]
+    ROOT --> REL["인맥 관리"]
+    ROOT --> ETC["설정과 내보내기"]
+    ACC --> A1["구글 로그인"]:::phone
+    ACC --> A2["계정 삭제 (앱, 웹)"]:::impl
+    CARD --> C1["직접 입력"]:::phone
+    CARD --> C2["촬영 인식, 펜 글씨 메모"]:::phone
+    CARD --> C3["같은 사람 합치기"]:::phone
+    CARD --> C4["폰 연락처에 저장,<br>다른 앱에서 받은 글을 메모로"]:::impl
+    CARD --> C5["내 명함도 촬영으로 입력"]:::todo
+    MEET --> M1["회의 기록, 폰 캘린더 일정"]:::phone
+    MEET --> M2["녹음 요약"]:::phone
+    MEET --> M3["운영용 음성 인식"]:::todo
+    EX --> E1["NFC로 서로 주고받기"]:::phone
+    EX --> E2["QR, 링크, 웹 명함"]:::phone
+    EX --> E3["NFC 같은 화면 교환"]:::todo
+    REL --> R1["오래 연락 안 한 사람 알림"]:::impl
+    REL --> R2["연락 기록, 관계 분류, 통계"]:::impl
+    REL --> R3["공지"]:::impl
+    REL --> R4["전화 자동 기록"]:::todo
+    ETC --> S1["화면 모드"]:::phone
+    ETC --> S2["파일로 내보내기"]:::phone
+    ETC --> S3["톱니바퀴 설정 화면"]:::todo
+    classDef phone fill:#d9f2d9,stroke:#3a7d3a
+    classDef impl fill:#fff3c4,stroke:#a08000
+    classDef todo fill:#eeeeee,stroke:#888888,stroke-dasharray: 4 3

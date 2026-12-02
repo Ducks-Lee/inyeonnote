@@ -1,0 +1,11 @@
+stateDiagram-v2
+    state "사용 중" as ON
+    state "삭제 예정 (30일)" as WAIT
+    state "완전 삭제" as GONE
+    state "최소 기록만 남음 (1년)" as MIN
+    [*] --> ON : 구글 계정으로 처음 로그인
+    ON --> WAIT : 앱의 [계정 삭제]나 웹 삭제 페이지. 모든 폰의 로그인이 바로 끝남
+    WAIT --> ON : 30일 안에 같은 구글 계정으로 로그인해 [되살리기]
+    WAIT --> GONE : 30일 뒤 서버 정리 작업이 모두 지움
+    GONE --> MIN : 구글 계정 지문과 그달 인식 횟수만 남김
+    MIN --> [*] : 1년 뒤 파기

@@ -68,7 +68,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </head>
 <body>
 <button id="menu" type="button">목차 열기</button>
-<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-status" data-doc="doc-status">구현 현황</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-screens" data-doc="doc-screens">화면 지도</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li><li><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></li><li><a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 초안 (내부 정리)</a></li><li><a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">개인정보 처리방침 (공개용 초안)</a></li><li><a href="#doc-load-test" data-doc="doc-load-test">부하 시험 결과</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-feasibility" data-doc="doc-research-feasibility">넣을지 정하기 전에 가능한지 조사한 결과</a></li><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
+<nav id="nav"><div class="brand">명함 앱 문서</div><h2>개요</h2><ul><li><a href="#doc-README" data-doc="doc-README">어디를 보나 (코드와 문서 안내)</a></li><li><a href="#doc-plan" data-doc="doc-plan">기획서</a></li><li><a href="#doc-requirements" data-doc="doc-requirements">요구사항 정의서</a></li><li><a href="#doc-status" data-doc="doc-status">구현 현황</a></li><li><a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a></li><li><a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a></li><li><a href="#doc-screens" data-doc="doc-screens">화면 지도</a></li><li><a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a></li><li><a href="#doc-design" data-doc="doc-design">설계 초안</a></li><li><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></li><li><a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 초안 (내부 정리)</a></li><li><a href="#doc-privacy-policy-public-draft" data-doc="doc-privacy-policy-public-draft">개인정보 처리방침 (공개용 초안)</a></li><li><a href="#doc-load-test" data-doc="doc-load-test">부하 시험 결과</a></li></ul><h2>학습</h2><ul><li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li><li><a href="#doc-learning-01-kotlin" data-doc="doc-learning-01-kotlin">Kotlin 기초</a></li><li><a href="#doc-learning-02-compose" data-doc="doc-learning-02-compose">Jetpack Compose 화면</a></li><li><a href="#doc-learning-03-android-app" data-doc="doc-learning-03-android-app">안드로이드 앱 구조와 권한</a></li><li><a href="#doc-learning-04-fastapi" data-doc="doc-learning-04-fastapi">FastAPI 서버</a></li><li><a href="#doc-learning-05-postgresql" data-doc="doc-learning-05-postgresql">PostgreSQL과 동시 요청</a></li><li><a href="#doc-learning-06-google-login" data-doc="doc-learning-06-google-login">구글 로그인과 신원 증명 확인</a></li><li><a href="#doc-learning-07-claude-api" data-doc="doc-learning-07-claude-api">Claude API로 명함 읽기</a></li><li><a href="#doc-learning-08-nfc" data-doc="doc-learning-08-nfc">NFC 카드 역할과 읽기 역할</a></li><li><a href="#doc-learning-09-calendar" data-doc="doc-learning-09-calendar">기기 캘린더에 일정 쓰기</a></li><li><a href="#doc-learning-10-layers" data-doc="doc-learning-10-layers">계층 분리</a></li><li><a href="#doc-learning-11-design-patterns" data-doc="doc-learning-11-design-patterns">디자인 패턴 비교</a></li><li><a href="#doc-learning-12-security" data-doc="doc-learning-12-security">보안과 개인정보</a></li></ul><h2>기술 결정</h2><ul><li><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a></li><li><a href="#doc-decisions-001-app-platform" data-doc="doc-decisions-001-app-platform">001. 앱 개발 언어·프레임워크</a></li><li><a href="#doc-decisions-002-server" data-doc="doc-decisions-002-server">002. 서버</a></li><li><a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">003. 명함 인식 방식</a></li><li><a href="#doc-decisions-004-calendar" data-doc="doc-decisions-004-calendar">004. 캘린더 연동</a></li><li><a href="#doc-decisions-005-contact-exchange" data-doc="doc-decisions-005-contact-exchange">005. 폰끼리 명함 교환</a></li><li><a href="#doc-decisions-006-database" data-doc="doc-decisions-006-database">006. 데이터베이스</a></li><li><a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">007. 구글 로그인 구현 방식</a></li><li><a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">008. 코드 구조 패턴</a></li><li><a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009. 회의 녹음을 글로 바꾸는 방식</a></li><li><a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010. 서버를 올릴 곳</a></li></ul><h2>조사</h2><ul><li><a href="#doc-research-feasibility" data-doc="doc-research-feasibility">넣을지 정하기 전에 가능한지 조사한 결과</a></li><li><a href="#doc-research-remember" data-doc="doc-research-remember">기존 명함 앱 조사 (리멤버와 경쟁 앱)</a></li></ul></nav>
 <main><article id="doc-README" class="doc" hidden><p class="path">docs/README.md</p><h1 id="doc-README--어디를-보나-코드와-문서-안내">어디를 보나 (코드와 문서 안내)</h1>
 <p>기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 <a href="#doc-decisions-008-code-structure" data-doc="doc-decisions-008-code-structure">결정 기록 008</a>을 본다.</p>
 <p>경로 줄임말:
@@ -528,6 +528,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>무엇을 왜 만드나, 단계별 계획</td>
 </tr>
 <tr>
+<td><a href="#doc-requirements" data-doc="doc-requirements">요구사항 정의서</a></td>
+<td>기능·비기능 요구사항, 우선순위, 확인 방법, 상태, 추적표. 그림 원본은 <code>docs/diagrams/requirements/</code></td>
+</tr>
+<tr>
 <td><a href="#doc-status" data-doc="doc-status">구현 현황</a></td>
 <td>기획서 항목별로 무엇을 만들었고 무엇이 남았나</td>
 </tr>
@@ -904,6 +908,1669 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li><a href="#doc-learning-00-start" data-doc="doc-learning-00-start">학습 안내</a></li>
 <li>문서를 웹 페이지 하나로 보기: 프로젝트 폴더에서 <code>uv run --with markdown python docs/build_html.py</code> 실행 후 <code>docs/site/index.html</code> 열기</li>
 </ul></article>
+<article id="doc-requirements" class="doc" hidden><p class="path">docs/requirements.md</p><h1 id="doc-requirements--요구사항-정의서">요구사항 정의서</h1>
+<ul>
+<li>이 앱이 무엇을 해야 하고, 지금 어디까지 됐는지 한곳에 모은 문서다.</li>
+<li>기준일: 2026-12-02</li>
+<li>근거: <a href="#doc-plan" data-doc="doc-plan">기획서</a>, <a href="#doc-status" data-doc="doc-status">구현 현황</a>, <a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정 기록</a>, 실제 코드와 자동 시험</li>
+</ul>
+<h2 id="doc-requirements--1-개요">1. 개요</h2>
+<h3 id="doc-requirements--11-만드는-이유">1.1 만드는 이유</h3>
+<p>기존 명함 앱을 쓰며 겪은 불편 네 가지를 푼다.</p>
+<table>
+<thead>
+<tr>
+<th>불편</th>
+<th>이 앱의 해결 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명함에 펜으로 적은 메모가 명함 정보에 안 들어감</td>
+<td>AI가 인쇄 글자와 펜 글씨를 함께 읽고, 펜 글씨는 메모로 따로 넣음</td>
+</tr>
+<tr>
+<td>명함을 찍은 뒤 반영이 느림</td>
+<td>찍자마자 AI가 읽고 확인 화면을 띄움</td>
+</tr>
+<tr>
+<td>명함 속 사람과 한 회의를 기록하고 캘린더에서 볼 방법이 없음</td>
+<td>명함에서 참석자를 골라 회의를 기록하고 폰 캘린더에 일정으로 넣음</td>
+</tr>
+<tr>
+<td>종이 명함 없이 폰끼리 명함을 주고받을 수 없음</td>
+<td>폰 뒷면을 맞대 교환(NFC). 안 되는 폰은 QR 코드</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--12-범위">1.2 범위</h3>
+<p>이번 출시(플레이스토어 첫 공개)에 넣는 것과 넣지 않는 것이다.</p>
+<table>
+<thead>
+<tr>
+<th>이번 출시에 넣음</th>
+<th>이번 출시에 넣지 않음</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 명함 등록(직접 입력, 촬영 인식)<br>② 같은 사람 합치기<br>③ 회의 기록, 녹음 요약, 캘린더 일정<br>④ 폰끼리 명함 교환(NFC, QR, 링크, 웹 명함)<br>⑤ 인맥 관리(연락 알림, 연락 기록, 관계 분류, 공지)<br>⑥ 파일로 내보내기<br>⑦ 구글 로그인과 계정 삭제</td>
+<td>① 아이폰 앱<br>② 구글 외 로그인(카카오, 애플)<br>③ 유료 기능<br>④ 광고<br>⑤ 선물하기<br>⑥ 인터넷 없이 첫 실행<br>⑦ 카카오톡 외 SNS 연동</td>
+</tr>
+</tbody>
+</table>
+<p>아래 그림은 이 앱이 누구와, 어떤 외부 서비스와 이어지는지 보여 준다. "이번에 만드는 것" 상자 안이 이 프로젝트가 만드는 부분이다.</p>
+<p><img alt="시스템 범위도" src="../images/requirements/01-system-scope.svg" /></p>
+<h3 id="doc-requirements--13-용어">1.3 용어</h3>
+<p>이 문서와 앱 화면에서 같은 뜻으로 쓰는 말이다.</p>
+<table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명함</td>
+<td>앱에 저장한 다른 사람의 명함 한 장</td>
+</tr>
+<tr>
+<td>내 전자명함</td>
+<td>내가 상대에게 보여 줄 내 명함. 앱 화면 이름은 [내 명함]</td>
+</tr>
+<tr>
+<td>공개 칸</td>
+<td>내 전자명함에서 상대에게 보이도록 켠 칸. 메모는 공개되지 않음</td>
+</tr>
+<tr>
+<td>웹 명함</td>
+<td>내 전자명함의 공개 칸을 보여 주는 웹 페이지. 앱이 없어도 브라우저로 열림</td>
+</tr>
+<tr>
+<td>웹 명함 주소</td>
+<td>웹 명함 페이지의 주소. NFC와 QR로 주고받는 것은 이 주소뿐이고, 명함 내용은 서버에서 받음</td>
+</tr>
+<tr>
+<td>미리보기</td>
+<td>웹 명함 주소를 읽은 뒤 앱에서 상대의 공개 칸을 보여 주는 화면</td>
+</tr>
+<tr>
+<td>교환 요청</td>
+<td>미리보기에서 [교환 요청]을 누르면 생기는 요청. 상대가 승인하면 서로의 명함 목록에 명함이 들어감</td>
+</tr>
+<tr>
+<td>받은 교환 요청</td>
+<td>다른 사람이 나에게 보낸 교환 요청. [교환] 탭에서 승인하거나 거절함</td>
+</tr>
+<tr>
+<td>촬영 인식</td>
+<td>명함을 찍거나 사진을 고르면 AI가 글자를 읽어 입력 칸을 채우는 기능</td>
+</tr>
+<tr>
+<td>펜 글씨</td>
+<td>명함에 손으로 적은 글씨. 촬영 인식이 인쇄 글자와 나눠 메모로 넣음</td>
+</tr>
+<tr>
+<td>같은 사람 합치기</td>
+<td>같은 사람의 명함 두 장을 칸마다 골라 한 장으로 합치는 기능</td>
+</tr>
+<tr>
+<td>연락 기록</td>
+<td>언제, 어떤 수단(전화, 문자, 이메일, 카카오톡, 회의, 명함 교환 등)으로 연락했는지 남긴 기록</td>
+</tr>
+<tr>
+<td>관계 분류</td>
+<td>명함마다 붙이는 관계 이름. 예: 동창, 거래처 &gt; 구매</td>
+</tr>
+<tr>
+<td>연락 알림</td>
+<td>정한 기간 동안 연락이 없던 사람을 알려 주는 알림</td>
+</tr>
+<tr>
+<td>공지</td>
+<td>여러 사람을 골라 같은 글을 문자나 카카오톡으로 보내는 기능</td>
+</tr>
+<tr>
+<td>무료 한도</td>
+<td>사용자 한 명이 AI 기능(촬영 인식, 녹음 요약)을 쓸 수 있는 횟수와 분량</td>
+</tr>
+<tr>
+<td>화면 모드</td>
+<td>앱을 밝게(라이트 모드), 어둡게(다크 모드), 폰 설정대로(시스템 모드) 그리는 설정</td>
+</tr>
+<tr>
+<td>개발용 빌드</td>
+<td>개발과 시험에만 쓰는 앱. 플레이스토어에 올리는 앱과 따로 만듦</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-requirements--2-사용자와-사용-환경">2. 사용자와 사용 환경</h2>
+<h3 id="doc-requirements--21-사용자">2.1 사용자</h3>
+<table>
+<thead>
+<tr>
+<th>사용자</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>사용자</td>
+<td>명함을 모으고, 만남을 기록하고, 연락을 이어 감. 1.1의 불편을 겪는 사람</td>
+</tr>
+<tr>
+<td>교환 상대(앱 있음)</td>
+<td>폰을 맞대거나 QR을 읽어 사용자와 명함을 주고받음</td>
+</tr>
+<tr>
+<td>교환 상대(앱 없음)</td>
+<td>브라우저로 웹 명함을 보고 연락처에 저장함</td>
+</tr>
+<tr>
+<td>운영자</td>
+<td>서버를 운영하고 AI 사용 요금을 부담함</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--22-사용-환경">2.2 사용 환경</h3>
+<ul>
+<li>폰: 안드로이드 8.0 이상. 최신 대상 판은 안드로이드 17</li>
+<li>NFC 교환: 두 폰 모두 이 앱이 깔린 안드로이드 폰이어야 함</li>
+<li>로그인: 구글 계정 하나</li>
+<li>인터넷: 필요함. 인터넷 없이 첫 실행은 이번 출시 범위 밖</li>
+<li>시험 폰: POCO X6 Pro 5G(개발용), 갤럭시 S26+(NFC 시험용)</li>
+<li>서버: 서울의 구글 클라우드(Cloud Run). 지금은 개발 PC에서만 돌림</li>
+</ul>
+<h2 id="doc-requirements--3-기능-요구사항">3. 기능 요구사항</h2>
+<h3 id="doc-requirements--31-읽는-법">3.1 읽는 법</h3>
+<ul>
+<li>우선순위: 필수는 이번 출시에 꼭 있어야 하는 것, 선택은 없어도 출시할 수 있는 것</li>
+<li>상태 세 가지</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>상태</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>폰 확인함</td>
+<td>코드와 자동 시험이 있고, 주요 흐름을 실제 폰에서 해 봄. 폰에서 해 보지 않은 단계는 확인 방법 칸에 적음</td>
+</tr>
+<tr>
+<td>구현됨</td>
+<td>코드나 자동 시험은 있으나, 폰에서 끝까지 해 보지 않음</td>
+</tr>
+<tr>
+<td>미구현</td>
+<td>코드가 없음</td>
+</tr>
+</tbody>
+</table>
+<p>아래 그림은 기능 영역별로 주요 기능의 상태를 색으로 보여 준다. 초록은 폰 확인함, 노랑은 구현됨, 회색 점선은 미구현이다.</p>
+<p><img alt="기능 영역 지도" src="../images/requirements/02-feature-map.svg" /></p>
+<h3 id="doc-requirements--32-계정">3.2 계정</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-ACC-01</td>
+<td>구글 계정으로 로그인한다</td>
+<td>필수</td>
+<td>폰에서 로그인한 뒤 명함 목록이 서버에서 불러와지는지 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-ACC-02</td>
+<td>로그아웃한다</td>
+<td>필수</td>
+<td>로그아웃 뒤 로그인 화면만 보이는지 본다</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-ACC-03</td>
+<td>앱에서 계정 삭제를 요청하면 모든 폰의 로그인이 바로 끝나고, 30일 뒤 모두 지운다. 그 전에 같은 구글 계정으로 로그인해 [되살리기]를 누르면 기록이 그대로 돌아온다</td>
+<td>필수</td>
+<td>서버·앱 자동 시험. 폰에서 끝까지 눌러 보기는 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-ACC-04</td>
+<td>앱이 없는 사람도 웹 페이지에서 구글 로그인으로 본인을 확인하고 계정 삭제를 요청한다</td>
+<td>필수</td>
+<td>서버 자동 시험. 실제 구글 로그인 버튼은 배포 때 확인</td>
+<td>구현됨</td>
+</tr>
+</tbody>
+</table>
+<p>계정 삭제 요청부터 완전 삭제까지의 상태 변화는 아래 그림과 같다.</p>
+<p><img alt="계정 삭제 상태 변화" src="../images/requirements/04-account-deletion-states.svg" /></p>
+<h3 id="doc-requirements--33-명함">3.3 명함</h3>
+<p>명함 촬영 등록의 사용자 흐름은 <a href="images/flows/02-01.svg">흐름도 2번 그림</a>에 있다.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-CARD-01</td>
+<td>명함을 직접 입력해 등록, 수정, 삭제한다</td>
+<td>필수</td>
+<td>폰에서 등록, 수정, 삭제를 해 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-CARD-02</td>
+<td>사진을 고르면 촬영 인식으로 이름, 회사, 연락처 칸이 채워진다</td>
+<td>필수</td>
+<td>시험용 명함 그림을 [사진에서 고르기]로 인식해 저장한다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-CARD-03</td>
+<td>[명함 촬영]을 누르면 구글 문서 스캐너가 열린다. 명함 테두리를 찾아 자동으로 찍고 반듯하게 자른다. 스캐너를 쓸 수 없는 폰에서는 사진 고르기로 넘어간다</td>
+<td>필수</td>
+<td>① 자동 촬영이 기본으로 켜진 것은 폰에서 확인함<br>② 실제 명함을 찍어 저장까지는 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-CARD-04</td>
+<td>펜 글씨는 메모로 따로 넣는다</td>
+<td>필수</td>
+<td>펜 글씨가 있는 시험용 명함을 인식해 메모를 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-CARD-05</td>
+<td>칸에 넣지 못한 글자(예: 내선 번호)는 일반 메모로 넣는다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-CARD-06</td>
+<td>인식 결과는 입력 칸에 채워 두기만 하고, 저장은 사용자가 확인하고 누른다</td>
+<td>필수</td>
+<td>폰에서 칸을 고친 뒤 저장한다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-CARD-07</td>
+<td>명함 목록에서 이름, 회사, 부서, 직함, 이메일, 전화번호로 찾는다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-CARD-08</td>
+<td>명함 하나에 메모를 여러 개 쓰고 고치고 지운다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-CARD-09</td>
+<td>아무 명함에나 사진(얼굴이나 로고)을 붙이고 지운다</td>
+<td>선택</td>
+<td>폰에서 붙이고 지운다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-CARD-10</td>
+<td>[폰 연락처에 저장]을 누르면 값이 채워진 연락처 추가 화면이 열린다. 저장은 사용자가 누른다</td>
+<td>필수</td>
+<td>자동 시험. 폰 확인은 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-CARD-11</td>
+<td>다른 앱(예: 구글 노트)에서 [보내기]로 넘긴 글을 고른 명함의 메모로 붙인다</td>
+<td>필수</td>
+<td>자동 시험. 폰 확인은 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-CARD-12</td>
+<td>메모를 다른 앱으로 공유한다</td>
+<td>선택</td>
+<td>자동 시험. 폰 확인은 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-CARD-13</td>
+<td>내 전자명함도 명함을 찍어 칸을 채울 수 있다</td>
+<td>선택</td>
+<td>미정</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--34-같은-사람-합치기">3.4 같은 사람 합치기</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-MERGE-01</td>
+<td>같은 사람으로 보이는 명함을 저장하려 하면 합칠지 묻는다. 자동으로 합치지 않는다</td>
+<td>필수</td>
+<td>같은 휴대폰 번호로 등록해 질문이 뜨는지 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-MERGE-02</td>
+<td>칸마다 남길 값을 사용자가 고른다. 고르지 않은 값은 "예전 정보" 메모로 남긴다</td>
+<td>필수</td>
+<td>폰에서 합친 뒤 메모를 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-MERGE-03</td>
+<td>합친 뒤 30일 안에 되돌린다</td>
+<td>필수</td>
+<td>되돌린 뒤 두 명함과 메모가 원래대로인지 본다</td>
+<td>폰 확인함</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>알려진 한계: 이직하면서 휴대폰 번호와 이메일이 모두 바뀌면 같은 사람 후보로 나오지 않는다.</li>
+</ul>
+<h3 id="doc-requirements--35-회의-기록과-캘린더">3.5 회의 기록과 캘린더</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-MEET-01</td>
+<td>명함에서 참석자를 골라 회의를 기록한다</td>
+<td>필수</td>
+<td>폰에서 회의를 쓰고 저장한다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-MEET-02</td>
+<td>명함 화면에서 그 사람과 한 회의 목록을 본다</td>
+<td>필수</td>
+<td>폰에서 명함 화면 아래 목록을 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-MEET-03</td>
+<td>회의를 고른 폰 캘린더에 일정으로 넣는다. 회의를 고치거나 지우면 이 폰에서 쓴 일정도 함께 바뀐다</td>
+<td>필수</td>
+<td>폰 캘린더 앱에서 일정을 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-MEET-04</td>
+<td>구글 계정 캘린더를 고르면 구글캘린더에도 보인다</td>
+<td>필수</td>
+<td>① 구글 서버까지 올라간 것은 폰에서 확인함<br>② 구글캘린더 웹 화면은 아직 보지 않음</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-MEET-05</td>
+<td>캘린더에는 제목, 시각, 참석자만 넣는다. 회의 요약은 사용자가 고를 때만 넣고, 회의 내용은 넣지 않는다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-MEET-06</td>
+<td>캘린더 권한을 거절해도 회의는 저장된다</td>
+<td>필수</td>
+<td>폰에서 권한을 거절하고 저장한다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-MEET-07</td>
+<td>회의 기록을 다른 앱으로 공유한다</td>
+<td>선택</td>
+<td>자동 시험. 폰 확인은 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-MEET-08</td>
+<td>쓰다가 나가려 하면 "저장하지 않고 나갈까요?"를 묻는다</td>
+<td>필수</td>
+<td>폰에서 쓰다가 뒤로 간다</td>
+<td>폰 확인함</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--36-회의-녹음-요약">3.6 회의 녹음 요약</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-REC-01</td>
+<td>회의를 녹음하면 글로 바꾸고 요약한다. 사용자가 고르면 요약을 회의 내용에 넣는다</td>
+<td>필수</td>
+<td>2분짜리 음성을 폰에서 녹음해 요약까지 본다(처리 20초)</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-REC-02</td>
+<td>화면이 꺼진 동안에도 녹음한다. 녹음은 앱이 화면에 보일 때 [녹음 시작]으로 시작한다(안드로이드 제약)</td>
+<td>필수</td>
+<td>화면을 끈 채 16분 52초 녹음해 끊김과 길이를 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-REC-03</td>
+<td>녹음 한 건은 최대 3시간이다</td>
+<td>필수</td>
+<td>1시간 넘는 녹음 시험은 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REC-04</td>
+<td>앱이 녹음 파일을 녹음 저장소로 바로 올리고, 앱을 닫아도 올리기가 이어진다</td>
+<td>필수</td>
+<td>서버·앱 자동 시험. 폰과 실제 저장소 확인은 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REC-05</td>
+<td>운영용 음성 인식 서비스로 글을 바꾼다</td>
+<td>필수</td>
+<td>서비스를 고른 뒤 정함</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>지금 음성 인식과 요약은 개발 PC의 그래픽 카드로 돈다. 출시용 요약은 Claude Haiku 5.5로 정했고, 음성 인식 서비스는 미정이다.</li>
+<li>알려진 한계: 한국어 받아쓰기는 고유명사와 외국어에서 틀린다.</li>
+</ul>
+<h3 id="doc-requirements--37-명함-교환">3.7 명함 교환</h3>
+<p>아래 그림은 교환 요청이 생긴 뒤 어떤 상태를 거쳐 끝나는지 보여 준다.</p>
+<p><img alt="교환 요청 상태 변화" src="../images/requirements/03-exchange-request-states.svg" /></p>
+<ul>
+<li>NFC 교환의 사용자 흐름: <a href="images/flows/05-03.svg">흐름도 5번 NFC 그림</a></li>
+<li>QR과 링크 교환의 사용자 흐름: <a href="images/flows/05-02.svg">흐름도 5번 QR 그림</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-EX-01</td>
+<td>내 전자명함(사진, 기본 정보, 주요 경력, 관심사)을 만들고, 칸마다 공개할지 고른다</td>
+<td>필수</td>
+<td>폰에서 칸을 고치고 공개 여부를 바꾼다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-02</td>
+<td>한쪽은 [내 명함] 화면을 열어 두고, 다른 쪽이 [NFC로 받기]를 누른 채 폰 뒷면을 맞댄다. 한 번에 서로의 웹 명함 주소를 주고받아 두 폰 모두 상대의 미리보기를 띄운다. 받는 쪽에 내 전자명함이 없으면 받는 폰에만 뜬다</td>
+<td>필수</td>
+<td>폰 두 대로 역할을 바꿔 가며 맞댄다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-03</td>
+<td>두 사람이 모두 [교환 요청]을 누르면 승인 단계 없이 바로 교환이 끝난다</td>
+<td>필수</td>
+<td>폰 두 대로 둘 다 눌러 양쪽 명함 목록을 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-04</td>
+<td>먼저 누른 쪽 화면은 상대가 누를 때까지 기다렸다가 "교환을 마쳤습니다"로 바뀐다. 2초마다 확인하고 2분이 지나면 확인을 멈춘다. 멈춘 뒤에도 요청은 상대의 받은 교환 요청에 남는다</td>
+<td>필수</td>
+<td>앱 자동 시험. 폰 확인은 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-EX-05</td>
+<td>한쪽만 누르면 상대의 받은 교환 요청에 남고, 상대가 승인하면 교환이 끝난다</td>
+<td>필수</td>
+<td>폰에서 받은 교환 요청을 승인한다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-06</td>
+<td>받은 교환 요청을 거절한다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-EX-07</td>
+<td>내 명함 화면에 QR을 띄우고, 상대는 [QR 읽기]로 읽어 미리보기를 연다</td>
+<td>필수</td>
+<td>① 폰 한 대와 시험 사용자로 확인함<br>② 실제 카메라로 QR을 비추기는 아직</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-08</td>
+<td>웹 명함 주소를 링크로 보내고, 링크를 누르면 앱의 미리보기가 열린다</td>
+<td>필수</td>
+<td>개발용 빌드로 폰에서 링크를 누른다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-09</td>
+<td>[링크 새로 만들기]를 누르면 예전 웹 명함 주소는 바로 열리지 않는다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-EX-10</td>
+<td>앱이 없는 상대는 웹 명함에서 공개 칸만 보고 연락처 파일로 저장한다</td>
+<td>필수</td>
+<td>폰 크롬에서 웹 명함을 연다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-11</td>
+<td>교환 요청은 7일 안에 승인하지 않으면 만료된다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-EX-12</td>
+<td>교환이 끝나면 상대가 공개한 사진의 복사본을 받은 명함에 넣는다. 상대가 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면 복사본도 지운다</td>
+<td>필수</td>
+<td>① 승인 뒤 사진이 보이는 것과 상대가 지우면 사라지는 것은 폰에서 확인함<br>② 바꾸기, 비공개로 돌리기, 계정 삭제는 자동 시험만</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-13</td>
+<td>교환이 끝나면 양쪽에 "명함 교환" 연락 기록을 남긴다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-EX-14</td>
+<td>받은 교환 요청 수를 [교환] 탭에 숫자로 보인다. 푸시 알림은 보내지 않는다</td>
+<td>필수</td>
+<td>앱을 열 때 숫자를 본다</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-EX-15</td>
+<td>NFC가 꺼진 폰에는 폰 설정에서 켜라고 안내하고, NFC가 없는 폰에는 [QR 읽기]를 권한다</td>
+<td>필수</td>
+<td>NFC를 끈 폰에서 받기를 누른다. NFC가 없는 폰은 해 보지 않음</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EX-17</td>
+<td>같은 상대에게 다시 요청하면 새 요청을 만들지 않고, 기다리는 요청의 내용과 기한만 새로 한다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-EX-18</td>
+<td>요청 뒤에 새로 공개하거나 고친 칸은 승인 전 요청에 넣지 않는다. 상대가 화면에서 본 내용과 저장되는 내용이 달라지지 않게 하기 위해서다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-EX-16</td>
+<td>두 사람이 모두 교환 화면만 띄우고 맞대면 교환된다(한쪽이 내 명함 화면을 띄우지 않아도 됨)</td>
+<td>선택</td>
+<td>실험한 뒤 넣을지 정함</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--38-인맥-관리">3.8 인맥 관리</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-REL-01</td>
+<td>정한 기간(기본 90일) 동안 연락이 없던 사람을 하루 한 번 계산해 알림 하나로 묶어 알린다. 알림 시각은 고를 수 있다(기본 오전 9시). 알림을 누르면 "오래 연락 안 한 사람" 목록이 열린다</td>
+<td>필수</td>
+<td>계산 규칙은 자동 시험. 실제 알림이 뜨는지는 폰 확인 전</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-02</td>
+<td>연락 알림 기간과 켬·끔을 사람별, 관계 분류별로 정한다. 기간은 사람별 설정, 켜진 관계 분류 중 가장 짧은 기간, 기본 90일 순서로 고른다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-03</td>
+<td>알림에서 앱을 열지 않고 [연락함], [1주 뒤 다시]를 누른다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-04</td>
+<td>명함 화면의 [전화], [문자], [이메일] 버튼으로 연락하면 연락 기록을 남기고 [취소]할 수 있다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-05</td>
+<td>명함 화면의 [연락함]으로 날짜와 수단을 골라 직접 기록한다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-06</td>
+<td>그 사람이 참석한 회의는 날짜가 지나면 연락으로 친다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-07</td>
+<td>명함마다 관계 분류를 두 단계로 여러 개 붙인다. 분류는 추가, 이름 바꾸기, 지우기가 된다. 큰 분류를 지우면 "명함 N장에서 이 분류가 빠집니다"로 물은 뒤 세부 분류도 함께 지운다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-08</td>
+<td>명함 목록을 관계 분류로 거른다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-09</td>
+<td>명함 화면에 마지막 연락일, 회의 횟수, 최근 3개월과 12개월의 수단별 연락 횟수를 보인다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-REL-10</td>
+<td>등록된 사람과 통화가 끝나면 자동으로 연락 기록을 남긴다</td>
+<td>선택</td>
+<td>연락처 권한 정책 확인과 폰 실험 뒤 정함</td>
+<td>미구현</td>
+</tr>
+<tr>
+<td>FR-REL-11</td>
+<td>전화가 오면 그 사람의 명함 정보를 보인다</td>
+<td>선택</td>
+<td>FR-REL-10과 함께 정함</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--39-공지">3.9 공지</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-NOTICE-01</td>
+<td>사람을 골라 글을 쓰면, 문자는 한 명씩 문자 앱을 차례로 열고 카카오톡은 공유 화면으로 넘긴다</td>
+<td>필수</td>
+<td>자동 시험. 폰 확인은 아직</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-NOTICE-02</td>
+<td>관계 분류로 받을 사람을 한 번에 더한다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-NOTICE-03</td>
+<td>카카오톡은 공유 화면을 열기 전에 받을 사람 목록을 보여 주고 복사해 둔다. 돌아오면 실제로 보낸 사람을 체크한다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-NOTICE-04</td>
+<td>보낸 사람에게 "공지" 연락 기록을 남기되, 연락 알림의 마지막 연락일에는 넣지 않는다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-NOTICE-05</td>
+<td>"마지막 연락이 정한 날수를 넘은 사람"으로 받을 사람을 고른다</td>
+<td>선택</td>
+<td>미정</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--310-파일-내보내기와-설정">3.10 파일 내보내기와 설정</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-EXP-01</td>
+<td>저장한 명함을 엑셀용 표(CSV)와 연락처 파일(VCF)로 내보낸다</td>
+<td>필수</td>
+<td>① 파일 내용은 자동 시험<br>② 저장 위치 화면과 공유 창은 폰에서 확인함<br>③ 저장한 파일을 열어 보기는 아직</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-EXP-02</td>
+<td>메모를 넣을지 내보낼 때 고른다. 기본은 넣지 않는다</td>
+<td>필수</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-SET-01</td>
+<td>[더보기] &gt; [화면 모드]에서 시스템 모드, 라이트 모드, 다크 모드 중 하나를 고른다. 고르면 바로 바뀌고 다음에 켤 때도 유지된다</td>
+<td>필수</td>
+<td>폰 두 대에서 세 모드를 바꿔 본다</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>FR-SET-02</td>
+<td>화면 위쪽의 톱니바퀴 버튼을 누르면 설정 화면이 열린다</td>
+<td>필수</td>
+<td>미정</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--311-무료-한도">3.11 무료 한도</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>우선순위</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-USE-01</td>
+<td>촬영 인식은 사용자 한 명이 하루 30번, 한 달 300번까지 쓴다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-USE-02</td>
+<td>녹음은 사용자 한 명이 하루 240분, 한 달 600분까지 글로 바꾼다. 회의 요약은 하루 20번, 한 달 200번까지 한다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-USE-03</td>
+<td>운영 전체의 AI 요금이 하루 2달러를 넘을 것 같으면 유료 AI를 부르지 않는다. 부르기 전에 최대 예상 비용을 미리 잡아 둔다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-USE-04</td>
+<td>한도를 넘으면 안내를 보이고 직접 입력을 이어 가게 한다</td>
+<td>필수</td>
+<td>앱 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>FR-USE-05</td>
+<td>계정을 지우고 같은 달에 다시 가입해도 그달 촬영 인식 횟수를 이어받는다</td>
+<td>필수</td>
+<td>서버 자동 시험</td>
+<td>구현됨</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>위 숫자는 모두 서버 설정의 기본값이다. 실제 명함으로 측정한 뒤 다시 정한다.</li>
+</ul>
+<h2 id="doc-requirements--4-비기능-요구사항">4. 비기능 요구사항</h2>
+<p>상태의 뜻은 3.1과 같다. 기준 수치가 아직 없는 것은 "미정"으로 적었다.</p>
+<h3 id="doc-requirements--41-성능">4.1 성능</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>기준</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-PERF-01</td>
+<td>명함을 찍은 뒤 확인 화면이 뜰 때까지 빨라야 한다</td>
+<td>미정</td>
+<td>AI 응답 시간만 쟀다. 시험용 명함 5장에서 1.8–3.2초(고정 지시문을 캐시에 둔 상태)</td>
+<td>미구현</td>
+</tr>
+<tr>
+<td>NFR-PERF-02</td>
+<td>폰을 맞대면 웹 명함 주소를 곧바로 읽어야 한다</td>
+<td>미정</td>
+<td>폰 두 대에서 읽기 43–122ms. 1초쯤 대고 있으면 됨</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>NFR-PERF-03</td>
+<td>서버가 여러 사용자의 요청을 실패 없이 처리해야 한다</td>
+<td>미정</td>
+<td>개발 PC 한 대에서 요청 횟수 제한을 끄고 잼. 동시 10명에서 실패 없이 초당 353.6건(명함 목록)과 456.9건(명함 만들기). 배포 환경에서 다시 잴 것</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PERF-04</td>
+<td>사진을 보낼 때 데이터를 아껴야 한다</td>
+<td>앱이 긴 변 1024픽셀로 줄여 보냄. 서버는 4MB를 넘으면 거절</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--42-보안">4.2 보안</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-SEC-01</td>
+<td>로그인 토큰은 폰에 암호화해 보관하고, 서버에는 원문 대신 해시 값만 저장한다. 토큰은 30일 동안 유효하다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-SEC-02</td>
+<td>웹 명함 주소는 짐작할 수 없는 긴 난수(192비트)로 만들고, 검색 엔진에 나오지 않게 표시한다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-SEC-03</td>
+<td>요청 횟수를 제한한다. 서버 한 대마다 따로 세므로, 서버를 여러 대 띄우면 한도를 다시 정한다<br>① 로그인과 웹 계정 삭제 요청: 접속 주소마다 1분 30번<br>② 모든 쓰기: 접속 주소마다 1분 600번<br>③ 로그인 뒤 쓰기: 사용자마다 1분 120번<br>④ 사진 올리기: 사용자마다 10분 30번<br>⑤ 교환 요청: 사용자마다 1시간 30번<br>⑥ 웹 명함 열기: 접속 주소마다 1분 60번</td>
+<td>자동 시험, 로컬 부하 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-SEC-04</td>
+<td>올린 사진을 검사한다. 크기 상한을 넘으면 다 받기 전에 거절하고, 실제 형식과 픽셀 수를 확인하고, 사진 속 위치·기기 정보를 지운다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-SEC-05</td>
+<td>다른 사람의 명함, 사진, 회의, 녹음은 보거나 바꿀 수 없다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-SEC-06</td>
+<td>NFC로 내 웹 명함 주소를 보낼 때는 이 앱 전용 번호로 찾은 상대에게만, 이 앱 서버의 주소만 보낸다</td>
+<td>앱 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-SEC-07</td>
+<td>실험 화면은 개발용 빌드에만 둔다</td>
+<td>빌드 설정 확인</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-SEC-08</td>
+<td>쓰는 라이브러리에 알려진 취약점이 없어야 한다</td>
+<td>서버와 앱 라이브러리를 취약점 데이터베이스로 조회(마지막 2026-11-29, 없음)</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-SEC-09</td>
+<td>클라우드에서 HTTPS, 비밀값 보관, DB 계정 분리를 갖춘다</td>
+<td>배포 때 점검</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--43-개인정보">4.3 개인정보</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-PRIV-01</td>
+<td>명함 촬영 사진은 서버에 저장하지 않는다. 인식이 끝나면 버린다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PRIV-02</td>
+<td>녹음 파일은 글로 바꾸면 바로 지운다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PRIV-03</td>
+<td>공개 칸만 웹 명함, 미리보기, 교환 요청, 받은 명함에 나간다. 메모는 나가지 않는다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PRIV-04</td>
+<td>교환 요청을 보낸 뒤 공개를 끈 칸은 승인 전 요청에서도 지운다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PRIV-05</td>
+<td>통화 내용, 통화 기록 목록, 카카오톡 대화는 읽지 않는다. 서버에는 언제, 어떤 수단으로 연락했는지만 보낸다</td>
+<td>코드 확인</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PRIV-06</td>
+<td>카메라, 사진, 연락처 권한을 요청하지 않는다. 촬영과 QR 읽기는 구글 스캐너가 권한 없이 처리한다</td>
+<td>앱 설정 확인</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PRIV-07</td>
+<td>계정을 완전히 지울 때 그 사용자의 서버 기록을 모두 지운다. 다른 사람이 받아 둔 사진 복사본도 지운다. 6.2의 최소 기록만 1년 남긴다</td>
+<td>최소 기록을 뺀 모든 표에서 0줄이 되는지 자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PRIV-08</td>
+<td>서버 접속 기록에 남는 웹 명함 주소는 끝의 난수 부분을 가린다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-PRIV-09</td>
+<td>개인정보처리방침을 공개한다</td>
+<td>초안 두 개를 씀. 법적 검토 전</td>
+<td>미구현</td>
+</tr>
+<tr>
+<td>NFR-PRIV-10</td>
+<td>녹음 전에 참석자에게 알리고 동의를 받으라고 안내한다</td>
+<td>안내 문구와 위치 미정</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--44-사용성과-접근성">4.4 사용성과 접근성</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-UX-01</td>
+<td>교환과 상관없는 화면에서 폰을 맞대면 아무 일도 일어나지 않고 소리도 나지 않는다</td>
+<td>폰 두 대로 확인</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>NFR-UX-02</td>
+<td>앱이 화면에 있는 동안 상대 폰에 "비어있는 태그" 창이 뜨지 않는다</td>
+<td>폰 두 대로 확인(뜬 창 0개)</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>NFR-UX-03</td>
+<td>같은 이름의 참석자는 "이름 · 회사"로 구별해 보인다</td>
+<td>폰에서 확인</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>NFR-UX-04</td>
+<td>탭을 옮겼다 돌아와도 그 탭에서 보던 화면이 남아 있다</td>
+<td>자동 시험 없음, 코드 확인</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-UX-05</td>
+<td>화면 모드에 맞춰 위쪽 상태 표시줄의 아이콘 색도 바뀐다</td>
+<td>폰 두 대에서 확인</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>NFR-UX-06</td>
+<td>글자 크기, 색 대비, 화면 읽기 기능 지원의 기준을 정하고 지킨다</td>
+<td>기준 미정</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--45-안정성">4.5 안정성</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-STAB-01</td>
+<td>응답을 못 받은 앱이 같은 등록이나 메모 추가를 다시 보내도 한 번만 처리한다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-STAB-02</td>
+<td>두 폰에서 같은 명함이나 메모를 동시에 고치면 덮어쓰지 않고 충돌을 알린다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-STAB-03</td>
+<td>같은 두 사람이 10분 안에 다시 교환하면 새로 만들지 않고 앞 결과를 돌려준다</td>
+<td>자동 시험</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-STAB-04</td>
+<td>[교환 요청]을 두 번 눌러도 요청은 하나만 생긴다</td>
+<td>폰에서 확인</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>NFR-STAB-05</td>
+<td>촬영 인식이 AI 응답을 기다리는 동안에도 서버가 다른 요청을 받는다</td>
+<td>코드 확인. 몰릴 때의 처리량은 재지 않음</td>
+<td>구현됨</td>
+</tr>
+<tr>
+<td>NFR-STAB-06</td>
+<td>서버가 꺼져 있다가 켜져도 기한 지난 기록 정리가 돌도록 예약 실행 서비스가 정리 작업을 부른다</td>
+<td>배포 때 만듦</td>
+<td>미구현</td>
+</tr>
+<tr>
+<td>NFR-STAB-07</td>
+<td>인터넷이 없을 때 연락 기록을 모아 두었다가 나중에 보낸다</td>
+<td>미정</td>
+<td>미구현</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--46-개발과-운영">4.6 개발과 운영</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구사항</th>
+<th>확인 방법</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-OPS-01</td>
+<td>개발용 빌드는 같은 공유기에 붙은 폰에서 USB 없이 개발 PC의 서버에 접속한다</td>
+<td>폰 두 대로 확인</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>NFR-OPS-02</td>
+<td>개발용 빌드는 안드로이드 17 폰에서 앱을 켤 때, 아직 허락받지 않았으면 "집 안 네트워크 접근" 권한을 앱이 직접 묻는다</td>
+<td>폰에서 허락 창 확인</td>
+<td>폰 확인함</td>
+</tr>
+<tr>
+<td>NFR-OPS-03</td>
+<td>서버와 앱 자동 시험은 건너뛴 것 없이 모두 통과해야 한다</td>
+<td>서버 772개, 앱 331개 모두 통과(2026-12-02 실행)</td>
+<td>구현됨</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-requirements--5-외부-연동과-제약">5. 외부 연동과 제약</h2>
+<h3 id="doc-requirements--51-외부-서비스">5.1 외부 서비스</h3>
+<table>
+<thead>
+<tr>
+<th>서비스</th>
+<th>쓰는 곳</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude API (Claude Haiku 5.5)</td>
+<td>① 명함 촬영 인식<br>② 회의 요약(출시용)</td>
+<td>운영자가 요금 부담. 무료 한도와 하루 예산으로 막음</td>
+</tr>
+<tr>
+<td>구글 로그인</td>
+<td>로그인과 웹 삭제 페이지의 본인 확인</td>
+<td></td>
+</tr>
+<tr>
+<td>구글 문서 스캐너</td>
+<td>명함 촬영</td>
+<td>카메라 권한이 필요 없음. 구글에 사용 통계를 보냄(받는 항목은 확인 필요)</td>
+</tr>
+<tr>
+<td>구글 QR 스캐너</td>
+<td>[QR 읽기]</td>
+<td>카메라 권한이 필요 없음</td>
+</tr>
+<tr>
+<td>폰 캘린더와 구글캘린더</td>
+<td>회의 일정</td>
+<td>앱은 폰 캘린더에만 씀. 구글캘린더로 올리는 일은 폰의 동기화가 맡음</td>
+</tr>
+<tr>
+<td>음성 인식 서비스</td>
+<td>회의 녹음을 글로 바꾸기</td>
+<td>운영용 서비스 미정. 지금은 개발 PC에서 돌림</td>
+</tr>
+<tr>
+<td>구글 클라우드 서울(Cloud Run, Cloud SQL, Cloud Storage)</td>
+<td>서버, 데이터베이스, 녹음 저장소</td>
+<td>비공개 테스트 직전에 처음 배포</td>
+</tr>
+<tr>
+<td>문자, 이메일, 카카오톡, 폰 연락처 앱</td>
+<td>연락, 공유, 공지, 연락처 저장</td>
+<td>앱은 그 앱을 열어 줄 뿐, 내용을 서버로 보내지 않음</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--52-제약">5.2 제약</h3>
+<ul>
+<li>플레이스토어</li>
+<li>새 개인 개발자 계정은 테스터 12명이 14일 동안 비공개 테스트를 마쳐야 정식 출시를 신청할 수 있다.</li>
+<li>앱 없이 계정 삭제를 요청하는 웹 페이지가 있어야 한다.</li>
+<li>구글 플레이가 2027년 1월 27일부터 연락처 읽기 권한을 제한한다. 전화 자동 기록(FR-REL-10)을 만들기 전에 정책 원문을 확인한다.</li>
+<li>통화 기록 권한은 이 앱의 용도로 받을 수 없어 요청하지 않는다.</li>
+<li>안드로이드</li>
+<li>전화 자동 기록은 안드로이드 10 이상에서만 된다. 번호를 숨긴 통화는 받지 못한다.</li>
+<li>NFC 교환은 한쪽이 카드처럼 응답하고 다른 쪽이 읽어야 한다. 그래서 한쪽이 [NFC로 받기]를 눌러 읽는 쪽을 정한다.</li>
+<li>일부 폰(POCO X6 Pro)은 표준 NFC 번호를 폰의 보안 칩으로 보낸다. 그래서 이 앱 전용 번호를 따로 쓴다.</li>
+<li>앱이 화면에 있는 동안에는 그 폰의 교통카드와 결제가 단말기에서 동작하지 않는다.</li>
+<li>앱 밖(홈 화면 등)에서 맞대면 상대 폰에 "비어있는 태그" 창이 뜰 수 있다.</li>
+<li>출시 설정</li>
+<li>앱이 링크를 받는 주소, 앱이 쓰는 서버 주소, 서버가 내주는 웹 명함 주소가 같아야 링크가 앱에서 열린다. 운영 주소는 아직 정하지 않았다.</li>
+<li>라이선스</li>
+<li>개발 PC에서 쓰는 요약 모델(EXAONE)은 비상업 라이선스라 출시에 쓸 수 없다.</li>
+</ul>
+<h2 id="doc-requirements--6-데이터-요구사항">6. 데이터 요구사항</h2>
+<h3 id="doc-requirements--61-정보별-저장-위치">6.1 정보별 저장 위치</h3>
+<table>
+<thead>
+<tr>
+<th>두는 곳</th>
+<th>정보</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>서버</td>
+<td>① 계정(구글 사용자 번호, 이메일, 이름)<br>② 명함, 메모, 명함 사진<br>③ 회의 기록, 녹음에서 만든 글과 요약<br>④ 내 전자명함과 공개 여부<br>⑤ 교환 기록, 연락 기록, 관계 분류, 연락 알림 설정<br>⑥ 촬영 인식 기록(사진의 해시 값, 토큰 수, 비용, 처리 상태)과 사용 횟수<br>⑦ 로그인 기록(로그인 토큰의 해시 값, 발급·만료 시각)</td>
+</tr>
+<tr>
+<td>외부 AI 서비스(Anthropic, 미국)로 보냄</td>
+<td>① 명함 촬영 사진(긴 변 1024픽셀로 줄인 것)<br>② 회의 제목과 녹음에서 만든 글</td>
+</tr>
+<tr>
+<td>폰 안에만</td>
+<td>① 회의와 캘린더 일정의 연결(번호만)<br>② 연락 알림 계산 결과와 알림 시각<br>③ 화면 모드<br>④ 녹음 중인 파일(올리면 지움)</td>
+</tr>
+<tr>
+<td>저장하지 않음</td>
+<td>명함 촬영 사진</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>명함, 회의 참석자, 연락 기록에는 다른 사람의 개인정보가 들어 있다. 사용자는 명함을 받은 사람으로서 이 정보를 저장한다.</li>
+</ul>
+<h3 id="doc-requirements--62-보관-기간">6.2 보관 기간</h3>
+<table>
+<thead>
+<tr>
+<th>정보</th>
+<th>보관 기간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>계정, 명함, 메모, 사진, 회의, 녹음에서 만든 글, 내 전자명함, 연락 기록, 관계 분류</td>
+<td>사용자가 지우거나 계정을 지울 때까지</td>
+</tr>
+<tr>
+<td>교환으로 받은 사진 복사본</td>
+<td>위와 같다. 다만 보낸 사람이 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면 바로 지운다</td>
+</tr>
+<tr>
+<td>명함 촬영 사진</td>
+<td>저장하지 않는다</td>
+</tr>
+<tr>
+<td>촬영 인식 결과(이름, 연락처, 펜 글씨)</td>
+<td>1시간. 10분마다 지난 결과를 비운다</td>
+</tr>
+<tr>
+<td>녹음 파일</td>
+<td>글로 바꾸면 바로 지운다. 올리고 완료를 알리지 않은 파일은 하루 뒤(저장소 규칙으로 2일 뒤에도) 지운다. 서버에서 처리하지 못하고 남은 파일은 6시간이 지난 뒤 지운다</td>
+</tr>
+<tr>
+<td>촬영 인식 기록의 나머지(해시 값, 토큰 수, 비용, 상태)</td>
+<td>계정을 지울 때까지</td>
+</tr>
+<tr>
+<td>로그인 기록</td>
+<td>계정을 지울 때까지. 로그인 토큰은 30일 동안 유효하다</td>
+</tr>
+<tr>
+<td>합친 명함의 되돌리기용 사본</td>
+<td>30일</td>
+</tr>
+<tr>
+<td>교환 요청</td>
+<td>7일 안에 승인하지 않으면 만료. 요청 기한(보낸 날부터 7일)이 지나고 30일 뒤에 지운다</td>
+</tr>
+<tr>
+<td>같은 요청을 한 번만 처리하려고 남기는 기록</td>
+<td>24시간</td>
+</tr>
+<tr>
+<td>삭제를 요청한 계정의 모든 정보</td>
+<td>요청한 날부터 30일. 그 뒤 모두 지운다</td>
+</tr>
+<tr>
+<td>삭제한 계정의 최소 기록(사용자 번호, 가입일, 삭제 요청일, 삭제일, 구글 계정 지문, 지운 달의 인식 횟수)</td>
+<td>1년. 같은 달 재가입으로 무료 한도를 다시 받는 것을 막고 탈퇴 현황을 파악하는 용도. 이메일과 이름은 남기지 않는다</td>
+</tr>
+<tr>
+<td>서버 접속 기록</td>
+<td>미정(배포 때 정함)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>자세한 근거는 <a href="#doc-privacy-policy-draft" data-doc="doc-privacy-policy-draft">개인정보처리방침 내부 초안</a>에 있다.</li>
+</ul>
+<h2 id="doc-requirements--7-인수-기준">7. 인수 기준</h2>
+<p>출시 신청 전에 아래를 모두 만족해야 한다. 합격 수치가 필요한 항목은 측정 전에 함께 정한다.</p>
+<table>
+<thead>
+<tr>
+<th>기준</th>
+<th>지금 상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>필수 기능 요구사항이 모두 "폰 확인함"</td>
+<td>아직. 3장의 필수 중 "구현됨"과 "미구현"이 남음</td>
+</tr>
+<tr>
+<td>서버 자동 시험 모두 통과, 건너뜀 0</td>
+<td>772개 모두 통과</td>
+</tr>
+<tr>
+<td>앱 자동 시험 모두 통과, 건너뜀 0</td>
+<td>331개 모두 통과</td>
+</tr>
+<tr>
+<td>폰 두 대로 NFC 교환(역할을 바꿔 가며, 양쪽 승인까지)</td>
+<td>됨</td>
+</tr>
+<tr>
+<td>NFC 출시 조건 시험 여섯 가지 통과</td>
+<td>됨(POCO X6 Pro, 갤럭시 S26+)</td>
+</tr>
+<tr>
+<td>명함 성공 기준 네 가지 측정과 합격<br>① 찍은 뒤 확인 화면까지 시간<br>② 인쇄 글자 정확도<br>③ 펜 글씨 정확도<br>④ 인쇄 글자와 펜 글씨를 잘못 나눈 비율</td>
+<td>합격 수치 미정. 시험용 명함 그림으로만 잼</td>
+</tr>
+<tr>
+<td>1시간 넘는 녹음 시험</td>
+<td>아직</td>
+</tr>
+<tr>
+<td>개인정보처리방침 공개와 계정 삭제의 폰 확인</td>
+<td>아직(비공개 테스트 전에 끝내야 함)</td>
+</tr>
+<tr>
+<td>클라우드 배포와 배포 전 준비(서버 대수 상한, 부하 시험 다시 재기 등)</td>
+<td>아직</td>
+</tr>
+<tr>
+<td>운영 주소를 넣은 출시용 앱에서 웹 명함 링크가 묻지 않고 앱으로 열림</td>
+<td>아직. 운영 주소와 서버·앱 설정이 필요함</td>
+</tr>
+<tr>
+<td>웹 계정 삭제 페이지의 구글 로그인 버튼 동작</td>
+<td>아직. 배포 때 웹용 구글 로그인 설정이 필요함</td>
+</tr>
+<tr>
+<td>남은 보안 점검(클라우드 설정 등)</td>
+<td>아직</td>
+</tr>
+<tr>
+<td>테스터 12명, 14일 비공개 테스트</td>
+<td>아직</td>
+</tr>
+<tr>
+<td>앱 이름</td>
+<td>미정</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-requirements--8-추적표">8. 추적표</h2>
+<p>요구사항이 어느 화면, 서버 기능, 자동 시험과 이어지는지 보여 준다. 앱 경로는 <code>app/src/main/java/dev/namecard/app/</code> 아래, 앱 시험 경로는 <code>app/src/test/java/dev/namecard/app/</code> 아래, 서버 경로는 <code>server/src/namecard_server/</code> 아래, 서버 시험은 <code>server/tests/</code> 아래다.</p>
+<table>
+<thead>
+<tr>
+<th>요구사항</th>
+<th>앱 화면</th>
+<th>서버 기능</th>
+<th>자동 시험</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-ACC-01–02</td>
+<td><code>accounts/ui/LoginScreens.kt</code></td>
+<td><code>accounts/api.py</code></td>
+<td>① 서버 <code>test_accounts_api.py</code>, <code>test_google_verifier.py</code><br>② 앱 <code>accounts/ui/LoginViewModelTest.kt</code>, <code>accounts/data/ApiAuthApiTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-ACC-03–04</td>
+<td><code>cards/ui/CardScreens.kt</code>(더보기 &gt; 계정)</td>
+<td><code>accounts/api.py</code></td>
+<td>① 서버 <code>test_account_deletion.py</code>, <code>test_account_web_deletion.py</code>, <code>test_account_service.py</code><br>② 앱 <code>accounts/ui/AccountViewModelTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-CARD-01, 07, 08</td>
+<td><code>cards/ui/CardScreens.kt</code></td>
+<td><code>cards/api.py</code></td>
+<td>① 서버 <code>test_cards_api.py</code>, <code>test_card_rules.py</code>, <code>test_card_service.py</code><br>② 앱 <code>cards/ui/CardEditViewModelTest.kt</code>, <code>cards/ui/CardListViewModelSearchTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-CARD-02–06</td>
+<td><code>cards/ui/CardScanUi.kt</code></td>
+<td><code>cards/api.py</code>(촬영 인식)</td>
+<td>① 서버 <code>test_scans_api.py</code>, <code>test_scan_rules.py</code>, <code>test_scan_service.py</code>, <code>test_claude_recognizer.py</code><br>② 앱 <code>cards/ui/CardScanViewModelTest.kt</code>, <code>cards/domain/CardScanTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-CARD-09</td>
+<td><code>cards/ui/CardPhotoUi.kt</code></td>
+<td><code>cards/api.py</code>(사진)</td>
+<td>① 서버 <code>test_card_photos.py</code><br>② 앱 <code>cards/ui/CardPhotoViewModelTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-CARD-10–12</td>
+<td><code>cards/ui/ContactInsert.kt</code>, <code>cards/ui/ShareToCardScreen.kt</code></td>
+<td>없음</td>
+<td>앱 <code>cards/domain/CardShareTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-MERGE-01–03</td>
+<td><code>cards/ui/CardMergeScreens.kt</code></td>
+<td><code>cards/api.py</code>(합치기)</td>
+<td>① 서버 <code>test_card_merge_rules.py</code><br>② 앱 <code>cards/domain/SamePersonMergeTest.kt</code>, <code>cards/domain/CardMergeTest.kt</code>, <code>cards/ui/CardMergeViewModelTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-MEET-01–08</td>
+<td><code>meetings/ui/MeetingScreens.kt</code></td>
+<td><code>meetings/api.py</code></td>
+<td>① 서버 <code>test_meetings.py</code>, <code>test_meeting_rules.py</code><br>② 앱 <code>meetings/ui/MeetingEditViewModelTest.kt</code>, <code>meetings/domain/MeetingRulesTest.kt</code>, <code>meetings/domain/MeetingShareTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-REC-01–05</td>
+<td><code>recordings/ui/RecordingSection.kt</code></td>
+<td><code>recordings/api.py</code></td>
+<td>① 서버 <code>test_recordings.py</code><br>② 앱 <code>recordings/ui/RecordingViewModelTest.kt</code>, <code>recordings/domain/RecordingRulesTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-EX-01–18</td>
+<td><code>exchange/ui/ExchangeScreens.kt</code></td>
+<td><code>exchanges/api.py</code></td>
+<td>① 서버 <code>test_exchanges.py</code>, <code>test_app_links.py</code><br>② 앱 <code>exchange/domain/ExchangeRulesTest.kt</code>, <code>exchange/ui/MyCardViewModelTest.kt</code>, <code>exchange/data/ApiExchangeRepositoryTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-REL-01–11</td>
+<td><code>relations/ui/RelationScreens.kt</code>, <code>relations/ui/CardRelationSection.kt</code></td>
+<td><code>relations/api.py</code></td>
+<td>① 서버 <code>test_relations.py</code><br>② 앱 <code>relations/domain/RelationRulesTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-NOTICE-01–05</td>
+<td><code>notices/ui/NoticeScreens.kt</code></td>
+<td><code>relations/api.py</code>(공지 기록)</td>
+<td>앱 <code>notices/domain/NoticeTest.kt</code>, <code>notices/domain/KakaoTargetTest.kt</code>, <code>notices/ui/NoticeViewModelTest.kt</code>, <code>notices/ui/NoticeGroupPickTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-EXP-01–02</td>
+<td><code>cards/ui/CardExportUi.kt</code></td>
+<td>없음</td>
+<td>앱 <code>cards/domain/CardExportTest.kt</code>, <code>cards/ui/CardListViewModelExportTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-SET-01</td>
+<td><code>shared/ui/ThemeModeDialog.kt</code></td>
+<td>없음</td>
+<td>앱 <code>shared/ui/ThemeModeTest.kt</code></td>
+</tr>
+<tr>
+<td>FR-USE-01–05</td>
+<td><code>cards/ui/CardScanUi.kt</code>(안내 문구)</td>
+<td><code>usage/api.py</code></td>
+<td>서버 <code>test_usage_rules.py</code>, <code>test_account_deletion.py</code></td>
+</tr>
+<tr>
+<td>NFR-SEC-03</td>
+<td>없음</td>
+<td><code>shared/rate_limit.py</code></td>
+<td>서버 <code>test_rate_limit.py</code></td>
+</tr>
+<tr>
+<td>NFR-PRIV-07</td>
+<td>없음</td>
+<td><code>accounts/api.py</code></td>
+<td>서버 <code>test_account_deletion.py</code></td>
+</tr>
+<tr>
+<td>NFR-PRIV-08</td>
+<td>없음</td>
+<td><code>shared/</code></td>
+<td>서버 <code>test_log_privacy.py</code></td>
+</tr>
+<tr>
+<td>NFR-STAB-01–02</td>
+<td>없음</td>
+<td><code>cards/api.py</code></td>
+<td>서버 <code>test_repository_contract.py</code>, <code>test_card_service.py</code></td>
+</tr>
+<tr>
+<td>데이터 보관 기간(6.2)</td>
+<td>없음</td>
+<td>서버 정리 작업</td>
+<td>서버 <code>test_cleanup.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="doc-requirements--9-미정-사항과-변경-이력">9. 미정 사항과 변경 이력</h2>
+<h3 id="doc-requirements--91-미정-사항">9.1 미정 사항</h3>
+<table>
+<thead>
+<tr>
+<th>미정 사항</th>
+<th>영향을 받는 요구사항</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>앱 이름</td>
+<td>출시</td>
+</tr>
+<tr>
+<td>명함 성공 기준 네 가지의 합격 수치</td>
+<td>NFR-PERF-01, 7장</td>
+</tr>
+<tr>
+<td>성능 기준 수치(NFC 읽기, 서버 처리량)</td>
+<td>NFR-PERF-02, NFR-PERF-03</td>
+</tr>
+<tr>
+<td>운영용 음성 인식 서비스</td>
+<td>FR-REC-05</td>
+</tr>
+<tr>
+<td>NFC 같은 화면 교환을 넣을지</td>
+<td>FR-EX-16</td>
+</tr>
+<tr>
+<td>톱니바퀴 설정 화면에 무엇을 넣을지</td>
+<td>FR-SET-02</td>
+</tr>
+<tr>
+<td>내 명함 촬영 입력의 방식</td>
+<td>FR-CARD-13</td>
+</tr>
+<tr>
+<td>전화 자동 기록을 만들지(연락처 권한 정책 확인 뒤)</td>
+<td>FR-REL-10, FR-REL-11</td>
+</tr>
+<tr>
+<td>접근성 기준</td>
+<td>NFR-UX-06</td>
+</tr>
+<tr>
+<td>녹음 동의 안내 문구와 위치</td>
+<td>NFR-PRIV-10</td>
+</tr>
+<tr>
+<td>서버 접속 기록 보관 기간</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td>운영 서버 주소와 웹 명함 주소</td>
+<td>FR-EX-08</td>
+</tr>
+<tr>
+<td>외부 AI 서비스 쪽 보관 기간과 학습 사용 여부</td>
+<td>NFR-PRIV-09</td>
+</tr>
+</tbody>
+</table>
+<h3 id="doc-requirements--92-변경-이력">9.2 변경 이력</h3>
+<table>
+<thead>
+<tr>
+<th>날짜</th>
+<th>바뀐 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-02</td>
+<td>처음 작성. 같은 날 들어간 기능을 반영함<br>① NFC 한 번 맞대 서로 주고받기(FR-EX-02–04)<br>② 화면 모드(FR-SET-01)<br>③ 같은 공유기에서 USB 없이 개발 서버 접속(NFR-OPS-01–02)<br>④ 명함 촬영은 구글 문서 스캐너 유지, 자동 촬영 기본(FR-CARD-03)</td>
+</tr>
+</tbody>
+</table></article>
 <article id="doc-status" class="doc" hidden><p class="path">docs/status.md</p><h1 id="doc-status--구현-현황">구현 현황</h1>
 <ul>
 <li><a href="#doc-plan" data-doc="doc-plan">기획서</a>의 항목을 실제 코드와 비교한 문서</li>
