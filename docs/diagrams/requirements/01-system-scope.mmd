@@ -1,0 +1,27 @@
+flowchart LR
+    U(["사용자"]) --> APP
+    PEER["상대의 명함 앱"] <-- "NFC로 서로 주고받거나 QR을 읽어 웹 명함 주소 전달" --> APP
+    NOAPP(["앱이 없는 상대"]) -- "브라우저로 열기" --> WEB
+    subgraph OURS["이번에 만드는 것"]
+        APP["명함 앱 (안드로이드 폰)"]
+        SRV["서버 (서울 클라우드)"]
+        DB[("데이터베이스")]
+        WEB["웹 명함 페이지"]
+        APP <--> SRV
+        SRV <--> DB
+        SRV --> WEB
+    end
+    subgraph PHONE["앱이 폰에서 여는 것"]
+        LOGIN["구글 로그인"]
+        SCAN["구글 문서 스캐너, QR 스캐너"]
+        CAL["폰 캘린더 (구글캘린더로 동기화)"]
+        OTHER["문자, 이메일, 카카오톡, 폰 연락처 앱"]
+    end
+    subgraph CLOUD["서버가 쓰는 외부 서비스"]
+        AI["Claude API (명함 인식, 회의 요약)"]
+        STT["음성 인식 (운영용 서비스 미정)"]
+        STORE["녹음 저장소 (앱이 바로 올림)"]
+    end
+    APP --> PHONE
+    APP -- "녹음 파일" --> STORE
+    SRV --> CLOUD

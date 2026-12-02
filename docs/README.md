@@ -146,6 +146,7 @@
 | 문서 | 내용 |
 |---|---|
 | [기획](plan.md) | 무엇을 왜 만드나, 단계별 계획 |
+| [요구사항 정의서](requirements.md) | 기능·비기능 요구사항, 우선순위, 확인 방법, 상태, 추적표. 그림 원본은 `docs/diagrams/requirements/` |
 | [구현 현황](status.md) | 기획서 항목별로 무엇을 만들었고 무엇이 남았나 |
 | [부하 시험 결과](load-test.md) | 로컬 부하 시험 방법(`server/scripts/load_test.py`)과 결과 |
 | [전체 구조](architecture.md) | 구성 요소, 코드 구조, 보안 |
