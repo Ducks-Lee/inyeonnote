@@ -47,6 +47,28 @@
 - [Claude API로 명함 읽기](docs/learning/07-claude-api.md), [NFC 카드 역할과 읽기 역할](docs/learning/08-nfc.md), [기기 캘린더에 일정 쓰기](docs/learning/09-calendar.md)
 - [계층 분리](docs/learning/10-layers.md), [디자인 패턴 비교](docs/learning/11-design-patterns.md), [보안과 개인정보](docs/learning/12-security.md)
 
+## 화면
+
+작성자 본인 명함을 빼면 화면 속 사람과 회사, 연락처는 지어낸 예시다.
+
+| 명함 인식 | 명함 상세 | 같은 사람 합치기 | 회의 기록 |
+|---|---|---|---|
+| <img src="docs/media/01-scan-ai-fill.png" width="200" alt="명함 사진을 고르면 AI가 이름, 회사, 전화번호 칸을 채운 화면"> | <img src="docs/media/02-card-detail.png" width="200" alt="명함 상세의 메모와 전화, 문자, 이메일, 연락함 단추"> | <img src="docs/media/03-same-person-merge.png" width="200" alt="같은 사람의 두 명함에서 남길 값을 고르는 화면"> | <img src="docs/media/04-meeting-record.png" width="200" alt="참석자, 제목, 시간, 회의 내용, 요약이 있는 회의 기록"> |
+| **녹음 요약** | **오래 연락 안 한 사람** | **내 전자명함 QR** | **웹 명함(브라우저)** |
+| <img src="docs/media/05-recording-summary.png" width="200" alt="회의 녹음을 요약한 결과"> | <img src="docs/media/06-long-no-contact.png" width="200" alt="기준 기간을 넘긴 사람과 연락함 단추"> | <img src="docs/media/07-my-card-qr.png" width="200" alt="내 전자명함 QR과 공개할 칸 설정"> | <img src="docs/media/08-web-card.png" width="200" alt="앱이 없는 사람이 브라우저로 여는 웹 명함"> |
+
+## 시연
+
+전체 시연 영상(1분 39초): [docs/media/inyeonnote-demo.mp4](docs/media/inyeonnote-demo.mp4)
+
+| 1. 명함 등록 (24초) | 2. 명함 활용 (20초) |
+|---|---|
+| <img src="docs/media/demo-1-register.gif" width="240" alt="명함 사진을 고르면 AI가 칸을 채우고 펜 글씨를 메모로 넣는 과정"> | <img src="docs/media/demo-2-card-use.gif" width="240" alt="명함 상세에서 메모와 연락 단추를 보고 같은 사람 명함을 합치는 과정"> |
+| 사진을 고르면 AI가 칸을 채우고, 펜으로 적은 글씨는 손글씨 메모로 들어간다. | 메모와 연락 단추, 관계 분류를 보고, 회사를 옮긴 같은 사람의 예전 명함을 합친다. |
+| **3. 회의 기록 (24초)** | **4. 인맥 관리 (23초)** |
+| <img src="docs/media/demo-3-meeting.gif" width="240" alt="회의 기록과 녹음 요약을 보고 폰 캘린더에 일정을 쓰는 과정"> | <img src="docs/media/demo-4-relationships.gif" width="240" alt="관계 분류로 명함을 거르고 오래 연락 안 한 사람에게 연락을 기록하는 과정"> |
+| 참석자와 내용, 녹음 요약을 확인하고 폰 캘린더에 일정을 쓴다. | 관계 분류로 명함을 거르고, 기준 기간을 넘긴 사람에게 연락했다고 기록한다. |
+
 ## 폴더와 계층
 
 - 서버는 `server/`, 안드로이드 앱은 `app/`, 문서는 `docs/`에 있다.

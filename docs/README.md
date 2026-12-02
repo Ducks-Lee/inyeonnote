@@ -140,6 +140,7 @@
 | 화면 구성이나 탭 바꾸기 | 앱 `MainActivity.kt`(탭과 화면 이동 조립)와 [화면 지도](screens.md) |
 | 흐름도, 구조·상태 그림, 요구사항 그림 고치기 | ① 초안 `docs/diagrams/<폴더>/*.mmd`(mermaid 글)에서 흐름과 글을 맞춘다. 흐름도는 `flows/`, 계층 구조와 상태 변화는 `overview/`, 요구사항 그림은 `requirements/`. `uv run --with markdown python docs/render_diagrams.py`로 임시 폴더에 미리보기를 그려 본다<br>② 문서 그림은 `docs/diagrams/draw/`의 그리기 코드로 만든다. 공용 부품은 `kit.py`(상자, 화살표, 주고받는 순서 그림)와 `flowkit.py`(흐름도 칸 배치), 그림별 내용은 `sequences.py`, `flowcharts.py`, `others.py`<br>③ `uv run --with pillow python docs/diagrams/draw/build.py`로 `docs/images/<같은 폴더>/*.svg`를 다시 만든다. 그림 하나만 만들 때는 `flows/03-03`처럼 이름을 붙이고, `--png <폴더>`를 붙이면 PNG로도 찍는다 |
 | 그림 모양 규칙 | 그림 폭은 1,400픽셀 안팎, 상자 폭은 글자에 맞춘다. 그림 안에 제목과 한 줄 설명을 넣지 않는다(문서 제목과 겹친다). 범례와 번호별 조건은 둔다 |
+| 저장소 첫 화면의 앱 화면과 시연 영상 바꾸기 | 화면 사진, 시연 GIF, 전체 시연 영상은 `docs/media/`에 두고 저장소 첫 화면 `README.md`의 "화면", "시연" 절에서 부른다. 사진과 영상에는 지어낸 예시 데이터만 나오게 하고, 개인 사진, 알림, 실제 계정 이름이 보이는 장면은 넣지 않는다 |
 | 손으로 그린 그림 고치기 | 다음 SVG는 그리기 코드 없이 직접 고친다: `docs/images/architecture.svg`(전체 구성도), `docs/images/user-journey.svg`(사용자 여정), `docs/images/flows/05-03.svg`(NFC 교환), `docs/images/overview/exchange-states.svg`(교환 요청 상태), `docs/images/requirements/01-system-scope.svg`(시스템 범위도) |
 
 ## 문서 전체 목록
