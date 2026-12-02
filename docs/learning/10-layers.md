@@ -1,6 +1,6 @@
 # 계층 분리
 
-## 이 프로젝트에서 어디에 쓰나
+## 이 프로젝트에서의 쓰임
 
 서버와 앱 모두 코드를 역할별로 나눈다. 무료 한도 같은 규칙을 데이터베이스나 화면 없이 테스트하고, AI 서비스나 데이터베이스를 바꿔도 규칙 코드는 그대로 두기 위해서다.
 
@@ -12,7 +12,7 @@
    - 도메인: 계산과 판단. 다른 계층을 모른다.
    - 인프라: 데이터베이스, 외부 API, 기기 기능.
 2. **의존 방향**: 표현 → 응용 → 도메인. 인프라는 도메인이 정한 인터페이스를 구현한다. 도메인은 아무것도 불러오지 않는다.
-3. **인터페이스로 끊기**: 응용 계층은 "명함 읽기 기능"이라는 약속만 안다. 실제로 Claude API를 부르는 코드는 인프라에 있고, 테스트에서는 가짜로 바꿔 끼운다.
+3. **인터페이스로 끊기**: 응용 계층은 "명함 읽기 기능"이라는 인터페이스만 안다. 실제로 Claude API를 부르는 코드는 인프라에 있고, 테스트에서는 가짜로 바꿔 끼운다.
 4. **규모에 맞게**: 빈 껍데기 파일이나 쓰지 않는 추상화는 만들지 않는다.
 
 ## 코드 예시
@@ -24,7 +24,7 @@
 def can_use(used_today: int, daily_limit: int) -> bool:
     return used_today < daily_limit
 
-# domain/ports.py — 도메인이 정한 약속
+# domain/ports.py — 도메인이 정한 인터페이스
 from typing import Protocol
 
 class CardReader(Protocol):
@@ -42,7 +42,7 @@ def register_card(image: bytes, reader: CardReader,
         raise QuotaExceeded()
     return reader.read(image)
 
-# infra/claude_reader.py — 약속을 실제로 구현 (Claude API 호출)
+# infra/claude_reader.py — 인터페이스를 실제로 구현 (Claude API 호출)
 
 # tests/test_quota.py — 도메인 규칙은 단독으로 시험한다
 def test_can_use():
@@ -76,7 +76,7 @@ def test_register_card_stops_when_quota_used_up():
 | 데이터베이스 | `cards/infra/`, 표 구조는 `cards/migrations/` |
 
 모듈을 나누는 이유와 모듈 사이 규칙은 [디자인 패턴 비교](11-design-patterns.md)에 있다.
-앱 쪽까지 포함한 모듈별 안내는 [어디를 보나](../README.md)에 있다.
+앱 쪽까지 포함한 모듈별 안내는 [작업별 코드와 문서 위치](../README.md)에 있다.
 
 ## 더 볼 공식 문서
 

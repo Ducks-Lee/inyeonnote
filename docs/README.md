@@ -1,4 +1,4 @@
-# 어디를 보나 (코드와 문서 안내)
+# 작업별 코드와 문서 위치
 
 기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 [결정 기록 008](decisions/008-code-structure.md)을 본다.
 
@@ -13,7 +13,7 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 촬영 인식: 응용 `ScanService`, Claude API 호출과 프롬프트 `infra/claude.py`, 인식 기록 저장소 `infra/scan_store.py`, 설정 `infra/settings.py`<br>④ 명함 사진: 주소 `api.py`(`/cards/{id}/photo`), 응용 `CardService`의 사진 함수와 합치기용 `_PhotoLinks`, 도메인 `domain.py`(`CardPhotoStore` 약속), 인프라 `infra/photos.py`(메모리·PostgreSQL 저장소, 사진 다시 만들기). 사진 다시 만들기는 `shared/photo.py`를 교환 모듈과 함께 쓴다<br>⑤ 표 구조 `cards/migrations/` |
+| 서버 코드 | ① 서버 `cards/` (공개 인터페이스 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 촬영 인식: 응용 `ScanService`, Claude API 호출과 프롬프트 `infra/claude.py`, 인식 기록 저장소 `infra/scan_store.py`, 설정 `infra/settings.py`<br>④ 명함 사진: 주소 `api.py`(`/cards/{id}/photo`), 응용 `CardService`의 사진 함수와 합치기용 `_PhotoLinks`, 도메인 `domain.py`(`CardPhotoStore` 인터페이스), 인프라 `infra/photos.py`(메모리·PostgreSQL 저장소, 사진 다시 만들기). 사진 다시 만들기는 `shared/photo.py`를 교환 모듈과 함께 쓴다<br>⑤ 표 구조 `cards/migrations/` |
 | 앱 코드 | ① 앱 `cards/` (`ui/`, `domain/`, `data/`)<br>② 촬영 인식: 도메인 `domain/CardScan.kt`(사진 크기, 결과 채우기 규칙), 데이터 `data/AndroidScanImageReader.kt`(사진 줄이기)와 `data/ApiCardRepository.kt`(`scan`), 화면 `ui/CardScanUi.kt`(문서 스캐너, 읽는 중 표시)<br>③ 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt`<br>④ 같은 사람 명함 합치기: 도메인 `domain/CardMerge.kt`(칸 선택 규칙), 화면 `ui/CardMergeScreens.kt`, `ui/CardMergeViewModel.kt`<br>⑤ 폰 연락처에 저장, 다른 앱에서 받은 글을 메모로, 메모 공유: 도메인 `domain/CardShare.kt`, 화면 `ui/ContactInsert.kt`, `ui/ShareToCardScreen.kt`<br>⑥ 명함 사진: 데이터 `data/CardPhotoCache.kt`(메모리에만 두는 사진), 화면 `ui/CardPhotoUi.kt`<br>⑦ 사진 줄이기는 공용 `shared/SquarePhoto.kt`, `shared/PhotoRules.kt`(교환과 함께 씀) |
 | DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨), [card_merges](database.md#card_merges-명함-합친-기록-구현됨), [card_scans](database.md#card_scans-촬영-인식-기록-구현됨) |
 | 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버와 앱 구현됨)<br>③ [8. 파일 내보내기](flows.md#8-파일-내보내기)(앱 구현됨) |
@@ -25,7 +25,7 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `meetings/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `meetings/migrations/`<br>④ 명함을 지우거나 합칠 때 참석자 줄 처리: 명함 모듈이 `cards/domain.py`의 `CardLinks` 약속으로 부르고, `main.py`가 회의 기록 서비스를 붙인다 |
+| 서버 코드 | ① 서버 `meetings/` (공개 인터페이스 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 표 구조 `meetings/migrations/`<br>④ 명함을 지우거나 합칠 때 참석자 줄 처리: 명함 모듈이 `cards/domain.py`의 `CardLinks` 인터페이스로 부르고, `main.py`가 회의 기록 서비스를 붙인다 |
 | 앱 코드 | ① 앱 `meetings/`: 표현 `ui/`(회의 목록, 쓰기·고치기, 명함 화면의 "이 사람과 한 회의"), 도메인 `domain/`(입력 규칙, 캘린더에 쓸 내용), 데이터 `data/`(서버 회의 주소, 기기 캘린더, 일정 번호 폰 안 보관)<br>② 기기 캘린더 읽기·쓰기: 앱 `calendar/data/DeviceCalendar.kt` |
 | DB 표 | ① [meetings](database.md#meetings-회의-기록-구현됨), [meeting_attendees](database.md#meeting_attendees-회의-참석자-구현됨) |
 | 흐름도 | [4. 회의 기록과 캘린더](flows.md#4-회의-기록과-캘린더) |
@@ -37,8 +37,8 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `recordings/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/meetings/{회의 번호}/recording` 주소, 올리기 준비 `…/recording/upload`와 완료 알림 `…/recording/complete`, 개발용 올리기 주소 `PUT /recording-uploads`), 응용 `application.py`(올리기 준비와 완료, 뒤에서 글로 바꾸기와 요약), 도메인 `domain.py`(상태, 분 계산, 긴 글 나누기, 저장소 파일 이름과 형식 확인, 부품 약속)<br>③ 인프라 `infra/`: 음성 인식 `whisper.py`(faster-whisper), 요약 `ollama.py`(Ollama, 개발용)·`claude.py`(Claude Haiku 5.5, 운영용), 앱이 녹음을 직접 올리는 저장소 `uploads_gcs.py`(Cloud Storage, 운영용)·`uploads_local.py`(서버 디스크, 개발용), 처리 중 녹음 파일 임시 보관 `files.py`, 작업 실행기 `jobs.py`, 저장소 `memory.py`·`postgres.py`, 설정 `settings.py`<br>④ 표 구조 `recordings/migrations/0015_meeting_recordings.sql`<br>⑤ 회의 확인은 회의 기록 서비스의 `title_of`, 회의를 지울 때는 `add_delete_listener`로 붙인 함수가 녹음 기록을 지운다. 녹음 분량 한도는 사용량 모듈 |
-| 앱 코드 | ① 앱 `recordings/`: 도메인 `domain/`(상태, 저장소 약속, 요약 넣기 규칙), 데이터 `data/`(서버 주소, 녹음 서비스, 올리기 예약 작업), 표현 `ui/`(회의 화면의 녹음 칸) |
+| 서버 코드 | ① 서버 `recordings/` (공개 인터페이스 `__init__.py`)<br>② 표현 `api.py`(`/meetings/{회의 번호}/recording` 주소, 올리기 준비 `…/recording/upload`와 완료 알림 `…/recording/complete`, 개발용 올리기 주소 `PUT /recording-uploads`), 응용 `application.py`(올리기 준비와 완료, 뒤에서 글로 바꾸기와 요약), 도메인 `domain.py`(상태, 분 계산, 긴 글 나누기, 저장소 파일 이름과 형식 확인, 부품 인터페이스)<br>③ 인프라 `infra/`: 음성 인식 `whisper.py`(faster-whisper), 요약 `ollama.py`(Ollama, 개발용)·`claude.py`(Claude Haiku 5.5, 운영용), 앱이 녹음을 직접 올리는 저장소 `uploads_gcs.py`(Cloud Storage, 운영용)·`uploads_local.py`(서버 디스크, 개발용), 처리 중 녹음 파일 임시 보관 `files.py`, 작업 실행기 `jobs.py`, 저장소 `memory.py`·`postgres.py`, 설정 `settings.py`<br>④ 표 구조 `recordings/migrations/0015_meeting_recordings.sql`<br>⑤ 회의 확인은 회의 기록 서비스의 `title_of`, 회의를 지울 때는 `add_delete_listener`로 붙인 함수가 녹음 기록을 지운다. 녹음 분량 한도는 사용량 모듈 |
+| 앱 코드 | ① 앱 `recordings/`: 도메인 `domain/`(상태, 저장소 인터페이스, 요약 넣기 규칙), 데이터 `data/`(서버 주소, 녹음 서비스, 올리기 예약 작업), 표현 `ui/`(회의 화면의 녹음 칸) |
 | 설정 | 서버 `.env`의 `NAMECARD_SPEECH_PROVIDER`, `NAMECARD_SUMMARY_PROVIDER`, `NAMECARD_OLLAMA_URL`, `NAMECARD_OLLAMA_MODEL`, `NAMECARD_SPEECH_MONTHLY_MINUTES`, 녹음 저장소 `NAMECARD_RECORDING_STORAGE`(local 또는 gcs)·`NAMECARD_RECORDING_BUCKET`·`NAMECARD_RECORDING_SIGNER_EMAIL` 등(설명은 `recordings/infra/settings.py`, 운영 설정은 [서버 호스팅 결정](decisions/010-server-hosting.md#배포-전에-고칠-것)) |
 | 실제 모델 확인 | 서버 `scripts/try_recording.py` |
 | DB 표 | [meeting_recordings](database.md#meeting_recordings-회의-녹음-처리-기록-구현됨) |
@@ -59,8 +59,8 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `exchanges/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/me/card`, `/exchanges` 주소와 로그인 없이 열리는 웹 명함 `/c/{주소 값}`), 응용 `application.py`(교환 흐름, 승인 트랜잭션), 도메인 `domain.py`(공개 칸 규칙, 사진 종류·크기 확인, 요청 상태와 기한, 연락처 파일), 인프라 `infra/`(메모리·PostgreSQL 저장소, `photo.py` 사진 다시 만들기)<br>③ 표 구조 `exchanges/migrations/0014_exchanges.sql`, `0017_my_card_photos.sql`(내 전자명함 사진). 연락 기록에 수단 "교환"을 더하는 변경은 표 주인인 인맥 관리 모듈의 `relations/migrations/0016_contact_log_exchange.sql`<br>④ 승인하면 명함 모듈 창구(`check_fields`, `register`)로 양쪽 명함 목록에 저장하고, 공개한 사진은 `attach_received_photo`로 복사하며(보낸 사람이 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면 `forget_photos_from`으로 지움), 인맥 관리 창구(`record_exchange`)로 연락 기록을 남긴다. `main.py`가 조립하고 계정 삭제 목록과 주기 정리에 붙인다 |
-| 앱 코드 | ① 앱 `exchange/`: 도메인 `domain/Exchange.kt`(내 전자명함, 공개 칸, 저장소 약속), 사진 자르기·줄이기는 공용 `shared/PhotoRules.kt`, `shared/SquarePhoto.kt`(명함 사진과 함께 씀), `domain/WebCardLink.kt`(웹 명함 주소 만들기·읽기, 다른 사이트 주소 거르기), `domain/NfcTag.kt`(NFC 태그 흉내와 읽기의 바이트 규칙)<br>② 데이터 `data/ApiExchangeRepository.kt`(서버 주소), `data/PhotoImages.kt`(공용 사진 줄이기를 부르고 오류를 교환 오류로 바꿈), `data/NfcExchange.kt`(NFC 태그 흉내 서비스, 읽기 모드), `data/QrCodes.kt`(QR 그리기, 구글 코드 스캐너)<br>③ 표현 `ui/ExchangeScreens.kt`(명함 목록 위 교환 줄, 내 명함, 미리보기, 받은 교환 요청, NFC로 받기), 상태 `ui/ExchangeViewModels.kt`<br>④ NFC 설정 `res/xml/apdu_service.xml`, `AndroidManifest.xml`의 서비스 |
+| 서버 코드 | ① 서버 `exchanges/` (공개 인터페이스 `__init__.py`)<br>② 표현 `api.py`(`/me/card`, `/exchanges` 주소와 로그인 없이 열리는 웹 명함 `/c/{주소 값}`), 응용 `application.py`(교환 흐름, 승인 트랜잭션), 도메인 `domain.py`(공개 칸 규칙, 사진 종류·크기 확인, 요청 상태와 기한, 연락처 파일), 인프라 `infra/`(메모리·PostgreSQL 저장소, `photo.py` 사진 다시 만들기)<br>③ 표 구조 `exchanges/migrations/0014_exchanges.sql`, `0017_my_card_photos.sql`(내 전자명함 사진). 연락 기록에 수단 "교환"을 더하는 변경은 표를 담당하는 인맥 관리 모듈의 `relations/migrations/0016_contact_log_exchange.sql`<br>④ 승인하면 명함 모듈의 공개 인터페이스(`check_fields`, `register`)로 양쪽 명함 목록에 저장하고, 공개한 사진은 `attach_received_photo`로 복사하며(보낸 사람이 사진을 지우거나 바꾸거나 비공개로 돌리거나 계정을 지우면 `forget_photos_from`으로 지움), 인맥 관리 모듈의 공개 인터페이스(`record_exchange`)로 연락 기록을 남긴다. `main.py`가 조립하고 계정 삭제 목록과 주기 정리에 붙인다 |
+| 앱 코드 | ① 앱 `exchange/`: 도메인 `domain/Exchange.kt`(내 전자명함, 공개 칸, 저장소 인터페이스), 사진 자르기·줄이기는 공용 `shared/PhotoRules.kt`, `shared/SquarePhoto.kt`(명함 사진과 함께 씀), `domain/WebCardLink.kt`(웹 명함 주소 만들기·읽기, 다른 사이트 주소 거르기), `domain/NfcTag.kt`(NFC 태그 흉내와 읽기의 바이트 규칙)<br>② 데이터 `data/ApiExchangeRepository.kt`(서버 주소), `data/PhotoImages.kt`(공용 사진 줄이기를 부르고 오류를 교환 오류로 바꿈), `data/NfcExchange.kt`(NFC 태그 흉내 서비스, 읽기 모드), `data/QrCodes.kt`(QR 그리기, 구글 코드 스캐너)<br>③ 표현 `ui/ExchangeScreens.kt`(명함 목록 위 교환 줄, 내 명함, 미리보기, 받은 교환 요청, NFC로 받기), 상태 `ui/ExchangeViewModels.kt`<br>④ NFC 설정 `res/xml/apdu_service.xml`, `AndroidManifest.xml`의 서비스 |
 | DB 표 | [my_cards](database.md#my_cards-내-전자명함-구현됨), [my_card_photos](database.md#my_card_photos-내-전자명함-사진-구현됨), [exchange_requests](database.md#exchange_requests-교환-요청-구현됨) |
 | 흐름도 | [5. QR·링크 교환과 NFC 교환](flows.md#5-qr링크-교환과-nfc-교환) |
 | 결정 기록 | [005 폰끼리 명함 교환](decisions/005-contact-exchange.md) |
@@ -72,8 +72,8 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `relations/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`(`/relations` 주소), 응용 `application.py`, 도메인 `domain.py`(기록, 입력 규칙, 명함별 연락 숫자), 인프라 `infra/`(메모리·PostgreSQL 저장소)<br>③ 표 구조 `relations/migrations/0013_relations.sql`, `0016_contact_log_exchange.sql`(수단 "교환" 추가)<br>④ 명함을 합치거나 지울 때, 계정을 지울 때: 명함 모듈이 `cards/domain.py`의 `CardLinks` 약속으로 부른다. `main.py`가 `attach_links(relation_service, "relations")`로 붙인다<br>⑤ 회의 날짜는 회의 기록 서비스의 `list_mine`으로 읽는다 |
-| 앱 코드 | ① 앱 `relations/`: 도메인 `domain/Relation.kt`(기록, 저장소 약속), `domain/RelationRules.kt`(알림 대상 계산, 분류 규칙)<br>② 데이터 `data/ApiRelationRepository.kt`(서버 주소), `data/ReminderScheduler.kt`(하루 한 번 검사 예약, 알림 시각), `data/ReminderWorker.kt`(검사와 알림, 알림 버튼 처리), `data/RelationNoticeBridge.kt`(공지와의 연결)<br>③ 표현 `ui/CardRelationSection.kt`(명함 화면 칸), `ui/RelationScreens.kt`(인맥 관리 설정, 오래 연락 안 한 사람, 명함 목록 분류 거르기), 상태 `ui/*ViewModel*.kt`<br>④ 공지 받을 사람을 분류로 고르기: 앱 `notices/domain/Notice.kt`의 `NoticeRelations` 약속 |
+| 서버 코드 | ① 서버 `relations/` (공개 인터페이스 `__init__.py`)<br>② 표현 `api.py`(`/relations` 주소), 응용 `application.py`, 도메인 `domain.py`(기록, 입력 규칙, 명함별 연락 숫자), 인프라 `infra/`(메모리·PostgreSQL 저장소)<br>③ 표 구조 `relations/migrations/0013_relations.sql`, `0016_contact_log_exchange.sql`(수단 "교환" 추가)<br>④ 명함을 합치거나 지울 때, 계정을 지울 때: 명함 모듈이 `cards/domain.py`의 `CardLinks` 인터페이스로 부른다. `main.py`가 `attach_links(relation_service, "relations")`로 붙인다<br>⑤ 회의 날짜는 회의 기록 서비스의 `list_mine`으로 읽는다 |
+| 앱 코드 | ① 앱 `relations/`: 도메인 `domain/Relation.kt`(기록, 저장소 인터페이스), `domain/RelationRules.kt`(알림 대상 계산, 분류 규칙)<br>② 데이터 `data/ApiRelationRepository.kt`(서버 주소), `data/ReminderScheduler.kt`(하루 한 번 검사 예약, 알림 시각), `data/ReminderWorker.kt`(검사와 알림, 알림 버튼 처리), `data/RelationNoticeBridge.kt`(공지와의 연결)<br>③ 표현 `ui/CardRelationSection.kt`(명함 화면 칸), `ui/RelationScreens.kt`(인맥 관리 설정, 오래 연락 안 한 사람, 명함 목록 분류 거르기), 상태 `ui/*ViewModel*.kt`<br>④ 공지 받을 사람을 분류로 고르기: 앱 `notices/domain/Notice.kt`의 `NoticeRelations` 인터페이스 |
 | DB 표 | [relation_preferences](database.md#relation_preferences-인맥-관리-기본-설정-구현됨), [relation_groups](database.md#relation_groups-관계-분류-구현됨), [card_relations](database.md#card_relations-명함과-분류의-연결-구현됨), [contact_logs](database.md#contact_logs-연락-기록-구현됨), [relation_settings](database.md#relation_settings-사람별-알림-설정-구현됨) |
 | 흐름도 | [9. 인맥 관리 알림](flows.md#9-인맥-관리-알림) |
 | 기획 | ① [핵심 기능 6번](plan.md#핵심-기능)<br>② [인맥 관리 설계안](design-relationships.md)(결정과 1·2·3차 순서) |
@@ -84,7 +84,7 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `accounts/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`(구글 토큰 검증기, 저장소, 설정)<br>③ 표 구조 `accounts/migrations/` |
+| 서버 코드 | ① 서버 `accounts/` (공개 인터페이스 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`(구글 토큰 검증기, 저장소, 설정)<br>③ 표 구조 `accounts/migrations/` |
 | 앱 코드 | ① 앱 `accounts/`: 표현 `ui/`(로그인 화면, 계정 화면), 도메인 `domain/`(로그인 상태와 순서), 데이터 `data/`(서버 계정 주소, 구글 로그인 연동, 키 저장소 암호화 보관)<br>② 로그인 토큰을 모든 요청에 붙이는 공통 클라이언트: 앱 `shared/ApiClient.kt`<br>③ 웹 클라이언트 ID: `app/local.properties`의 `GOOGLE_WEB_CLIENT_ID`를 `app/build.gradle.kts`가 읽는다 |
 | DB 표 | [users](database.md#users-사용자-구현됨), [login_identities](database.md#login_identities-로그인-수단-구현됨), [login_sessions](database.md#login_sessions-서버-로그인-기록-구현됨), [login_nonces](database.md#login_nonces-구글-로그인-일회용-번호-구현됨) |
 | 흐름도 | [1. 처음 설치와 로그인](flows.md#1-처음-설치와-로그인) |
@@ -98,7 +98,7 @@
 
 | 볼 것 | 위치 |
 |---|---|
-| 서버 코드 | ① 서버 `usage/` (공개 창구 `__init__.py`). 지금은 촬영 인식만 쓴다<br>② 표현 `api.py`(한도 초과 오류 형식), 응용 `application.py`(한도와 예산 잡기·정산), 도메인 `domain.py`(한국 시간 날짜, 다시 쓸 수 있는 날), 인프라 `infra/`(저장소, 설정)<br>③ 표 구조 `usage/migrations/` |
+| 서버 코드 | ① 서버 `usage/` (공개 인터페이스 `__init__.py`). 지금은 촬영 인식만 쓴다<br>② 표현 `api.py`(한도 초과 오류 형식), 응용 `application.py`(한도와 예산 잡기·정산), 도메인 `domain.py`(한국 시간 날짜, 다시 쓸 수 있는 날), 인프라 `infra/`(저장소, 설정)<br>③ 표 구조 `usage/migrations/` |
 | 설정 | 서버 `.env`의 `NAMECARD_SCAN_DAILY_LIMIT`, `NAMECARD_SCAN_MONTHLY_LIMIT`, `NAMECARD_DAILY_BUDGET_USD` |
 | DB 표 | [usage_counters](database.md#usage_counters-사용자별-사용량-구현됨), [daily_budget](database.md#daily_budget-운영-전체-하루-예산-구현됨) |
 | 흐름도 | [6. 무료 한도 초과](flows.md#6-무료-한도-초과) |
@@ -152,7 +152,7 @@
 | [전체 구조](architecture.md) | 구성 요소, 코드 구조, 보안 |
 | [흐름도](flows.md) | 사용자 행동과 시스템 흐름 |
 | [화면 지도](screens.md) | 아래쪽 탭 4개와 각 탭 안의 화면, 화면 이동 규칙 |
-| [DB 설계](database.md) | ERD, 표별 구조, 주인 모듈 |
+| [DB 설계](database.md) | ERD, 표별 구조, 담당 모듈 |
 | [설계 초안](design.md) | 처음 설계의 자세한 판 |
 | [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계의 선택지와 결정(추천안대로 정함), 나눠 만드는 순서 |
 | [기술 결정](decisions/README.md) | 기술을 고른 이유 |

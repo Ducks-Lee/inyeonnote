@@ -1,6 +1,6 @@
 # FastAPI 서버
 
-## 이 프로젝트에서 어디에 쓰나
+## 이 프로젝트에서의 쓰임
 
 서버 전체를 FastAPI로 만든다. 앱의 요청을 받아 로그인을 확인하고, 한도를 계산하고, AI 모델을 부르고, 데이터베이스에 저장한다. 웹 명함 페이지도 서버가 보여 준다.
 
@@ -34,7 +34,7 @@ class CardOut(CardIn):
 
 async def current_user_id() -> int:
     # 자리만 잡아 둔 예시라 지금은 항상 401(로그인 필요)을 돌려준다.
-    # 실제로는 요청 헤더의 로그인 정보를 확인해 사용자 번호를 돌려준다.
+    # 실제로는 요청 헤더의 로그인 토큰을 확인해 사용자 번호를 돌려준다.
     raise HTTPException(status_code=401)
 
 @app.post("/cards", response_model=CardOut)
