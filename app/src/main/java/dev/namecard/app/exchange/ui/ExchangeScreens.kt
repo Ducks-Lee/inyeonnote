@@ -158,6 +158,12 @@ fun MyCardScreen(viewModel: MyCardViewModel, onBack: () -> Unit) {
         NfcShare.uri = link
         onPauseOrDispose { NfcShare.uri = null }
     }
+    // 앱 전체가 잡아 둔 읽기 모드를 이 화면에서만 끈다. 읽기 모드에서는 카드 흉내가 꺼져 상대가 읽을 수 없다
+    val nfcActivity = LocalContext.current.findActivity()
+    DisposableEffect(nfcActivity) {
+        val pause = nfcActivity?.let(NfcReading::pause)
+        onDispose { pause?.let(NfcReading::resume) }
+    }
 
     Scaffold(
         topBar = {

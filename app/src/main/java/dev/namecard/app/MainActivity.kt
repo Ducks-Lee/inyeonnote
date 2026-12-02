@@ -40,6 +40,7 @@ import dev.namecard.app.cards.ui.CardListViewModel
 import dev.namecard.app.cards.ui.CardMergeScreen
 import dev.namecard.app.cards.ui.CardMergeViewModel
 import dev.namecard.app.cards.ui.ShareToCardScreen
+import dev.namecard.app.exchange.data.NfcReading
 import dev.namecard.app.exchange.domain.ExchangeChannel
 import dev.namecard.app.exchange.domain.WebCardLink
 import dev.namecard.app.exchange.ui.CardPreviewScreen
@@ -150,6 +151,30 @@ class MainActivity : ComponentActivity() {
 
     // 앱이 이미 떠 있을 때 웹 명함 주소로 들어온 주소 값. 화면 쪽에서 받아 가면 비운다
     private val newLink = mutableStateOf<String?>(null)
+
+    // 앱이 앞에 있는 동안 NFC 읽기 모드를 잡아 둔다. 맞댄 상대 폰 때문에 시스템 "비어있는 태그" 창이 뜨지 않게 하기 위해서다.
+    // 읽힌 태그는 무시한다. 내 명함 화면은 상대가 읽을 수 있게 이것을 잠시 끈다(NfcReading.pause)
+    private var quietNfc: NfcReading.Hold? = null
+
+    override fun onResume() {
+        super.onResume()
+        if (quietNfc == null) quietNfc = NfcReading.holdQuietly(this)
+    }
+
+    // 돌아오는 순간에 켠 읽기 모드는 거절될 수 있어, 창이 초점을 받으면 한 번 더 켠다(NfcReading.reapply)
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        // 앱을 연 채 알림 창에서 NFC를 켜면 onResume을 거치지 않는다. 그때는 여기서 잡는다
+        if (quietNfc == null) quietNfc = NfcReading.holdQuietly(this)
+        NfcReading.reapply(this)
+    }
+
+    override fun onPause() {
+        quietNfc?.let(NfcReading::release)
+        quietNfc = null
+        super.onPause()
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

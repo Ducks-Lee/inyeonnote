@@ -20,7 +20,8 @@ import dev.namecard.app.exchange.domain.Type4TagReader
 // 데이터 계층(안드로이드 NFC 연동): 폰을 맞대 웹 명함 주소를 넘기기.
 // 보내는 폰: 내 명함 화면이 앞에 보이는 동안에만 NfcShare.uri에 주소를 두고, CardHceService가 태그처럼 답한다.
 // 화면이 가려지면(홈 버튼 등) 주소를 지운다. 잠긴 폰은 답하지 않는다(res/xml/apdu_service.xml의 requireDeviceUnlock).
-// 받는 폰: "NFC로 받기" 화면과, 거기서 읽고 넘어간 미리보기 화면이 열려 있는 동안 읽기 모드를 켠다(NfcReading).
+// 받는 폰: "NFC로 받기" 화면에서 읽기 모드로 읽는다(NfcReading). 앱이 앞에 있는 동안에는 내 명함 화면만 빼고
+// 늘 읽기 모드를 잡아 두고, 받기 화면이 아니면 읽힌 태그를 무시한다.
 // 읽기 모드에서는 그 폰의 카드 흉내가 꺼진다.
 
 /** 지금 NFC로 내보낼 웹 명함 주소. 내 명함 화면이 보일 때만 값이 있다. */
@@ -71,46 +72,90 @@ fun canSendByNfc(context: Context): Boolean =
     context.packageManager.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION)
 
 /**
- * 읽기 모드를 여러 화면이 함께 잡는다. 화면(Activity)마다 마지막으로 놓는 쪽이 끈다. 메인 스레드에서만 부른다.
- * 받는 폰은 주소를 읽은 뒤 미리보기 화면에서도 읽기 모드를 잡아 둔다. 읽기 모드를 바로 끄면 이 폰의 카드 흉내가
- * 다시 켜지고, 아직 맞대고 있는 상대 폰이 이 폰을 빈 태그로 읽어 시스템 "비어있는 태그" 창을 띄운다.
+ * 읽기 모드를 여러 화면이 함께 잡는다. 메인 스레드에서만 부른다.
+ * 화면(Activity)마다 잡은 쪽이 하나라도 있고 끄라는 쪽(pause)이 없을 때만 켠다.
+ *
+ * 왜 늘 잡아 두나: 읽기 모드가 꺼져 있으면 폰의 기본 태그 읽기가 맞댄 상대 폰을 읽는다. 상대 폰에 따라(예: 샤오미
+ * POCO X6 Pro) 빈 태그가 읽혀 시스템 "비어있는 태그" 창이 뜬다. 그래서 앱이 앞에 있는 동안은 읽기 모드를 잡아 두고
+ * (holdQuietly) 읽힌 태그는 무시한다. 내 명함 화면만 pause로 끈다. 읽기 모드에서는 이 폰의 카드 흉내가 꺼져
+ * 상대가 내 명함을 읽을 수 없기 때문이다.
  */
 object NfcReading {
-    class Hold internal constructor(val activity: Activity, val onUri: ((String) -> Unit)?)
+    class Hold internal constructor(val activity: Activity, val onUri: ((String) -> Unit)?, internal val quiet: Boolean)
+    class Pause internal constructor(val activity: Activity)
 
     private val holds = ArrayList<Hold>()
+    private val pauses = ArrayList<Pause>()
+    private val enabled = HashSet<Activity>() // 지금 읽기 모드를 켜 둔 화면. 메인 스레드에서만 바꾼다
 
     /**
-     * 읽기 모드를 잡는다. 못 켜면 null.
-     * 태그를 찾은 순간 그 화면에서 가장 나중에 잡은 쪽이 결과를 받는다(NFC 처리 스레드에서 불림).
+     * 읽기 모드를 잡는다. NFC가 없거나 꺼져 있으면 null.
+     * 태그를 찾은 순간 그 화면에서 가장 나중에 잡은 쪽(holdQuietly 제외)이 결과를 받는다(NFC 처리 스레드에서 불림).
      * 그쪽의 onUri가 null이면(읽기 모드만 유지하는 화면) 태그를 읽지 않는다. 읽는 사이 그쪽이 놓았으면 결과를 버린다.
      */
-    fun hold(activity: Activity, onUri: ((String) -> Unit)?): Hold? {
+    fun hold(activity: Activity, onUri: ((String) -> Unit)?): Hold? = add(activity, onUri, quiet = false)
+
+    /** 앱이 앞에 있는 동안 읽기 모드만 잡아 둔다. 결과를 받는 쪽을 고를 때 빠진다. */
+    fun holdQuietly(activity: Activity): Hold? = add(activity, null, quiet = true)
+
+    fun release(hold: Hold) {
+        synchronized(holds) { if (!holds.remove(hold)) return }
+        apply(hold.activity)
+    }
+
+    /** 잡은 쪽이 있어도 읽기 모드를 끈다(내 명함 화면). 놓으면 다시 켠다. */
+    fun pause(activity: Activity): Pause {
+        val pause = Pause(activity)
+        synchronized(holds) { pauses += pause }
+        apply(activity)
+        return pause
+    }
+
+    fun resume(pause: Pause) {
+        synchronized(holds) { if (!pauses.remove(pause)) return }
+        apply(pause.activity)
+    }
+
+    private fun add(activity: Activity, onUri: ((String) -> Unit)?, quiet: Boolean): Hold? {
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return null
         if (!adapter.isEnabled) return null
-        val hold = Hold(activity, onUri)
-        val first = synchronized(holds) {
-            val none = holds.none { it.activity === activity }
-            holds += hold
-            none
-        }
-        if (first) {
-            val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
-            adapter.enableReaderMode(activity, { tag -> deliver(activity, tag) }, flags, null)
-        }
+        val hold = Hold(activity, onUri, quiet)
+        synchronized(holds) { holds += hold }
+        // 결과를 받는 화면이 잡으면 읽기 모드를 새로 켠다. 폰을 이미 맞댄 채 들어오면 조용히 잡은 읽기 모드가 상대를
+        // 이미 찾아 무시했고, 안드로이드는 같은 태그를 다시 알려 주지 않아서다. 새로 켜면 처음부터 다시 찾는다
+        apply(activity, force = !quiet, restart = !quiet)
         return hold
     }
 
-    fun release(hold: Hold) {
-        val last = synchronized(holds) {
-            if (!holds.remove(hold)) return
-            holds.none { it.activity === hold.activity }
+    /**
+     * 화면이 앞에 나온 뒤(창이 초점을 받은 뒤) 부른다. 켜야 할 읽기 모드를 한 번 더 켠다.
+     * 다른 화면에서 돌아오는 순간에 켜면 안드로이드가 "아직 앞에 있지 않다"며 거절할 때가 있다(갤럭시 S26+에서 확인).
+     * 거절돼도 앱에는 알려 주지 않아서, 켠 것으로 알고 꺼진 채 남는다.
+     */
+    fun reapply(activity: Activity) = apply(activity, force = true)
+
+    /** 잡은 쪽과 끄라는 쪽을 보고 읽기 모드를 켜거나 끈다. */
+    private fun apply(activity: Activity, force: Boolean = false, restart: Boolean = false) {
+        val want = synchronized(holds) {
+            holds.any { it.activity === activity } && pauses.none { it.activity === activity }
         }
-        if (last) NfcAdapter.getDefaultAdapter(hold.activity)?.disableReaderMode(hold.activity)
+        if (want == (activity in enabled) && !(force && want)) return
+        val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return
+        if (want) {
+            // restart면(결과를 받는 화면이 잡을 때) 이미 켜져 있어도 끈 뒤 다시 켠다. 같은 설정으로 다시 켜기만 하면 안드로이드가 이미 찾은 상대(맞댄 채 무시한
+            // 상대 폰)를 붙잡은 채 새로 찾지 않는다(샤오미 기록: "Not updating discovery parameters, tag connected")
+            if (restart && activity in enabled) adapter.disableReaderMode(activity)
+            val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
+            adapter.enableReaderMode(activity, { tag -> deliver(activity, tag) }, flags, null)
+            enabled += activity
+        } else {
+            adapter.disableReaderMode(activity)
+            enabled -= activity
+        }
     }
 
     private fun deliver(activity: Activity, tag: Tag) {
-        val target = synchronized(holds) { holds.lastOrNull { it.activity === activity } } ?: return
+        val target = synchronized(holds) { holds.lastOrNull { it.activity === activity && !it.quiet } } ?: return
         val onUri = target.onUri ?: return
         val uri = readUri(tag) ?: return
         if (synchronized(holds) { target in holds }) onUri(uri)
