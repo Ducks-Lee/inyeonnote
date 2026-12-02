@@ -95,9 +95,9 @@
 
   <!-- 되돌아가는 고리 -->
   <polyline points="1037,504 1037,560 745,560 745,506" fill="none" stroke="#15803d" stroke-width="2.2" marker-end="url(#arrow-green)"/>
-  <text x="891" y="584" font-size="13" text-anchor="middle" fill="#15803d" font-weight="bold">다시 연락하고 만나면 회의를 기록한다</text>
-  <polyline points="906,530 161,530 161,506" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
-  <text x="533" y="550" font-size="12" text-anchor="middle" fill="#15803d">새로 소개받은 사람의 명함을 모은다</text>
+  <text x="891" y="548" font-size="13" text-anchor="middle" fill="#15803d" font-weight="bold">다시 연락하고 만나면 회의를 기록한다</text>
+  <polyline points="1110,504 1110,588 161,588 161,506" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
+  <text x="453" y="578" font-size="12" text-anchor="middle" fill="#15803d">새로 소개받은 사람의 명함을 모은다</text>
 
   <!-- 아래 설명 -->
   <line x1="30" y1="612" x2="1170" y2="612" stroke="#e5e7eb"/>
