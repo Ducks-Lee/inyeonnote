@@ -37,7 +37,7 @@ MERMAID_LICENSE = OUT.parent / "mermaid-LICENSE.txt"
 
 # (목차 묶음 이름, 문서 경로 목록). 경로는 docs/ 기준.
 GROUPS: list[tuple[str, list[str]]] = [
-    ("개요", ["README.md", "plan.md", "requirements.md", "status.md", "architecture.md", "flows.md", "screens.md", "database.md", "design-relationships.md", "privacy-policy-draft.md", "privacy-policy-public-draft.md", "load-test.md"]),
+    ("개요", ["README.md", "plan.md", "requirements.md", "status.md", "architecture.md", "flows.md", "screens.md", "database.md", "design-relationships.md", "privacy-policy-public-draft.md", "load-test.md"]),
     ("학습", sorted(f"learning/{p.name}" for p in (DOCS / "learning").glob("*.md"))),
     ("기술 결정", ["decisions/README.md"]
      + sorted(f"decisions/{p.name}" for p in (DOCS / "decisions").glob("[0-9]*.md"))),
@@ -123,7 +123,8 @@ def rewrite_links(body: str, rel_path: str, ids: dict[str, set[str]]) -> str:
             return m.group(0)
         target = posixpath.normpath(posixpath.join(base, md.group(1)))
         if target not in ids:
-            return m.group(0)
+            # HTML에 넣지 않은 문서는 저장소의 원본 파일을 가리키게 한다
+            return f'href="../{target}"' 
         tid = doc_id(target)
         anchor = f"{tid}--{unquote(md.group(2))}" if md.group(2) else ""
         dest = anchor if anchor in ids[target] else tid
