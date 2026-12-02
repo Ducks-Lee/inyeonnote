@@ -8289,8 +8289,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <p>출시 뒤 한 달 운영에 드는 비용을 사용자 규모별로 추정한다. 판매 가격과 수익 계획은 다루지 않는다.</p>
 <h2 id="doc-operating-cost--결론">결론</h2>
 <ul>
-<li>사용자 1,000명까지는 고정비(서버와 DB, 월 약 12달러)와 음성 인식 요금이 거의 전부다.</li>
-<li>가장 큰 항목은 회의 녹음을 글로 바꾸는 요금이다. 어느 서비스를 쓰느냐에 따라 최대 약 5.7배 차이가 난다.</li>
+<li>사용자 1,000명까지는 고정비(서버와 DB, 월 약 13달러)와 음성 인식 요금이 거의 전부다.</li>
+<li>사용자가 늘면 가장 큰 항목은 회의 녹음을 글로 바꾸는 요금이다. 아래 비용표의 네 서비스 사이에서 최대 약 5.7배 차이가 난다.</li>
 <li>Claude 요금(명함 인식과 회의 요약)은 사용자 1만 명에서도 월 약 48달러다. 전체의 1–7%다.</li>
 <li>그래서 비용을 줄이려면 Claude보다 음성 인식 서비스 선택이 먼저다. Claude를 로컬 모델로 바꾸는 검토는 <a href="#doc-decisions-003-card-recognition--검토한-대안-로컬-llm" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>에 있다.</li>
 </ul>
@@ -8305,7 +8305,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>확인</td>
-<td>공식 가격 자료를 2026-12-03에 직접 확인한 값</td>
+<td>공식 가격표의 값(2026-12-03 기준)</td>
 </tr>
 <tr>
 <td>문서</td>
@@ -8313,13 +8313,21 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>추정</td>
-<td>근거 자료가 없어 가정으로 계산한 값</td>
+<td>공식 자료가 없어 가정이나 다른 자료로 계산한 값</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>원화는 1달러 = 1,400원으로 환산한다. 실제 환율(2026-11-27 기준 1,334.9원)보다 약간 높게 잡았다.</li>
+<li>원화는 1달러 = 1,400원으로 환산한다. 결정 기록 010이 쓴 환율(1,334.9원, 2026-11-27 유럽중앙은행 기준)보다 약 5% 높게 잡았다.</li>
 <li>부가세는 뺐다.</li>
+</ul>
+<h2 id="doc-operating-cost--낱말-뜻">낱말 뜻</h2>
+<ul>
+<li>vCPU-초: 서버의 CPU 1개를 1초 쓴 양</li>
+<li>GiB-초: 메모리 1GiB를 1초 쓴 양</li>
+<li>마이크로달러: 100만분의 1달러</li>
+<li>지시문 캐시: Claude에 매번 보내는 같은 지시문을 저장해 두고 싸게 다시 읽는 기능</li>
+<li>가상 머신: 클라우드에서 빌리는 서버 한 대</li>
 </ul>
 <h2 id="doc-operating-cost--단가">단가</h2>
 <table>
@@ -8343,8 +8351,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>DB 한 단계 위(전용 1 vCPU, 메모리 3.75GB)</td>
-<td>월 약 49–65달러</td>
-<td>추정: 서울 단가를 찾지 못했다. 공식 가격표에서 지역 표시가 없는 기본 단가(vCPU 시간당 0.0413달러, 메모리 GiB 시간당 0.007달러)로 계산하면 49달러다. 서울은 이보다 비싼 지역이라 최대 약 30% 높게 잡았다</td>
+<td>월 약 49–64달러에 SSD 10GB 2.21달러</td>
+<td>추정: 서울 단가 확인 불가. 공식 가격표의 지역 표시 없는 기본 단가(vCPU 시간당 0.0413달러, 메모리 GiB 시간당 0.007달러)로 계산하면 49.3달러다. 서울이 이보다 최대 30% 비싸다고 가정해 범위를 잡았다</td>
 </tr>
 <tr>
 <td>녹음 임시 저장(Cloud Storage, 서울)</td>
@@ -8353,34 +8361,34 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>Claude Haiku 5.5</td>
-<td>① 입력 100만 토큰당 0.10달러<br>② 출력 100만 토큰당 0.50달러<br>③ 캐시 읽기는 입력의 10%, 캐시 쓰기(5분)는 입력의 125%</td>
-<td>확인: Anthropic 모델 가격표(Claude API 안내 자료, 2026-11-03 갱신본)</td>
+<td>① 입력 100만 토큰당 0.10달러<br>② 출력 100만 토큰당 0.50달러<br>③ 캐시 읽기 0.01달러, 캐시 쓰기(5분) 0.125달러<br>④ 한 번에 보내는 입력이 10만 토큰을 넘으면 입력 0.50달러, 출력 2.50달러</td>
+<td>확인: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic 가격표</a></td>
 </tr>
 <tr>
 <td>명함 한 장 인식</td>
-<td>약 170마이크로달러(약 0.24원)</td>
+<td>약 170마이크로달러(약 0.24원). 지시문 캐시가 만료돼 다시 쓰는 장은 약 79마이크로달러가 더 들어 약 0.35원이다. 같은 사진을 다시 보내면 0원이다</td>
 <td>문서: <a href="#doc-decisions-003-card-recognition" data-doc="doc-decisions-003-card-recognition">결정 기록 003</a>의 실측. 사진 긴 변 1024픽셀, 지시문 캐시가 읽힌 상태</td>
 </tr>
 <tr>
 <td>회의 요약 1시간</td>
 <td>약 5원(약 0.0036달러)</td>
-<td>문서: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>. 한국어 1글자 약 1.447토큰으로 계산</td>
+<td>문서: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>. 한국어 1글자 약 1.447토큰(측정)으로 계산한 추정. 3시간 회의 원고도 10만 토큰 아래로 본다</td>
 </tr>
 <tr>
 <td>녹음을 글로 바꾸기 1시간</td>
-<td>① AssemblyAI 0.15달러(약 210원)<br>② Azure 한국 중부 0.18달러(약 252원)<br>③ 리턴제로 1,000원<br>④ CLOVA Speech 1,200원</td>
-<td>문서: 결정 기록 009(2026-11-28 확인). 운영에 쓸 서비스는 아직 정하지 않았다</td>
+<td>① AssemblyAI(Universal-2) 0.15달러(약 210원)<br>② Azure 한국 중부 일괄 처리 0.18달러(약 252원)<br>③ 리턴제로 1,000원<br>④ CLOVA Speech 1,200원</td>
+<td>문서: 결정 기록 009(2026-11-28 확인). 운영에 쓸 서비스는 정하지 않은 상태다. 화자 구분 같은 선택 기능을 켜면 더 든다</td>
 </tr>
 </tbody>
 </table>
 <h2 id="doc-operating-cost--사용량-가정">사용량 가정</h2>
-<p>사용자 수와 한 사람의 사용량은 아직 근거 자료가 없다. 아래는 모두 가정이다.</p>
+<p>사용자 수와 한 사람의 사용량은 근거 자료가 없다. 아래는 모두 가정이다.</p>
 <table>
 <thead>
 <tr>
 <th>항목</th>
 <th>가정</th>
-<th>서버의 무료 한도(문서: 서버 설정)</th>
+<th>서버의 기본 무료 한도(문서: 서버 설정)</th>
 </tr>
 </thead>
 <tbody>
@@ -8410,15 +8418,30 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>해당 없음</td>
 </tr>
 <tr>
-<td>서버 처리 시간</td>
-<td>요청 하나에 0.03초, 메모리 0.5GiB</td>
-<td>해당 없음. 로컬 부하 시험의 동시 1명 중간값(7.6–10.3ms)보다 넉넉히 잡았다(<a href="#doc-load-test" data-doc="doc-load-test">부하 시험 결과</a>)</td>
+<td>서버 설정</td>
+<td>1 vCPU, 메모리 0.5GiB, 요청이 있을 때만 청구, 쉴 때 0대</td>
+<td>해당 없음</td>
+</tr>
+<tr>
+<td>서버 청구 시간</td>
+<td>① 일반 요청: 하나에 0.03초(아래 비용표의 낮은 값). 요청마다 청구 단위 0.1초로 올림되면 높은 값<br>② 명함 인식 요청: Claude 응답을 1.8–3.2초 기다린다(문서: 결정 기록 003). 동시 처리로 다른 요청과 서버를 나눠 쓰면 추가 비용이 거의 없고(낮은 값), 한 건씩 따로 청구되면 장당 3.2초(높은 값)</td>
+<td>해당 없음. 실제 값은 첫 배포에서 잰다</td>
+</tr>
+<tr>
+<td>녹음 임시 저장</td>
+<td>녹음 1시간 약 14.4MB(32kbps), 글로 바꾼 뒤 평균 하루 보관</td>
+<td>해당 없음</td>
+</tr>
+<tr>
+<td>DB 백업</td>
+<td>백업 청구량 10GB</td>
+<td>해당 없음</td>
 </tr>
 </tbody>
 </table>
-<p>빠진 비용: 네트워크 전송 요금, 녹음 변환 작업을 맡는 서버 실행 시간, 도메인, 스토어 등록비. 첫 배포 때 잰다.</p>
+<p>비용표에 넣지 않은 것: 네트워크 전송 요금, 녹음 변환 작업을 맡는 서버 실행 시간, 음성 인식 서비스의 선택 기능, 로그와 배포 이미지 보관, 도메인(해마다), 스토어 등록비(한 번). 첫 배포 때 잰다.</p>
 <h2 id="doc-operating-cost--사용자-규모별-월-비용">사용자 규모별 월 비용</h2>
-<p>음성 인식은 가장 싼 후보(AssemblyAI)와 가장 비싼 후보(CLOVA Speech) 두 값으로 범위를 적는다.</p>
+<p>음성 인식은 비용표의 네 서비스 가운데 가장 싼 값(AssemblyAI)과 가장 비싼 값(CLOVA Speech)으로 범위를 적는다. 서버도 위 청구 시간 가정의 낮은 값과 높은 값으로 범위를 적는다.</p>
 <table>
 <thead>
 <tr>
@@ -8432,20 +8455,20 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>서버(Cloud Run)</td>
 <td>0달러(무료 구간 안)</td>
-<td>0달러(무료 구간 안)</td>
-<td>약 16달러</td>
+<td>0–2달러</td>
+<td>약 16–76달러</td>
 </tr>
 <tr>
-<td>DB(Cloud SQL)</td>
-<td>12.2달러</td>
-<td>12.2달러</td>
-<td>약 52–67달러(한 단계 위로 올린다고 가정)</td>
+<td>DB(Cloud SQL, 백업 포함)</td>
+<td>13.3달러</td>
+<td>13.3달러</td>
+<td>약 53–67달러(한 단계 위로 올린다고 가정)</td>
 </tr>
 <tr>
 <td>녹음 임시 저장</td>
 <td>1센트 미만</td>
 <td>1센트 미만</td>
-<td>약 0.1달러</td>
+<td>약 0.04달러</td>
 </tr>
 <tr>
 <td>명함 인식(Claude)</td>
@@ -8466,10 +8489,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>600–3,429달러</td>
 </tr>
 <tr>
-<td><strong>합계</strong></td>
-<td><strong>약 19–47달러</strong><br><strong>(약 2.6만–6.5만 원)</strong></td>
-<td><strong>약 77–360달러</strong><br><strong>(약 10.8만–50.4만 원)</strong></td>
-<td><strong>약 716–3,560달러</strong><br><strong>(약 100만–498만 원)</strong></td>
+<td><strong>소계</strong></td>
+<td><strong>약 20–48달러</strong><br><strong>(약 2.8만–6.7만 원)</strong></td>
+<td><strong>약 78–363달러</strong><br><strong>(약 10.9만–50.8만 원)</strong></td>
+<td><strong>약 717–3,620달러</strong><br><strong>(약 100만–507만 원)</strong></td>
 </tr>
 <tr>
 <td>이 가운데 Claude</td>
@@ -8483,36 +8506,44 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 - 명함 인식: 사용자 × 20장 × 170마이크로달러
 - 회의 요약: 사용자 × 0.4시간 × 0.0036달러
 - 녹음을 글로 바꾸기: 사용자 × 0.4시간 × 시간당 단가
-- 서버(10,000명): 요청 1,500만 건. 처리 시간 45만 vCPU-초(15.1달러), 메모리 22.5만 GiB-초(0.8달러), 요청 요금(6.0달러)을 더하고 무료 구간 약 6달러를 뺐다</p>
+- 서버(10,000명)
+  - 낮은 값: 요청 1,500만 건 × 0.03초. CPU 15.1달러, 메모리 0.8달러, 요청 6.0달러를 더하고 무료 구간 약 6달러를 뺀 약 16달러
+  - 높은 값: 일반 요청을 0.1초로 올림해 약 53달러, 명함 인식 20만 장 × 3.2초 대기에 약 23달러를 더한 약 76달러
+- DB: 공유형 12.2달러 + 백업 1.04달러. 1만 명은 전용 1 vCPU 51.5–66.3달러(SSD 포함) + 백업 1.04달러
+- 녹음 임시 저장(10,000명): 한 달 4,000시간 × 14.4MB = 약 57.6GB. 평균 하루 보관이면 늘 약 1.9GB가 남아 있다</p>
 <h2 id="doc-operating-cost--비용-상한-장치">비용 상한 장치</h2>
 <ul>
-<li>운영 전체 하루 예산: 2달러(월 약 60달러). 명함 인식과 회의 요약이 함께 쓴다. 넘으면 그날은 AI를 부르지 않는다(문서: 결정 기록 003).</li>
-<li>사용자 1만 명 가정에서는 하루 평균 약 1.6달러를 쓴다. 이 규모에 가까워지면 예산을 올려야 한다.</li>
-<li>음성 인식 요금은 지금 하루 예산에 들어가지 않는다. 서비스를 아직 정하지 않아 분량(분)만 센다. 서비스를 정하면 분당 단가로 예산에 넣는다.</li>
-<li>사용자 한 명이 한도를 다 쓰는 경우의 한 달 최대 비용:</li>
+<li>운영 전체 하루 예산: 2달러(한국 시간 기준, 30일 달이면 60달러). 명함 인식과 회의 요약이 함께 쓴다. 넘으면 그날은 AI를 부르지 않는다(문서: 결정 기록 003).</li>
+<li>사용자 1만 명 가정에서는 하루 평균 약 1.6달러를 쓴다.</li>
+<li>요약은 호출마다 최대 비용(입력 1글자 1.5토큰, 출력 최대 길이)으로 예산을 차감한다. 그래서 예산이 실제 청구액보다 빨리 줄어든다.</li>
+<li>요청이 몰리는 날(예: 행사)에는 한 달 평균이 2달러 아래여도 그날 예산에 먼저 걸린다.</li>
+<li>음성 인식 요금은 하루 예산에 들어가지 않는다. 서비스를 정하지 않은 상태라 분량(분)만 센다.</li>
+<li>기본 한도 기준 비용 예시(사용자 한 명이 한 달 한도를 다 쓴 경우):</li>
 <li>명함 인식 300장: 약 0.05달러(약 71원)</li>
 <li>녹음 600분: AssemblyAI 약 1.5달러(약 2,100원), CLOVA 약 8.6달러(12,000원)</li>
-<li>요약 200번: 녹음 길이에 따라 다르다. 1시간 녹음 200번이면 약 0.7달러</li>
+<li>요약 200번(한 번에 1시간 분량 원고 기준): 약 0.72달러(약 1,000원)</li>
 </ul>
 <h2 id="doc-operating-cost--비용을-줄일-순서">비용을 줄일 순서</h2>
 <ol>
 <li><strong>음성 인식 서비스를 싼 쪽으로 고른다.</strong> 같은 사용량에서 CLOVA와 AssemblyAI는 약 5.7배 차이다. 정확도 시험 결과와 함께 본다(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>).</li>
-<li><strong>사용량이 크면 음성 인식을 직접 운영하는 방안을 비교한다.</strong> 개발 PC(RTX 4060 Ti)에서 faster-whisper는 녹음 1분을 약 2.2초에 글로 바꿨다(문서: 결정 기록 009, 영어 합성 음성 기준). 사용자 1만 명 가정의 4,000시간은 그래픽카드 약 147시간이다.
-   - 서울 리전 L4 그래픽카드 가상 머신(g2-standard-4)은 시간당 약 0.71달러다(확인: Compute Engine 가격표 검색 결과. 원문 표와 대조하지는 않았다). 필요한 시간만 켜면 약 104달러로, 외부 서비스 600–3,429달러보다 싸다.
-   - 다만 한국어 정확도를 아직 재지 않았고, 작업 대기열과 그래픽카드 서버를 켜고 끄는 일을 직접 만들어야 한다. 사용자 1,000명을 넘을 때 다시 본다.</li>
-<li><strong>DB는 실제 부하를 보고 올린다.</strong> 가장 작은 공유형은 Cloud SQL 서비스 수준 보장(SLA) 대상이 아니다. 비공개 테스트 동안 부하를 보고 정한다.</li>
-<li><strong>Claude 요금은 이미 작다.</strong> 명함 사진 크기 줄이기, 지시문 캐시, 같은 사진 재사용을 이미 쓰고 있다(결정 기록 003). 더 줄일 여지는 한 장 0.04원 수준이다.</li>
+<li><strong>사용량이 크면 음성 인식을 직접 운영하는 방안을 비교한다.</strong> 개발 PC(RTX 4060 Ti)에서 faster-whisper의 처리 시간은 녹음 1분당 약 2.2초다(문서: 결정 기록 009, 영어 합성 음성 기준). 사용자 1만 명 가정의 4,000시간은 그래픽카드 약 147시간이다.
+   - 서울 리전 L4 그래픽카드 가상 머신(g2-standard-4)은 시간당 약 0.91달러다(추정: 공식 가격표의 서울 값 확인 불가. 클라우드 가격 비교 사이트 세 곳의 값. 미국 아이오와 공식 단가는 0.71달러). 필요한 시간만 켜면 약 133달러로, 외부 서비스 600–3,429달러보다 싸다.
+   - 이 금액에는 작업 대기열, 실패한 작업 다시 하기, 장애 복구를 만들고 운영하는 비용과 디스크 요금이 빠져 있다.
+   - 한국어 정확도와 한국어 3시간 녹음의 처리 시간은 미측정이다.</li>
+<li><strong>DB는 실제 부하를 보고 올린다.</strong> 가장 작은 공유형은 Cloud SQL 서비스 수준 보장(SLA) 대상이 아니다. 비공개 테스트 동안 저장량과 부하를 보고 정한다.</li>
+<li><strong>Claude 요금은 이미 작다.</strong> 명함 사진 크기 줄이기, 지시문 캐시, 같은 사진 재사용을 이미 쓰고 있다(결정 기록 003). 사진을 768픽셀로 더 줄여도 한 장 약 0.04원을 아낀다.</li>
 </ol>
 <h2 id="doc-operating-cost--첫-배포에서-잴-것">첫 배포에서 잴 것</h2>
 <ul>
 <li>실제 월 청구액(서버, DB, 백업, 네트워크 전송, 저장소)</li>
-<li>사용자 한 사람의 하루 요청 수와 요청 하나의 처리 시간</li>
+<li>사용자 한 사람의 하루 요청 수, 요청 하나의 청구 시간, 명함 인식 요청이 서버를 붙잡는 시간</li>
 <li>실제 사용자의 명함 인식 수, 녹음 시간, 요약 횟수. 위 가정을 이 값으로 바꾼다</li>
 </ul>
 <h2 id="doc-operating-cost--출처">출처</h2>
 <ul>
 <li>Claude 가격: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic 가격</a></li>
 <li>Google Cloud: <a href="https://cloud.google.com/run/pricing">Cloud Run 가격</a>, <a href="https://cloud.google.com/sql/pricing">Cloud SQL 가격</a>, <a href="https://cloud.google.com/storage/pricing">Cloud Storage 가격</a>, <a href="https://cloud.google.com/products/compute/pricing/accelerator-optimized">Compute Engine 그래픽카드 가상 머신 가격</a></li>
+<li>서울 그래픽카드 가상 머신 가격 비교: <a href="https://sparecores.com/server/gcp/g2-standard-4">Spare Cores</a>, <a href="https://pcr.cloud-mercato.com/providers/google/flavors/g2-standard-4">Cloud Mercato</a>, <a href="https://www.devzero.io/instances/gcp/g2-standard-4">DevZero</a></li>
 <li>음성 인식 서비스 단가: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>의 출처</li>
 </ul></article>
 <article id="doc-learning-00-start" class="doc" hidden><p class="path">docs/learning/00-start.md</p><h1 id="doc-learning-00-start--학습-안내">학습 안내</h1>
@@ -10199,7 +10230,7 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 </table>
 <p>연결 끊김을 0원으로 보면 안 되는 이유: 응답을 읽다가 끊긴 경우도 같은 오류로 오는데, 이때는 Claude가 이미 사진을 받아 요금을 매겼을 수 있다. 운영 예산은 요금 상한을 지키는 장치라 넉넉하게 센다.</p>
 <h2 id="doc-decisions-003-card-recognition--검토한-대안-로컬-llm">검토한 대안: 로컬 LLM</h2>
-<p>Claude API 대신 직접 돌리는 모델(로컬 LLM)로 바꿀지 2026-12-03에 다시 비교했다. 결론은 <strong>Claude Haiku 5.5를 그대로 쓴다</strong>이다.</p>
+<p>Claude API 대신 직접 돌리는 모델(로컬 LLM)로 바꿀지 2026-12-03에 다시 비교했다. 결론은 <strong>지금 구현과 비용 가정에서는 Claude Haiku 5.5로 시작하고, 실제 명함과 회의 자료로 다시 평가한다</strong>이다.</p>
 <h3 id="doc-decisions-003-card-recognition--비교한-방식">비교한 방식</h3>
 <table>
 <thead>
@@ -10213,33 +10244,33 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <tbody>
 <tr>
 <td>쓰는 것</td>
-<td>① 문자 인식(ML Kit)과 규칙<br>② 폰 내장 AI 모델(Gemini Nano)</td>
-<td>공개 비전 모델(예: Qwen2.5-VL 7B, Apache 2.0 라이선스)을 서울 리전 그래픽카드 가상 머신에서 실행</td>
+<td>① ML Kit 문자 인식과 규칙<br>② 폰 내장 AI 모델(Gemini Nano)</td>
+<td>공개 비전 모델(예: Qwen2.5-VL 7B, Apache 2.0 라이선스)을 서울 리전 그래픽카드 서버에서 실행</td>
 <td>Claude Haiku 5.5</td>
 </tr>
 <tr>
 <td>정확도</td>
-<td>① 손글씨 메모 분리 불가<br>② 측정 안 함</td>
-<td>측정 안 함. 한국어 명함 성능 자료를 찾지 못했다</td>
-<td>시험 명함 5장에서 칸 8개 모두 맞힘(문서: 위 측정)</td>
+<td>① ML Kit: 한국어 인쇄 글자 지원. 손글씨 메모 분리는 미검증<br>② Gemini Nano: 미측정</td>
+<td>한국어 명함 성능 미측정</td>
+<td>합성 시험 사진 5장에서 칸 8개 모두 맞힘(문서: 위 측정). 실제 사용자 명함은 미측정</td>
 </tr>
 <tr>
 <td>응답 시간</td>
-<td>① 1초 안팎 예상(확인 필요)<br>② 측정 안 함</td>
-<td>측정 안 함</td>
+<td>① ML Kit: 1초 안팎 예상(추정)<br>② Gemini Nano: 미측정</td>
+<td>미측정</td>
 <td>1.8–3.2초(문서: 위 측정)</td>
 </tr>
 <tr>
 <td>운영자 비용</td>
-<td>0원</td>
-<td>늘 켜 두면 월 약 516달러(약 72만 원). L4 1장 가상 머신 시간당 약 0.71달러(확인: Compute Engine 가격표 검색 결과)</td>
+<td>인식 요금 0원</td>
+<td>늘 켜 두면 월 약 663달러(약 93만 원, 추정). L4 1장 가상 머신(g2-standard-4) 서울 시간당 약 0.91달러로 계산. 서울 공식 단가 확인 불가, 클라우드 가격 비교 사이트 세 곳의 값. 미국 아이오와 공식 단가는 0.71달러</td>
 <td>한 장 약 0.24원. 사용자 1만 명이 한 달 20장씩이면 월 약 34달러(추정: <a href="#doc-operating-cost" data-doc="doc-operating-cost">운영 비용 산정</a>)</td>
 </tr>
 <tr>
 <td>동작하는 폰</td>
-<td>① 거의 모든 폰<br>② 일부 최신 기종만</td>
-<td>모든 폰</td>
-<td>모든 폰</td>
+<td>① ML Kit: 거의 모든 폰<br>② Gemini Nano: 일부 최신 기종만</td>
+<td>앱을 쓸 수 있는 모든 폰. 인터넷 필요</td>
+<td>앱을 쓸 수 있는 모든 폰. 인터넷 필요</td>
 </tr>
 <tr>
 <td>개인정보</td>
@@ -10250,7 +10281,7 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <tr>
 <td>운영 부담</td>
 <td>기기별 품질 차이 시험</td>
-<td>높음: 그래픽카드 서버 관리, 모델 갱신, 몰릴 때 대기</td>
+<td>높음: 그래픽카드 서버 관리, 모델 갱신, 몰릴 때 대기, 장애 대응</td>
 <td>낮음</td>
 </tr>
 <tr>
@@ -10262,13 +10293,15 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 </tbody>
 </table>
 <ul>
-<li>Cloud Run의 그래픽카드 기능은 서울 리전을 지원하지 않는다(확인: Cloud Run 그래픽카드 설정 문서 검색 결과. 지원 지역 목록에 싱가포르, 뭄바이, 미국, 유럽이 있고 서울은 없다). 서울에 두려면 Compute Engine 가상 머신을 직접 운영해야 한다.</li>
-<li>이 비교에서 로컬 모델 실험은 하지 않았다. 개발 PC에 비전 모델이 없고, 실제 명함 시험 세트도 아직 없기 때문이다.</li>
+<li>Cloud Run의 그래픽카드 기능은 서울 리전을 지원하지 않는다. <a href="https://docs.cloud.google.com/run/docs/configuring/services/gpu#supported-regions">지원 지역 목록</a>에 서울이 없다.</li>
+<li>서울에서 L4 그래픽카드를 쓰려면 Compute Engine 가상 머신이나 GKE(구글의 쿠버네티스 서비스)를 쓴다. 둘 다 <a href="https://docs.cloud.google.com/compute/docs/regions-zones/gpu-regions-zones">서울에 L4가 있다</a>.</li>
+<li>공개 비전 모델과 Gemini Nano의 한국어 명함 정확도, 응답 시간, 처리량은 미측정이다. 실제 사용자 명함으로 만든 시험 세트가 아직 없다.</li>
 </ul>
-<h3 id="doc-decisions-003-card-recognition--손익-분기">손익 분기</h3>
+<h3 id="doc-decisions-003-card-recognition--비용이-같아지는-사용량">비용이 같아지는 사용량</h3>
 <ul>
-<li>그래픽카드 서버를 늘 켜 두는 비용(월 약 516달러)은 명함 약 300만 장의 Claude 요금과 같다.</li>
-<li>한 사람이 한 달 20장이면 사용자 약 15만 명이다. 그 전까지는 Claude가 싸다.</li>
+<li>그래픽카드 서버 한 대를 늘 켜 두는 비용(월 약 663달러, 추정)은 명함 약 390만 장의 Claude 요금과 같다.</li>
+<li>한 사람이 한 달 20장이면 사용자 약 19.5만 명이다. 그 전까지는 Claude가 싸다.</li>
+<li>이 사용량이면 서버 한 대가 하루 종일 평균 초당 약 1.5장을 처리해야 한다. 한 대로 감당되는지는 미측정이다.</li>
 <li>정확도가 Claude만큼 나온다는 근거도 아직 없다.</li>
 </ul>
 <h3 id="doc-decisions-003-card-recognition--회의-요약">회의 요약</h3>
@@ -10276,13 +10309,14 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <li>회의 요약도 Claude Haiku 5.5를 쓴다(<a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">결정 기록 009</a>).</li>
 <li>개발 때 쓴 로컬 요약 모델(EXAONE 3.5 7.8B)은 비상업 라이선스라 운영에 쓸 수 없다. 또 회의에서 말하지 않은 연도를 붙인 적이 있다.</li>
 <li>요약 비용은 1시간 회의에 약 5원이라, 바꿔서 아낄 금액이 작다.</li>
-<li>운영 비용에서 큰 항목은 요약이 아니라 녹음을 글로 바꾸는 요금이다. 직접 운영을 검토한다면 그쪽이 먼저다(<a href="#doc-operating-cost--비용을-줄일-순서" data-doc="doc-operating-cost">운영 비용 산정</a>).</li>
+<li>사용자가 늘면 운영 비용에서 큰 항목은 요약이 아니라 녹음을 글로 바꾸는 요금이다. 직접 운영을 검토한다면 그쪽이 먼저다(<a href="#doc-operating-cost--비용을-줄일-순서" data-doc="doc-operating-cost">운영 비용 산정</a>).</li>
 </ul>
 <h3 id="doc-decisions-003-card-recognition--다시-검토할-조건">다시 검토할 조건</h3>
 <ul>
-<li>Claude 요금(명함 인식과 요약)이 월 300달러를 넘는다. 그래픽카드 서버 비용의 절반을 넘는 시점이다.</li>
-<li>사진을 외부로 보내지 않아야 하는 요구가 생긴다. 예: 기업 고객의 요구, 법령 변경.</li>
-<li>폰 내장 AI 모델이 도는 폰이 실제 사용자의 절반을 넘는다. 이때는 ① 방식을 먼저 쓰고 Claude를 보조로 둔다.</li>
+<li>운영 전체 하루 예산(기본 2달러) 때문에 거절된 명함 인식이나 요약 요청이 생긴다. 지금 예산으로는 Claude 요금이 월 약 60달러를 넘을 수 없으므로, 먼저 예산을 올릴지 정한다.</li>
+<li>하루 예산을 올린 뒤 월 Claude 요금이 약 330달러를 넘는다. 그래픽카드 서버 한 대 월 비용(약 663달러, 추정)의 절반이다.</li>
+<li>사진을 외부로 보내지 않아야 하는 요구가 생긴다. 예: 기업 고객의 요구, 법령 변경. 이때는 Claude로 넘기지 않고 폰 안에서만 처리한다.</li>
+<li>Gemini Nano가 도는 폰이 실제 사용자의 절반을 넘고, 그 폰에서 실제 명함 정확도가 충분하다. 이때는 Gemini Nano를 먼저 쓰고 Claude를 보조로 둔다.</li>
 <li>실제 사용자 명함으로 만든 시험 세트에서 공개 비전 모델이 Claude와 같은 정확도를 낸다.</li>
 </ul>
 <h2 id="doc-decisions-003-card-recognition--배경">배경</h2>
