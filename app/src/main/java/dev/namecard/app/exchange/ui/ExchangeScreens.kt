@@ -66,8 +66,7 @@ import dev.namecard.app.exchange.data.nfcState
 import dev.namecard.app.exchange.data.qrModules
 import dev.namecard.app.exchange.data.scanQr
 import dev.namecard.app.exchange.data.squarePhotoJpeg
-import dev.namecard.app.exchange.data.startNfcReading
-import dev.namecard.app.exchange.data.stopNfcReading
+import dev.namecard.app.exchange.data.NfcReading
 import dev.namecard.app.exchange.domain.CardContent
 import dev.namecard.app.exchange.domain.CardField
 import dev.namecard.app.exchange.domain.WebCardLink
@@ -387,9 +386,19 @@ fun CardPreviewScreen(
     onBack: () -> Unit,
     onMyCard: () -> Unit,
     onOpenCard: (String) -> Unit = {},
+    holdNfcReading: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
+    // NFC로 읽고 넘어온 경우, 이 화면이 보이는 동안 읽기 모드를 잡아 둔다(읽힌 주소는 무시).
+    // 바로 놓으면 아직 맞대고 있는 상대 폰에 "비어있는 태그" 창이 뜬다
+    val activity = LocalContext.current.findActivity()
+    if (holdNfcReading && activity != null) {
+        DisposableEffect(activity) {
+            val hold = NfcReading.hold(activity) {}
+            onDispose { hold?.let(NfcReading::release) }
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(title = { Text("명함 보기") }, navigationIcon = { TextButton(onClick = onBack) { Text("뒤로") } })
@@ -490,10 +499,10 @@ fun NfcReceiveScreen(apiBase: String, onBack: () -> Unit, onToken: (String) -> U
     val activity = context.findActivity()
     // 이 화면이 보이는 동안 읽기 모드를 켠다. 읽기 모드에서는 이 폰의 NFC 카드 흉내가 꺼진다
     DisposableEffect(activity, status) {
-        var started = false
+        var hold: NfcReading.Hold? = null
         var handled = false // 폰을 대고 있는 동안 여러 번 읽혀도 미리보기는 한 번만 연다
         if (activity != null && status == NfcState.ON) {
-            started = startNfcReading(activity) { uri ->
+            hold = NfcReading.hold(activity) { uri ->
                 val token = WebCardLink.tokenOf(uri, apiBase)
                 activity.runOnUiThread {
                     when {
@@ -504,7 +513,7 @@ fun NfcReceiveScreen(apiBase: String, onBack: () -> Unit, onToken: (String) -> U
                 }
             }
         }
-        onDispose { if (started) stopNfcReading(activity!!) }
+        onDispose { hold?.let(NfcReading::release) }
     }
     Scaffold(
         topBar = {

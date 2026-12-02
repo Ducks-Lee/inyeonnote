@@ -8,6 +8,9 @@ import android.nfc.Tag
 import android.nfc.cardemulation.HostApduService
 import android.nfc.tech.IsoDep
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
+import dev.namecard.app.BuildConfig
 import dev.namecard.app.exchange.domain.NdefUri
 import dev.namecard.app.exchange.domain.SW_NOT_FOUND
 import dev.namecard.app.exchange.domain.Type4TagEmulator
@@ -16,7 +19,8 @@ import dev.namecard.app.exchange.domain.Type4TagReader
 // 데이터 계층(안드로이드 NFC 연동): 폰을 맞대 웹 명함 주소를 넘기기.
 // 보내는 폰: 내 명함 화면이 앞에 보이는 동안에만 NfcShare.uri에 주소를 두고, CardHceService가 태그처럼 답한다.
 // 화면이 가려지면(홈 버튼 등) 주소를 지운다. 잠긴 폰은 답하지 않는다(res/xml/apdu_service.xml의 requireDeviceUnlock).
-// 받는 폰: "NFC로 받기" 화면이 열려 있는 동안 읽기 모드를 켠다. 읽기 모드에서는 그 폰의 카드 흉내가 꺼진다.
+// 받는 폰: "NFC로 받기" 화면과, 거기서 읽고 넘어간 미리보기 화면이 열려 있는 동안 읽기 모드를 켠다(NfcReading).
+// 읽기 모드에서는 그 폰의 카드 흉내가 꺼진다.
 
 /** 지금 NFC로 내보낼 웹 명함 주소. 내 명함 화면이 보일 때만 값이 있다. */
 object NfcShare {
@@ -28,8 +32,11 @@ object NfcShare {
 class CardHceService : HostApduService() {
     private var emulator: Type4TagEmulator? = null
     private var servingUri: String? = null
+    private var firstCommandAt = 0L
+    private var commands = 0
 
     override fun processCommandApdu(commandApdu: ByteArray?, extras: Bundle?): ByteArray {
+        if (commands++ == 0) firstCommandAt = SystemClock.elapsedRealtime()
         val apdu = commandApdu ?: return SW_NOT_FOUND
         val uri = NfcShare.uri ?: return SW_NOT_FOUND
         if (emulator == null || servingUri != uri) {
@@ -40,6 +47,11 @@ class CardHceService : HostApduService() {
     }
 
     override fun onDeactivated(reason: Int) {
+        // 시험용 빌드에서만: 상대 폰이 첫 명령을 보낸 뒤 연결이 끊길 때까지 걸린 시간과 명령 수
+        if (BuildConfig.DEBUG && commands > 0) {
+            Log.d(NFC_LOG, "보내기 ${SystemClock.elapsedRealtime() - firstCommandAt}ms, 명령 ${commands}개, 주소 ${if (servingUri != null) "있음" else "없음"}")
+        }
+        commands = 0
         emulator = null
         servingUri = null
     }
@@ -57,28 +69,61 @@ enum class NfcState { MISSING, OFF, ON }
 fun canSendByNfc(context: Context): Boolean =
     context.packageManager.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION)
 
-/** 읽기 모드를 켠다. 태그에서 주소를 읽으면 onUri를 부른다(NFC 처리 스레드에서 불림). 끌 때는 stopNfcReading. */
-fun startNfcReading(activity: Activity, onUri: (String) -> Unit): Boolean {
-    val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return false
-    if (!adapter.isEnabled) return false
-    val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
-    adapter.enableReaderMode(activity, { tag -> readUri(tag)?.let(onUri) }, flags, null)
-    return true
+/**
+ * 읽기 모드를 여러 화면이 함께 잡는다. 화면(Activity)마다 마지막으로 놓는 쪽이 끈다. 메인 스레드에서만 부른다.
+ * 받는 폰은 주소를 읽은 뒤 미리보기 화면에서도 읽기 모드를 잡아 둔다. 읽기 모드를 바로 끄면 이 폰의 카드 흉내가
+ * 다시 켜지고, 아직 맞대고 있는 상대 폰이 이 폰을 빈 태그로 읽어 시스템 "비어있는 태그" 창을 띄운다.
+ */
+object NfcReading {
+    class Hold internal constructor(val activity: Activity, val onUri: (String) -> Unit)
+
+    private val holds = ArrayList<Hold>()
+
+    /** 읽기 모드를 잡는다. 읽은 주소는 그 화면에서 가장 나중에 잡은 쪽의 onUri로 간다(NFC 처리 스레드에서 불림). 못 켜면 null. */
+    fun hold(activity: Activity, onUri: (String) -> Unit): Hold? {
+        val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return null
+        if (!adapter.isEnabled) return null
+        val hold = Hold(activity, onUri)
+        val first = synchronized(holds) {
+            val none = holds.none { it.activity === activity }
+            holds += hold
+            none
+        }
+        if (first) {
+            val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
+            adapter.enableReaderMode(activity, { tag -> readUri(tag)?.let { uri -> latestFor(activity)?.invoke(uri) } }, flags, null)
+        }
+        return hold
+    }
+
+    fun release(hold: Hold) {
+        val last = synchronized(holds) {
+            if (!holds.remove(hold)) return
+            holds.none { it.activity === hold.activity }
+        }
+        if (last) NfcAdapter.getDefaultAdapter(hold.activity)?.disableReaderMode(hold.activity)
+    }
+
+    private fun latestFor(activity: Activity): ((String) -> Unit)? =
+        synchronized(holds) { holds.lastOrNull { it.activity === activity }?.onUri }
 }
 
-fun stopNfcReading(activity: Activity) {
-    NfcAdapter.getDefaultAdapter(activity)?.disableReaderMode(activity)
-}
+private const val NFC_LOG = "NamecardNfc"
 
 private fun readUri(tag: Tag): String? {
     val iso = IsoDep.get(tag) ?: return null
+    val started = SystemClock.elapsedRealtime()
+    var uri: String? = null
     return try {
         iso.connect()
         iso.timeout = 2000
-        Type4TagReader.readNdef { iso.transceive(it) }?.let(NdefUri::firstUri)
+        uri = Type4TagReader.readNdef { iso.transceive(it) }?.let(NdefUri::firstUri)
+        uri
     } catch (e: Exception) {
         null
     } finally {
+        // 시험용 빌드에서만: 태그를 찾은 뒤 주소를 다 읽기까지 걸린 시간
+        if (BuildConfig.DEBUG) Log.d(NFC_LOG, "읽기 ${SystemClock.elapsedRealtime() - started}ms, 주소 ${if (uri != null) "읽음" else "못 읽음"}")
         try {
             iso.close()
         } catch (e: Exception) {

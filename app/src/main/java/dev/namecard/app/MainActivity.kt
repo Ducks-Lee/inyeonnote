@@ -373,6 +373,7 @@ private fun AppNavigation(
                 onBack = { nav.popBackStack() },
                 onMyCard = { nav.navigate(MyCardRoute) },
                 onOpenCard = { nav.navigate(CardDetailRoute(it)) { popUpTo<CardPreviewRoute> { inclusive = true } } },
+                holdNfcReading = channel == ExchangeChannel.NFC,
             )
         }
         composable<IncomingRoute> {
