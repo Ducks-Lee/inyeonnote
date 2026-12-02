@@ -86,7 +86,7 @@ object NfcReading {
 
     private val holds = ArrayList<Hold>()
     private val pauses = ArrayList<Pause>()
-    private val enabled = HashSet<Activity>() // 지금 읽기 모드를 켜 둔 화면. 메인 스레드에서만 바꾼다
+    private val enabled = HashMap<Activity, Int>() // 지금 읽기 모드를 켜 둔 화면과 켤 때 쓴 설정. 메인 스레드에서만 바꾼다
 
     /**
      * 읽기 모드를 잡는다. NFC가 없거나 꺼져 있으면 null.
@@ -136,21 +136,26 @@ object NfcReading {
 
     /** 잡은 쪽과 끄라는 쪽을 보고 읽기 모드를 켜거나 끈다. */
     private fun apply(activity: Activity, force: Boolean = false, restart: Boolean = false) {
-        val want = synchronized(holds) {
-            holds.any { it.activity === activity } && pauses.none { it.activity === activity }
+        val (want, quietOnly) = synchronized(holds) {
+            val mine = holds.filter { it.activity === activity }
+            (mine.isNotEmpty() && pauses.none { it.activity === activity }) to mine.all { it.quiet }
         }
-        if (want == (activity in enabled) && !(force && want)) return
+        // 결과를 받는 화면이 없으면(조용히 잡아 둔 것뿐이면) 태그를 찾아도 소리를 내지 않는다.
+        // 소리가 나면 사용자는 무언가 됐다고 여기지만, 그 화면에서는 읽힌 태그를 무시하기 때문이다
+        var flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
+        if (quietOnly) flags = flags or NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS
+        val current = enabled[activity]
+        if (want == (current != null) && current == (if (want) flags else null) && !(force && want)) return
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return
         if (want) {
             // restart면(결과를 받는 화면이 잡을 때) 이미 켜져 있어도 끈 뒤 다시 켠다. 같은 설정으로 다시 켜기만 하면 안드로이드가 이미 찾은 상대(맞댄 채 무시한
             // 상대 폰)를 붙잡은 채 새로 찾지 않는다(샤오미 기록: "Not updating discovery parameters, tag connected")
-            if (restart && activity in enabled) adapter.disableReaderMode(activity)
-            val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
+            if (restart && current != null) adapter.disableReaderMode(activity)
             adapter.enableReaderMode(activity, { tag -> deliver(activity, tag) }, flags, null)
-            enabled += activity
+            enabled[activity] = flags
         } else {
             adapter.disableReaderMode(activity)
-            enabled -= activity
+            enabled.remove(activity)
         }
     }
 

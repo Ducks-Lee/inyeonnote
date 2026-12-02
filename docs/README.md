@@ -55,7 +55,7 @@
 | 기획 | [기획서 "조사한 뒤 정한 것"](plan.md#조사한-뒤-정한-것), [기능 가능성 조사](research/feasibility.md) |
 | 테스트 | 앱 `app/src/test/.../notices/` |
 
-### 교환 (구현됨, 폰 두 대 시험 전)
+### 교환 (구현됨, 폰 두 대로 확인함)
 
 | 볼 것 | 위치 |
 |---|---|
@@ -66,6 +66,7 @@
 | 결정 기록 | [005 폰끼리 명함 교환](decisions/005-contact-exchange.md) |
 | 학습 문서 | [08 NFC](learning/08-nfc.md) |
 | 테스트 | ① 서버 `test_exchanges.py`(메모리·PostgreSQL, 공개하지 않은 칸과 비공개 사진이 응답에 나가지 않는지 포함)<br>② 앱 `app/src/test/.../exchange/` |
+| 폰 두 대 NFC 시험 도우미 | `scripts/phone/nfc_lib.sh` (화면 글자로 버튼 누르기, 도착 화면 확인, 태그 창 세기. 지켜야 할 순서는 파일 첫머리) |
 
 ### 인맥 관리 (1차 구현됨)
 

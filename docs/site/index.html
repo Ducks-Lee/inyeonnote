@@ -224,7 +224,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 </tbody>
 </table>
-<h3 id="doc-README--교환-구현됨-폰-두-대-시험-전">교환 (구현됨, 폰 두 대 시험 전)</h3>
+<h3 id="doc-README--교환-구현됨-폰-두-대로-확인함">교환 (구현됨, 폰 두 대로 확인함)</h3>
 <table>
 <thead>
 <tr>
@@ -260,6 +260,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>테스트</td>
 <td>① 서버 <code>test_exchanges.py</code>(메모리·PostgreSQL, 공개하지 않은 칸과 비공개 사진이 응답에 나가지 않는지 포함)<br>② 앱 <code>app/src/test/.../exchange/</code></td>
+</tr>
+<tr>
+<td>폰 두 대 NFC 시험 도우미</td>
+<td><code>scripts/phone/nfc_lib.sh</code> (화면 글자로 버튼 누르기, 도착 화면 확인, 태그 창 세기. 지켜야 할 순서는 파일 첫머리)</td>
 </tr>
 </tbody>
 </table>
@@ -1051,7 +1055,6 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </table>
 <h3 id="doc-status--출시-전에-꼭-남은-일">출시 전에 꼭 남은 일</h3>
 <ol>
-<li>폰끼리 명함 교환: NFC 출시 조건 중 남은 시험(삼성 "NFC 태그 읽기/쓰기" 설정 켜고 끄기, 접촉 중 폰 떼기). 폰 두 대 NFC 교환과 QR·링크 교환은 폰에서 확인함</li>
 <li>인맥 관리: 1차의 폰 확인, 2차 통화 자동 기록(폰 실험과 연락처 권한 정책 확인 뒤)</li>
 <li>회의 녹음: 1시간 넘는 녹음 시험, 저장소로 바로 올리기의 폰 확인과 실제 버킷 확인, 출시용 음성 인식 방식 결정</li>
 <li>조사 뒤 정한 기능의 폰 확인(폰 연락처에 저장, 다른 앱에서 보낸 글을 메모로 받기, 공유 버튼, 공지)</li>
@@ -1416,7 +1419,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li>NFC: POCO X6 Pro와 갤럭시 S26+로 양쪽 방향 교환을 확인했다.</li>
 <li>POCO X6 Pro는 표준 NFC 태그 번호를 앱이 아니라 폰의 보안 칩으로 보낸다. 그래서 명함 앱 전용 번호를 따로 두고, 받는 폰은 전용 번호로 먼저 읽는다.</li>
-<li>같은 이유로, 두 폰을 맞댄 채 상대 폰이 받기 화면을 떠나면 상대 폰에 "비어있는 태그" 창이 뜰 수 있다.</li>
+<li>같은 이유로, 맞댄 상대 폰의 시스템이 POCO X6 Pro를 읽으면 "비어있는 태그" 창이 뜬다. 앱이 화면에 있는 동안에는 앱이 읽기 모드를 잡아 두어 뜨지 않는다. 홈 화면 등 앱 밖에서는 뜬다.</li>
+<li>교환과 상관없는 화면(명함 목록 등)에서 맞대면 아무 일도 생기지 않고 소리도 나지 않는다. 받기 화면에서만 읽고 소리를 낸다.</li>
+<li>앱이 화면에 있는 동안에는 그 폰의 교통카드와 결제(폰 안의 카드)가 단말기에서 동작하지 않는다. 읽기 모드가 카드 흉내를 끄기 때문이다.</li>
 <li>같은 사람과 10분이 지나 다시 교환하면 양쪽 목록에 명함이 한 장씩 더 생긴다. 설계대로이며 합치기는 사용자가 한다.</li>
 <li>승인: 요청한 사람(B)은 [교환 요청]을 누르는 것이 승인이고, 명함 주인(A)이 받은 요청에서 승인하면 끝난다. 7일이 지나면 만료된다.</li>
 <li>내 전자명함: 사진 한 장을 올리고 공개 여부를 고른다. 폰에서 확인함. 나머지 칸과 칸마다 공개 고르기는 폰에서 확인함.</li>
@@ -1605,7 +1610,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>NFC 출시 조건(시험 항목 여섯 가지, 삼성 폰은 테스터 모집 때)</td>
-<td>일부. ① 역할 바꿔 끝까지 교환, ⑤ 지갑 앱(삼성 월렛)이 깔린 갤럭시에서 교환, ⑥ NFC를 끈 폰의 안내는 확인함. ④ 두 폰이 모두 받기를 누르면 아무 일도 생기지 않고 화면의 기본 안내만 보임. ② 삼성 NFC 설정 켜고 끄기, ③ 접촉 중 폰 떼기는 시험 전</td>
+<td>완료, 폰에서 확인함 (POCO X6 Pro, 갤럭시 S26+)</td>
 </tr>
 </tbody>
 </table>
