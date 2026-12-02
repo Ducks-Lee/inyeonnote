@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +81,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.namecard.app.shared.ui.NamecardInk
 import dev.namecard.app.shared.ui.NamecardTheme
+import dev.namecard.app.shared.ui.ThemeMode
 import dev.namecard.app.shared.ui.NamecardYellow
 import dev.namecard.app.shared.ui.TabIcons
 import androidx.compose.material3.Scaffold
@@ -259,8 +261,16 @@ class MainActivity : ComponentActivity() {
                     newShared.value = null
                 }
             }
-            // 앱 전체 테마(색, 모서리, 글자). 기기의 어두운 모드를 따른다
-            NamecardTheme {
+            // 앱 전체 테마(색, 모서리, 글자). 사용자가 고른 화면 모드를 따르고, 기본은 기기의 어두운 모드를 따른다
+            val themeMode by app.themeModes.mode.collectAsStateWithLifecycle()
+            val darkTheme = themeMode.isDark(androidx.compose.foundation.isSystemInDarkTheme())
+            // 상태 표시줄과 이동 막대의 아이콘 색도 앱 화면 색에 맞춘다(폰은 밝은데 앱만 어두울 때 아이콘이 안 보이지 않게)
+            androidx.compose.runtime.DisposableEffect(darkTheme) {
+                val style = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { darkTheme }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            NamecardTheme(darkTheme = darkTheme) {
                 val session by app.sessionHolder.session.collectAsStateWithLifecycle()
                 if (session == null) {
                     LoginScreen(viewModel { LoginViewModel(app.authApi, app.sessionHolder) }, googleSource)
@@ -396,6 +406,8 @@ private fun AppNavigation(
                 onOpen = { nav.navigate(CardDetailRoute(it)) },
                 onAdd = { nav.navigate(CardEditRoute()) },
                 onAccount = { nav.navigate(AccountRoute) },
+                themeMode = app.themeModes.mode.collectAsStateWithLifecycle().value,
+                onThemeMode = app.themeModes::set,
                 filterContent = { GroupFilterBar(filter) },
                 allowedIds = filterState.allowedIds,
             )

@@ -107,11 +107,11 @@ private val NamecardTypography = Typography().let { base ->
     )
 }
 
-/** 앱 전체 테마. 기기의 어두운 모드를 따른다(상태 표시줄 아이콘 색과 화면 색이 어긋나지 않게). */
+/** 앱 전체 테마. darkTheme을 주지 않으면 기기의 어두운 모드를 따른다. 상태 표시줄 아이콘 색은 MainActivity가 같은 값으로 맞춘다. */
 @Composable
-fun NamecardTheme(content: @Composable () -> Unit) {
+fun NamecardTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = if (darkTheme) DarkColors else LightColors,
         shapes = NamecardShapes,
         typography = NamecardTypography,
         content = content,

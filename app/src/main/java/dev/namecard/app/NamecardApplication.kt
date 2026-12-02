@@ -35,6 +35,7 @@ import dev.namecard.app.relations.data.ApiRelationRepository
 import dev.namecard.app.relations.data.ReminderScheduler
 import dev.namecard.app.relations.data.cancelReminder
 import dev.namecard.app.relations.domain.RelationRepository
+import dev.namecard.app.shared.ThemeModeStore
 import dev.namecard.app.shared.createApiClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,9 @@ class NamecardApplication : Application() {
 
     /** 계정 삭제 진행 표시. 삭제 요청 전에 쓰고, 로그아웃되면 폰 기록을 지운 뒤 지운다. */
     val deletionMarks: DeletionMarkStore by lazy { PrefsDeletionMarkStore(this) }
+
+    // 사용자가 고른 화면 모드(폰 설정 따름, 라이트, 다크)
+    val themeModes: ThemeModeStore by lazy { ThemeModeStore(this) }
 
     override fun onCreate() {
         super.onCreate()

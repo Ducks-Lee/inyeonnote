@@ -24,6 +24,8 @@ import androidx.compose.material3.Card
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import dev.namecard.app.shared.ui.InitialAvatar
+import dev.namecard.app.shared.ui.ThemeMode
+import dev.namecard.app.shared.ui.ThemeModeDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -99,6 +101,9 @@ fun CardListScreen(
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
     onAccount: () -> Unit,
+    // 화면 모드(폰 설정 따름, 라이트, 다크). null이면 [더보기]에 화면 모드 메뉴를 보이지 않는다
+    themeMode: ThemeMode? = null,
+    onThemeMode: (ThemeMode) -> Unit = {},
     // 다른 기능이 검색 칸 아래에 붙이는 거르기 줄(예: 관계 분류)과, 그 거르기로 보일 명함 번호(null이면 모두)
     filterContent: @Composable () -> Unit = {},
     allowedIds: Set<String>? = null,
@@ -113,6 +118,7 @@ fun CardListScreen(
 
     var showExport by rememberSaveable { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
+    var showThemeMode by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     ExportEffects(state.export, viewModel)
     // 파일이 준비되거나 결과가 나오면 내보내기 창을 닫고 결과를 아래에 알린다
@@ -131,6 +137,14 @@ fun CardListScreen(
         )
     }
 
+    if (showThemeMode && themeMode != null) {
+        ThemeModeDialog(
+            current = themeMode,
+            onSelect = { onThemeMode(it); showThemeMode = false },
+            onDismiss = { showThemeMode = false },
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -141,6 +155,9 @@ fun CardListScreen(
                         TextButton(onClick = { showMore = true }) { Text("더보기") }
                         DropdownMenu(expanded = showMore, onDismissRequest = { showMore = false }) {
                             DropdownMenuItem(text = { Text("파일로 내보내기") }, onClick = { showMore = false; showExport = true })
+                            if (themeMode != null) {
+                                DropdownMenuItem(text = { Text("화면 모드") }, onClick = { showMore = false; showThemeMode = true })
+                            }
                             DropdownMenuItem(text = { Text("계정") }, onClick = { showMore = false; onAccount() })
                         }
                     }
