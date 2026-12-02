@@ -136,7 +136,6 @@ https://github.com/user-attachments/assets/d625b9f0-38fd-49cc-812c-21c6f8c139d2
 | 데이터베이스 구조 적용 | `cd server; uv run python -m namecard_server.shared.migrate` |
 | 서버 띄우기 (로그인 없이 시험) | `cd server; $env:NAMECARD_ENVIRONMENT='dev'; uv run uvicorn namecard_server.main:app --reload` |
 | 앱 빌드 | `cd app; .\gradlew.bat assembleDebug` |
-| 문서 HTML 다시 만들기 | `uv run --with markdown python docs/build_html.py` |
 | 폰에 설치 | `cd app; .\gradlew.bat installDebug` (폰을 USB로 연결하고 USB 디버깅, USB를 통해 설치를 켠 상태) |
 | 폰이 USB 없이 서버에 붙기 (같은 공유기) | ① `app/local.properties`에 `DEV_SERVER_HOST=PC의 집 안 네트워크 주소`(예: `192.168.0.10`, `ipconfig`의 IPv4 주소)를 넣고 앱을 다시 빌드해 설치. 안드로이드 17 이상 폰은 집 안 네트워크 접근 권한도 준다: `adb shell pm grant dev.namecard.app android.permission.ACCESS_LOCAL_NETWORK`(또는 앱 정보 > 권한)<br>② 서버를 `--host 0.0.0.0 --port 8000`으로 띄움<br>③ PC 방화벽에서 개인 네트워크의 8000번을 엶(관리자 터미널): `New-NetFirewallRule -DisplayName "Namecard dev server 8000 (Private)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Profile Private -Action Allow`<br>④ PC 주소가 바뀌면 앱을 다시 빌드해야 하므로 공유기에서 PC 주소를 고정해 두면 좋다. `dev` 환경은 로그인 없이 받으므로 집 네트워크에서만 쓴다 |
 
@@ -153,8 +152,6 @@ https://github.com/user-attachments/assets/d625b9f0-38fd-49cc-812c-21c6f8c139d2
 | `NAMECARD_DELETED_ACCOUNT_RETENTION_DAYS` | 삭제 계정 최소 기록의 보관 기간(일). 기본 365 |
 
 ## 문서
-
-모든 문서를 한 화면에서 읽으려면 [docs/site/index.html](docs/site/index.html)을 내려받아 브라우저로 연다.
 
 **기획과 진행**
 - [기획서](docs/plan.md): 무엇을 왜 만드는지, 단계별 계획
