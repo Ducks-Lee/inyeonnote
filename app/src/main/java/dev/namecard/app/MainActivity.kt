@@ -199,6 +199,18 @@ class MainActivity : ComponentActivity() {
         return null
     }
 
+    // 개발 빌드가 같은 공유기의 PC 서버(localhost가 아닌 주소)에 붙을 때, 안드로이드 17부터는 집 안 네트워크 접근 권한이 있어야 한다.
+    // 없으면 권한 창 없이 "서버에 연결하지 못했습니다"만 떠서, 앱을 켤 때 직접 묻는다. 정식 빌드는 이 권한을 선언하지 않으므로 묻지 않는다
+    private fun askLocalNetworkForDevServer() {
+        if (!BuildConfig.DEBUG || android.os.Build.VERSION.SDK_INT < 37) return
+        val host = Uri.parse(BuildConfig.API_BASE_URL).host ?: return
+        if (host == "localhost" || host == "127.0.0.1") return
+        val permission = "android.permission.ACCESS_LOCAL_NETWORK"
+        if (checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(permission), 0)
+        }
+    }
+
     private fun openInBrowser(uri: Uri) {
         // 브라우저 앱을 골라 연다. 그냥 보내면 같은 주소를 받는 이 앱이 다시 받을 수 있다
         val view = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
@@ -224,6 +236,7 @@ class MainActivity : ComponentActivity() {
             finish()
             return
         }
+        if (savedInstanceState == null) askLocalNetworkForDevServer()
         setContent {
             // 로그인 전에 웹 명함 주소로 열렸으면 로그인한 뒤 이어서 미리보기를 연다
             var pendingLink by rememberSaveable { mutableStateOf(linkToken) }
