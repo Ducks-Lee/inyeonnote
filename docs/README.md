@@ -154,7 +154,7 @@
 | [흐름도](flows.md) | 사용자 행동과 시스템 흐름 |
 | [화면 지도](screens.md) | 아래쪽 탭 4개와 각 탭 안의 화면, 화면 이동 규칙 |
 | [DB 설계](database.md) | ERD, 표별 구조, 담당 모듈 |
-| [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계의 선택지와 결정(추천안대로 정함), 나눠 만드는 순서 |
+| [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계의 선택지와 결정, 나눠 만드는 순서 |
 | [기술 결정](decisions/README.md) | 기술을 고른 이유 |
 | [학습 시작](learning/00-start.md) | 공부 순서와 개념 |
 | [기존 명함 앱 조사](research/remember.md) | 리멤버와 경쟁 앱을 우리 불편 네 가지 기준으로 비교, 참고할 점 |

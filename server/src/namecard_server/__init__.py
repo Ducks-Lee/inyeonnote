@@ -1,4 +1,4 @@
-"""명함 앱 서버. 모듈러 모놀리식 구조다(docs/decisions/008-code-structure.md).
+"""인연노트 서버. 모듈러 모놀리식 구조다(docs/decisions/008-code-structure.md).
 
 - cards/    명함 모듈. 다른 곳은 cards/__init__.py(공개 창구)에 내보낸 것만 쓴다
 - shared/   여러 모듈이 함께 쓰는 것: 설정, 오류 형식, 개발용 로그인, DB 연결, 마이그레이션 실행기
