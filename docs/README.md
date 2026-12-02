@@ -1,6 +1,6 @@
 # 작업별 코드와 문서 위치
 
-기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 이 문서는 위치만 적고, 설명은 각 문서에 있다. 코드 구조의 원칙은 [결정 기록 008](decisions/008-code-structure.md)을 본다.
+기능 모듈마다 고칠 코드와 읽을 문서를 모았다. 코드 구조의 원칙은 [결정 기록 008](decisions/008-code-structure.md)을 본다.
 
 경로 줄임말:
 - 서버 = `server/src/namecard_server/`
@@ -153,7 +153,6 @@
 | [흐름도](flows.md) | 사용자 행동과 시스템 흐름 |
 | [화면 지도](screens.md) | 아래쪽 탭 4개와 각 탭 안의 화면, 화면 이동 규칙 |
 | [DB 설계](database.md) | ERD, 표별 구조, 담당 모듈 |
-| [설계 초안](design.md) | 처음 설계의 자세한 판 |
 | [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계의 선택지와 결정(추천안대로 정함), 나눠 만드는 순서 |
 | [기술 결정](decisions/README.md) | 기술을 고른 이유 |
 | [학습 시작](learning/00-start.md) | 공부 순서와 개념 |

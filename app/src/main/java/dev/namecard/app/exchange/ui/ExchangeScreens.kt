@@ -125,7 +125,7 @@ fun ExchangeHomeScreen(
                         onText = { text ->
                             val token = WebCardLink.tokenOf(text, apiBase)
                             if (token == null) {
-                                Toast.makeText(context, "명함 앱의 명함 QR이 아닙니다", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "인연노트의 명함 QR이 아닙니다", Toast.LENGTH_SHORT).show()
                             } else {
                                 onToken(token)
                             }
@@ -422,7 +422,7 @@ private fun QrBlock(link: String, publicPhoto: ByteArray?) {
                 }
             }
         }
-        Text("상대가 명함 앱의 [QR 읽기]로 읽거나, 폰 카메라로 읽어 웹 명함을 엽니다.", style = MaterialTheme.typography.bodySmall)
+        Text("상대가 인연노트의 [QR 읽기]로 읽거나, 폰 카메라로 읽어 웹 명함을 엽니다.", style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -612,7 +612,7 @@ fun NfcReceiveScreen(
                     CircularProgressIndicator()
                 }
             }
-            if (wrong) Text("명함 앱의 명함이 아닌 NFC를 읽었습니다.", color = MaterialTheme.colorScheme.error)
+            if (wrong) Text("인연노트의 명함이 아닌 NFC를 읽었습니다.", color = MaterialTheme.colorScheme.error)
         }
     }
 }

@@ -45,7 +45,7 @@ fun LoginScreen(viewModel: LoginViewModel, googleSource: GoogleIdTokenSource) {
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("명함 앱", style = MaterialTheme.typography.headlineMedium)
+            Text("인연노트", style = MaterialTheme.typography.headlineMedium)
             Text("구글 계정으로 로그인하면 명함이 서버에 저장되어 폰을 바꿔도 남습니다.")
             if (state.busy) {
                 CircularProgressIndicator()

@@ -1,7 +1,7 @@
-# 요구사항 정의서
+# 인연노트 요구사항 정의서
 
 - 이 앱이 무엇을 해야 하고, 지금 어디까지 됐는지 한곳에 모은 문서다.
-- 기준일: 2026-12-02
+- 기준일: 2026-12-03
 - 근거: [기획서](plan.md), [구현 현황](status.md), [기술 결정 기록](decisions/README.md), 실제 코드와 자동 시험
 
 ## 1. 개요
@@ -119,7 +119,7 @@
 | FR-CARD-10 | [폰 연락처에 저장]을 누르면 값이 채워진 연락처 추가 화면이 열린다. 저장은 사용자가 누른다 | 필수 | 자동 시험. 폰 확인은 아직 | 구현됨 |
 | FR-CARD-11 | 다른 앱(예: 구글 노트)에서 [보내기]로 넘긴 글을 고른 명함의 메모로 붙인다 | 필수 | 자동 시험. 폰 확인은 아직 | 구현됨 |
 | FR-CARD-12 | 메모를 다른 앱으로 공유한다 | 선택 | 자동 시험. 폰 확인은 아직 | 구현됨 |
-| FR-CARD-13 | 내 전자명함도 명함을 찍어 칸을 채울 수 있다 | 선택 | 미정 | 미구현 |
+| FR-CARD-13 | 내 전자명함도 명함을 찍어 칸을 채울 수 있다. 읽은 값은 칸에만 채우고 [저장]을 눌러야 반영된다 | 선택 | 자동 시험 | 구현됨 |
 
 ### 3.4 같은 사람 합치기
 
@@ -184,7 +184,7 @@
 | FR-EX-14 | 받은 교환 요청 수를 [교환] 탭에 숫자로 보인다. 푸시 알림은 보내지 않는다 | 필수 | 앱을 열 때 숫자를 본다 | 구현됨 |
 | FR-EX-15 | NFC가 꺼진 폰에는 폰 설정에서 켜라고 안내하고, NFC가 없는 폰에는 [QR 읽기]를 권한다 | 필수 | NFC를 끈 폰에서 받기를 누른다. NFC가 없는 폰은 해 보지 않음 | 폰 확인함 |
 | FR-EX-17 | 같은 상대에게 다시 요청하면 새 요청을 만들지 않고, 기다리는 요청의 내용과 기한만 새로 한다 | 필수 | 서버 자동 시험 | 구현됨 |
-| FR-EX-18 | 요청 뒤에 새로 공개하거나 고친 칸은 승인 전 요청에 넣지 않는다. 상대가 화면에서 본 내용과 저장되는 내용이 달라지지 않게 하기 위해서다 | 필수 | 서버 자동 시험 | 구현됨 |
+| FR-EX-18 | 받은 교환 요청 화면에서 승인할 때는 요청할 때의 내용으로 저장한다. 요청 뒤에 새로 공개하거나 고친 칸은 넣지 않는다. 상대가 화면에서 본 내용과 저장되는 내용이 달라지지 않게 하기 위해서다<br>예외 ① 두 사람이 서로 요청해 교환이 끝나면 각자의 최신 공개 명함으로 저장한다<br>예외 ② 같은 상대에게 다시 요청하면 기다리는 요청의 내용이 새로 바뀐다(FR-EX-17) | 필수 | 서버 자동 시험 | 구현됨 |
 | FR-EX-16 | 두 사람이 모두 교환 화면만 띄우고 맞대면 교환된다(한쪽이 [내 명함] 화면을 띄우지 않아도 됨) | 선택 | 실험한 뒤 넣을지 정함 | 미구현 |
 
 ### 3.8 인맥 관리
@@ -200,7 +200,7 @@
 | FR-REL-07 | 명함마다 관계 분류를 두 단계로 여러 개 붙인다. 분류는 추가, 이름 바꾸기, 지우기가 된다. 큰 분류를 지우면 "명함 N장에서 이 분류가 빠집니다"로 물은 뒤 세부 분류도 함께 지운다 | 필수 | 자동 시험 | 구현됨 |
 | FR-REL-08 | 명함 목록을 관계 분류로 거른다 | 필수 | 자동 시험 | 구현됨 |
 | FR-REL-09 | 명함 화면에 마지막 연락일, 회의 횟수, 최근 3개월과 12개월의 수단별 연락 횟수를 보인다 | 필수 | 자동 시험 | 구현됨 |
-| FR-REL-10 | 등록된 사람과 통화가 끝나면 자동으로 연락 기록을 남긴다 | 선택 | 연락처 권한 정책 확인과 폰 실험 뒤 정함 | 미구현 |
+| FR-REL-10 | 등록된 사람과 통화가 끝나면 자동으로 연락 기록을 남긴다 | 선택 | 처음 출시 뒤 인맥 관리 2차에서 만듦. 만들기 전에 연락처 권한 정책과 폰 실험으로 확인 | 미구현 |
 | FR-REL-11 | 전화가 오면 그 사람의 명함 정보를 보인다 | 선택 | FR-REL-10과 함께 정함 | 미구현 |
 
 ### 3.9 공지
@@ -219,8 +219,8 @@
 |---|---|---|---|---|
 | FR-EXP-01 | 저장한 명함을 엑셀용 표(CSV)와 연락처 파일(VCF)로 내보낸다 | 필수 | ① 파일 내용은 자동 시험<br>② 저장 위치 화면과 공유 창은 폰에서 확인함<br>③ 저장한 파일을 열어 보기는 아직 | 폰 확인함 |
 | FR-EXP-02 | 메모를 넣을지 내보낼 때 고른다. 기본은 넣지 않는다 | 필수 | 자동 시험 | 구현됨 |
-| FR-SET-01 | [더보기] > [화면 모드]에서 시스템 모드, 라이트 모드, 다크 모드 중 하나를 고른다. 고르면 바로 바뀌고 다음에 켤 때도 유지된다 | 필수 | 폰 두 대에서 세 모드를 바꿔 본다 | 폰 확인함 |
-| FR-SET-02 | 화면 위쪽의 톱니바퀴 버튼을 누르면 설정 화면이 열린다 | 필수 | 미정 | 미구현 |
+| FR-SET-01 | [설정] > [화면 모드]에서 시스템 모드, 라이트 모드, 다크 모드 중 하나를 고른다. 고르면 바로 바뀌고 다음에 켤 때도 유지된다 | 필수 | 폰 두 대에서 세 모드를 바꿔 본다 | 폰 확인함 |
+| FR-SET-02 | 명함 목록 위쪽의 톱니바퀴 버튼을 누르면 설정 화면이 열린다. 설정 화면에는 화면 모드, 파일로 내보내기, 계정이 있다 | 필수 | 자동 시험. 폰에서 톱니바퀴 버튼까지 확인함 | 구현됨 |
 
 ### 3.11 무료 한도
 
@@ -273,7 +273,7 @@
 | NFR-PRIV-06 | 카메라, 사진, 연락처 권한을 요청하지 않는다. 촬영과 QR 읽기는 구글 스캐너가 권한 없이 처리한다 | 앱 설정 확인 | 구현됨 |
 | NFR-PRIV-07 | 계정을 완전히 지울 때 그 사용자의 서버 기록을 모두 지운다. 다른 사람이 받아 둔 사진 복사본도 지운다. 6.2의 최소 기록만 1년 남긴다 | 최소 기록을 뺀 모든 표에서 0줄이 되는지 자동 시험 | 구현됨 |
 | NFR-PRIV-08 | 서버 접속 기록에 남는 웹 명함 주소는 끝의 난수 부분을 가린다 | 자동 시험 | 구현됨 |
-| NFR-PRIV-09 | 개인정보처리방침을 공개한다 | 초안 두 개를 씀. 법적 검토 전 | 미구현 |
+| NFR-PRIV-09 | 개인정보처리방침을 공개한다 | 법적 검토 전 초안 | 미구현 |
 | NFR-PRIV-10 | 녹음 전에 참석자에게 알리고 동의를 받으라고 안내한다 | 안내 문구와 위치 미정 | 미구현 |
 
 ### 4.4 사용성과 접근성
@@ -305,7 +305,7 @@
 |---|---|---|---|
 | NFR-OPS-01 | 개발용 빌드는 같은 공유기에 붙은 폰에서 USB 없이 개발 PC의 서버에 접속한다 | 폰 두 대로 확인 | 폰 확인함 |
 | NFR-OPS-02 | 개발용 빌드는 안드로이드 17 폰에서 앱을 켤 때, 아직 허락받지 않았으면 "집 안 네트워크 접근" 권한을 앱이 직접 묻는다 | 폰에서 허락 창 확인 | 폰 확인함 |
-| NFR-OPS-03 | 서버와 앱 자동 시험은 건너뛴 것 없이 모두 통과해야 한다 | 서버 772개, 앱 331개 모두 통과(2026-12-02 실행) | 구현됨 |
+| NFR-OPS-03 | 서버와 앱 자동 시험은 건너뛴 것 없이 모두 통과해야 한다 | 서버 772개, 앱 355개 모두 통과(2026-12-02 실행) | 구현됨 |
 
 ## 5. 외부 연동과 제약
 
@@ -379,7 +379,7 @@
 |---|---|
 | 필수 기능 요구사항이 모두 "폰 확인함" | 아직. 3장의 필수 중 "구현됨"과 "미구현"이 남음 |
 | 서버 자동 시험 모두 통과, 건너뜀 0 | 772개 모두 통과 |
-| 앱 자동 시험 모두 통과, 건너뜀 0 | 331개 모두 통과 |
+| 앱 자동 시험 모두 통과, 건너뜀 0 | 355개 모두 통과 |
 | 폰 두 대로 NFC 교환(역할을 바꿔 가며, 양쪽 승인까지) | 됨 |
 | NFC 출시 조건 시험 여섯 가지 통과 | 됨(POCO X6 Pro, 갤럭시 S26+) |
 | 명함 성공 기준 네 가지([기획서](plan.md#성공-기준)) 측정과 합격 | 합격 수치 미정. 시험용 명함 그림으로만 잼 |
@@ -390,7 +390,7 @@
 | 웹 계정 삭제 페이지의 구글 로그인 버튼 동작 | 아직. 배포 때 웹용 구글 로그인 설정이 필요함 |
 | 남은 보안 점검(클라우드 설정 등) | 아직 |
 | 테스터 12명, 14일 비공개 테스트 | 아직 |
-| 앱 이름 | 미정 |
+| 앱 이름 | 인연노트로 정함 |
 
 ## 8. 추적표
 
@@ -399,9 +399,10 @@
 | 요구사항 | 앱 화면 | 서버 기능 | 자동 시험 |
 |---|---|---|---|
 | FR-ACC-01–02 | `accounts/ui/LoginScreens.kt` | `accounts/api.py` | ① 서버 `test_accounts_api.py`, `test_google_verifier.py`<br>② 앱 `accounts/ui/LoginViewModelTest.kt`, `accounts/data/ApiAuthApiTest.kt` |
-| FR-ACC-03–04 | `cards/ui/CardScreens.kt`(더보기 > 계정) | `accounts/api.py` | ① 서버 `test_account_deletion.py`, `test_account_web_deletion.py`, `test_account_service.py`<br>② 앱 `accounts/ui/AccountViewModelTest.kt` |
+| FR-ACC-03–04 | `accounts/ui/LoginScreens.kt`([설정] > [계정]) | `accounts/api.py` | ① 서버 `test_account_deletion.py`, `test_account_web_deletion.py`, `test_account_service.py`<br>② 앱 `accounts/ui/AccountViewModelTest.kt` |
 | FR-CARD-01, 07, 08 | `cards/ui/CardScreens.kt` | `cards/api.py` | ① 서버 `test_cards_api.py`, `test_card_rules.py`, `test_card_service.py`<br>② 앱 `cards/ui/CardEditViewModelTest.kt`, `cards/ui/CardListViewModelSearchTest.kt` |
 | FR-CARD-02–06 | `cards/ui/CardScanUi.kt` | `cards/api.py`(촬영 인식) | ① 서버 `test_scans_api.py`, `test_scan_rules.py`, `test_scan_service.py`, `test_claude_recognizer.py`<br>② 앱 `cards/ui/CardScanViewModelTest.kt`, `cards/domain/CardScanTest.kt` |
+| FR-CARD-13 | `exchange/ui/ExchangeScreens.kt`(내 명함 고치기) | `cards/api.py`(촬영 인식) | 앱 `exchange/domain/MyCardScanTest.kt`, `exchange/ui/MyCardViewModelTest.kt` |
 | FR-CARD-09 | `cards/ui/CardPhotoUi.kt` | `cards/api.py`(사진) | ① 서버 `test_card_photos.py`<br>② 앱 `cards/ui/CardPhotoViewModelTest.kt` |
 | FR-CARD-10–12 | `cards/ui/ContactInsert.kt`, `cards/ui/ShareToCardScreen.kt` | 없음 | 앱 `cards/domain/CardShareTest.kt` |
 | FR-MERGE-01–03 | `cards/ui/CardMergeScreens.kt` | `cards/api.py`(합치기) | ① 서버 `test_card_merge_rules.py`<br>② 앱 `cards/domain/SamePersonMergeTest.kt`, `cards/domain/CardMergeTest.kt`, `cards/ui/CardMergeViewModelTest.kt` |
@@ -412,6 +413,7 @@
 | FR-NOTICE-01–05 | `notices/ui/NoticeScreens.kt` | `relations/api.py`(공지 기록) | 앱 `notices/domain/NoticeTest.kt`, `notices/domain/KakaoTargetTest.kt`, `notices/ui/NoticeViewModelTest.kt`, `notices/ui/NoticeGroupPickTest.kt` |
 | FR-EXP-01–02 | `cards/ui/CardExportUi.kt` | 없음 | 앱 `cards/domain/CardExportTest.kt`, `cards/ui/CardListViewModelExportTest.kt` |
 | FR-SET-01 | `shared/ui/ThemeModeDialog.kt` | 없음 | 앱 `shared/ui/ThemeModeTest.kt` |
+| FR-SET-02 | `shared/ui/SettingsScreen.kt` | 없음 | 앱 `shared/ui/SettingsItemTest.kt` |
 | FR-USE-01–05 | `cards/ui/CardScanUi.kt`(안내 문구) | `usage/api.py` | 서버 `test_usage_rules.py`, `test_account_deletion.py` |
 | NFR-SEC-03 | 없음 | `shared/rate_limit.py` | 서버 `test_rate_limit.py` |
 | NFR-PRIV-07 | 없음 | `accounts/api.py` | 서버 `test_account_deletion.py` |
@@ -425,14 +427,10 @@
 
 | 미정 사항 | 영향을 받는 요구사항 |
 |---|---|
-| 앱 이름 | 출시 |
 | 명함 성공 기준 네 가지의 합격 수치 | NFR-PERF-01, 7장 |
 | 성능 기준 수치(NFC 읽기, 서버 처리량) | NFR-PERF-02, NFR-PERF-03 |
 | 운영용 음성 인식 서비스 | FR-REC-05 |
 | NFC 같은 화면 교환을 넣을지 | FR-EX-16 |
-| 톱니바퀴 설정 화면에 무엇을 넣을지 | FR-SET-02 |
-| 내 전자명함 촬영 입력의 방식 | FR-CARD-13 |
-| 전화 자동 기록을 만들지(연락처 권한 정책 확인 뒤) | FR-REL-10, FR-REL-11 |
 | 접근성 기준 | NFR-UX-06 |
 | 녹음 동의 안내 문구와 위치 | NFR-PRIV-10 |
 | 서버 접속 기록 보관 기간 | 6.2 |
@@ -444,3 +442,4 @@
 | 날짜 | 바뀐 내용 |
 |---|---|
 | 2026-12-02 | 처음 작성. 같은 날 들어간 기능을 반영함<br>① NFC 한 번 맞대 서로 주고받기(FR-EX-02–04)<br>② 화면 모드(FR-SET-01)<br>③ 같은 공유기에서 USB 없이 개발 서버 접속(NFR-OPS-01–02)<br>④ 명함 촬영은 구글 문서 스캐너 유지, 자동 촬영 기본(FR-CARD-03) |
+| 2026-12-03 | ① 앱 이름을 인연노트로 정함<br>② 설정 화면(FR-SET-02)과 내 전자명함 촬영 입력(FR-CARD-13) 구현<br>③ 통화 자동 기록(FR-REL-10)은 처음 출시 뒤 인맥 관리 2차로 정함<br>④ AI 모델은 Haiku 5.5를 기준으로 시작하고 측정한 뒤 최종 결정 |

@@ -47,4 +47,3 @@
 
 - 탭 순서와 이름, 탭 막대가 보이는 화면: 앱 `MainActivity.kt`(`AppTab`)
 - 탭 첫 화면의 모양: [명함] `cards/ui/CardScreens.kt`, [교환] `exchange/ui/ExchangeScreens.kt`, [회의] `meetings/ui/MeetingScreens.kt`, [인맥] `relations/ui/RelationScreens.kt`
-- 화면을 더하거나 탭을 바꾸면 이 문서도 함께 고친다.
