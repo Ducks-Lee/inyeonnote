@@ -1,9 +1,8 @@
 package dev.namecard.app.cards.ui
 
+import dev.namecard.app.shared.ui.PhotoSourceButtons
+import dev.namecard.app.shared.ui.rememberPhotoSource
 import android.graphics.BitmapFactory
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,25 +57,20 @@ fun CardPhotoImage(card: Card, photos: CardPhotoCache?, size: Dp, modifier: Modi
     }
 }
 
-/** 명함 화면 위쪽의 사진 칸. 사진 고르기 창은 고른 그림 하나만 넘겨 주어 저장소 권한이 필요 없다. */
+/** 명함 화면 위쪽의 사진 칸. 기본은 카메라로 바로 찍기, 보조로 앨범에서 고르기(고른 그림 하나만 넘어와 저장소 권한이 필요 없다). */
 @Composable
 fun CardPhotoSection(card: Card, state: CardDetailState, photos: CardPhotoCache?, viewModel: CardDetailViewModel) {
     val context = LocalContext.current
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) viewModel.changePhoto { withContext(Dispatchers.IO) { squarePhotoJpeg(context, uri) } }
+    val photoSource = rememberPhotoSource { uri ->
+        viewModel.changePhoto { withContext(Dispatchers.IO) { squarePhotoJpeg(context, uri) } }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         CardPhotoImage(card, photos, 88.dp)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    enabled = !state.photoBusy,
-                ) { Text(if (card.photoId == null) "사진 고르기" else "사진 바꾸기") }
-                if (card.photoId != null) {
-                    TextButton(onClick = { confirmRemove = true }, enabled = !state.photoBusy) { Text("사진 지우기") }
-                }
+            PhotoSourceButtons(photoSource, hasPhoto = card.photoId != null, enabled = !state.photoBusy)
+            if (card.photoId != null) {
+                TextButton(onClick = { confirmRemove = true }, enabled = !state.photoBusy) { Text("사진 지우기") }
             }
             when {
                 state.photoBusy -> Text("사진을 올리는 중입니다", style = MaterialTheme.typography.bodySmall)

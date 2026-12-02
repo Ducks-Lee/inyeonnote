@@ -92,6 +92,17 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/export_paths" />
         </provider>
+
+        <!-- 폰 카메라 앱이 찍은 사진을 앱 임시 파일 하나에 쓰게 해 준다(이 앱은 카메라 권한이 필요 없다) -->
+        <provider
+            android:name=".shared.PhotoCaptureProvider"
+            android:authorities="${applicationId}.captures"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/capture_paths" />
+        </provider>
     </application>
 
 </manifest>
