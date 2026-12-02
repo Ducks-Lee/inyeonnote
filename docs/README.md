@@ -159,7 +159,7 @@
 | [인맥 관리 설계안](design-relationships.md) | 관계 분류, 연락 기록, 알림, 통계의 선택지와 결정, 나눠 만드는 순서 |
 | [기술 결정](decisions/README.md) | 기술을 고른 이유 |
 | [학습 시작](learning/00-start.md) | 공부 순서와 개념 |
-| [기존 명함 앱 조사](research/remember.md) | 리멤버와 경쟁 앱을 우리 불편 네 가지 기준으로 비교, 참고할 점 |
+| [기존 명함 앱 조사](research/remember.md) | 리멤버와 경쟁 앱을 네 가지 기준으로 비교, 참고할 점 |
 | [개인정보처리방침 초안](privacy-policy-draft.md) | 수집 항목, 외부 전송, 보관 기간, 삭제 방법 (법적 검토 전) |
 | [개인정보처리방침 공개용 초안](privacy-policy-public-draft.md) | 사용자에게 보일 문안 (법적 검토 전) |
 | [기능 가능성 조사](research/feasibility.md) | 구글 주소록, 구글 노트, 공지 기능, NFC 기본 교환의 조건과 위험 |

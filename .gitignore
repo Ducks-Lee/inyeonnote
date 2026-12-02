@@ -15,4 +15,4 @@ docs/private/
 scripts/phone/devices.local.sh
 
 # Claude Code 작업 안내(이 PC에서만 씀)
-CLAUDE.md
+/CLAUDE.md
