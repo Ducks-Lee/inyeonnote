@@ -557,7 +557,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td><a href="#doc-design-relationships" data-doc="doc-design-relationships">인맥 관리 설계안</a></td>
-<td>관계 분류, 연락 기록, 알림, 통계의 선택지와 결정(추천안대로 정함), 나눠 만드는 순서</td>
+<td>관계 분류, 연락 기록, 알림, 통계의 선택지와 결정, 나눠 만드는 순서</td>
 </tr>
 <tr>
 <td><a href="#doc-decisions-README" data-doc="doc-decisions-README">기술 결정</a></td>
@@ -1384,7 +1384,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <ul>
-<li>지금 음성 인식과 요약은 개발 PC의 그래픽 카드로 돈다. 출시용 요약은 Claude Haiku 5.5로 정했고, 음성 인식 서비스는 미정이다.</li>
+<li>지금 음성 인식과 요약은 개발 PC의 그래픽 카드로 돈다. 출시용 요약은 Claude Haiku 5.5를 쓰고, 음성 인식 서비스는 아직 고르지 않았다.</li>
 <li>알려진 한계: 한국어 받아쓰기는 고유명사와 외국어에서 틀린다.</li>
 </ul>
 <h3 id="doc-requirements--37-명함-교환">3.7 명함 교환</h3>
@@ -2314,10 +2314,6 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <td>테스터 12명, 14일 비공개 테스트</td>
 <td>아직</td>
 </tr>
-<tr>
-<td>앱 이름</td>
-<td>인연노트로 정함</td>
-</tr>
 </tbody>
 </table>
 <h2 id="doc-requirements--8-추적표">8. 추적표</h2>
@@ -2693,9 +2689,9 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>조사 뒤 정한 기능의 폰 확인(폰 연락처에 저장, 다른 앱에서 보낸 글을 메모로 받기, 공유 버튼, 공지)</li>
 <li>계정 삭제와 개인정보처리방침 (비공개 테스트 전에 완료)</li>
 <li>테스터 12명 모집과 14일 비공개 테스트</li>
-<li>클라우드 배포(서울 Cloud Run으로 정함)와 배포 전 준비 다섯 가지</li>
+<li>서울 Cloud Run 배포와 배포 전 준비 다섯 가지</li>
 <li>남은 보안 점검</li>
-<li>성공 기준 합격 수치 결정과 실제 명함 사진으로 측정(응답 시간은 95번째 백분위 3초 이하로 정함)</li>
+<li>정확도 합격 수치 결정과 실제 명함 사진으로 측정(응답 시간 기준: 95번째 백분위 3초 이하)</li>
 <li>출시 전 점검
    - 녹음 처리 중에 서버가 꺼져도 작업이 사라지지 않게 하기
    - 지운 녹음 파일이 저장소의 복구 보관 기간 없이 실제로 지워지는지 확인
@@ -2753,7 +2749,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>구글 노트와 연동</td>
 <td>일부</td>
-<td>① 개인 계정용 공식 방법이 없어, 다른 앱에서 [보내기]로 넘긴 글을 메모로 받는 방식으로 바꿈<br>② 받기와 메모·회의 공유 버튼은 만듦(폰 확인 전)</td>
+<td>① 개인 계정용 공식 방법이 없어, 다른 앱에서 [보내기]로 넘긴 글을 메모로 받음<br>② 받기와 메모·회의 공유 버튼은 만듦(폰 확인 전)</td>
 </tr>
 <tr>
 <td>관계 메뉴(동창, 거래처, 친인척, 파트너 등과 세부 분류)</td>
@@ -2768,7 +2764,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>문자 연동</td>
 <td>일부</td>
-<td>① 앱 밖에서 보낸 문자는 앱이 알 수 없어, 명함 화면의 [문자] 버튼으로 연락할 때 기록하기로 바꿈. 만듦(폰 확인 전)<br>② 앱 밖에서 보낸 문자는 [연락함]으로 남김</td>
+<td>① 앱 밖에서 보낸 문자는 앱이 알 수 없어, 명함 화면의 [문자] 버튼으로 연락할 때 기록함. 만듦(폰 확인 전)<br>② 앱 밖에서 보낸 문자는 [연락함]으로 남김</td>
 </tr>
 <tr>
 <td>SNS 연동(SNS 연락 횟수 등)</td>
@@ -2783,7 +2779,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>공지(관계와 연락 정도로 골라 문자·SNS로 발송)</td>
 <td>일부</td>
-<td>① 문자는 한 명씩 문자 앱을 열고, 카카오톡은 공유 화면으로 넘기기로 바꿈. 앱 기능은 만듦(폰 확인 전)<br>② 관계 분류로 고르기는 만듦(폰 확인 전)<br>③ "마지막 연락이 N일 넘은 사람"으로 고르기는 인맥 관리 2차</td>
+<td>① 문자는 한 명씩 문자 앱을 열고, 카카오톡은 공유 화면으로 넘김. 앱 기능은 만듦(폰 확인 전)<br>② 관계 분류로 고르기는 만듦(폰 확인 전)<br>③ "마지막 연락이 N일 넘은 사람"으로 고르기는 인맥 관리 2차</td>
 </tr>
 <tr>
 <td>광고, 선물하기, 유료 기능</td>
@@ -3142,7 +3138,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <h2 id="doc-status--시나리오별-구현-내용">시나리오별 구현 내용</h2>
-<p>2026-11-29 코드 기준이다. 시나리오별 흐름도는 <a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a>에 있다.</p>
+<p>시나리오별 흐름도는 <a href="#doc-flows" data-doc="doc-flows">사용자 행동과 시스템 흐름</a>에 있다.</p>
 <table>
 <thead>
 <tr>
@@ -3275,7 +3271,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <h2 id="doc-status--서버-배포-전-준비">서버 배포 전 준비</h2>
 <ul>
 <li>배포는 비공개 테스트 직전에 처음 함. 지금은 개발 PC의 서버와 같은 공유기에 연결한 폰으로 시험(USB 없이 무선 접속)</li>
-<li>서버를 올릴 곳은 서울의 Cloud Run으로 정함(<a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">결정 기록 010</a>). 출시용 앱의 서버 주소는 아직 비어 있음</li>
+<li>서버를 올릴 곳: 서울의 Cloud Run(<a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">결정 기록 010</a>). 출시용 앱의 서버 주소는 아직 비어 있음</li>
 <li>아래 작업 결과는 결정 기록으로 남기기로 함</li>
 </ul>
 <table>
@@ -3300,7 +3296,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>③ 사용자별 요청 횟수 제한</td>
 <td>완료</td>
-<td>① 기능별 한도: 촬영 인식 하루·한 달, 녹음 분량, 교환 요청 1시간, 웹 명함 열기 1분<br>② 공용 상한(2026-11-29): 로그인 확인 전에는 접속 주소로(로그인 전 주소 1분 30번, 모든 쓰기 1분 600번), 로그인 확인 뒤에는 사용자 번호로(쓰기 1분 120번, 사진 올리기 10분 30번) 센다. 넘으면 429<br>④ Cloud Run 배포 때 <code>NAMECARD_TRUSTED_PROXY_HOPS=1</code>을 넣어야 실제 접속 주소로 센다<br>③ 서버 한 대 기준 메모리라 서버를 여러 대 띄우면 대수만큼 늘어남</td>
+<td>① 기능별 한도: 촬영 인식 하루·한 달, 녹음 분량, 교환 요청 1시간, 웹 명함 열기 1분<br>② 공용 상한: 로그인 확인 전에는 접속 주소로(로그인 전 주소 1분 30번, 모든 쓰기 1분 600번), 로그인 확인 뒤에는 사용자 번호로(쓰기 1분 120번, 사진 올리기 10분 30번) 센다. 넘으면 429<br>③ 서버 한 대 기준 메모리라 서버를 여러 대 띄우면 대수만큼 늘어남<br>④ Cloud Run 배포 때 <code>NAMECARD_TRUSTED_PROXY_HOPS=1</code>을 넣어야 실제 접속 주소로 센다</td>
 </tr>
 <tr>
 <td>④ 오래된 요청 기록 정리</td>
@@ -3434,7 +3430,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>1. AI 모델과 무료 한도 수치</td>
-<td>① 시험용 명함으로 측정해 Claude Haiku 5.5를 씀<br>② 한도는 하루 30번, 한 달 300번으로 시작값을 둠<br>③ 실제 명함 측정 뒤 다시 정함</td>
+<td>① 시험용 명함으로 측정해 Claude Haiku 5.5를 씀<br>② 한도는 하루 30번, 한 달 300번으로 시작값을 둠<br>③ 실제 명함으로 측정한 뒤 다시 본다</td>
 </tr>
 <tr>
 <td>2. 명함 사진과 녹음 파일의 서버 보관</td>
@@ -3442,15 +3438,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>3. 녹음 최대 길이, 화면이 꺼진 동안 녹음</td>
-<td>① 결정 기록 009에 설계 기준을 적음: 최대 3시간, 화면이 꺼져도 녹음<br>② 화면을 켠 채 폰 녹음은 확인함. 화면을 끈 채 녹음 시험과 출시용 음성 인식 서비스 선택은 남음. 요약은 Claude Haiku 5.5로 정함<br>③ 3시간 녹음이 Cloud Run 요청 크기 상한을 넘는 문제는 저장소로 바로 올리는 방식으로 바꿈(2026-11-29)</td>
+<td>① 결정 기록 009에 설계 기준을 적음: 최대 3시간, 화면이 꺼져도 녹음<br>② 화면을 켠 채 폰 녹음은 확인함. 화면을 끈 채 녹음 시험과 출시용 음성 인식 서비스 선택은 남음. 요약은 Claude Haiku 5.5를 씀<br>③ 3시간 녹음은 Cloud Run 요청 크기 상한을 넘으므로 저장소로 바로 올림</td>
 </tr>
 <tr>
 <td>4. 단계별 합격 수치</td>
 <td>미정</td>
-</tr>
-<tr>
-<td>5. 앱 이름</td>
-<td>인연노트로 정함</td>
 </tr>
 </tbody>
 </table></article>
@@ -4686,7 +4678,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <ul>
 <li>관리용 표 하나(<code>schema_migrations</code>)는 구조 변경 실행기(<code>shared/migrate.py</code>)가 직접 만든다.</li>
 <li>처리한 요청 표는 주인이 공통이지만, 명함 기능과 함께 만들어져 지금은 명함 모듈의 첫 SQL 파일에 들어 있다.</li>
-<li><strong>계획</strong>: 기획과 결정 기록을 바탕으로 이번에 설계한 표와 열. 만들 때 바뀔 수 있다.</li>
+<li><strong>계획</strong>: 기획과 결정 기록을 바탕으로 설계한, 아직 만들지 않은 표와 열. 만들 때 바뀔 수 있다.</li>
 </ul>
 </li>
 </ul>
@@ -7297,7 +7289,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>관계 분류는 기획서에 세 줄(관계 지정, 세부 분류, 추가·수정) 있고 표 설계는 없다.</li>
 </ul>
 </li>
-<li>결정 상태: 2026-11-28에 아래 결정 항목을 모두 추천안대로 정했다. 선택지와 결과 차이는 나중에 다시 검토할 때를 위해 남겨 둔다.</li>
+<li>각 항목의 선택지와 결과 차이를 함께 적었다. 고른 안은 "정함"으로 표시했다.</li>
 <li>읽는 법: 결정 항목마다 선택지와 결과 차이, 추천안을 적었다. 이미 흐름도와 DB 설계에 정해진 내용은 "현재 설계"로 표시했다.</li>
 </ul>
 <h2 id="doc-design-relationships--결정-목록-한눈에-보기">결정 목록 한눈에 보기</h2>
@@ -9303,7 +9295,7 @@ def test_register_card_stops_when_quota_used_up():
 | 구글 ID 토큰 검사 | 서버 <code>accounts/infra/google.py</code>. 구현됨. 서명 방식은 RS256만 받고, 대상은 설정의 client ID 목록과 비교하고, 만료는 10초 오차만 허용한다 |
 | 사용자 찾기 | 서버 <code>accounts/application.py</code>. 구현됨. 로그인 수단은 (구글, 구글 사용자 고유 번호 <code>sub</code>)로 찾는다. 이메일은 구글이 확인했다고 표시한 것(<code>email_verified</code>)만 화면 표시용으로 저장하고, 사용자를 찾는 데는 쓰지 않는다. 회사 메일처럼 구글 밖의 이메일은 처음 확인한 뒤 주인이 바뀌어도 이 표시가 남아 있을 수 있기 때문이다 |
 | 서버 로그인 토큰 | 서버 <code>accounts/domain.py</code>. 구현됨. <code>ncs_</code> + 무작위 값(<code>secrets.token_urlsafe</code>), 저장은 SHA-256 해시만. 기본 30일 뒤 만료되고, 로그아웃하면 폐기한다. 앱은 이후 요청에 <code>Authorization: Bearer</code> 형식으로 보낸다 |
-| nonce | 계획. 앱 로그인 화면을 만들 때 함께 넣기로 정했다(<a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">결정 기록 007</a>) |
+| nonce | 계획. 앱 로그인 화면을 만들 때 함께 넣는다(<a href="#doc-decisions-007-google-login" data-doc="doc-decisions-007-google-login">결정 기록 007</a>) |
 | 남의 명함·메모 막기 | 구현됨. ① 서버 <code>cards/application.py</code>에서 요청한 사용자 번호와 명함 주인 번호를 비교하고, 남의 명함은 "없음"(404)으로 답한다 ② 서버 <code>cards/infra/postgres.py</code>의 명함·메모 조회, 수정, 삭제 DB 명령에도 주인 번호 조건(<code>owner_id</code>)을 붙여 이중으로 막는다 |</p>
 <p>남의 명함을 "권한 없음"(403)이 아니라 "없음"(404)으로 답하는 이유: 403이면 "그 번호의 명함이 존재한다"는 사실이 새어 나간다. 404로 답하면 남의 명함인지 정말 없는 명함인지 구별할 수 없다.</p>
 <p><strong>앱 로그인 화면을 만들 때 확인할 것</strong> (구현됨, ①은 운영 서버 주소를 정할 때 다시 본다)
@@ -9579,7 +9571,7 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <h2 id="doc-decisions-README--아직-정하지-않은-것">아직 정하지 않은 것</h2>
 <ul>
 <li>음성을 글로 바꾸는 방식: <a href="#doc-decisions-009-speech-to-text" data-doc="doc-decisions-009-speech-to-text">009</a>에 추천안이 있다. 녹음 기준(최대 3시간, 화자 구분 없음, 화면 꺼짐 녹음, 분 단위 한도, 변환 성공 즉시 삭제)은 정해졌고, 서비스는 실제 녹음 시험 뒤 확정한다.</li>
-<li>서버를 올리는 시점: 올릴 곳은 <a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010</a>대로 서울 Cloud Run으로 정했다.</li>
+<li>서버를 올리는 시점: 올릴 곳은 서울 Cloud Run이다(<a href="#doc-decisions-010-server-hosting" data-doc="doc-decisions-010-server-hosting">010</a>).</li>
 <li>앱 서버와 DB는 비공개 테스트 직전에 클라우드에 처음 올리고 그때 통합 시험을 한다.</li>
 <li>그 전까지는 모두 로컬에서 시험한다.</li>
 <li>음성 인식 시험에 필요한 외부 계정과 임시 저장소는 시험 때 따로 만든다.</li>
@@ -12068,7 +12060,7 @@ def delete_card(cur, owner_id: str, card_id: str) -&gt; bool:
 <li>개발 크기:</li>
 <li>① 두 폰 접촉 실험(기획 0단계): 작음</li>
 <li>② 출시 구현(기획 3단계): 큼. 카드 흉내 서비스와 읽기 모드, 양쪽 승인, 서버 등록, 실패 뒤 복구, 기기별 시험이 들어간다. 결정 기록 005도 NFC 난이도를 "높음"으로 적었다.</li>
-<li>추천: <strong>넣기.</strong> 사용자가 NFC를 기본으로 정했다. 출시 전에 아래 "사용자가 정해야 할 것" 4번의 통과 항목을 확인한다.</li>
+<li>추천: <strong>넣기.</strong> NFC는 기본 교환 방법이다. 출시 전에 아래 "사용자가 정해야 할 것" 4번의 통과 항목을 확인한다.</li>
 </ul>
 <h2 id="doc-research-feasibility--사용자가-정해야-할-것">사용자가 정해야 할 것</h2>
 <ol>
