@@ -1,4 +1,4 @@
-# 명함 앱 (이름 미정)
+# 인연노트
 
 종이 명함을 찍으면 펜 메모까지 함께 등록되고, 그 사람과 한 회의를 캘린더에 짧게 남기고, 폰끼리 대면 명함을 주고받는 안드로이드 앱이다.
 
@@ -16,7 +16,6 @@
 | 디자인 패턴 비교 | [docs/learning/11-design-patterns.md](docs/learning/11-design-patterns.md) |
 | 기술을 고른 이유 | [docs/decisions/](docs/decisions/README.md) |
 | 공부 순서와 개념 | [docs/learning/00-start.md](docs/learning/00-start.md) |
-| 처음 설계 초안 (자세한 판) | [docs/design.md](docs/design.md) |
 
 문서를 고친 뒤 HTML을 다시 만들려면 다음을 실행한다.
 

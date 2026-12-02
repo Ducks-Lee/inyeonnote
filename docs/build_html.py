@@ -37,7 +37,7 @@ MERMAID_LICENSE = OUT.parent / "mermaid-LICENSE.txt"
 
 # (목차 묶음 이름, 문서 경로 목록). 경로는 docs/ 기준.
 GROUPS: list[tuple[str, list[str]]] = [
-    ("개요", ["README.md", "plan.md", "requirements.md", "status.md", "architecture.md", "flows.md", "screens.md", "database.md", "design.md", "design-relationships.md", "privacy-policy-draft.md", "privacy-policy-public-draft.md", "load-test.md"]),
+    ("개요", ["README.md", "plan.md", "requirements.md", "status.md", "architecture.md", "flows.md", "screens.md", "database.md", "design-relationships.md", "privacy-policy-draft.md", "privacy-policy-public-draft.md", "load-test.md"]),
     ("학습", sorted(f"learning/{p.name}" for p in (DOCS / "learning").glob("*.md"))),
     ("기술 결정", ["decisions/README.md"]
      + sorted(f"decisions/{p.name}" for p in (DOCS / "decisions").glob("[0-9]*.md"))),
@@ -117,6 +117,9 @@ def rewrite_links(body: str, rel_path: str, ids: dict[str, set[str]]) -> str:
             return m.group(0)
         md = MD_LINK_RE.match(href)
         if not md:
+            # 문서가 아닌 파일(그림 등)로 가는 상대 경로는 docs/site/ 기준으로 한 단계 위를 가리키게 바꾼다
+            if re.fullmatch(r"[^\s:/#][^\s:#]*\.[A-Za-z0-9]+", href):
+                return f'href="../{posixpath.normpath(posixpath.join(base, href))}"'
             return m.group(0)
         target = posixpath.normpath(posixpath.join(base, md.group(1)))
         if target not in ids:
@@ -180,7 +183,7 @@ TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>명함 앱 문서</title>
+<title>인연노트 문서</title>
 <style>
 :root {
   --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0;
@@ -245,7 +248,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </head>
 <body>
 <button id="menu" type="button">목차 열기</button>
-<nav id="nav"><div class="brand">명함 앱 문서</div>{{NAV}}</nav>
+<nav id="nav"><div class="brand">인연노트 문서</div>{{NAV}}</nav>
 <main>{{DOCS}}</main>
 <script src="mermaid.min.js"></script>
 <script>
