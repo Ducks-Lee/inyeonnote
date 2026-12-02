@@ -46,6 +46,7 @@ uv run --with markdown python docs/build_html.py
 | 서버 띄우기 (로그인 없이 시험) | `cd server; $env:NAMECARD_ENVIRONMENT='dev'; uv run uvicorn namecard_server.main:app --reload` |
 | 앱 빌드 | `cd app; .\gradlew.bat assembleDebug` |
 | 폰에 설치 | `cd app; .\gradlew.bat installDebug` (폰을 USB로 연결하고 USB 디버깅, USB를 통해 설치를 켠 상태) |
+| 폰이 USB 없이 서버에 붙기 (같은 공유기) | ① `app/local.properties`에 `DEV_SERVER_HOST=PC의 집 안 네트워크 주소`(예: `192.168.0.10`, `ipconfig`의 IPv4 주소)를 넣고 앱을 다시 빌드해 설치<br>② 서버를 `--host 0.0.0.0 --port 8000`으로 띄움<br>③ PC 방화벽에서 개인 네트워크의 8000번을 엶(관리자 터미널): `New-NetFirewallRule -DisplayName "Namecard dev server 8000 (Private)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Profile Private -Action Allow`<br>④ PC 주소가 바뀌면 앱을 다시 빌드해야 하므로 공유기에서 PC 주소를 고정해 두면 좋다. `dev` 환경은 로그인 없이 받으므로 집 네트워크에서만 쓴다 |
 
 ### 서버 설정 값
 
