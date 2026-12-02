@@ -1,0 +1,15 @@
+stateDiagram-v2
+    state "승인 기다림" as WAIT
+    state "교환 끝" as DONE
+    state "거절됨" as NO
+    state "만료" as EXP
+    [*] --> WAIT : 한쪽이 [교환 요청]
+    WAIT --> WAIT : 같은 상대에게 다시 요청 (내용과 기한만 새로 함)
+    WAIT --> DONE : 받은 사람이 승인
+    WAIT --> DONE : 받은 사람도 [교환 요청] (서로 요청)
+    WAIT --> NO : 받은 사람이 거절
+    WAIT --> EXP : 7일 동안 그대로
+    WAIT --> EXP : 보낸 사람이 공개 칸을 거둬 이름도 회사도 남지 않음
+    DONE --> [*] : 요청 기한이 지나고 30일 뒤 기록 삭제
+    NO --> [*] : 요청 기한이 지나고 30일 뒤 기록 삭제
+    EXP --> [*] : 요청 기한이 지나고 30일 뒤 기록 삭제

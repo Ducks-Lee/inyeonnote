@@ -78,7 +78,7 @@
     <text x="818" y="234">공통</text><text x="818" y="252" font-size="11" fill="#6b7280">shared</text>
   </g>
   <g font-size="12" fill="#475569">
-    <text x="436" y="288">· 모듈끼리는 공개 창구로만 부른다</text>
+    <text x="436" y="288">· 모듈끼리는 공개 인터페이스로만 부른다</text>
     <text x="436" y="308">· 요청 횟수 제한, 접속 기록에서 웹 명함 주소 가리기</text>
     <text x="436" y="328">· 녹음을 글로 바꾸기: 지금은 서버 안 whisper 모델</text>
     <text x="436" y="348">· 오래 걸리는 녹음 처리는 서버 안 뒤쪽 작업으로 돈다</text>
@@ -163,7 +163,7 @@
     <text x="610" y="738"><tspan font-weight="bold">7</tspan>  서버 → 구글: 앱이 받은 구글 로그인 증명을 공개 키로 확인</text>
     <text x="610" y="766"><tspan font-weight="bold">8</tspan>  서버 ⇢ 출시용 음성 인식: 아직 정하지 않음(점선)</text>
     <text x="610" y="794"><tspan font-weight="bold">9</tspan>  상대 브라우저 → 서버: 웹 명함 보기, 웹 계정 삭제</text>
-    <text x="610" y="822"><tspan font-weight="bold">10</tspan>  앱 ↔ 상대 앱: QR·NFC로는 교환 주소만 주고받고,</text>
+    <text x="610" y="822"><tspan font-weight="bold">10</tspan>  앱 ↔ 상대 앱: QR·NFC로는 웹 명함 주소만 주고받고,</text>
     <text x="638" y="840" font-size="13">명함 내용은 서버(1)에서 받는다. 양쪽이 승인해야 끝난다</text>
   </g>
 </svg>
