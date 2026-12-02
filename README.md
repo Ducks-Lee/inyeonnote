@@ -4,24 +4,48 @@
 
 ## 문서
 
-| 보려는 것 | 위치 |
-|---|---|
-| **기능별로 고칠 코드와 읽을 문서** | [docs/README.md](docs/README.md) |
-| 한 화면에서 모두 읽기 | [docs/site/index.html](docs/site/index.html) (브라우저로 열기) |
-| 무엇을 왜 만드나 | [docs/plan.md](docs/plan.md) |
-| 요구사항과 진행 상태 | [docs/requirements.md](docs/requirements.md) |
-| 전체 구조와 흐름 | [docs/architecture.md](docs/architecture.md) |
-| 사용자 행동과 시스템 흐름도 | [docs/flows.md](docs/flows.md) |
-| 데이터베이스 설계 (ERD, 표 구조) | [docs/database.md](docs/database.md) |
-| 디자인 패턴 비교 | [docs/learning/11-design-patterns.md](docs/learning/11-design-patterns.md) |
-| 기술을 고른 이유 | [docs/decisions/](docs/decisions/README.md) |
-| 공부 순서와 개념 | [docs/learning/00-start.md](docs/learning/00-start.md) |
+모든 문서를 한 화면에서 읽으려면 [docs/site/index.html](docs/site/index.html)을 내려받아 브라우저로 연다.
 
-문서를 고친 뒤 HTML을 다시 만들려면 다음을 실행한다.
+**기획과 진행**
+- [기획서](docs/plan.md): 무엇을 왜 만드는지, 단계별 계획
+- [요구사항 정의서](docs/requirements.md): 기능·비기능 요구사항, 확인 방법, 상태
+- [구현 현황](docs/status.md): 기능별 완료 정도와 출시 전 남은 일
+- [운영 비용 산정](docs/operating-cost.md): 사용자 규모별 월 비용
 
-```
-uv run --with markdown python docs/build_html.py
-```
+**설계**
+- [전체 구조](docs/architecture.md): 구성 요소, 코드 구조, 주요 흐름의 규칙
+- [사용자 행동과 시스템 흐름](docs/flows.md): 시나리오별 흐름도
+- [화면 지도](docs/screens.md): 화면과 이동 경로
+- [데이터베이스 설계](docs/database.md): ERD와 표 구조
+- [인맥 관리 설계안](docs/design-relationships.md): 관계 분류, 연락 기록, 알림
+- [부하 시험 결과](docs/load-test.md)
+- [작업별 코드와 문서 위치](docs/README.md): 기능별로 고칠 코드와 읽을 문서
+
+**기술 결정 기록** ([목록](docs/decisions/README.md))
+- [001 앱 개발 언어·프레임워크](docs/decisions/001-app-platform.md)
+- [002 서버](docs/decisions/002-server.md)
+- [003 명함 인식 방식](docs/decisions/003-card-recognition.md)
+- [004 캘린더 연동](docs/decisions/004-calendar.md)
+- [005 폰끼리 명함 교환](docs/decisions/005-contact-exchange.md)
+- [006 데이터베이스](docs/decisions/006-database.md)
+- [007 구글 로그인 구현 방식](docs/decisions/007-google-login.md)
+- [008 코드 구조 패턴](docs/decisions/008-code-structure.md)
+- [009 회의 녹음을 글로 바꾸는 방식](docs/decisions/009-speech-to-text.md)
+- [010 서버를 올릴 곳](docs/decisions/010-server-hosting.md)
+
+**조사**
+- [기능 도입 전 가능성 조사](docs/research/feasibility.md)
+- [기존 명함 앱 조사](docs/research/remember.md)
+
+**개인정보**
+- [개인정보 처리방침 공개용 초안](docs/privacy-policy-public-draft.md)
+- [개인정보처리방침 내부 정리](docs/privacy-policy-draft.md)
+
+**학습 자료** ([학습 안내](docs/learning/00-start.md))
+- [Kotlin 기초](docs/learning/01-kotlin.md), [Jetpack Compose 화면](docs/learning/02-compose.md), [안드로이드 앱 구조와 권한](docs/learning/03-android-app.md)
+- [FastAPI 서버](docs/learning/04-fastapi.md), [PostgreSQL과 동시 요청](docs/learning/05-postgresql.md), [구글 로그인과 신원 증명 확인](docs/learning/06-google-login.md)
+- [Claude API로 명함 읽기](docs/learning/07-claude-api.md), [NFC 카드 역할과 읽기 역할](docs/learning/08-nfc.md), [기기 캘린더에 일정 쓰기](docs/learning/09-calendar.md)
+- [계층 분리](docs/learning/10-layers.md), [디자인 패턴 비교](docs/learning/11-design-patterns.md), [보안과 개인정보](docs/learning/12-security.md)
 
 ## 폴더와 계층
 
@@ -37,6 +61,7 @@ uv run --with markdown python docs/build_html.py
 | 데이터베이스 구조 적용 | `cd server; uv run python -m namecard_server.shared.migrate` |
 | 서버 띄우기 (로그인 없이 시험) | `cd server; $env:NAMECARD_ENVIRONMENT='dev'; uv run uvicorn namecard_server.main:app --reload` |
 | 앱 빌드 | `cd app; .\gradlew.bat assembleDebug` |
+| 문서 HTML 다시 만들기 | `uv run --with markdown python docs/build_html.py` |
 | 폰에 설치 | `cd app; .\gradlew.bat installDebug` (폰을 USB로 연결하고 USB 디버깅, USB를 통해 설치를 켠 상태) |
 | 폰이 USB 없이 서버에 붙기 (같은 공유기) | ① `app/local.properties`에 `DEV_SERVER_HOST=PC의 집 안 네트워크 주소`(예: `192.168.0.10`, `ipconfig`의 IPv4 주소)를 넣고 앱을 다시 빌드해 설치. 안드로이드 17 이상 폰은 집 안 네트워크 접근 권한도 준다: `adb shell pm grant dev.namecard.app android.permission.ACCESS_LOCAL_NETWORK`(또는 앱 정보 > 권한)<br>② 서버를 `--host 0.0.0.0 --port 8000`으로 띄움<br>③ PC 방화벽에서 개인 네트워크의 8000번을 엶(관리자 터미널): `New-NetFirewallRule -DisplayName "Namecard dev server 8000 (Private)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Profile Private -Action Allow`<br>④ PC 주소가 바뀌면 앱을 다시 빌드해야 하므로 공유기에서 PC 주소를 고정해 두면 좋다. `dev` 환경은 로그인 없이 받으므로 집 네트워크에서만 쓴다 |
 
