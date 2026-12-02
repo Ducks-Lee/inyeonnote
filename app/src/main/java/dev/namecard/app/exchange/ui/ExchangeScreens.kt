@@ -95,6 +95,8 @@ fun ExchangeHomeScreen(
     onIncoming: () -> Unit,
     onNfc: () -> Unit,
     onToken: (String) -> Unit,
+    // 개발 빌드에서만 넘긴다: 두 폰이 같은 화면으로 맞대는 NFC 교환 실험. null이면 버튼을 보이지 않는다
+    onNfcExperiment: (() -> Unit)? = null,
 ) {
     // 다시 세는 일은 탭 막대 쪽(MainActivity)이 맡는다. 이 화면은 같은 값을 보여 주기만 한다
     val count by badge.count.collectAsStateWithLifecycle()
@@ -133,6 +135,9 @@ fun ExchangeHomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("QR 읽기") }
             OutlinedButton(onClick = onNfc, modifier = Modifier.fillMaxWidth()) { Text("NFC로 받기") }
+            onNfcExperiment?.let { open ->
+                TextButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text("NFC 교환 (실험)") }
+            }
         }
     }
 }

@@ -217,6 +217,8 @@ object Type4TagReader {
     fun readNdef(
         aids: List<ByteArray> = AIDS,
         ownUri: ((theirUri: String) -> String?)? = null,
+        // 내 주소를 보냈으면 상대가 정상 응답했는지 알린다(true: 받음, false: 거절이나 연결 끊김). 보내지 않았으면 부르지 않는다
+        onSent: ((Boolean) -> Unit)? = null,
         transceive: (ByteArray) -> ByteArray,
     ): ByteArray? {
         val aid = aids.firstOrNull { selectApp(transceive, it) } ?: return null
@@ -238,11 +240,12 @@ object Type4TagReader {
         val theirs = if (ownUri != null && aid.contentEquals(APP_AID)) NdefUri.firstUri(ndef) else null
         val command = theirs?.let { ownUri?.invoke(it) }?.let(PeerUri::command)
         if (command != null) {
-            try {
-                transceive(command)
+            val accepted = try {
+                ok(transceive(command))
             } catch (e: Exception) {
-                // 상대가 내 주소를 못 받아도 상대 주소는 이미 읽었다
+                false // 상대가 내 주소를 못 받아도 상대 주소는 이미 읽었다
             }
+            onSent?.invoke(accepted)
         }
         return ndef
     }
