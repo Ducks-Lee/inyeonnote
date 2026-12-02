@@ -43,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import dev.namecard.app.exchange.data.NfcShare
 import dev.namecard.app.exchange.data.NfcState
 import dev.namecard.app.exchange.data.canSendByNfc
@@ -136,7 +139,13 @@ fun ExchangeHomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyCardScreen(viewModel: MyCardViewModel, onBack: () -> Unit) {
+fun MyCardScreen(
+    viewModel: MyCardViewModel,
+    onBack: () -> Unit,
+    apiBase: String = "",
+    // 맞댄 상대(받는 폰)가 자기 웹 명함 주소를 보내 왔을 때. 상대 명함 미리보기로 간다
+    onPeerToken: (String) -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -153,11 +162,31 @@ fun MyCardScreen(viewModel: MyCardViewModel, onBack: () -> Unit) {
             viewModel.messageShown()
         }
     }
-    // 이 화면이 앞에 보이는 동안에만 NFC로 웹 명함 주소를 내보낸다. 홈 버튼 등으로 가려지면 바로 지운다
+    // 이 화면이 앞에 보이는 동안에만 NFC로 웹 명함 주소를 내보낸다. 홈 버튼 등으로 가려지면 바로 지운다.
+    // 저장하지 않은 수정이 있으면 내보내지 않는다(QR과 링크 보내기를 숨기는 것과 같다). 맞댄 상대 주소가 와서
+    // 미리보기로 넘어가면 고치던 내용이 사라지기 때문이다
     val link = state.webLink
-    LifecycleResumeEffect(link) {
-        NfcShare.uri = link
+    val sharing = link.takeIf { !state.dirty }
+    LifecycleResumeEffect(sharing) {
+        NfcShare.uri = sharing
         onPauseOrDispose { NfcShare.uri = null }
+    }
+    // 한 번 맞댈 때 상대도 자기 주소를 보낸다(쌍방향). 이 화면이 앞에 있을 때만 받고, 한 번만 미리보기를 연다.
+    // 이 앱 서버의 웹 명함 주소가 아니거나 내 주소면 무시한다
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val peerHandler by rememberUpdatedState(onPeerToken)
+    val myToken by rememberUpdatedState(link?.let { WebCardLink.tokenOf(it, apiBase) })
+    LaunchedEffect(lifecycleOwner, apiBase) {
+        var handled = false
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            NfcShare.peerUris.collect { peer ->
+                val token = WebCardLink.tokenOf(peer, apiBase)
+                if (!handled && token != null && token != myToken) {
+                    handled = true
+                    peerHandler(token)
+                }
+            }
+        }
     }
     // 앱 전체가 잡아 둔 읽기 모드를 이 화면에서만 끈다. 읽기 모드에서는 카드 흉내가 꺼져 상대가 읽을 수 없다
     val nfcActivity = LocalContext.current.findActivity()
@@ -215,7 +244,7 @@ fun MyCardScreen(viewModel: MyCardViewModel, onBack: () -> Unit) {
                 }
                 item { NfcSendHint() }
             } else if (link != null) {
-                item { Text("고친 내용을 저장하면 QR이 다시 보입니다.", style = MaterialTheme.typography.bodySmall) }
+                item { Text("고친 내용을 저장하면 QR이 다시 보이고 NFC로도 다시 줍니다.", style = MaterialTheme.typography.bodySmall) }
             } else if (!state.loading) {
                 item { Text("내 명함을 저장하면 QR과 링크가 생깁니다. 처음에는 이름, 회사, 직함과 사진만 공개합니다.") }
             }
@@ -422,9 +451,13 @@ fun CardPreviewScreen(
                 when {
                     preview.isMe -> Text("내 명함입니다.")
                     state.exchangedCardId != null -> {
-                        Text("교환을 마쳤습니다. 상대가 먼저 교환을 요청해 두어 서로의 명함 목록에 바로 저장했습니다.")
+                        Text("교환을 마쳤습니다. 서로의 명함 목록에 저장했습니다.")
                         val cardId = state.exchangedCardId.orEmpty()
                         Button(onClick = { onOpenCard(cardId) }) { Text("받은 명함 보기") }
+                    }
+                    state.sent && state.waitingPeer -> {
+                        Text("교환 요청을 보냈습니다. 상대도 [교환 요청]을 누르면 바로 서로의 명함 목록에 저장됩니다.")
+                        CircularProgressIndicator()
                     }
                     state.sent -> Text("교환 요청을 보냈습니다. 상대가 승인하면 서로의 명함 목록에 들어갑니다.")
                     else -> {
@@ -500,18 +533,34 @@ fun IncomingScreen(viewModel: IncomingViewModel, onBack: () -> Unit, onOpenCard:
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NfcReceiveScreen(apiBase: String, onBack: () -> Unit, onToken: (String) -> Unit) {
+fun NfcReceiveScreen(
+    apiBase: String,
+    onBack: () -> Unit,
+    onToken: (String) -> Unit,
+    // 맞댈 때 상대에게 함께 보낼 내 웹 명함 주소를 불러온다. 내 전자명함이 없거나 못 불러오면 null(읽기만 한다)
+    loadOwnLink: suspend () -> String? = { null },
+) {
     val context = LocalContext.current
+    var ownLink by remember { mutableStateOf<String?>(null) }
+    // 내 주소를 다 불러온 뒤에 읽기 시작한다. 불러오는 중에 맞대면 상대에게 내 주소를 못 보내 한쪽만 받게 된다
+    var ownLinkLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        ownLink = loadOwnLink()
+        ownLinkLoaded = true
+    }
+    val currentOwnLink by rememberUpdatedState(ownLink)
     var status by remember { mutableStateOf(nfcState(context)) }
     var wrong by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { status = nfcState(context) }
     val activity = context.findActivity()
     // 이 화면이 보이는 동안 읽기 모드를 켠다. 읽기 모드에서는 이 폰의 NFC 카드 흉내가 꺼진다
-    DisposableEffect(activity, status) {
+    DisposableEffect(activity, status, ownLinkLoaded) {
         var hold: NfcReading.Hold? = null
         var handled = false // 폰을 대고 있는 동안 여러 번 읽혀도 미리보기는 한 번만 연다
-        if (activity != null && status == NfcState.ON) {
-            hold = NfcReading.hold(activity) { uri ->
+        if (activity != null && status == NfcState.ON && ownLinkLoaded) {
+            // 읽은 상대 주소가 이 앱 서버의 웹 명함일 때만 내 주소를 보낸다
+            val ownFor = { theirs: String -> currentOwnLink.takeIf { WebCardLink.tokenOf(theirs, apiBase) != null } }
+            hold = NfcReading.hold(activity, ownUri = ownFor) { uri ->
                 val token = WebCardLink.tokenOf(uri, apiBase)
                 activity.runOnUiThread {
                     when {

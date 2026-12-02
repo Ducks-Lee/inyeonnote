@@ -3,6 +3,7 @@ package dev.namecard.app.exchange.data
 import dev.namecard.app.exchange.domain.CardContent
 import dev.namecard.app.exchange.domain.CardField
 import dev.namecard.app.exchange.domain.ExchangeChannel
+import dev.namecard.app.exchange.domain.SentExchange
 import dev.namecard.app.exchange.domain.ExchangeError
 import dev.namecard.app.shared.createApiClient
 import io.ktor.client.engine.mock.MockEngine
@@ -76,12 +77,22 @@ class ApiExchangeRepositoryTest {
         assertTrue(sentBody().contains(token))
 
         val sent = repository(HttpStatusCode.Created, """{"id":"r1","status":"pending","channel":"nfc","card_id":null}""")
-        assertEquals(null, sent.requestExchange(token, ExchangeChannel.NFC))
+        assertEquals(SentExchange("r1", null), sent.requestExchange(token, ExchangeChannel.NFC))
         assertEquals("/exchanges", requests.last().url.encodedPath)
         assertTrue(sentBody().contains(""""channel":"nfc""""))
         // 상대가 먼저 요청해 두었으면 서버가 바로 교환하고 내 명함 목록에 생긴 명함 번호를 준다
         val mutual = repository(HttpStatusCode.Created, """{"id":"r0","status":"approved","channel":"qr","card_id":"c7"}""")
-        assertEquals("c7", mutual.requestExchange(token, ExchangeChannel.LINK))
+        assertEquals(SentExchange("r0", "c7"), mutual.requestExchange(token, ExchangeChannel.LINK))
+    }
+
+    @Test
+    fun sent_card_id_is_read_from_outgoing_list() = runTest {
+        val list = """[{"id":"r1","status":"pending","channel":"nfc"},{"id":"r2","status":"approved","channel":"nfc","card_id":"c9"}]"""
+        val repo = repository(HttpStatusCode.OK, list)
+        assertEquals("c9", repo.sentCardId("r2"))
+        assertEquals("/exchanges/outgoing", requests.last().url.encodedPath)
+        assertEquals(null, repo.sentCardId("r1")) // 아직 기다리는 중
+        assertEquals(null, repo.sentCardId("r3")) // 목록에 없음
     }
 
     @Test

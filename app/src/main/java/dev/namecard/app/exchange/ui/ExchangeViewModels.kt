@@ -12,6 +12,7 @@ import dev.namecard.app.exchange.domain.IncomingRequest
 import dev.namecard.app.exchange.domain.MyCard
 import dev.namecard.app.exchange.domain.WebCardLink
 import dev.namecard.app.exchange.domain.checkMyCard
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -190,7 +191,8 @@ data class PreviewState(
     val photo: ByteArray? = null, // 상대가 공개한 사진
     val sending: Boolean = false,
     val sent: Boolean = false,
-    val exchangedCardId: String? = null, // 상대가 먼저 요청해 두어 바로 교환됐을 때 내 명함 목록에 생긴 명함
+    val exchangedCardId: String? = null, // 교환을 마쳐 내 명함 목록에 생긴 상대 명함(서로 요청이면 바로, NFC는 상대가 누른 뒤)
+    val waitingPeer: Boolean = false, // NFC로 맞댄 뒤 내가 먼저 눌렀다. 상대도 누르면 교환이 끝나는지 지켜보는 중
     val needMyCard: Boolean = false,
     val error: String? = null,
 )
@@ -199,6 +201,7 @@ class PreviewViewModel(
     private val repo: ExchangeRepository,
     private val token: String,
     private val channel: ExchangeChannel,
+    private val pollEveryMs: Long = PEER_POLL_MS,
 ) : ViewModel() {
     private val _state = MutableStateFlow(PreviewState())
     val state: StateFlow<PreviewState> = _state
@@ -227,14 +230,41 @@ class PreviewViewModel(
         _state.update { it.copy(sending = true, error = null, needMyCard = false) }
         viewModelScope.launch {
             try {
-                val cardId = repo.requestExchange(token, channel)
-                _state.update { it.copy(sending = false, sent = true, exchangedCardId = cardId) }
+                val sent = repo.requestExchange(token, channel)
+                val waiting = sent.cardId == null && channel == ExchangeChannel.NFC
+                _state.update { it.copy(sending = false, sent = true, exchangedCardId = sent.cardId, waitingPeer = waiting) }
+                if (waiting) watchPeer(sent.requestId)
             } catch (e: ExchangeError.MyCardRequired) {
                 _state.update { it.copy(sending = false, needMyCard = true, error = e.message) }
             } catch (e: ExchangeError) {
                 _state.update { it.copy(sending = false, error = e.message) }
             }
         }
+    }
+
+    /**
+     * NFC로 맞댄 두 사람은 보통 함께 화면을 보고 각자 누른다. 내가 먼저 눌렀으면 상대가 누르는 순간 서버에서 교환이 끝나므로,
+     * 이 화면이 열려 있는 동안 잠깐씩 확인해 끝났다고 알린다. 정해진 횟수가 지나면 멈춘다(상대의 받은 교환 요청에는 남아 있다).
+     */
+    private suspend fun watchPeer(requestId: String) {
+        repeat(PEER_POLL_TIMES) {
+            delay(pollEveryMs)
+            val cardId = try {
+                repo.sentCardId(requestId)
+            } catch (e: ExchangeError) {
+                null // 잠깐 연결이 끊겨도 다음 확인 때 다시 본다
+            }
+            if (cardId != null) {
+                _state.update { it.copy(exchangedCardId = cardId, waitingPeer = false) }
+                return
+            }
+        }
+        _state.update { it.copy(waitingPeer = false) }
+    }
+
+    private companion object {
+        const val PEER_POLL_MS = 2_000L
+        const val PEER_POLL_TIMES = 60 // 2분
     }
 }
 

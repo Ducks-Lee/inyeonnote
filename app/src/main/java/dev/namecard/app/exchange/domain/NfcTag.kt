@@ -3,6 +3,8 @@ package dev.namecard.app.exchange.domain
 // 도메인 계층: NFC로 웹 명함 주소를 주고받는 규칙.
 // 보내는 폰은 NFC 태그(NFC Forum Type 4 태그)인 것처럼 답하고(카드 흉내, HCE), 받는 폰은 태그를 읽듯이 읽는다.
 // 태그 안에는 웹 명함 주소 하나를 담은 NDEF 메시지(주소 기록 하나)만 둔다.
+// 한 번 맞댈 때 서로의 주소를 주고받는다: 받는 폰은 태그를 다 읽은 뒤, 명함 앱 전용 번호로 골랐을 때만 전용 명령(PeerUri)에
+// 자기 웹 명함 주소를 실어 보낸다. 표준 번호로만 읽는 폰이나 실제 NFC 태그와는 지금처럼 주소 읽기만 한다.
 // 안드로이드 기능에 기대지 않는 바이트 규칙만 여기에 두어 단위 시험으로 확인한다.
 
 /** NDEF 태그 앱 번호(AID). 표준 번호라 명함 앱이 없는 폰의 기본 태그 읽기로도 주소가 읽힌다. */
@@ -21,6 +23,40 @@ val SW_OK: ByteArray = hex("9000")
 val SW_NOT_FOUND: ByteArray = hex("6A82")
 val SW_WRONG_PARAMS: ByteArray = hex("6B00")
 val SW_UNSUPPORTED: ByteArray = hex("6D00")
+
+/**
+ * 받는 폰이 자기 웹 명함 주소를 보내는 명함 앱 전용 명령. 모양: 80 10 00 00 길이 주소(UTF-8).
+ * 0x80은 표준 밖(앱이 정하는) 명령 묶음이라 다른 태그나 결제 카드 명령과 겹치지 않는다.
+ * 짧은 명령 하나에 담기도록 주소는 255바이트까지(웹 명함 주소는 100바이트 안팎이다).
+ */
+object PeerUri {
+    const val CLA = 0x80
+    const val INS = 0x10
+
+    /** 내 주소를 담은 명령. 비었거나 너무 길면 null(보내지 않는다). */
+    fun command(uri: String): ByteArray? {
+        val data = uri.toByteArray(Charsets.UTF_8)
+        if (data.isEmpty() || data.size > 255) return null
+        return byteArrayOf(CLA.toByte(), INS.toByte(), 0x00, 0x00, data.size.toByte()) + data
+    }
+
+    /** 명령에서 주소를 꺼낸다. 모양이 틀리거나 UTF-8이 아니면 null. */
+    fun parse(apdu: ByteArray): String? {
+        if (apdu.size < 6) return null
+        val lc = apdu[4].toInt() and 0xFF
+        // 끝에 받을 길이(Le) 한 바이트가 붙어 와도 받는다
+        if (lc == 0 || (apdu.size != 5 + lc && apdu.size != 6 + lc)) return null
+        return try {
+            Charsets.UTF_8.newDecoder()
+                .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+                .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+                .decode(java.nio.ByteBuffer.wrap(apdu, 5, lc))
+                .toString()
+        } catch (e: java.nio.charset.CharacterCodingException) {
+            null
+        }
+    }
+}
 
 // NDEF 주소 기록의 앞부분 줄임 번호(NFC Forum URI RTD). 자주 쓰는 것만
 private val URI_PREFIXES = listOf(
@@ -86,8 +122,9 @@ object NdefUri {
  * NFC 태그 흉내. 받는 폰이 보내는 명령(APDU)에 Type 4 태그처럼 답한다.
  * 순서: 태그 앱 고르기 → CC 파일 고르고 읽기 → NDEF 파일 고르고 읽기.
  * 읽기만 허락한다(쓰기 명령은 지원하지 않음).
+ * onPeerUri가 있으면 전용 번호로 고른 뒤 온 PeerUri 명령의 주소(상대 폰의 웹 명함 주소)를 넘긴다. 주소가 맞는지는 받는 쪽이 본다.
  */
-class Type4TagEmulator(ndefMessage: ByteArray) {
+class Type4TagEmulator(ndefMessage: ByteArray, private val onPeerUri: ((String) -> Unit)? = null) {
     private val ndefFile: ByteArray = byteArrayOf((ndefMessage.size shr 8).toByte(), ndefMessage.size.toByte()) + ndefMessage
     private val ccFile: ByteArray = hex("000F") + // CC 길이 15
         hex("20") + // 규격 2.0
@@ -99,6 +136,7 @@ class Type4TagEmulator(ndefMessage: ByteArray) {
         hex("FF") // 쓰기 안 됨
 
     private var appSelected = false
+    private var appAidSelected = false // 표준 번호가 아니라 명함 앱 전용 번호로 골랐는지
     private var selected: ByteArray? = null
 
     fun process(apdu: ByteArray): ByteArray {
@@ -107,6 +145,7 @@ class Type4TagEmulator(ndefMessage: ByteArray) {
         val ins = apdu[1].toInt() and 0xFF
         val p1 = apdu[2].toInt() and 0xFF
         val p2 = apdu[3].toInt() and 0xFF
+        if (cla == PeerUri.CLA && ins == PeerUri.INS) return peer(apdu)
         if (cla != 0x00) return SW_UNSUPPORTED
         return when (ins) {
             0xA4 -> select(p1, p2, apdu)
@@ -121,7 +160,8 @@ class Type4TagEmulator(ndefMessage: ByteArray) {
         if (apdu.size < 5 + lc) return SW_WRONG_PARAMS
         val data = apdu.copyOfRange(5, 5 + lc)
         if (p1 == 0x04) { // 앱 번호로 고르기
-            appSelected = data.contentEquals(APP_AID) || data.contentEquals(NDEF_AID)
+            appAidSelected = data.contentEquals(APP_AID)
+            appSelected = appAidSelected || data.contentEquals(NDEF_AID)
             selected = null
             return if (appSelected) SW_OK else SW_NOT_FOUND
         }
@@ -134,6 +174,14 @@ class Type4TagEmulator(ndefMessage: ByteArray) {
             return if (selected != null) SW_OK else SW_NOT_FOUND
         }
         return SW_NOT_FOUND
+    }
+
+    private fun peer(apdu: ByteArray): ByteArray {
+        val receive = onPeerUri ?: return SW_UNSUPPORTED
+        if (!appAidSelected) return SW_NOT_FOUND
+        val uri = PeerUri.parse(apdu) ?: return SW_WRONG_PARAMS
+        receive(uri)
+        return SW_OK
     }
 
     private fun read(p1: Int, p2: Int, apdu: ByteArray): ByteArray {
@@ -160,8 +208,18 @@ object Type4TagReader {
     /** 받는 폰이 고르는 순서. 전용 번호로 먼저 고르고, 없으면(실제 NFC 태그나 옛 판 앱) 표준 NDEF 번호로 고른다. */
     val AIDS: List<ByteArray> = listOf(APP_AID, NDEF_AID)
 
-    fun readNdef(aids: List<ByteArray> = AIDS, transceive: (ByteArray) -> ByteArray): ByteArray? {
-        if (aids.none { selectApp(transceive, it) }) return null
+    /**
+     * ownUri가 있으면 다 읽은 뒤 전용 번호로 고른 경우에만, 읽은 상대 주소를 넘겨 부른다. 돌려준 내 주소가 있으면
+     * PeerUri 명령으로 보낸다. 상대 주소가 믿을 만한지(이 앱 서버의 웹 명함인지)와 지금 보내도 되는지는 부르는 쪽이 정하고,
+     * 아니면 null을 돌려준다. 읽은 내용에 주소가 없으면 부르지 않는다.
+     * 보내기가 실패해도(옛 판 앱, 연결 끊김) 읽은 결과는 그대로 돌려준다.
+     */
+    fun readNdef(
+        aids: List<ByteArray> = AIDS,
+        ownUri: ((theirUri: String) -> String?)? = null,
+        transceive: (ByteArray) -> ByteArray,
+    ): ByteArray? {
+        val aid = aids.firstOrNull { selectApp(transceive, it) } ?: return null
         if (!ok(transceive(hex("00A4000C02") + NDEF_FILE))) return null
         val head = transceive(hex("00B0000002"))
         if (!ok(head) || head.size < 4) return null
@@ -176,7 +234,17 @@ object Type4TagReader {
             out.write(answer, 0, answer.size - 2)
             offset += answer.size - 2
         }
-        return out.toByteArray().copyOf(length)
+        val ndef = out.toByteArray().copyOf(length)
+        val theirs = if (ownUri != null && aid.contentEquals(APP_AID)) NdefUri.firstUri(ndef) else null
+        val command = theirs?.let { ownUri?.invoke(it) }?.let(PeerUri::command)
+        if (command != null) {
+            try {
+                transceive(command)
+            } catch (e: Exception) {
+                // 상대가 내 주소를 못 받아도 상대 주소는 이미 읽었다
+            }
+        }
+        return ndef
     }
 
     private fun selectApp(transceive: (ByteArray) -> ByteArray, aid: ByteArray): Boolean =

@@ -3,6 +3,7 @@ package dev.namecard.app.exchange.domain
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExchangeRulesTest {
@@ -168,6 +169,94 @@ class ExchangeRulesTest {
         val emulator = Type4TagEmulator(NdefUri.message("$base/c/$token"))
         assertArrayEquals(SW_OK, emulator.process(hex("00A4040009F04E414D454341524400")))
         assertArrayEquals(SW_OK, emulator.process(hex("00A4000C02E104")))
+    }
+
+    // --- 한 번 맞대 서로 주고받기 ---
+
+    @Test
+    fun one_touch_reads_their_link_and_sends_mine() {
+        val theirs = "$base/c/$token"
+        val mine = "$base/c/" + "Z".repeat(40)
+        val received = mutableListOf<String>()
+        val emulator = Type4TagEmulator(NdefUri.message(theirs)) { received += it }
+        val seen = mutableListOf<String>()
+        val ndef = Type4TagReader.readNdef(ownUri = { seen += it; mine }, transceive = emulator::process)
+        assertEquals(theirs, ndef?.let(NdefUri::firstUri))
+        assertEquals(listOf(theirs), seen) // 내 주소를 정하기 전에 읽은 상대 주소를 넘겨 준다
+        assertEquals(listOf(mine), received)
+    }
+
+    @Test
+    fun my_link_is_not_sent_when_caller_refuses_their_link() {
+        // 읽은 주소가 이 앱 서버의 명함이 아니거나 받기 화면을 떠났으면 부르는 쪽이 null을 돌려주고, 보내지 않는다
+        val received = mutableListOf<String>()
+        val emulator = Type4TagEmulator(NdefUri.message("https://evil.example/c/$token")) { received += it }
+        val ndef = Type4TagReader.readNdef(ownUri = { null }, transceive = emulator::process)
+        assertEquals("https://evil.example/c/$token", ndef?.let(NdefUri::firstUri))
+        assertTrue(received.isEmpty())
+    }
+
+    @Test
+    fun my_link_is_not_sent_when_selected_by_standard_aid() {
+        // 표준 번호로만 읽히는 상대(실제 NFC 태그, 옛 판 앱)에게는 보내지 않는다
+        val received = mutableListOf<String>()
+        val emulator = Type4TagEmulator(NdefUri.message("$base/c/$token")) { received += it }
+        val sent = mutableListOf<Int>()
+        val ndef = Type4TagReader.readNdef(listOf(NDEF_AID), ownUri = { "$base/c/mine" }) { apdu ->
+            sent += apdu[0].toInt() and 0xFF
+            emulator.process(apdu)
+        }
+        assertEquals("$base/c/$token", ndef?.let(NdefUri::firstUri))
+        assertTrue(received.isEmpty())
+        assertTrue(PeerUri.CLA !in sent)
+    }
+
+    @Test
+    fun reading_still_works_when_peer_cannot_take_my_link() {
+        val link = "$base/c/$token"
+        // 옛 판 앱: 전용 명령을 모른다
+        val old = Type4TagEmulator(NdefUri.message(link))
+        assertEquals(link, Type4TagReader.readNdef(ownUri = { "$base/c/mine" }, transceive = old::process)?.let(NdefUri::firstUri))
+        // 보내는 도중 연결이 끊겨도 읽은 주소는 남는다
+        val emulator = Type4TagEmulator(NdefUri.message(link)) { }
+        val ndef = Type4TagReader.readNdef(ownUri = { "$base/c/mine" }) { apdu ->
+            if ((apdu[0].toInt() and 0xFF) == PeerUri.CLA) throw java.io.IOException("끊김") else emulator.process(apdu)
+        }
+        assertEquals(link, ndef?.let(NdefUri::firstUri))
+        // 내 주소가 없으면 보내지 않는다
+        val sent = mutableListOf<Int>()
+        Type4TagReader.readNdef { apdu ->
+            sent += apdu[0].toInt() and 0xFF
+            emulator.process(apdu)
+        }
+        assertTrue(PeerUri.CLA !in sent)
+    }
+
+    @Test
+    fun emulator_takes_peer_link_only_after_app_aid_and_well_formed() {
+        val received = mutableListOf<String>()
+        val emulator = Type4TagEmulator(NdefUri.message("$base/c/$token")) { received += it }
+        val command = PeerUri.command("$base/c/mine")!!
+        assertArrayEquals(SW_NOT_FOUND, emulator.process(command)) // 앱을 먼저 골라야 한다
+        assertArrayEquals(SW_OK, emulator.process(hex("00A4040007D276000085010100")))
+        assertArrayEquals(SW_NOT_FOUND, emulator.process(command)) // 표준 번호로 고른 상대는 받지 않는다
+        assertArrayEquals(SW_OK, emulator.process(hex("00A4040009F04E414D454341524400")))
+        assertArrayEquals(SW_WRONG_PARAMS, emulator.process(hex("8010000003C3"))) // 길이가 맞지 않음
+        assertArrayEquals(SW_WRONG_PARAMS, emulator.process(hex("8010000002C328"))) // UTF-8이 아님
+        assertArrayEquals(SW_OK, emulator.process(command + byteArrayOf(0x00))) // 끝에 받을 길이가 붙어도 된다
+        assertEquals(listOf("$base/c/mine"), received)
+        // 받는 쪽이 없는 카드 흉내는 전용 명령을 모른다(지금까지와 같음)
+        val plain = Type4TagEmulator(NdefUri.message("$base/c/$token"))
+        plain.process(hex("00A4040009F04E414D454341524400"))
+        assertArrayEquals(SW_UNSUPPORTED, plain.process(command))
+    }
+
+    @Test
+    fun peer_command_refuses_empty_or_too_long_link() {
+        assertNull(PeerUri.command(""))
+        assertNull(PeerUri.command("a".repeat(256)))
+        assertEquals(5 + 255, PeerUri.command("a".repeat(255))?.size)
+        assertEquals("가나", PeerUri.parse(PeerUri.command("가나")!!))
     }
 
     @Test

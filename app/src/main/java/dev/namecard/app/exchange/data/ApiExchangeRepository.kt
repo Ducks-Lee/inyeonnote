@@ -9,6 +9,7 @@ import dev.namecard.app.exchange.domain.ExchangeRepository
 import dev.namecard.app.exchange.domain.IncomingRequest
 import dev.namecard.app.exchange.domain.MyCard
 import dev.namecard.app.exchange.domain.PHOTO_WIRE
+import dev.namecard.app.exchange.domain.SentExchange
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
@@ -116,7 +117,7 @@ internal data class ApproveInDto(@SerialName("expires_at") val expiresAt: String
 internal data class ApproveDto(@SerialName("card_id") val cardId: String)
 
 @Serializable
-internal data class RequestDto(val status: String = "", @SerialName("card_id") val cardId: String? = null)
+internal data class RequestDto(val id: String = "", val status: String = "", @SerialName("card_id") val cardId: String? = null)
 
 @Serializable
 private data class ErrorDto(val error: ErrorBodyDto)
@@ -185,12 +186,16 @@ class ApiExchangeRepository(private val client: HttpClient, private val baseUrl:
         }
     }.read<PreviewDto>().let { CardPreview(it.card.toDomain(), it.isMe, it.hasPhoto) }
 
-    override suspend fun requestExchange(token: String, channel: ExchangeChannel): String? = send {
+    override suspend fun requestExchange(token: String, channel: ExchangeChannel): SentExchange = send {
         client.post("exchanges") {
             contentType(ContentType.Application.Json)
             setBody(ExchangeInDto(token, channel.wire))
         }
-    }.read<RequestDto>().cardId
+    }.read<RequestDto>().let { SentExchange(it.id, it.cardId) }
+
+    override suspend fun sentCardId(requestId: String): String? =
+        send { client.get("exchanges/outgoing") }.read<List<RequestDto>>()
+            .firstOrNull { it.id == requestId && it.status == "approved" }?.cardId
 
     override suspend fun incoming(): List<IncomingRequest> =
         send { client.get("exchanges/incoming") }.read<IncomingListDto>().requests.map { it.toDomain() }

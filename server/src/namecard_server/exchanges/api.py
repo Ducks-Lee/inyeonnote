@@ -194,7 +194,8 @@ class RequestOut(BaseModel):
     created_at: datetime
     expires_at: datetime
     decided_at: datetime | None
-    # 상대가 먼저 나에게 보낸 요청이 있어 바로 교환됐을 때(서로 요청), 내 명함 목록에 생긴 상대 명함. 그 밖에는 null
+    # 교환을 마쳤을 때 내 명함 목록에 생긴 상대 명함. 요청을 보낼 때는 서로 요청으로 바로 교환된 경우,
+    # 보낸 요청 목록에서는 승인된 요청. 그 밖에는 null(NFC로 맞댄 뒤 먼저 누른 쪽이 상대가 누를 때까지 확인하는 데 쓴다)
     card_id: str | None = None
 
 
@@ -351,7 +352,13 @@ def incoming(owner: str = Depends(current_owner), service: ExchangeService = Dep
 @router.get("/exchanges/outgoing", response_model=list[RequestOut])
 def outgoing(owner: str = Depends(current_owner), service: ExchangeService = Depends(exchange_service)) -> list[RequestOut]:
     now = service.now()
-    return [_request_out(r, now) for r in service.outgoing(owner)]
+    found = []
+    for r in service.outgoing(owner):
+        out = _request_out(r, now)
+        if out.status == Status.APPROVED.value:  # 내가 보낸 요청이므로 내 목록에 생긴 명함은 요청한 사람 쪽 명함이다
+            out.card_id = r.requester_card_id
+        found.append(out)
+    return found
 
 
 @router.get("/exchanges/{request_id}/photo", response_class=Response, responses={200: {"content": {"image/jpeg": {}}}})

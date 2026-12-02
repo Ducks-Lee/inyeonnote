@@ -16,6 +16,10 @@ import dev.namecard.app.exchange.domain.NdefUri
 import dev.namecard.app.exchange.domain.SW_NOT_FOUND
 import dev.namecard.app.exchange.domain.Type4TagEmulator
 import dev.namecard.app.exchange.domain.Type4TagReader
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 // 데이터 계층(안드로이드 NFC 연동): 폰을 맞대 웹 명함 주소를 넘기기.
 // 보내는 폰: 내 명함 화면이 앞에 보이는 동안에만 NfcShare.uri에 주소를 두고, CardHceService가 태그처럼 답한다.
@@ -23,11 +27,21 @@ import dev.namecard.app.exchange.domain.Type4TagReader
 // 받는 폰: "NFC로 받기" 화면에서 읽기 모드로 읽는다(NfcReading). 앱이 앞에 있는 동안에는 내 명함 화면만 빼고
 // 늘 읽기 모드를 잡아 두고, 받기 화면이 아니면 읽힌 태그를 무시한다.
 // 읽기 모드에서는 그 폰의 카드 흉내가 꺼진다.
+// 한 번 맞댈 때 서로 주고받기: 받는 폰은 읽은 뒤 자기 웹 명함 주소를 보내고(Hold.ownUri), 보내는 폰은 받은 주소를
+// NfcShare.peerUris로 내 명함 화면에 넘긴다. 화면이 받고 있지 않으면(앞에 없으면) 버린다.
 
 /** 지금 NFC로 내보낼 웹 명함 주소. 내 명함 화면이 보일 때만 값이 있다. */
 object NfcShare {
     @Volatile
     var uri: String? = null
+
+    // 맞댄 상대(받는 폰)가 보낸 그 사람의 웹 명함 주소. 쌓아 두지 않는다: 내 명함 화면이 앞에서 받고 있을 때만 전달된다
+    private val peers = MutableSharedFlow<String>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val peerUris: SharedFlow<String> = peers.asSharedFlow()
+
+    internal fun peerArrived(peerUri: String) {
+        if (uri != null) peers.tryEmit(peerUri)
+    }
 }
 
 /** NFC 태그 흉내 서비스. 주소가 없으면(내 명함 화면이 닫혀 있으면) 태그 앱이 없다고 답한다. */
@@ -42,7 +56,7 @@ class CardHceService : HostApduService() {
         val apdu = commandApdu ?: return SW_NOT_FOUND
         val uri = NfcShare.uri ?: return SW_NOT_FOUND
         if (emulator == null || servingUri != uri) {
-            emulator = Type4TagEmulator(NdefUri.message(uri))
+            emulator = Type4TagEmulator(NdefUri.message(uri), NfcShare::peerArrived)
             servingUri = uri
         }
         return emulator!!.process(apdu)
@@ -81,7 +95,14 @@ fun canSendByNfc(context: Context): Boolean =
  * 상대가 내 명함을 읽을 수 없기 때문이다.
  */
 object NfcReading {
-    class Hold internal constructor(val activity: Activity, val onUri: ((String) -> Unit)?, internal val quiet: Boolean)
+    class Hold internal constructor(
+        val activity: Activity,
+        val onUri: ((String) -> Unit)?,
+        internal val quiet: Boolean,
+        // 상대 주소를 읽은 뒤, 그 주소를 받아 상대에게 보낼 내 웹 명함 주소를 돌려준다. 보내지 않을 때는 null
+        // (상대 주소가 이 앱 서버의 명함이 아님, 내 전자명함이 없음). 이 쪽이 이미 놓았으면 부르지 않는다
+        internal val ownUri: ((theirUri: String) -> String?)? = null,
+    )
     class Pause internal constructor(val activity: Activity)
 
     private val holds = ArrayList<Hold>()
@@ -93,7 +114,8 @@ object NfcReading {
      * 태그를 찾은 순간 그 화면에서 가장 나중에 잡은 쪽(holdQuietly 제외)이 결과를 받는다(NFC 처리 스레드에서 불림).
      * 그쪽의 onUri가 null이면(읽기 모드만 유지하는 화면) 태그를 읽지 않는다. 읽는 사이 그쪽이 놓았으면 결과를 버린다.
      */
-    fun hold(activity: Activity, onUri: ((String) -> Unit)?): Hold? = add(activity, onUri, quiet = false)
+    fun hold(activity: Activity, ownUri: ((theirUri: String) -> String?)? = null, onUri: ((String) -> Unit)?): Hold? =
+        add(activity, onUri, quiet = false, ownUri = ownUri)
 
     /** 앱이 앞에 있는 동안 읽기 모드만 잡아 둔다. 결과를 받는 쪽을 고를 때 빠진다. */
     fun holdQuietly(activity: Activity): Hold? = add(activity, null, quiet = true)
@@ -116,10 +138,15 @@ object NfcReading {
         apply(pause.activity)
     }
 
-    private fun add(activity: Activity, onUri: ((String) -> Unit)?, quiet: Boolean): Hold? {
+    private fun add(
+        activity: Activity,
+        onUri: ((String) -> Unit)?,
+        quiet: Boolean,
+        ownUri: ((theirUri: String) -> String?)? = null,
+    ): Hold? {
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return null
         if (!adapter.isEnabled) return null
-        val hold = Hold(activity, onUri, quiet)
+        val hold = Hold(activity, onUri, quiet, ownUri)
         synchronized(holds) { holds += hold }
         // 결과를 받는 화면이 잡으면 읽기 모드를 새로 켠다. 폰을 이미 맞댄 채 들어오면 조용히 잡은 읽기 모드가 상대를
         // 이미 찾아 무시했고, 안드로이드는 같은 태그를 다시 알려 주지 않아서다. 새로 켜면 처음부터 다시 찾는다
@@ -162,14 +189,16 @@ object NfcReading {
     private fun deliver(activity: Activity, tag: Tag) {
         val target = synchronized(holds) { holds.lastOrNull { it.activity === activity && !it.quiet } } ?: return
         val onUri = target.onUri ?: return
-        val uri = readUri(tag) ?: return
+        // 내 주소는 상대 주소를 읽은 뒤, 보내기 직전에 정한다. 읽는 사이 받기 화면을 떠났으면 보내지 않는다
+        val ownUri = target.ownUri?.let { own -> { theirs: String -> if (synchronized(holds) { target in holds }) own(theirs) else null } }
+        val uri = readUri(tag, ownUri) ?: return
         if (synchronized(holds) { target in holds }) onUri(uri)
     }
 }
 
 private const val NFC_LOG = "NamecardNfc"
 
-private fun readUri(tag: Tag): String? {
+private fun readUri(tag: Tag, ownUri: ((String) -> String?)?): String? {
     val iso = IsoDep.get(tag) ?: return null
     val started = SystemClock.elapsedRealtime()
     var uri: String? = null
@@ -177,7 +206,7 @@ private fun readUri(tag: Tag): String? {
         iso.connect()
         iso.timeout = 2000
         uri = try {
-            Type4TagReader.readNdef { iso.transceive(it) }?.let(NdefUri::firstUri)
+            Type4TagReader.readNdef(ownUri = ownUri) { iso.transceive(it) }?.let(NdefUri::firstUri)
         } catch (e: Exception) {
             // 전용 번호 명령에 답하지 않는 태그가 있을 수 있어, 연결을 다시 맺고 표준 번호로만 한 번 더 읽는다
             iso.close()

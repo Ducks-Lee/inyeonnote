@@ -6,11 +6,13 @@ sequenceDiagram
     A->>서버: PUT /me/card (칸, 공개 칸)
     서버->>DB: my_cards 저장 (처음이면 웹 명함 주소 값 생성)
     서버-->>A: 주소 값 → 앱이 QR로 그림 (NFC면 태그 흉내로 전달)
+    Note over A,B: NFC는 한 번 맞댈 때 B 앱이 A의 주소를 읽고 B 자신의 주소를 전용 명령으로 A 앱에 보낸다. 두 앱이 각자 아래 미리보기와 요청을 한다
     B->>서버: POST /exchanges/preview (주소 값은 본문에)
     서버-->>B: A의 공개 칸만 (사진을 공개했으면 has_photo)
     B->>서버: POST /exchanges/preview/photo (공개한 사진만)
     B->>서버: POST /exchanges (주소 값, 읽은 방법)
     서버->>DB: 두 사람의 줄을 같은 순서로 잠금. 주소 값이 그사이 바뀌었으면 404. 10분 안에 교환을 마쳤으면 그 결과. A가 B에게 보낸 요청이 기다리면 그것을 승인, B가 보낸 요청이 기다리면 새로 함, 없으면 만듦
+    B->>서버: GET /exchanges/outgoing (NFC로 먼저 눌렀으면 잠시 동안 확인. 상대도 눌러 교환이 끝났으면 내 목록에 생긴 명함 번호)
     A->>서버: GET /exchanges/incoming (앱을 열 때)
     A->>서버: POST /exchanges/{id}/approve
     서버->>DB: 한 묶음으로: 양쪽 명함 저장(명함 창구) + 연락 기록 "교환"(인맥 관리 창구) + 요청 승인

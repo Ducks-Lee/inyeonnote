@@ -533,7 +533,7 @@ def test_api_full_exchange_never_leaks_private_fields(client: TestClient):
     assert "010-0234-5678" not in inc.text  # B가 공개하지 않은 번호도 A에게 가지 않는다
     rid = inc.json()["requests"][0]["id"]
     out = client.get("/exchanges/outgoing", headers=HB)
-    assert [r["status"] for r in out.json()] == ["pending"]
+    assert [(r["status"], r["card_id"]) for r in out.json()] == [("pending", None)]
 
     seen = inc.json()["requests"][0]["expires_at"]
     ok = client.post(f"/exchanges/{rid}/approve", json={"expires_at": seen}, headers=HA)
@@ -543,6 +543,10 @@ def test_api_full_exchange_never_leaks_private_fields(client: TestClient):
     _no_secret(b_cards.text)
     assert "김교환" in b_cards.text
     assert client.post(f"/exchanges/{rid}/reject", headers=HA).status_code == 409
+    # 보낸 요청 목록에서도 승인된 요청은 내 목록에 생긴 상대 명함을 알려 준다(NFC로 먼저 누른 쪽이 확인)
+    out = client.get("/exchanges/outgoing", headers=HB).json()
+    assert [r["status"] for r in out] == ["approved"]
+    assert out[0]["card_id"] == b_cards.json()[0]["id"]
 
 
 def test_api_mutual_request_says_exchange_done(client: TestClient):
@@ -558,6 +562,10 @@ def test_api_mutual_request_says_exchange_done(client: TestClient):
     a_cards = client.get("/cards", headers=HA).json()
     assert [c["id"] for c in a_cards] == [body["card_id"]]
     assert client.get("/exchanges/incoming", headers=HA).json()["count"] == 0
+    # 먼저 요청한 B도 보낸 요청 목록으로 교환이 끝났음과 자기 목록에 생긴 명함을 안다
+    out = client.get("/exchanges/outgoing", headers=HB).json()
+    assert [(r["id"], r["status"]) for r in out] == [(first.json()["id"], "approved")]
+    assert out[0]["card_id"] == client.get("/cards", headers=HB).json()[0]["id"]
 
 
 def test_api_errors(client: TestClient):

@@ -109,6 +109,9 @@ data class CardPreview(val card: CardContent, val isMe: Boolean, val hasPhoto: B
 /** 교환 요청이 어떻게 시작됐는지. */
 enum class ExchangeChannel(val wire: String) { QR("qr"), LINK("link"), NFC("nfc") }
 
+/** 보낸 교환 요청. cardId: 상대가 먼저 나에게 요청해 두어 바로 교환됐으면 내 명함 목록에 생긴 상대 명함 번호, 아니면 null. */
+data class SentExchange(val requestId: String, val cardId: String?)
+
 /** 받은 교환 요청. requesterCard: 요청한 사람이 보낸 공개 명함. */
 data class IncomingRequest(
     val id: String,
@@ -163,9 +166,15 @@ interface ExchangeRepository {
 
     /**
      * 교환 요청. 상대가 먼저 나에게 보낸 요청이 있으면 서버가 바로 교환을 끝내고, 내 명함 목록에 생긴 상대 명함 번호를 돌려준다.
-     * 그 밖에는(상대 승인을 기다림) null.
+     * 그 밖에는(상대 승인을 기다림) cardId가 null이다.
      */
-    suspend fun requestExchange(token: String, channel: ExchangeChannel): String?
+    suspend fun requestExchange(token: String, channel: ExchangeChannel): SentExchange
+
+    /**
+     * 내가 보낸 요청이 교환을 마쳤으면(상대가 승인했거나 상대도 나에게 요청해 서로 요청이 됐으면) 내 명함 목록에 생긴
+     * 상대 명함 번호. 아직 기다리는 중이거나 목록에 없으면 null.
+     */
+    suspend fun sentCardId(requestId: String): String?
 
     suspend fun incoming(): List<IncomingRequest>
 

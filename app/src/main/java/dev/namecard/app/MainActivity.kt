@@ -40,6 +40,7 @@ import dev.namecard.app.cards.ui.CardMergeViewModel
 import dev.namecard.app.cards.ui.ShareToCardScreen
 import dev.namecard.app.exchange.data.NfcReading
 import dev.namecard.app.exchange.domain.ExchangeChannel
+import dev.namecard.app.exchange.domain.ExchangeError
 import dev.namecard.app.exchange.domain.WebCardLink
 import dev.namecard.app.exchange.ui.CardPreviewScreen
 import dev.namecard.app.exchange.ui.ExchangeBadgeViewModel
@@ -426,6 +427,11 @@ private fun AppNavigation(
             MyCardScreen(
                 viewModel = viewModel { MyCardViewModel(app.exchangeRepository, BuildConfig.API_BASE_URL) },
                 onBack = { nav.popBackStack() },
+                apiBase = BuildConfig.API_BASE_URL,
+                // 맞댄 상대가 자기 주소도 보내 왔다(한 번 접촉 쌍방향). 내 명함 화면을 닫고 상대 명함 미리보기로 간다
+                onPeerToken = { token ->
+                    nav.navigate(CardPreviewRoute(token, ExchangeChannel.NFC.wire)) { popUpTo<MyCardRoute> { inclusive = true } }
+                },
             )
         }
         composable<CardPreviewRoute> { entry ->
@@ -453,6 +459,14 @@ private fun AppNavigation(
                 // 읽은 뒤에는 받기 화면을 닫고 미리보기로 간다(뒤로 가면 교환 첫 화면)
                 onToken = { token ->
                     nav.navigate(CardPreviewRoute(token, ExchangeChannel.NFC.wire)) { popUpTo<NfcReceiveRoute> { inclusive = true } }
+                },
+                // 맞댈 때 상대에게도 내 명함 주소를 보낸다. 내 전자명함이 없거나 못 불러오면 읽기만 한다
+                loadOwnLink = {
+                    try {
+                        app.exchangeRepository.myCard()?.let { WebCardLink.build(BuildConfig.API_BASE_URL, it.linkToken) }
+                    } catch (e: ExchangeError) {
+                        null
+                    }
                 },
             )
         }

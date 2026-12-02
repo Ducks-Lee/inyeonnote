@@ -8,10 +8,16 @@ import dev.namecard.app.exchange.domain.ExchangeError
 import dev.namecard.app.exchange.domain.ExchangeRepository
 import dev.namecard.app.exchange.domain.IncomingRequest
 import dev.namecard.app.exchange.domain.MyCard
+import dev.namecard.app.exchange.domain.SentExchange
 import dev.namecard.app.exchange.domain.onlyPublic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -77,7 +83,16 @@ private class FakeRepo : ExchangeRepository {
 
     var exchangedCardId: String? = null
 
-    override suspend fun requestExchange(token: String, channel: ExchangeChannel): String? = exchangedCardId
+    override suspend fun requestExchange(token: String, channel: ExchangeChannel): SentExchange = SentExchange("r1", exchangedCardId)
+
+    // 보낸 요청 r1이 교환을 마쳤는지 확인한 횟수와, 몇 번째 확인부터 끝났다고 답할지(0이면 끝나지 않음)
+    var sentChecks = 0
+    var doneAtCheck = 0
+
+    override suspend fun sentCardId(requestId: String): String? {
+        sentChecks++
+        return if (requestId == "r1" && doneAtCheck in 1..sentChecks) "c9" else null
+    }
 
     var incomingList: List<IncomingRequest> = emptyList()
 
@@ -160,6 +175,38 @@ class MyCardViewModelTest {
         waiting.request()
         assertTrue(waiting.state.value.sent)
         assertEquals(null, waiting.state.value.exchangedCardId)
+        assertFalse(waiting.state.value.waitingPeer) // QR은 상대 승인을 기다리지 않는다
+    }
+
+    @Test
+    fun nfc_request_waits_until_peer_also_presses() = runTest {
+        // NFC로 맞댄 뒤 내가 먼저 누르면, 상대가 누를 때까지 잠깐씩 확인하다가 교환이 끝나면 알린다
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repo = FakeRepo().apply { doneAtCheck = 3 }
+        val vm = PreviewViewModel(repo, TOKEN_A, ExchangeChannel.NFC, pollEveryMs = 1_000)
+        vm.request()
+        runCurrent()
+        assertTrue(vm.state.value.waitingPeer)
+        assertEquals(null, vm.state.value.exchangedCardId)
+        advanceTimeBy(2_500)
+        assertEquals(null, vm.state.value.exchangedCardId)
+        advanceTimeBy(1_000)
+        assertEquals("c9", vm.state.value.exchangedCardId)
+        assertFalse(vm.state.value.waitingPeer)
+        advanceUntilIdle()
+        assertEquals(3, repo.sentChecks) // 끝난 뒤에는 더 묻지 않는다
+    }
+
+    @Test
+    fun nfc_waiting_stops_after_a_while() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repo = FakeRepo()
+        val vm = PreviewViewModel(repo, TOKEN_A, ExchangeChannel.NFC, pollEveryMs = 1_000)
+        vm.request()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.waitingPeer)
+        assertEquals(null, vm.state.value.exchangedCardId)
+        assertEquals(60, repo.sentChecks)
     }
     private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 9)
 
