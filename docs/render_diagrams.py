@@ -3,8 +3,8 @@
 실행 (프로젝트 폴더에서):
     uv run --with markdown python docs/render_diagrams.py
 
-- 원본: docs/diagrams/flows/*.mmd (파일 하나에 그림 하나)
-- 결과: docs/images/flows/<같은 이름>.svg. 흐름도 문서(docs/flows.md)가 이 그림을 보여 준다.
+- 원본: docs/diagrams/ 바로 아래 폴더의 *.mmd (파일 하나에 그림 하나). 예: flows(흐름도), overview(구조·상태 그림)
+- 결과: docs/images/<같은 폴더>/<같은 이름>.svg. 각 문서가 이 그림을 보여 준다.
 - 그림을 고칠 때는 .mmd를 고치고 이 스크립트를 다시 돌린다. SVG를 손으로 고치지 않는다.
 
 그리는 방법: 문서 사이트와 같은 mermaid.min.js(docs/site/, 판은 build_html.py에 정해 둠)를 이 PC의 Chrome에서 돌린다.
@@ -32,8 +32,7 @@ from urllib.parse import urlparse
 from build_html import MERMAID_JS, ensure_mermaid
 
 DOCS = Path(__file__).resolve().parent
-SOURCES = DOCS / "diagrams" / "flows"
-OUT = DOCS / "images" / "flows"
+DIAGRAMS = DOCS / "diagrams"  # 아래 폴더마다 docs/images/<같은 폴더>로 만든다
 # 임시 페이지는 mermaid.min.js 옆에 실행마다 다른 이름(_render_diagrams_<프로세스 번호>.html)으로 잠깐 두고 지운다.
 # 두 번 동시에 돌려도 서로의 페이지를 지우지 않는다
 PAGE = MERMAID_JS.parent / f"_render_diagrams_{os.getpid()}.html"
@@ -205,30 +204,38 @@ def finish_svg(svg: str) -> str:
 
 
 def main() -> None:
-    sources = {p.stem: p.read_text(encoding="utf-8") for p in sorted(SOURCES.glob("*.mmd"))}
+    # .mmd가 하나라도 있는 바로 아래 폴더만 다룬다. 원본이 없는 폴더의 그림은 건드리지 않는다
+    folders = sorted(p for p in DIAGRAMS.iterdir() if p.is_dir() and any(p.glob("*.mmd")))
+    sources = {(f.name, p.stem): p.read_text(encoding="utf-8") for f in folders for p in sorted(f.glob("*.mmd"))}
     if not sources:
-        raise SystemExit(f"그림 원본이 없습니다: {SOURCES}")
+        raise SystemExit(f"그림 원본이 없습니다: {DIAGRAMS}")
     ensure_mermaid()
     PAGE.write_text(f'<!doctype html><meta charset="utf-8"><script src="{MERMAID_JS.name}"></script>', encoding="utf-8")
+    keys = {f"{folder}/{name}": (folder, name) for folder, name in sources}  # 결과 이름: 폴더/그림
     try:
-        found = render_all(sources)
+        found = render_all({k: sources[v] for k, v in keys.items()})
     finally:
         PAGE.unlink(missing_ok=True)
     failed = {name: r["text"] for name, r in found.items() if not r["ok"]}
-    missing = [name for name in sources if name not in found]
+    missing = [name for name in keys if name not in found]
     if failed or missing:
         for name in missing:
             print(f"그리지 못함(결과 없음): {name}", file=sys.stderr)
         for name, text in failed.items():
             print(f"그리지 못함: {name}: {text}", file=sys.stderr)
         raise SystemExit(1)
-    OUT.mkdir(parents=True, exist_ok=True)
-    for old in OUT.glob("*.svg"):
-        if old.stem not in sources:  # 원본을 지운 그림은 결과도 지운다
-            old.unlink()
-    for name, r in found.items():
-        (OUT / f"{name}.svg").write_text(finish_svg(r["text"]), encoding="utf-8")
-    print(f"생성: {OUT} (그림 {len(found)}개)")
+    for f in folders:
+        out = DOCS / "images" / f.name
+        out.mkdir(parents=True, exist_ok=True)
+        for old in out.glob("*.svg"):
+            if (f.name, old.stem) not in sources:  # 원본을 지운 그림은 결과도 지운다
+                old.unlink()
+        count = 0
+        for key, (folder, name) in keys.items():
+            if folder == f.name:
+                (out / f"{name}.svg").write_text(finish_svg(found[key]["text"]), encoding="utf-8")
+                count += 1
+        print(f"생성: {out} (그림 {count}개)")
 
 
 if __name__ == "__main__":
