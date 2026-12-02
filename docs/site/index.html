@@ -3705,23 +3705,14 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <li>실제 Cloud Storage 버킷으로 녹음 파일 올리기(지금은 개발용 저장소로만 시험함)</li>
 </ul></article>
 <article id="doc-flows" class="doc" hidden><p class="path">docs/flows.md</p><h1 id="doc-flows--사용자-행동과-시스템-흐름">사용자 행동과 시스템 흐름</h1>
-<p>맨 앞에 시나리오 전체를 잇는 사용자 여정 그림을 두고, 시나리오마다 두세 개의 그림을 둔다.</p>
 <ul>
-<li>그림은 모두 SVG 파일이다(<code>docs/images/</code>).</li>
-<li>시나리오 그림의 원본은 <code>docs/diagrams/flows/</code>의 mermaid 글이다. 파일 이름은 "시나리오 번호-순서"다(예: <code>01-01.mmd</code>).</li>
-<li>
-<p>시나리오 그림을 고치려면 원본을 고친 뒤 <code>uv run --with markdown python docs/render_diagrams.py</code>를 돌린다. SVG를 손으로 고치지 않는다.</p>
-</li>
-<li>
-<p><strong>사용자 행동 흐름</strong>: 사용자가 무엇을 누르고 무엇을 보는지</p>
-</li>
+<li><strong>사용자 행동 흐름</strong>: 사용자가 무엇을 누르고 무엇을 보는지</li>
 <li><strong>시스템 흐름</strong>: 그동안 앱, 서버, 바깥 서비스 사이에 무엇이 오가는지</li>
 </ul>
-<p>구조와 규칙의 근거는 <a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a>, <a href="#doc-design" data-doc="doc-design">설계 초안</a>, <a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a>에 있다.</p>
+<p>구조와 규칙의 근거는 <a href="#doc-architecture" data-doc="doc-architecture">전체 구조</a>, <a href="#doc-database" data-doc="doc-database">데이터베이스 설계</a>에 있다.</p>
 <h2 id="doc-flows--전체-사용자-여정">전체 사용자 여정</h2>
 <p><img alt="전체 사용자 여정" src="../images/user-journey.svg" /></p>
 <ul>
-<li>그림 파일: <code>docs/images/user-journey.svg</code></li>
 <li>명함 목록은 첫 화면이자 출발점이다. 종착지가 아니다.</li>
 <li>이 앱이 노리는 사용자 행동은 ① 명함 모으기 → ② 명함 쓰기 → ③ 만남 기록 → ④ 관계 이어 가기다. ④에서 다시 연락하고 만나면 ③으로 돌아간다.</li>
 <li>아래 시나리오는 이 여정의 한 부분씩을 자세히 그린 것이다. 시나리오별 구현 상태는 <a href="#doc-status--시나리오별-구현-내용" data-doc="doc-status">구현 현황</a>에 있다.</li>
