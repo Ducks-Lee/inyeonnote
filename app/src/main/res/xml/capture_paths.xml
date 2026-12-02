@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 카메라 앱이 찍은 사진을 쓸 수 있게 열어 주는 폴더. 앱 임시 폴더의 captures만 연다 -->
-<paths>
-    <cache-path name="captures" path="captures/" />
-</paths>
