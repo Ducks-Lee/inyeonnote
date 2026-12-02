@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import dev.namecard.app.BuildConfig
+import dev.namecard.app.exchange.domain.NDEF_AID
 import dev.namecard.app.exchange.domain.NdefUri
 import dev.namecard.app.exchange.domain.SW_NOT_FOUND
 import dev.namecard.app.exchange.domain.Type4TagEmulator
@@ -75,12 +76,16 @@ fun canSendByNfc(context: Context): Boolean =
  * 다시 켜지고, 아직 맞대고 있는 상대 폰이 이 폰을 빈 태그로 읽어 시스템 "비어있는 태그" 창을 띄운다.
  */
 object NfcReading {
-    class Hold internal constructor(val activity: Activity, val onUri: (String) -> Unit)
+    class Hold internal constructor(val activity: Activity, val onUri: ((String) -> Unit)?)
 
     private val holds = ArrayList<Hold>()
 
-    /** 읽기 모드를 잡는다. 읽은 주소는 그 화면에서 가장 나중에 잡은 쪽의 onUri로 간다(NFC 처리 스레드에서 불림). 못 켜면 null. */
-    fun hold(activity: Activity, onUri: (String) -> Unit): Hold? {
+    /**
+     * 읽기 모드를 잡는다. 못 켜면 null.
+     * 태그를 찾은 순간 그 화면에서 가장 나중에 잡은 쪽이 결과를 받는다(NFC 처리 스레드에서 불림).
+     * 그쪽의 onUri가 null이면(읽기 모드만 유지하는 화면) 태그를 읽지 않는다. 읽는 사이 그쪽이 놓았으면 결과를 버린다.
+     */
+    fun hold(activity: Activity, onUri: ((String) -> Unit)?): Hold? {
         val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return null
         if (!adapter.isEnabled) return null
         val hold = Hold(activity, onUri)
@@ -91,7 +96,7 @@ object NfcReading {
         }
         if (first) {
             val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
-            adapter.enableReaderMode(activity, { tag -> readUri(tag)?.let { uri -> latestFor(activity)?.invoke(uri) } }, flags, null)
+            adapter.enableReaderMode(activity, { tag -> deliver(activity, tag) }, flags, null)
         }
         return hold
     }
@@ -104,8 +109,12 @@ object NfcReading {
         if (last) NfcAdapter.getDefaultAdapter(hold.activity)?.disableReaderMode(hold.activity)
     }
 
-    private fun latestFor(activity: Activity): ((String) -> Unit)? =
-        synchronized(holds) { holds.lastOrNull { it.activity === activity }?.onUri }
+    private fun deliver(activity: Activity, tag: Tag) {
+        val target = synchronized(holds) { holds.lastOrNull { it.activity === activity } } ?: return
+        val onUri = target.onUri ?: return
+        val uri = readUri(tag) ?: return
+        if (synchronized(holds) { target in holds }) onUri(uri)
+    }
 }
 
 private const val NFC_LOG = "NamecardNfc"
@@ -117,7 +126,14 @@ private fun readUri(tag: Tag): String? {
     return try {
         iso.connect()
         iso.timeout = 2000
-        uri = Type4TagReader.readNdef { iso.transceive(it) }?.let(NdefUri::firstUri)
+        uri = try {
+            Type4TagReader.readNdef { iso.transceive(it) }?.let(NdefUri::firstUri)
+        } catch (e: Exception) {
+            // 전용 번호 명령에 답하지 않는 태그가 있을 수 있어, 연결을 다시 맺고 표준 번호로만 한 번 더 읽는다
+            iso.close()
+            iso.connect()
+            Type4TagReader.readNdef(listOf(NDEF_AID)) { iso.transceive(it) }?.let(NdefUri::firstUri)
+        }
         uri
     } catch (e: Exception) {
         null

@@ -4,6 +4,8 @@
     android:description="@string/nfc_service_description"
     android:requireDeviceUnlock="true">
     <aid-group android:category="other" android:description="@string/nfc_service_description">
+        <!-- 명함 앱 전용 번호(F0 + "NAMECARD"). 받는 폰이 먼저 고른다. 표준 번호를 NFC 칩으로 보내는 폰에서도 앱으로 온다 -->
+        <aid-filter android:name="F04E414D4543415244" />
         <aid-filter android:name="D2760000850101" />
     </aid-group>
 </host-apdu-service>

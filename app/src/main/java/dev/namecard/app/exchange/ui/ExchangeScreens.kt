@@ -390,12 +390,13 @@ fun CardPreviewScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
-    // NFC로 읽고 넘어온 경우, 이 화면이 보이는 동안 읽기 모드를 잡아 둔다(읽힌 주소는 무시).
-    // 바로 놓으면 아직 맞대고 있는 상대 폰에 "비어있는 태그" 창이 뜬다
+    // NFC로 읽고 넘어온 경우, 이 화면이 보이는 동안 읽기 모드를 잡아 둔다(태그는 읽지 않는다).
+    // 바로 놓으면 아직 맞대고 있는 상대 폰에 "비어있는 태그" 창이 뜬다.
+    // 화면 전환 효과 동안 두 화면이 함께 있어 이 화면이 먼저 잡고 받기 화면이 나중에 놓는다
     val activity = LocalContext.current.findActivity()
     if (holdNfcReading && activity != null) {
         DisposableEffect(activity) {
-            val hold = NfcReading.hold(activity) {}
+            val hold = NfcReading.hold(activity, onUri = null)
             onDispose { hold?.let(NfcReading::release) }
         }
     }

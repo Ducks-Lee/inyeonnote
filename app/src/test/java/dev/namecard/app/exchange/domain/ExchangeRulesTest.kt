@@ -97,7 +97,7 @@ class ExchangeRulesTest {
     fun reader_reads_link_from_emulated_tag() {
         val link = "$base/c/$token" + "" // 짧은 주소
         val emulator = Type4TagEmulator(NdefUri.message(link))
-        val ndef = Type4TagReader.readNdef(emulator::process)
+        val ndef = Type4TagReader.readNdef(transceive = emulator::process)
         assertEquals(link, ndef?.let(NdefUri::firstUri))
     }
 
@@ -105,7 +105,7 @@ class ExchangeRulesTest {
     fun reader_reads_in_chunks_for_long_link() {
         val link = "$base/c/" + "a".repeat(64) + "/" + "b".repeat(100)
         val emulator = Type4TagEmulator(NdefUri.message(link))
-        assertEquals(link, Type4TagReader.readNdef(emulator::process)?.let(NdefUri::firstUri))
+        assertEquals(link, Type4TagReader.readNdef(transceive = emulator::process)?.let(NdefUri::firstUri))
     }
 
     @Test
@@ -123,6 +123,51 @@ class ExchangeRulesTest {
         assertArrayEquals(hex("E104"), cc.copyOfRange(9, 11))
         assertArrayEquals(SW_UNSUPPORTED, emulator.process(hex("00D6000001FF"))) // 쓰기 명령은 지원하지 않음
         assertArrayEquals(SW_UNSUPPORTED, emulator.process(byteArrayOf(0x00)))
+    }
+
+    @Test
+    fun reader_selects_app_aid_first() {
+        val link = "$base/c/$token"
+        val emulator = Type4TagEmulator(NdefUri.message(link))
+        val selects = mutableListOf<String>()
+        val ndef = Type4TagReader.readNdef { apdu ->
+            if (apdu[1] == 0xA4.toByte() && apdu[2] == 0x04.toByte()) selects += apdu.joinToString("") { "%02X".format(it) }
+            emulator.process(apdu)
+        }
+        assertEquals(link, ndef?.let(NdefUri::firstUri))
+        assertEquals(listOf("00A4040009F04E414D454341524400"), selects) // 전용 번호로 바로 고른다
+    }
+
+    @Test
+    fun reader_falls_back_to_ndef_aid_when_app_aid_is_missing() {
+        // 표준 NDEF 번호만 아는 태그(실제 NFC 태그나 옛 판 앱)
+        val link = "$base/c/$token"
+        val emulator = Type4TagEmulator(NdefUri.message(link))
+        val ndef = Type4TagReader.readNdef { apdu ->
+            if (apdu[1] == 0xA4.toByte() && apdu[2] == 0x04.toByte() && apdu[4] == 0x09.toByte()) SW_NOT_FOUND else emulator.process(apdu)
+        }
+        assertEquals(link, ndef?.let(NdefUri::firstUri))
+    }
+
+    @Test
+    fun reader_can_read_with_ndef_aid_only() {
+        // 전용 번호 명령이 응답 없이 끝났을 때 다시 읽는 경로: 표준 번호로만 고른다
+        val link = "$base/c/$token"
+        val emulator = Type4TagEmulator(NdefUri.message(link))
+        val selects = mutableListOf<Int>()
+        val ndef = Type4TagReader.readNdef(listOf(NDEF_AID)) { apdu ->
+            if (apdu[1] == 0xA4.toByte() && apdu[2] == 0x04.toByte()) selects += apdu[4].toInt()
+            emulator.process(apdu)
+        }
+        assertEquals(link, ndef?.let(NdefUri::firstUri))
+        assertEquals(listOf(7), selects)
+    }
+
+    @Test
+    fun emulator_answers_app_aid() {
+        val emulator = Type4TagEmulator(NdefUri.message("$base/c/$token"))
+        assertArrayEquals(SW_OK, emulator.process(hex("00A4040009F04E414D454341524400")))
+        assertArrayEquals(SW_OK, emulator.process(hex("00A4000C02E104")))
     }
 
     @Test

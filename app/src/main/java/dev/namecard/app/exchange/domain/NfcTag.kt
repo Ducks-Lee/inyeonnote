@@ -5,8 +5,15 @@ package dev.namecard.app.exchange.domain
 // 태그 안에는 웹 명함 주소 하나를 담은 NDEF 메시지(주소 기록 하나)만 둔다.
 // 안드로이드 기능에 기대지 않는 바이트 규칙만 여기에 두어 단위 시험으로 확인한다.
 
-/** NDEF 태그 앱 번호(AID). 받는 폰이 이 번호로 태그 앱을 고른다. */
+/** NDEF 태그 앱 번호(AID). 표준 번호라 명함 앱이 없는 폰의 기본 태그 읽기로도 주소가 읽힌다. */
 val NDEF_AID: ByteArray = hex("D2760000850101")
+
+/**
+ * 명함 앱 전용 태그 앱 번호(F0으로 시작하는 자체 번호). 받는 폰은 이 번호로 먼저 고른다.
+ * 어떤 폰(예: 샤오미 POCO X6 Pro)은 표준 NDEF 번호를 앱이 아니라 NFC 칩 안의 빈 태그로 보내서,
+ * 그 폰이 보내는 쪽이면 표준 번호로는 "비어있는 태그"만 읽힌다. 전용 번호는 앱으로 온다.
+ */
+val APP_AID: ByteArray = hex("F04E414D4543415244") // F0 + "NAMECARD"
 private val CC_FILE = hex("E103")
 private val NDEF_FILE = hex("E104")
 
@@ -114,7 +121,7 @@ class Type4TagEmulator(ndefMessage: ByteArray) {
         if (apdu.size < 5 + lc) return SW_WRONG_PARAMS
         val data = apdu.copyOfRange(5, 5 + lc)
         if (p1 == 0x04) { // 앱 번호로 고르기
-            appSelected = data.contentEquals(NDEF_AID)
+            appSelected = data.contentEquals(APP_AID) || data.contentEquals(NDEF_AID)
             selected = null
             return if (appSelected) SW_OK else SW_NOT_FOUND
         }
@@ -150,8 +157,11 @@ class Type4TagEmulator(ndefMessage: ByteArray) {
 object Type4TagReader {
     private const val CHUNK = 0x3B
 
-    fun readNdef(transceive: (ByteArray) -> ByteArray): ByteArray? {
-        if (!ok(transceive(hex("00A4040007") + NDEF_AID + hex("00")))) return null
+    /** 받는 폰이 고르는 순서. 전용 번호로 먼저 고르고, 없으면(실제 NFC 태그나 옛 판 앱) 표준 NDEF 번호로 고른다. */
+    val AIDS: List<ByteArray> = listOf(APP_AID, NDEF_AID)
+
+    fun readNdef(aids: List<ByteArray> = AIDS, transceive: (ByteArray) -> ByteArray): ByteArray? {
+        if (aids.none { selectApp(transceive, it) }) return null
         if (!ok(transceive(hex("00A4000C02") + NDEF_FILE))) return null
         val head = transceive(hex("00B0000002"))
         if (!ok(head) || head.size < 4) return null
@@ -168,6 +178,9 @@ object Type4TagReader {
         }
         return out.toByteArray().copyOf(length)
     }
+
+    private fun selectApp(transceive: (ByteArray) -> ByteArray, aid: ByteArray): Boolean =
+        ok(transceive(byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, aid.size.toByte()) + aid + byteArrayOf(0x00)))
 
     private fun ok(answer: ByteArray): Boolean =
         answer.size >= 2 && answer[answer.size - 2] == SW_OK[0] && answer[answer.size - 1] == SW_OK[1]

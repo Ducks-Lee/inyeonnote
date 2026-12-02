@@ -956,10 +956,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>0</td>
 <td>개발 환경과 작은 실험</td>
-<td>2</td>
+<td>3</td>
 <td>1</td>
-<td>1</td>
-<td>2/4 (50%)</td>
+<td>0</td>
+<td>3/4 (75%)</td>
 </tr>
 <tr>
 <td>1</td>
@@ -980,10 +980,10 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tr>
 <td>3</td>
 <td>NFC 교환과 QR·웹 명함</td>
-<td>2</td>
-<td>1</td>
+<td>3</td>
 <td>0</td>
-<td>2/3 (67%)</td>
+<td>0</td>
+<td>3/3 (100%)</td>
 </tr>
 <tr>
 <td>4</td>
@@ -1029,7 +1029,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>4. 폰끼리 명함 교환</td>
-<td>4/5</td>
+<td>5/5</td>
 </tr>
 <tr>
 <td>5. 같은 사람 명함 합치기</td>
@@ -1045,13 +1045,13 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>합계</td>
-<td>18/24 (75%)</td>
+<td>19/24 (79%)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="doc-status--출시-전에-꼭-남은-일">출시 전에 꼭 남은 일</h3>
 <ol>
-<li>폰끼리 명함 교환: 폰 두 대로 NFC 교환 시험. QR·링크 교환과 전자명함 사진은 폰에서 확인함</li>
+<li>폰끼리 명함 교환: NFC 출시 조건 중 남은 시험(삼성 "NFC 태그 읽기/쓰기" 설정 켜고 끄기, 접촉 중 폰 떼기). 폰 두 대 NFC 교환과 QR·링크 교환은 폰에서 확인함</li>
 <li>인맥 관리: 1차의 폰 확인, 2차 통화 자동 기록(폰 실험과 연락처 권한 정책 확인 뒤)</li>
 <li>회의 녹음: 1시간 넘는 녹음 시험, 저장소로 바로 올리기의 폰 확인과 실제 버킷 확인, 출시용 음성 인식 방식 결정</li>
 <li>조사 뒤 정한 기능의 폰 확인(폰 연락처에 저장, 다른 앱에서 보낸 글을 메모로 받기, 공유 버튼, 공지)</li>
@@ -1182,8 +1182,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>② 폰 두 대로 NFC 교환 확인</td>
-<td>시작 안 함</td>
-<td>NFC 코드와 단위 시험은 있음. 폰 두 대 시험은 아직</td>
+<td>완료, 폰에서 확인함</td>
+<td>개발용 폰(POCO X6 Pro)과 갤럭시 S26+로 역할을 바꿔 가며 읽기, 교환 요청, 승인까지 확인함(2026-12-02)</td>
 </tr>
 <tr>
 <td>③ 폰 캘린더에 쓴 일정이 구글캘린더 웹에 표시</td>
@@ -1268,8 +1268,8 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>3. ① 폰을 맞대 교환 완료</td>
-<td>일부</td>
-<td>NFC로 주기(태그 흉내)와 받기(읽기 모드) 코드와 단위 시험 있음. 폰 두 대 시험 전</td>
+<td>완료, 폰에서 확인함</td>
+<td>① POCO X6 Pro와 갤럭시 S26+로 양쪽 방향 모두 확인함(2026-12-02)<br>② 맞댄 뒤 주소를 다 읽기까지 0.1초 안팎(읽기 43–122ms). 맞대는 동작까지 합쳐 1초쯤 대고 있으면 됨<br>③ 받은 뒤 미리보기 화면에서도 읽기 모드를 유지해, 보내는 폰에 "비어있는 태그" 창이 뜨지 않음</td>
 </tr>
 <tr>
 <td>3. ② NFC가 안 되는 폰은 QR로 교환</td>
@@ -1393,7 +1393,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 <tbody>
 <tr>
 <td>폰 뒷면을 맞대 교환(NFC)</td>
-<td>일부</td>
+<td>완료, 폰에서 확인함</td>
 </tr>
 <tr>
 <td>NFC가 없는 폰과 아이폰에는 QR 코드</td>
@@ -1414,7 +1414,11 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tbody>
 </table>
 <ul>
-<li>NFC: 코드와 단위 시험은 있고, 폰 두 대 시험은 아직이다.</li>
+<li>NFC: POCO X6 Pro와 갤럭시 S26+로 양쪽 방향 교환을 확인했다.</li>
+<li>POCO X6 Pro는 표준 NFC 태그 번호를 앱이 아니라 폰의 보안 칩으로 보낸다. 그래서 명함 앱 전용 번호를 따로 두고, 받는 폰은 전용 번호로 먼저 읽는다.</li>
+<li>이 때문에 POCO X6 Pro가 보내는 쪽이면, 명함 앱이 없는 폰의 기본 태그 읽기로는 주소가 읽히지 않는다("비어있는 태그"). 앱이 있는 폰은 읽힌다.</li>
+<li>같은 이유로, 두 폰을 맞댄 채 상대 폰이 받기 화면을 떠나면 상대 폰에 "비어있는 태그" 창이 뜰 수 있다.</li>
+<li>같은 사람과 10분이 지나 다시 교환하면 양쪽 목록에 명함이 한 장씩 더 생긴다. 설계대로이며 합치기는 사용자가 한다.</li>
 <li>승인: 요청한 사람(B)은 [교환 요청]을 누르는 것이 승인이고, 명함 주인(A)이 받은 요청에서 승인하면 끝난다. 7일이 지나면 만료된다.</li>
 <li>내 전자명함: 사진 한 장을 올리고 공개 여부를 고른다. 폰에서 확인함. 나머지 칸과 칸마다 공개 고르기는 폰에서 확인함.</li>
 <li>받은 요청은 앱을 열 때 "받은 교환 요청 N건"으로 보인다. 푸시 알림은 없다.</li>
@@ -1540,7 +1544,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>5. QR·링크 교환과 NFC 교환</td>
-<td>구현됨 (폰 두 대 시험 전)</td>
+<td>구현됨, 폰 두 대로 확인함</td>
 <td>① 서버 교환 모듈: 내 전자명함과 공개 칸, 웹 명함 페이지(<code>/c/{주소 값}</code>)와 연락처 파일, 교환 요청·승인·거절<br>② 앱: 내 명함 화면(QR, 링크 보내기, 링크 새로 만들기), [QR 읽기], 미리보기와 [교환 요청], 받은 교환 요청, NFC로 주기·받기</td>
 </tr>
 <tr>
@@ -1602,7 +1606,7 @@ pre.mermaid { background: none; border: none; text-align: center; padding: 8px 0
 </tr>
 <tr>
 <td>NFC 출시 조건(시험 항목 여섯 가지, 삼성 폰은 테스터 모집 때)</td>
-<td>시작 안 함</td>
+<td>일부. ① 역할 바꿔 끝까지 교환, ⑤ 지갑 앱(삼성 월렛)이 깔린 갤럭시에서 교환, ⑥ NFC를 끈 폰의 안내는 확인함. ④ 두 폰이 모두 받기를 누르면 아무 일도 생기지 않고 화면의 기본 안내만 보임. ② 삼성 NFC 설정 켜고 끄기, ③ 접촉 중 폰 떼기는 시험 전</td>
 </tr>
 </tbody>
 </table>
