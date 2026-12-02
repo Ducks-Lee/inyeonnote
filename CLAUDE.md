@@ -10,6 +10,6 @@
   - 서버: `cd server; uv run pytest` (PostgreSQL 시험 DB `namecard_test`를 쓴다. 건너뜀 0이어야 한다)
   - 앱: `cd app; .\gradlew.bat testDebugUnitTest assembleDebug`
   - 문서 HTML: `uv run --with markdown python docs/build_html.py`
-  - 흐름도 그림: `docs/diagrams/flows/*.mmd`를 고쳤으면 `uv run --with markdown python docs/render_diagrams.py`로 SVG를 다시 만든다
+  - 그림: `docs/diagrams/<폴더>/*.mmd`(흐름도 `flows/`, 구조·상태 `overview/`)를 고쳤으면 `uv run --with markdown python docs/render_diagrams.py`로 SVG를 다시 만든다
 - `server/.env`에는 DB 비밀번호가 있다. 읽어서 출력하거나 복사하지 않는다.
 - 문서는 쉬운 한국어로 쓴다. 한 줄에 물결표를 두 번 이상 쓰지 않는다.

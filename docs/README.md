@@ -14,7 +14,7 @@
 | 볼 것 | 위치 |
 |---|---|
 | 서버 코드 | ① 서버 `cards/` (공개 창구 `__init__.py`)<br>② 표현 `api.py`, 응용 `application.py`, 도메인 `domain.py`, 인프라 `infra/`<br>③ 촬영 인식: 응용 `ScanService`, Claude API 호출과 프롬프트 `infra/claude.py`, 인식 기록 저장소 `infra/scan_store.py`, 설정 `infra/settings.py`<br>④ 명함 사진: 주소 `api.py`(`/cards/{id}/photo`), 응용 `CardService`의 사진 함수와 합치기용 `_PhotoLinks`, 도메인 `domain.py`(`CardPhotoStore` 약속), 인프라 `infra/photos.py`(메모리·PostgreSQL 저장소, 사진 다시 만들기). 사진 다시 만들기는 `shared/photo.py`를 교환 모듈과 함께 쓴다<br>⑤ 표 구조 `cards/migrations/` |
-| 앱 코드 | 앱 `cards/` (`ui/`, `domain/`, `data/`). 촬영 인식: 도메인 `domain/CardScan.kt`(사진 크기, 결과 채우기 규칙), 데이터 `data/AndroidScanImageReader.kt`(사진 줄이기)와 `data/ApiCardRepository.kt`(`scan`), 화면 `ui/CardScanUi.kt`(문서 스캐너, 읽는 중 표시). 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt`. 같은 사람 명함 합치기: 도메인 `domain/CardMerge.kt`(칸 선택 규칙), 화면 `ui/CardMergeScreens.kt`, `ui/CardMergeViewModel.kt`. 폰 연락처에 저장, 다른 앱에서 받은 글을 메모로, 메모 공유: 도메인 `domain/CardShare.kt`, 화면 `ui/ContactInsert.kt`, `ui/ShareToCardScreen.kt`. 명함 사진: 데이터 `data/CardPhotoCache.kt`(메모리에만 두는 사진), 화면 `ui/CardPhotoUi.kt`. 사진 줄이기는 공용 `shared/SquarePhoto.kt`, `shared/PhotoRules.kt`(교환과 함께 씀) |
+| 앱 코드 | ① 앱 `cards/` (`ui/`, `domain/`, `data/`)<br>② 촬영 인식: 도메인 `domain/CardScan.kt`(사진 크기, 결과 채우기 규칙), 데이터 `data/AndroidScanImageReader.kt`(사진 줄이기)와 `data/ApiCardRepository.kt`(`scan`), 화면 `ui/CardScanUi.kt`(문서 스캐너, 읽는 중 표시)<br>③ 파일 내보내기: `domain/CardExport.kt`, `data/ExportFileStore.kt`, `ui/CardExportUi.kt`<br>④ 같은 사람 명함 합치기: 도메인 `domain/CardMerge.kt`(칸 선택 규칙), 화면 `ui/CardMergeScreens.kt`, `ui/CardMergeViewModel.kt`<br>⑤ 폰 연락처에 저장, 다른 앱에서 받은 글을 메모로, 메모 공유: 도메인 `domain/CardShare.kt`, 화면 `ui/ContactInsert.kt`, `ui/ShareToCardScreen.kt`<br>⑥ 명함 사진: 데이터 `data/CardPhotoCache.kt`(메모리에만 두는 사진), 화면 `ui/CardPhotoUi.kt`<br>⑦ 사진 줄이기는 공용 `shared/SquarePhoto.kt`, `shared/PhotoRules.kt`(교환과 함께 씀) |
 | DB 표 | ① [cards](database.md#cards-명함-구현됨), [card_notes](database.md#card_notes-명함-메모-구현됨), [processed_requests](database.md#processed_requests-처리한-요청-구현됨), [card_merges](database.md#card_merges-명함-합친-기록-구현됨), [card_scans](database.md#card_scans-촬영-인식-기록-구현됨) |
 | 흐름도 | ① [2. 명함 촬영 등록](flows.md#2-명함-촬영-등록), [3. 직접 입력 등록, 수정, 삭제](flows.md#3-직접-입력-등록-수정-삭제)<br>② [7. 같은 사람 명함 합치기](flows.md#7-같은-사람-명함-합치기)(서버와 앱 구현됨)<br>③ [8. 파일 내보내기](flows.md#8-파일-내보내기)(앱 구현됨) |
 | 결정 기록 | [003 명함 인식](decisions/003-card-recognition.md)(측정 수치와 요금 줄인 방법) |
@@ -138,7 +138,7 @@
 | 사용자 기록을 담는 새 표 추가 | 그 모듈 저장소의 `erase_owner`(계정 삭제 때 지우기)도 함께 고친다. 빠지면 서버 `test_account_deletion.py`가 실패한다 |
 | 앱 색, 글자 모양, 모서리 둥글기 바꾸기 | 앱 `shared/ui/NamecardTheme.kt` 한 곳. 각 화면은 색을 직접 쓰지 않고 테마 색을 쓴다(QR 그림만 읽히도록 흰 바탕 검은 점으로 고정) |
 | 화면 구성이나 탭 바꾸기 | 앱 `MainActivity.kt`(탭과 화면 이동 조립)와 [화면 지도](screens.md) |
-| 흐름도 시나리오 그림 고치기 | 원본 `docs/diagrams/flows/*.mmd`(mermaid 글)를 고치고 `uv run --with markdown python docs/render_diagrams.py`로 `docs/images/flows/*.svg`를 다시 만든다 |
+| 흐름도와 구조·상태 그림 고치기 | ① 원본 `docs/diagrams/<폴더>/*.mmd`(mermaid 글)를 고친다. 흐름도는 `flows/`, 계층 구조와 상태 변화 그림은 `overview/`<br>② `uv run --with markdown python docs/render_diagrams.py`로 `docs/images/<같은 폴더>/*.svg`를 다시 만든다 |
 | 전체 구성도, 사용자 여정 그림 고치기 | `docs/images/architecture.svg`, `docs/images/user-journey.svg`를 직접 고친다(손으로 그린 SVG) |
 
 ## 문서 전체 목록
