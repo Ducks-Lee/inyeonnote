@@ -9,6 +9,7 @@
 | **기능별로 고칠 코드와 읽을 문서** | [docs/README.md](docs/README.md) |
 | 한 화면에서 모두 읽기 | [docs/site/index.html](docs/site/index.html) (브라우저로 열기) |
 | 무엇을 왜 만드나 | [docs/plan.md](docs/plan.md) |
+| 요구사항과 진행 상태 | [docs/requirements.md](docs/requirements.md) |
 | 전체 구조와 흐름 | [docs/architecture.md](docs/architecture.md) |
 | 사용자 행동과 시스템 흐름도 | [docs/flows.md](docs/flows.md) |
 | 데이터베이스 설계 (ERD, 표 구조) | [docs/database.md](docs/database.md) |
@@ -25,17 +26,9 @@ uv run --with markdown python docs/build_html.py
 
 ## 폴더와 계층
 
-| 폴더 | 역할 |
-|---|---|
-| `server/src/namecard_server/cards/` | 명함 모듈. ① `__init__.py` 공개 창구 ② `api.py` 표현 ③ `application.py` 응용 ④ `domain.py` 도메인(모델, 검증 규칙, 저장소 인터페이스) ⑤ `infra/` PostgreSQL·메모리 저장소 ⑥ `migrations/` 표 구조 SQL |
-| `server/src/namecard_server/accounts/` | 계정 모듈: 구글 로그인 토큰 검증, 사용자·로그인 수단, 서버 로그인 토큰, 개발 환경의 시험 사용자. 명함 모듈과 같은 구조 |
-| `server/src/namecard_server/shared/` | 여러 모듈이 함께 쓰는 것: 설정, 공통 오류 형식, DB 연결, 마이그레이션 실행기, 상태 확인 |
-| `server/src/namecard_server/main.py` | 조립: 모듈을 만들어 끼우고 주소를 등록한다 |
-| `server/tests/` | 서버 테스트. 계층 방향과 모듈 경계 위반도 여기서 잡는다 |
-| `app/src/main/java/dev/namecard/app/` | 안드로이드 앱. ① `cards/` 명함(ui, domain, data) ② `calendar/` 캘린더(ui, data) ③ 맨 위의 `MainActivity.kt`(화면 이동), `NamecardApplication.kt`(조립) |
-| `docs/` | 문서 |
-
-코드는 기능 모듈로 먼저 나누고(모듈러 모놀리식), 모듈 안에서는 표현 → 응용 → 도메인, 인프라 → 도메인 방향을 지킨다. 다른 모듈은 공개 창구로만 부른다. 무엇을 고치려면 어디를 볼지는 [어디를 보나](docs/README.md)에 있다.
+- 서버는 `server/`, 안드로이드 앱은 `app/`, 문서는 `docs/`에 있다.
+- 코드는 기능 모듈로 먼저 나누고(모듈러 모놀리식), 모듈 안에서는 표현 → 응용 → 도메인, 인프라 → 도메인 방향을 지킨다. 다른 모듈은 공개 인터페이스로만 부른다.
+- 모듈과 폴더의 역할은 [전체 구조의 코드 구조](docs/architecture.md#코드-구조)에, 작업별로 볼 코드와 문서는 [작업별 코드와 문서 위치](docs/README.md)에 있다.
 
 ## 실행
 
