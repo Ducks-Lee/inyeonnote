@@ -16,6 +16,3 @@ scripts/phone/devices.local.sh
 
 # Claude Code 작업 안내(이 PC에서만 씀)
 /CLAUDE.md
-
-# 이 PC에만 두는 조사 문서
-/docs/research/remember.md

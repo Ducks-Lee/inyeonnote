@@ -161,4 +161,5 @@
 | [학습 시작](learning/00-start.md) | 공부 순서와 개념 |
 | [개인정보처리방침 초안](privacy-policy-draft.md) | 수집 항목, 외부 전송, 보관 기간, 삭제 방법 (법적 검토 전) |
 | [개인정보처리방침 공개용 초안](privacy-policy-public-draft.md) | 사용자에게 보일 문안 (법적 검토 전) |
+| [기존 명함 앱 조사](research/remember.md) | 리멤버와 경쟁 앱을 네 가지 기준으로 비교, 인연노트에 반영한 점 |
 | [기능 가능성 조사](research/feasibility.md) | 구글 주소록, 구글 노트, 공지 기능, NFC 기본 교환의 조건과 위험 |
